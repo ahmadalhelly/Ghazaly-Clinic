@@ -1,0 +1,42 @@
+import type { BranchId, BranchSchedule, Weekday } from '@/domain/branch'
+import type { Closure } from '@/domain/closure'
+
+export const CLINIC_TIME_ZONE = 'Africa/Cairo'
+
+const WEEKDAYS: Weekday[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+
+const isoFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: CLINIC_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
+
+export function toCairoDate(instant: Date): string {
+  return isoFormatter.format(instant)
+}
+
+// Dates are plain YYYY-MM-DD strings in clinic time; arithmetic happens at UTC noon so DST never shifts the day.
+function atNoon(isoDate: string): Date {
+  return new Date(`${isoDate}T12:00:00Z`)
+}
+
+export function addDays(isoDate: string, days: number): string {
+  const date = atNoon(isoDate)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
+export function weekdayOf(isoDate: string): Weekday {
+  return WEEKDAYS[atNoon(isoDate).getUTCDay()] ?? 'sun'
+}
+
+export function isClosed(isoDate: string, branch: BranchId, closures: Closure[]): boolean {
+  return closures.some(
+    (closure) => closure.isActive && (closure.branch === 'all' || closure.branch === branch) && closure.from <= isoDate && isoDate <= closure.to,
+  )
+}
+
+export function openDates(schedule: BranchSchedule, closures: Closure[], from: string, horizonDays: number): string[] {
+  const dates: string[] = []
+  for (let offset = 0; offset < horizonDays; offset++) {
+    const date = addDays(from, offset)
+    if (schedule.days.includes(weekdayOf(date)) && !isClosed(date, schedule.branch, closures)) dates.push(date)
+  }
+  return dates
+}

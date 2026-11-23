@@ -1,0 +1,78 @@
+import type { GlobalConfig } from 'payload'
+
+import { allow } from '../access/permissions'
+
+const handle = (name: string, label: string) => ({ name, label, type: 'text' as const, defaultValue: '@ghazaly.clinic' })
+
+export const SiteSettings: GlobalConfig = {
+  slug: 'site-settings',
+  label: 'الإعدادات العامة',
+  admin: { group: 'الإعدادات' },
+  access: { read: () => true, update: allow('settings') },
+  versions: { max: 30 },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'بيانات العيادة',
+          fields: [
+            { name: 'clinicName', label: 'الاسم', type: 'text', required: true, localized: true, defaultValue: 'عيادات د. محمد الغزالي' },
+            { name: 'doctorTitle', label: 'اللقب الرسمي', type: 'text', localized: true, defaultValue: 'مدرس واستشاري جراحات التجميل بكلية الطب' },
+            { name: 'slogan', label: 'الشعار', type: 'text', defaultValue: 'Be Natural, Be True' },
+            { name: 'whatsapp', label: 'واتساب', type: 'text', required: true, defaultValue: '+201044378856' },
+            { name: 'responseHours', label: 'ساعات الرد', type: 'text', localized: true },
+          ],
+        },
+        {
+          label: 'السوشيال',
+          fields: [
+            handle('instagram', 'Instagram'),
+            handle('tiktok', 'TikTok'),
+            handle('youtube', 'YouTube'),
+            { name: 'facebook', label: 'Facebook', type: 'text', defaultValue: 'https://www.facebook.com/Ghazaly.Clinics' },
+          ],
+        },
+        {
+          label: 'شريط الإعلان',
+          fields: [
+            {
+              name: 'announcement',
+              type: 'group',
+              label: false,
+              fields: [
+                { name: 'enabled', label: 'اظهر الشريط', type: 'checkbox', defaultValue: false },
+                { name: 'text', label: 'النص', type: 'text', localized: true },
+                { name: 'link', label: 'الرابط', type: 'text' },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'startsAt', label: 'من', type: 'date' },
+                    { name: 'endsAt', label: 'لحد', type: 'date' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'الصيانة والصفحات القانونية',
+          fields: [
+            {
+              name: 'maintenance',
+              type: 'group',
+              label: 'وضع الصيانة',
+              fields: [
+                { name: 'enabled', label: 'شغّل وضع الصيانة', type: 'checkbox', defaultValue: false },
+                { name: 'message', label: 'الرسالة', type: 'textarea', localized: true },
+              ],
+            },
+            { name: 'privacyPolicy', label: 'سياسة الخصوصية', type: 'richText', localized: true },
+            { name: 'terms', label: 'الشروط والأحكام', type: 'richText', localized: true },
+            { name: 'imageConsentPolicy', label: 'سياسة الموافقة على نشر الصور', type: 'richText', localized: true },
+          ],
+        },
+      ],
+    },
+  ],
+}

@@ -1,0 +1,58 @@
+.page {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+  padding: 3rem 1rem;
+  line-height: 1.8;
+}
+
+.page h1 {
+  margin: 0;
+  font-weight: 300;
+  font-size: 1.5rem;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.photos img {
+  inline-size: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.primary,
+.secondary {
+  min-block-size: 3rem;
+  padding-inline: 1.5rem;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.secondary {
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.note {
+  color: var(--color-muted);
+}
