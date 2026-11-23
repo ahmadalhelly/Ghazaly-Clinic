@@ -1,0 +1,398 @@
+<title>لوحة إلهام الغزالي</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@200;300;400;500&family=Bodoni+Moda:ital,wght@1,400&display=swap">
+<style>
+/* Layout: one reading column; site studies and ideas sit in horizontal snap rails on phones, grids on wide screens. */
+:root {
+  --bg: #F4F1EC;
+  --surface: rgba(255,255,255,.62);
+  --surface-solid: #FFFFFF;
+  --fg: #16140F;
+  --muted: #5F5A52;
+  --line: rgba(22,20,15,.12);
+  --accent: #7A5A36;
+  --accent-soft: rgba(122,90,54,.10);
+  --good: #2F6B4A;
+  --warn: #A1361F;
+  --font-ar: "Alexandria", "Segoe UI", Tahoma, sans-serif;
+  --font-latin: "Bodoni Moda", "Didot", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B0B0C; --surface: rgba(255,255,255,.05); --surface-solid: #151517;
+    --fg: #EDE9E2; --muted: #A39D93; --line: rgba(255,255,255,.10);
+    --accent: #D4B88C; --accent-soft: rgba(212,184,140,.12);
+    --good: #8FD0A9; --warn: #F0937E; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B0B0C; --surface: rgba(255,255,255,.05); --surface-solid: #151517;
+  --fg: #EDE9E2; --muted: #A39D93; --line: rgba(255,255,255,.10);
+  --accent: #D4B88C; --accent-soft: rgba(212,184,140,.12);
+  --good: #8FD0A9; --warn: #F0937E; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-ar); font-weight: 300; font-size: 15px; line-height: 1.85;
+}
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+h1, h2, h3 { font-weight: 400; line-height: 1.35; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 300; }
+h2 { font-size: clamp(20px, 3.2vw, 26px); }
+h3 { font-size: 17px; font-weight: 500; }
+p { margin: 0; }
+a { color: var(--accent); }
+.latin { font-family: var(--font-latin); font-style: italic; }
+.eyebrow { font-size: 12px; letter-spacing: .04em; color: var(--accent); font-weight: 500; }
+.lede { color: var(--muted); max-width: 62ch; }
+
+header.intro { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+
+section { display: grid; gap: 18px; padding-top: 44px; }
+.sec-head { display: grid; gap: 6px; }
+
+.rail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 340px);
+  gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px;
+  overscroll-behavior-x: contain;
+}
+.rail > * { scroll-snap-align: start; min-width: 0; }
+@media (min-width: 900px) {
+  .rail { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+  .rail.two { grid-template-columns: repeat(2, 1fr); }
+}
+
+.site {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 18px; display: grid; gap: 12px; align-content: start;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.site-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.site-top a { font-size: 12px; white-space: nowrap; }
+.where { font-size: 12px; color: var(--muted); }
+.swatches { display: flex; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.swatches span { flex: 1; }
+.swatches span.wide { flex: 2.4; }
+.hex { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--muted); direction: ltr; justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.type { font-size: 12px; color: var(--muted); }
+.notes { display: grid; gap: 6px; font-size: 13.5px; padding: 0; margin: 0; list-style: none; }
+.notes li { padding-inline-start: 18px; position: relative; }
+.notes li::before { position: absolute; inset-inline-start: 0; font-weight: 500; }
+.notes .plus::before { content: "+"; color: var(--good); }
+.notes .minus::before { content: "−"; color: var(--warn); }
+.tag { display: inline-block; font-size: 11px; padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+
+.patterns { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.pattern { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 4px; }
+.pattern b { font-weight: 500; }
+.pattern p { font-size: 13.5px; color: var(--muted); }
+
+.idea {
+  background: var(--surface-solid); border: 1px solid var(--line); border-radius: 18px;
+  padding: 18px; display: grid; gap: 10px; align-content: start;
+}
+.idea-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.idea p { font-size: 13.5px; }
+.idea .why { color: var(--muted); font-size: 12.5px; }
+
+.palettes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.palette { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: grid; background: var(--surface); }
+.palette.pick { border-color: var(--accent); }
+.palette .demo { padding: 18px; display: grid; gap: 10px; }
+.palette .demo .t { font-size: 18px; font-weight: 300; }
+.palette .demo .btn { justify-self: start; font-size: 13px; padding: 7px 18px; border-radius: 999px; font-weight: 400; }
+.palette .info { padding: 14px 18px; display: grid; gap: 4px; font-size: 13px; }
+.palette .info p { color: var(--muted); }
+
+.avoid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); padding: 0; margin: 0; list-style: none; }
+.avoid li { border: 1px dashed var(--line); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; }
+.avoid li b { font-weight: 500; display: block; }
+
+.sources { font-size: 12.5px; color: var(--muted); display: grid; gap: 4px; }
+.sources a { direction: ltr; unicode-bidi: isolate; }
+footer { padding-top: 44px; }
+
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .rail { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+
+<header class="intro">
+  <span class="eyebrow">تغذية بصرية · ١٧ نوفمبر ٢٠٢٦</span>
+  <h1>إيه اللي بيعمله أحسن مواقع عيادات التجميل، وإيه اللي ناخده منه</h1>
+  <p class="lede">فتحت ٧ مواقع على مقاس موبايل (٣٧٥ بكسل)، وطلّعت من كل واحد ألوانه الفعلية وخطوطه وطريقة الحجز فيه. حطيت الألوان كشرايط بدل صور الشاشة لأن أغلب المواقع دي فيها صور ستات شعرها مكشوف أو أجسام مكشوفة، ودي ممنوعة عندنا.</p>
+  <div class="facts">
+    <span class="chip">٣ لندن وأوروبا</span>
+    <span class="chip">٣ دبي وأبوظبي</span>
+    <span class="chip">١ مصر (فيزيتا)</span>
+    <span class="chip">١١ فكرة جديدة</span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">١ · المواقع</span>
+    <h2>سبع دراسات سريعة</h2>
+    <p class="lede">على الموبايل اسحب يمين وشمال. الألوان مقاسة من الصفحة نفسها ومرتبة حسب المساحة.</p>
+  </div>
+
+  <div class="rail">
+    <article class="site">
+      <div class="site-top"><h3>Dr Julian De Silva</h3><a href="https://www.drjuliandesilva.com" target="_blank" rel="noopener">فتح الموقع</a></div>
+      <span class="where">لندن · جرّاح واحد زي حالتنا بالظبط <span class="tag">الأقرب لينا</span></span>
+      <div class="swatches"><span class="wide" style="background:#F8F8F8"></span><span class="wide" style="background:#FFFFFF"></span><span style="background:#000000"></span><span style="background:#DDD9D6"></span></div>
+      <div class="hex"><span>#F8F8F8</span><span>#FFFFFF</span><span>#000000</span><span>#DDD9D6</span></div>
+      <span class="type">Freight Big للعناوين + Aileron للنص</span>
+      <ul class="notes">
+        <li class="plus">أول شاشة صورة الدكتور بالبدلة واسمه وتخصصه، من غير موديلز خالص.</li>
+        <li class="plus">شريط أرقام تحت الصورة: سنين الخبرة وعدد الحالات.</li>
+        <li class="plus">زرارين ثابتين تحت: «اتصل» و«احجز استشارة»، وفيه «استشارة أونلاين» واضحة.</li>
+        <li class="plus">أقسام «اتكتب عنه في» و«جوايز» بتبني ثقة بسرعة.</li>
+        <li class="minus">الصفحة طولها ٢٣ شاشة على الموبايل.</li>
+        <li class="minus">زرار واتساب عايم فوق شريط الحجز ومغطي عليه.</li>
+      </ul>
+    </article>
+
+    <article class="site">
+      <div class="site-top"><h3>Lanserhof</h3><a href="https://www.lanserhof.com" target="_blank" rel="noopener">فتح الموقع</a></div>
+      <span class="where">النمسا وألمانيا · منتجع طبي فاخر <span class="tag">بيأكد اتجاهنا</span></span>
+      <div class="swatches"><span class="wide" style="background:#1B1D21"></span><span style="background:#141518"></span><span style="background:#9EA3AD"></span><span style="background:#E3E5E8"></span><span style="background:#FAFAFA"></span></div>
+      <div class="hex"><span>#1B1D21</span><span>#141518</span><span>#9EA3AD</span><span>#E3E5E8</span><span>#FAFAFA</span></div>
+      <span class="type">Frutiger Serif مايل + Frutiger كابيتال</span>
+      <ul class="notes">
+        <li class="plus">شريط سفلي زجاجي فيه «تواصل» و«احجز»، نفس فكرة الشريط العائم عندنا.</li>
+        <li class="plus">العنوان كلمة سيريف مايلة فوق كلمة كبيرة عادية، نفس تركيبة «Be Natural, Be True».</li>
+        <li class="plus">زرار «Start your journey» فوق بيدخلك مرشد يختارلك البرنامج.</li>
+        <li class="plus">كل قسم شاشة واحدة، مفيش صفحة طويلة.</li>
+      </ul>
+    </article>
+
+    <article class="site">
+      <div class="site-top"><h3>Cadogan Clinic</h3><a href="https://www.cadoganclinic.com" target="_blank" rel="noopener">فتح الموقع</a></div>
+      <span class="where">لندن · مستشفى تجميل خاص</span>
+      <div class="swatches"><span class="wide" style="background:#F2EFED"></span><span class="wide" style="background:#D9E0E5"></span><span style="background:#90A3AE"></span><span style="background:#0A1307"></span><span style="background:#D85D3A"></span></div>
+      <div class="hex"><span>#F2EFED</span><span>#D9E0E5</span><span>#90A3AE</span><span>#0A1307</span><span>#D85D3A</span></div>
+      <span class="type">GT Ultra للعناوين + Inter للنص</span>
+      <ul class="notes">
+        <li class="plus">لون واحد بس للحجز (برتقالي محروق) وما بيتكررش في أي حتة تانية، فالعين بتروحله على طول.</li>
+        <li class="plus">الشريط السفلي فيه رقم التليفون مكتوب كنص كبير جنب زرار «تواصل».</li>
+        <li class="minus">النص فوق صورة باهتة، التباين ضعيف وأول شاشة مش مقروءة.</li>
+      </ul>
+    </article>
+
+    <article class="site">
+      <div class="site-top"><h3>كوزمسيرج</h3><a href="https://www.cosmesurge.com/ar" target="_blank" rel="noopener">فتح الموقع</a></div>
+      <span class="where">دبي وأبوظبي · عربي</span>
+      <div class="swatches"><span class="wide" style="background:#F0E6DA"></span><span style="background:#A68775"></span><span style="background:#655544"></span><span style="background:#493D31"></span></div>
+      <div class="hex"><span>#F0E6DA</span><span>#A68775</span><span>#655544</span><span>#493D31</span></div>
+      <span class="type">Almarai</span>
+      <ul class="notes">
+        <li class="plus">شريط سفلي بـ ٣ أيقونات: اتصال، واتساب، حجز.</li>
+        <li class="plus">ألوان رملي وبني دافية ومريحة.</li>
+        <li class="minus">أول شاشة موديل شعرها مكشوف، الصورة دي ممكن تبقى لأي عيادة.</li>
+        <li class="minus">الصفحة مش متعلّم عليها إنها RTL، وشريط الأرقام متكرر ٣ مرات.</li>
+      </ul>
+    </article>
+
+    <article class="site">
+      <div class="site-top"><h3>نوفوميد</h3><a href="https://www.novomed.com/ar/" target="_blank" rel="noopener">فتح الموقع</a></div>
+      <span class="where">دبي · عربي، مجمع عيادات</span>
+      <div class="swatches"><span class="wide" style="background:#FCFCFC"></span><span style="background:#181818"></span><span style="background:#423F60"></span><span style="background:#8302EE"></span><span style="background:#CC3366"></span></div>
+      <div class="hex"><span>#FCFCFC</span><span>#181818</span><span>#423F60</span><span>#8302EE</span><span>#CC3366</span></div>
+      <span class="type">Cairo في كل حتة</span>
+      <ul class="notes">
+        <li class="plus">«احجز الآن» على كل كارت علاج، فمش محتاج ترجع فوق عشان تحجز.</li>
+        <li class="minus">أول شاشة فاضية بيضا لحد ما الأنيميشن يخلص.</li>
+        <li class="minus">بنفسجي وبينك بعيد عن إحساس الفخامة، وخط Cairo بقى موجود في نص المواقع العربية.</li>
+      </ul>
+    </article>
+
+    <article class="site">
+      <div class="site-top"><h3>Aesthetics by King's College</h3><a href="https://aesthetics.kingscollegehospitaldubai.com" target="_blank" rel="noopener">فتح الموقع</a></div>
+      <span class="where">دبي · إنجليزي بس</span>
+      <div class="swatches"><span class="wide" style="background:#FFFFFF"></span><span style="background:#5E5649"></span><span style="background:#827166"></span><span style="background:#E09469"></span></div>
+      <div class="hex"><span>#FFFFFF</span><span>#5E5649</span><span>#827166</span><span>#E09469</span></div>
+      <span class="type">Garamond + Lato</span>
+      <ul class="notes">
+        <li class="plus">شريط فوق فيه «احجز» و«عضوية بلاتينيوم»، يعني برنامج متابعة مدفوع للعملاء.</li>
+        <li class="minus">٣ زراير عايمة فوق العناوين، والشات مغطي على النص.</li>
+        <li class="minus">مفيش عربي في عيادة في دبي.</li>
+      </ul>
+    </article>
+
+    <article class="site">
+      <div class="site-top"><h3>فيزيتا</h3><a href="https://www.vezeeta.com/ar/دكتور/جراحة-تجميل/القاهرة" target="_blank" rel="noopener">فتح الموقع</a></div>
+      <span class="where">مصر · مش مرجع للشكل، مرجع لتوقعات المريض المصري <span class="tag">تجربة استخدام</span></span>
+      <ul class="notes">
+        <li class="plus">سعر الكشف ومدة الانتظار ظاهرين أول حاجة.</li>
+        <li class="plus">التقييم بكلمات: «نظافة»، «مستمع جيد»، بدل نجوم بس.</li>
+        <li class="plus">«الاستشارة مجانًا لمدة ٣٠ يوم من تاريخ الكشف».</li>
+        <li class="plus">أسئلة حقيقية من مرضى والدكتور بيرد عليها بالعامية. ده أقوى محتوى في الصفحة.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">٢ · الأنماط</span>
+    <h2>اللي بيعمله الكويسين كلهم</h2>
+  </div>
+  <div class="patterns">
+    <div class="pattern"><b>الحجز على بعد صباع</b><p>٦ من ٧ مواقع فيها شريط ثابت تحت على الموبايل. عندنا ده موجود بالفعل في البروتوتايب.</p></div>
+    <div class="pattern"><b>لون واحد للحجز</b><p>أحسنهم بيخصص لون للحجز بس. اللون ده ما بيتستخدمش في العناوين ولا الزخرفة.</p></div>
+    <div class="pattern"><b>الدكتور قبل الموديل</b><p>مواقع الجرّاح الواحد بتبدأ بالدكتور نفسه. صور الموديلز بتخلي العيادة شبه أي عيادة تانية.</p></div>
+    <div class="pattern"><b>الثقة بالأرقام والأسماء</b><p>سنين خبرة، عدد حالات، مستشفيات، جوايز، صحافة. كلها في شريط صغير مش في فقرات.</p></div>
+    <div class="pattern"><b>خطين بشخصيتين</b><p>سيريف مايل للمشاعر وخط هادي للمعلومة. Lanserhof و De Silva الاتنين ماشيين كده.</p></div>
+    <div class="pattern"><b>أونلاين كخيار أساسي</b><p>الاستشارة الأونلاين ليها زرار ومكان واضح، مش سطر في صفحة التواصل.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">٣ · أفكار نضيفها</span>
+    <h2>١١ فكرة، مرتبة من الأهم</h2>
+    <p class="lede">«المرحلة ١» يعني تدخل في أول إطلاق، و«المرحلة ٢» بعده. أغلبها بيعتمد على داتا موجودة عندنا في Notion وبوت نور.</p>
+  </div>
+  <div class="rail two">
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ١</span><span class="tag">من Notion</span></div>
+      <h3>«أقرب ميعاد متاح» على كل فرع</h3>
+      <p>بدل «الأحد والأربعاء»، نكتب «أقرب ميعاد في طنطا: الأحد ٢٢ نوفمبر» ونشيل أيام الإجازات أوتوماتيك.</p>
+      <p class="why">مفيش موقع من السبعة بيعمل كده. الداتا عندنا جاهزة في Notion.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ١</span><span class="tag">من بوت نور</span></div>
+      <h3>أسئلة المرضى وإجابات الدكتور</h3>
+      <p>صفحة أسئلة حقيقية بالعامية ("ينفع أعمل شفط وشد بطن مع بعض؟") متقسمة حسب العملية، والإجابة باسم الدكتور.</p>
+      <p class="why">زي فيزيتا بالظبط، وبتجيب زيارات من جوجل. الأسئلة المتكررة موجودة أصلًا في محادثات الواتساب.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ١</span></div>
+      <h3>كارت الكشف الواضح</h3>
+      <p>سعر الكشف، مدة الكشف، مدة المتابعة المجانية بعده، والمطلوب تجيبه معاك. كله في كارت واحد قبل زرار الحجز.</p>
+      <p class="why">المريض المصري متعود يشوف ده في فيزيتا، ولو ملقاهوش بيسأل على الواتساب.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ١</span></div>
+      <h3>شريط الثقة تحت صورة الدكتور</h3>
+      <p>٣ أو ٤ أرقام بس: سنين الخبرة، عدد العمليات، المستشفيات، «مدرس بكلية الطب».</p>
+      <p class="why">محتاج منك الأرقام الحقيقية.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ١</span></div>
+      <h3>جانب أكاديمي للدكتور</h3>
+      <p>قسم صغير فيه الأبحاث والمحاضرات والمؤتمرات. كونه مدرس بكلية الطب ميزة أغلب المنافسين ما عندهمش.</p>
+      <p class="why">De Silva بيعمل كده بالجوايز والصحافة، وإحنا عندنا حاجة أقوى.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ١</span></div>
+      <h3>رحلة التعافي لكل عملية</h3>
+      <p>خط زمني بسيط: يوم العملية، أول أسبوع، أول شهر، النتيجة النهائية. إمتى ترجع الشغل وإمتى تلبس المشد.</p>
+      <p class="why">أكتر حاجة بتقلق المريض قبل ما يحجز. ولا موقع من السبعة عامله بشكل واضح.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ٢</span></div>
+      <h3>مرشد «إيه العملية المناسبة ليا؟»</h3>
+      <p>٣ أسئلة بالضغط (المنطقة، الهدف، عملت حاجة قبل كده؟) وبعدين يقترح عملية ويفتح الحجز عليها.</p>
+      <p class="why">زي «Start your journey» في Lanserhof. ممكن بعد كده يتوصل ببوت نور.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ٢</span></div>
+      <h3>قبل وبعد بإذن المشاهد</h3>
+      <p>الصور مغطية لحد ما الزائر يضغط «عرض»، ومتقسمة حسب العملية. مكتوب على كل حالة عدد الشهور بعد العملية.</p>
+      <p class="why">بيلتزم بقاعدة الصور عندنا، وعدد الشهور بيخلي الحالات أصدق.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ٢</span></div>
+      <h3>تقييمات بكلمات</h3>
+      <p>تقييمات جوجل الحقيقية بكلمات زي «اهتمام بعد العملية» و«شرح واضح» بدل النجوم بس.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ٢</span></div>
+      <h3>صفحة الكشف الأونلاين</h3>
+      <p>٣ خطوات: احجز، ابعت المطلوب على واتساب، ادخل الكول. مع السعر والمواعيد. مفيدة للمصريين اللي بره.</p>
+    </article>
+    <article class="idea">
+      <div class="idea-meta"><span class="tag">المرحلة ٢</span><span class="tag">بالدفع</span></div>
+      <h3>باقة متابعة بعد العملية</h3>
+      <p>زي «العضوية» في King's College: جلسات متابعة وتصريف لمفاوي ومشد بسعر واحد. ممكن تتدفع من Paymob.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">٤ · الألوان</span>
+    <h2>نفضل على Obsidian Glass ولا نعدّل؟</h2>
+    <p class="lede">Lanserhof ماشي على نفس فكرتنا تقريبًا: غامق وزجاج وسيريف مايل، ودي أفخم حاجة شفتها. فاقتراحي نفضل عليه. الاتنين اللي جنبه تعديلات صغيرة لو حبيت تجرب.</p>
+  </div>
+  <div class="palettes">
+    <div class="palette pick">
+      <div class="demo" style="background:#0B0B0C;color:#EDE9E2">
+        <span class="t">جمالك الطبيعي، <span class="latin">Be Natural</span></span>
+        <span class="btn" style="background:#D4B88C;color:#0B0B0C">احجز كشف</span>
+      </div>
+      <div class="swatches" style="border-radius:0;border:0;height:16px"><span style="background:#0B0B0C"></span><span style="background:#F4F1EC"></span><span style="background:#D4B88C"></span><span style="background:#7A5A36"></span></div>
+      <div class="info"><b>الحالي: أوبسيديان وشامبين <span class="tag">المقترح</span></b><p>أسود ورخام فاتح وشامبين. الإضافة الوحيدة: الشامبين يبقى لزرار الحجز بس، والعناوين تفضل بالأبيض أو الأسود.</p></div>
+    </div>
+    <div class="palette">
+      <div class="demo" style="background:#1B1D21;color:#FAFAFA">
+        <span class="t">جمالك الطبيعي، <span class="latin">Be Natural</span></span>
+        <span class="btn" style="background:#E3E5E8;color:#1B1D21">احجز كشف</span>
+      </div>
+      <div class="swatches" style="border-radius:0;border:0;height:16px"><span style="background:#1B1D21"></span><span style="background:#9EA3AD"></span><span style="background:#D9E0E5"></span><span style="background:#E3E5E8"></span></div>
+      <div class="info"><b>جرافيت وفضي</b><p>أبرد وأكثر طبية. شكله نضيف جدًا بس بيفقد دفا الشامبين وبيبقى شبه Lanserhof زيادة.</p></div>
+    </div>
+    <div class="palette">
+      <div class="demo" style="background:#F0E6DA;color:#2A2119">
+        <span class="t">جمالك الطبيعي، <span class="latin">Be Natural</span></span>
+        <span class="btn" style="background:#493D31;color:#F0E6DA">احجز كشف</span>
+      </div>
+      <div class="swatches" style="border-radius:0;border:0;height:16px"><span style="background:#F0E6DA"></span><span style="background:#A68775"></span><span style="background:#493D31"></span><span style="background:#0B0B0C"></span></div>
+      <div class="info"><b>رملي وإسبريسو للوضع الفاتح</b><p>نسيب الغامق زي ما هو، والفاتح يبقى رملي بدل الرخام. أدفى، بس قريب من ألوان عيادات الخليج.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">٥ · تجربة الاستخدام</span>
+    <h2>غلطات شفناها ومش هنكررها</h2>
+  </div>
+  <ul class="avoid">
+    <li><b>زراير عايمة فوق بعض</b>واتساب وشات واتصال فوق النص. عندنا الواتساب يبقى جوه شيت الحجز مش فقاعة عايمة.</li>
+    <li><b>أول شاشة فاضية</b>أنيميشن بيأخر ظهور المحتوى. عندنا أي حركة بتبدأ من محتوى ظاهر.</li>
+    <li><b>صفحة ٢٣ شاشة</b>بنكمل على الكروت الأفقية والأقسام القصيرة زي ما اتفقنا.</li>
+    <li><b>RTL ناقص</b>صفحات عربي من غير dir="rtl". عندنا ده متغطي في قواعد الكود.</li>
+    <li><b>أرقام متكررة</b>نفس الشريط ٣ مرات في نفس الصفحة. كل معلومة تظهر مرة واحدة.</li>
+    <li><b>نص فوق صورة باهتة</b>لازم طبقة غامقة أو زجاج تحت أي نص فوق صورة، في الوضعين.</li>
+  </ul>
+</section>
+
+<footer>
+  <div class="sources">
+    <span class="eyebrow">المصادر</span>
+    <a href="https://www.drjuliandesilva.com" target="_blank" rel="noopener">drjuliandesilva.com</a>
+    <a href="https://www.lanserhof.com" target="_blank" rel="noopener">lanserhof.com</a>
+    <a href="https://www.cadoganclinic.com" target="_blank" rel="noopener">cadoganclinic.com</a>
+    <a href="https://www.cosmesurge.com/ar" target="_blank" rel="noopener">cosmesurge.com/ar</a>
+    <a href="https://www.novomed.com/ar/" target="_blank" rel="noopener">novomed.com/ar</a>
+    <a href="https://aesthetics.kingscollegehospitaldubai.com" target="_blank" rel="noopener">aesthetics.kingscollegehospitaldubai.com</a>
+    <a href="https://www.vezeeta.com/ar/دكتور/جراحة-تجميل/القاهرة" target="_blank" rel="noopener">vezeeta.com</a>
+  </div>
+</footer>
+
+</div>
