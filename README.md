@@ -10,6 +10,7 @@
 |---|---|
 | `prototype/` | البروتوتايب: صفحة واحدة HTML و CSS و JS من غير أي framework |
 | `prototype/assets/images/` | صور العيادة واللوجو (webp) |
+| `admin-prototype/` | بروتوتايب لوحة التحكم: `index.html` و `styles.css` و `data.js` (بيانات تجريبية) و `app.js` |
 | `docs/PROJECT.md` | ملف المشروع: كل القرارات اللي اتفقنا عليها |
 | `docs/CODING_GUIDELINES.md` | قواعد كتابة الكود وهيكل الموقع الحقيقي |
 | `docs/research/` | لوحة الإلهام وتحليل مواقع المنافسين |
@@ -25,6 +26,8 @@ python3 prototype/build.py
 الأمر ده بيطلّع `prototype/dist/ghazaly.html`، وهو ملف واحد فيه كل حاجة. افتحه في أي متصفح أو ابعته على واتساب.
 
 علشان تعدّل، اشتغل على `index.html` و `styles.css` و `app.js` وبعدين اعمل build تاني. ملف `dist/` مش بيترفع على Git.
+
+لوحة التحكم بنفس الطريقة: `python3 admin-prototype/build.py` بيطلّع `admin-prototype/dist/admin.html`.
 
 ## الخطوة الجاية
 
