@@ -5,41 +5,41 @@
 
   var BRANCHES = {
     tanta: { label: 'طنطا', days: 'الأحد والأربعاء', hours: '3 إلى 6 مساءً', fee: '450 جنيه', place: 'شارع الاستاد، طنطا', weekdays: [0, 3],
-      address: 'شارع الاستاد، أمام شارع 306، أعلى بيت الأسماك', map: 'https://maps.app.goo.gl/E5x9D1LdvD575Wd58', term: 'Tanta' },
+      address: 'شارع الاستاد، أمام شارع 306، أعلى بيت الأسماك', map: 'https://maps.app.goo.gl/E5x9D1LdvD575Wd58', term: 'Tanta', photo: 'branch-tanta' },
     cairo: { label: 'التجمع الخامس', days: 'الثلاثاء', hours: '3 إلى 5 مساءً', fee: '600 جنيه', place: 'CMC Clinics، التجمع الخامس', weekdays: [2],
-      address: 'مجمع CMC Clinics، شارع التسعين الشمالي، بجوار كايرو فيستيفال', map: 'https://maps.app.goo.gl/S5GVkuHE6aPAvMk68', term: 'New Cairo' },
+      address: 'مجمع CMC Clinics، شارع التسعين الشمالي، بجوار كايرو فيستيفال', map: 'https://maps.app.goo.gl/S5GVkuHE6aPAvMk68', term: 'New Cairo', photo: 'branch-cairo' },
     online: { label: 'أونلاين', days: 'الأحد والأربعاء', hours: 'بعد 6 مساءً', fee: '700 جنيه', place: 'Zoom أو Telegram أو Google Meet', weekdays: [0, 3],
-      address: 'كشف بالفيديو مع الدكتور من أي مكان في العالم.', map: null, term: 'Online' }
+      address: 'كشف بالفيديو مع الدكتور من أي مكان في العالم.', map: null, term: 'Online', photo: 'branch-online' }
   };
 
   var SPECIALTIES = [
-    { name: 'نحت وشد الجسم', term: 'Vaser',
+    { name: 'نحت وشد الجسم', term: 'Vaser', photo: 'spec-body',
       summary: 'شفط ونحت الدهون بالفيزر، وشد البطن والفخذين والذراعين، وعلاج الليبيديما.',
       procs: [['شفط الدهون بالفيزر', 'Vaser'], ['شد البطن', ''], ['شد الفخذين', ''], ['شد الذراعين', ''], ['علاج الليبيديما', '']] },
-    { name: 'الوجه والجفون', term: 'Deep Plane',
+    { name: 'الوجه والجفون', term: 'Deep Plane', photo: 'spec-face',
       summary: 'شد الوجه والرقبة بتقنية Deep Plane، والجفون العلوية والسفلية، وشفط اللغد.',
       procs: [['شد الوجه والرقبة', 'Deep Plane'], ['الجفون العلوية', ''], ['الجفون السفلية', ''], ['شفط اللغد', '']] },
-    { name: 'الثدي', term: 'Natural Lift',
+    { name: 'الثدي', term: 'Natural Lift', photo: 'spec-breast',
       summary: 'التكبير، والشد والرفع بتقنية Natural Lift، والتصغير مع الشد.',
       procs: [['التكبير', ''], ['الشد والرفع', 'Natural Lift'], ['التصغير والشد', '']] },
-    { name: 'الأنف والأذن', term: 'Piezo',
+    { name: 'الأنف والأذن', term: 'Piezo', photo: 'spec-nose',
       summary: 'تجميل الأنف بتقنية Piezo، وتضييق فتحات الأنف، وتصحيح الأذن البارزة.',
       procs: [['تجميل الأنف', 'Piezo'], ['تضييق فتحات الأنف', ''], ['الأذن البارزة', '']] },
-    { name: 'حقن الدهون الذاتية', term: 'Lipofilling',
+    { name: 'حقن الدهون الذاتية', term: 'Lipofilling', photo: 'spec-fat',
       summary: 'نقل دهونك للوجه أو المؤخرة أو اليدين، بنتيجة طبيعية لأنها من جسمك.',
       procs: [['الوجه', ''], ['المؤخرة', 'BBL'], ['اليدين', '']] },
-    { name: 'للرجال', term: 'Men',
+    { name: 'للرجال', term: 'Men', photo: 'spec-men',
       summary: 'علاج التثدي ونحت البطن الرباعي، بخطة مخصوصة لجسم الراجل.',
       procs: [['علاج التثدي', 'Gynecomastia'], ['نحت البطن الرباعي', 'Six-pack']] }
   ];
 
   var REELS = [
-    { title: 'شفط الدهون بالفيزر: مين يناسبه؟', spec: 0, short: 'الفيزر' },
-    { title: 'شد الوجه Deep Plane في دقيقة', spec: 1, short: 'شد الوجه' },
-    { title: 'أسئلة بتتسأل قبل تجميل الأنف', spec: 3, short: 'تجميل الأنف' },
-    { title: 'إزاي تجهز لأول كشف أونلاين', spec: null, short: 'الكشف أونلاين' },
-    { title: 'التعافي بعد شد البطن', spec: 0, short: 'شد البطن' },
-    { title: 'علاج التثدي للرجال', spec: 5, short: 'التثدي' }
+    { title: 'شفط الدهون بالفيزر: مين يناسبه؟', spec: 0, short: 'الفيزر', poster: 'office', focus: '28% 0', zoom: 1.3 },
+    { title: 'شد الوجه Deep Plane في دقيقة', spec: 1, short: 'شد الوجه', poster: 'banner', focus: '86% 50%' },
+    { title: 'أسئلة بتتسأل قبل تجميل الأنف', spec: 3, short: 'تجميل الأنف', poster: 'casual', focus: '50% 20%' },
+    { title: 'إزاي تجهز لأول كشف أونلاين', spec: null, short: 'الكشف أونلاين', poster: 'banner', focus: '70% 40%', zoom: 1.25 },
+    { title: 'التعافي بعد شد البطن', spec: 0, short: 'شد البطن', poster: 'office', focus: '60% 10%', zoom: 1.15 },
+    { title: 'علاج التثدي للرجال', spec: 5, short: 'التثدي', poster: 'casual', focus: '35% 30%', zoom: 1.2 }
   ];
 
   var CASES = [
@@ -71,7 +71,20 @@
     return n;
   }
   function text(tag, cls, value) { var n = el(tag, cls); n.textContent = value; return n; }
-  /* stands in for a photo or video until the clinic's own media is uploaded */
+  /* stand-in photos live in assets/images/stand-in/; replacing a file there swaps the picture */
+  var media = JSON.parse($('#media').textContent);
+  media.banner = $('.hero-photo img').src;
+  media.office = $('.doc-photo img').src;
+
+  function photo(key, focus, zoom) {
+    var img = el('img', 'media');
+    img.src = media[key]; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    if (focus) { img.style.objectPosition = focus; img.style.transformOrigin = focus; }
+    if (zoom) img.style.setProperty('--zoom', zoom);
+    return img;
+  }
+
+  /* marks a slot that has no picture yet, with what goes there and its export size */
   function slot(kind, caption, size) {
     var s = el('div', 'slot', ICON.rings);
     s.setAttribute('data-kind', kind);
@@ -352,7 +365,7 @@
     p.id = 'spec-panel-' + i;
     p.setAttribute('role', 'tabpanel');
     p.setAttribute('aria-labelledby', b.id);
-    p.appendChild(slot('photo', 'صورة ' + sp.name, '4:5 · 1600 × 2000'));
+    p.appendChild(photo(sp.photo));
     p.appendChild(text('span', 'panel-term ltr', sp.term));
     var card = el('div', 'panel-card glass-strong');
     card.appendChild(text('h3', '', sp.name));
@@ -467,7 +480,7 @@
   var reelRail = $('#reels'), reelSheet = $('#reelSheet'), reelSpec = null;
   REELS.forEach(function (r) {
     var card = el('article', 'reel');
-    card.appendChild(slot('video', 'فيديو رأسي', '9:16 · 1080 × 1920'));
+    card.appendChild(photo(r.poster, r.focus, r.zoom));
     var tag = r.spec == null ? 'الكشف' : SPECIALTIES[r.spec].name;
     card.appendChild(text('span', 'dur', tag));
     var play = el('button', 'reel-play', '<span class="orb">' + ICON.play + '</span>');
@@ -491,6 +504,9 @@
   function openReel(r) {
     reelSpec = r.spec;
     $('#rlTitle').textContent = r.title;
+    var player = $('#rlPlayer'), old = $('img', player);
+    if (old) old.remove();
+    player.insertBefore(photo(r.poster, r.focus, r.zoom), player.firstChild);
     openDlg(reelSheet);
   }
   $('#rlBook').addEventListener('click', function () {
@@ -574,7 +590,7 @@
   Object.keys(BRANCHES).forEach(function (id) {
     var b = BRANCHES[id];
     var card = el('article', 'branch');
-    card.appendChild(slot('photo', 'صورة ' + b.label, '4:5 · 1600 × 2000'));
+    card.appendChild(photo(b.photo));
     card.appendChild(text('span', 'place ltr', b.term));
     var bar = el('div', 'branch-bar glass-strong');
     bar.appendChild(text('h3', '', b.label));

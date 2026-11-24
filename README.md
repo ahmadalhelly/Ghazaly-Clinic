@@ -10,6 +10,7 @@
 |---|---|
 | `prototype/` | البروتوتايب: صفحة واحدة HTML و CSS و JS من غير أي framework |
 | `prototype/assets/images/` | صور العيادة واللوجو (webp) |
+| `prototype/assets/images/stand-in/` | صور مؤقتة (3D من غير أشخاص) للتخصصات والفروع، لحد ما صور العيادة تيجي. بدّل الملف بنفس الاسم وأعد الـ build |
 | `docs/PROJECT.md` | ملف المشروع: كل القرارات اللي اتفقنا عليها |
 | `docs/CODING_GUIDELINES.md` | قواعد كتابة الكود وهيكل الموقع الحقيقي |
 | `docs/research/` | لوحة الإلهام وتحليل مواقع المنافسين |
