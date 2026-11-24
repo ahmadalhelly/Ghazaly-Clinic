@@ -15,6 +15,7 @@ x-router: &router
 
 services:
   web:
+    container_name: ghazaly-web
     <<: *hardened
     image: ghcr.io/ahmadalhelly/ghazaly-clinic-web:${APP_TAG:?}
     depends_on:
@@ -48,6 +49,7 @@ services:
       traefik.http.middlewares.ghazaly-web-robots.headers.customresponseheaders.X-Robots-Tag: ${ROBOTS_TAG:-noindex, nofollow}
 
   db:
+    container_name: ghazaly-db
     <<: *hardened
     image: postgres:17.12-alpine3.24
     # The official entrypoint starts as root to fix data-dir ownership, then drops to postgres.
