@@ -5,41 +5,41 @@
 
   var BRANCHES = {
     tanta: { label: 'طنطا', days: 'الأحد والأربعاء', hours: '3 إلى 6 مساءً', fee: '450 جنيه', place: 'شارع الاستاد، طنطا', weekdays: [0, 3],
-      address: 'شارع الاستاد، أمام شارع 306، أعلى بيت الأسماك', map: 'https://maps.app.goo.gl/E5x9D1LdvD575Wd58', term: 'Tanta', art: 1 },
+      address: 'شارع الاستاد، أمام شارع 306، أعلى بيت الأسماك', map: 'https://maps.app.goo.gl/E5x9D1LdvD575Wd58', term: 'Tanta' },
     cairo: { label: 'التجمع الخامس', days: 'الثلاثاء', hours: '3 إلى 5 مساءً', fee: '600 جنيه', place: 'CMC Clinics، التجمع الخامس', weekdays: [2],
-      address: 'مجمع CMC Clinics، شارع التسعين الشمالي، بجوار كايرو فيستيفال', map: 'https://maps.app.goo.gl/S5GVkuHE6aPAvMk68', term: 'New Cairo', art: 4 },
+      address: 'مجمع CMC Clinics، شارع التسعين الشمالي، بجوار كايرو فيستيفال', map: 'https://maps.app.goo.gl/S5GVkuHE6aPAvMk68', term: 'New Cairo' },
     online: { label: 'أونلاين', days: 'الأحد والأربعاء', hours: 'بعد 6 مساءً', fee: '700 جنيه', place: 'Zoom أو Telegram أو Google Meet', weekdays: [0, 3],
-      address: 'كشف بالفيديو مع الدكتور من أي مكان في العالم.', map: null, term: 'Online', art: 3 }
+      address: 'كشف بالفيديو مع الدكتور من أي مكان في العالم.', map: null, term: 'Online' }
   };
 
   var SPECIALTIES = [
-    { name: 'نحت وشد الجسم', term: 'Vaser', art: 0,
+    { name: 'نحت وشد الجسم', term: 'Vaser',
       summary: 'شفط ونحت الدهون بالفيزر، وشد البطن والفخذين والذراعين، وعلاج الليبيديما.',
       procs: [['شفط الدهون بالفيزر', 'Vaser'], ['شد البطن', ''], ['شد الفخذين', ''], ['شد الذراعين', ''], ['علاج الليبيديما', '']] },
-    { name: 'الوجه والجفون', term: 'Deep Plane', art: 1,
+    { name: 'الوجه والجفون', term: 'Deep Plane',
       summary: 'شد الوجه والرقبة بتقنية Deep Plane، والجفون العلوية والسفلية، وشفط اللغد.',
       procs: [['شد الوجه والرقبة', 'Deep Plane'], ['الجفون العلوية', ''], ['الجفون السفلية', ''], ['شفط اللغد', '']] },
-    { name: 'الثدي', term: 'Natural Lift', art: 2,
+    { name: 'الثدي', term: 'Natural Lift',
       summary: 'التكبير، والشد والرفع بتقنية Natural Lift، والتصغير مع الشد.',
       procs: [['التكبير', ''], ['الشد والرفع', 'Natural Lift'], ['التصغير والشد', '']] },
-    { name: 'الأنف والأذن', term: 'Piezo', art: 3,
+    { name: 'الأنف والأذن', term: 'Piezo',
       summary: 'تجميل الأنف بتقنية Piezo، وتضييق فتحات الأنف، وتصحيح الأذن البارزة.',
       procs: [['تجميل الأنف', 'Piezo'], ['تضييق فتحات الأنف', ''], ['الأذن البارزة', '']] },
-    { name: 'حقن الدهون الذاتية', term: 'Lipofilling', art: 4,
+    { name: 'حقن الدهون الذاتية', term: 'Lipofilling',
       summary: 'نقل دهونك للوجه أو المؤخرة أو اليدين، بنتيجة طبيعية لأنها من جسمك.',
       procs: [['الوجه', ''], ['المؤخرة', 'BBL'], ['اليدين', '']] },
-    { name: 'للرجال', term: 'Men', art: 5,
+    { name: 'للرجال', term: 'Men',
       summary: 'علاج التثدي ونحت البطن الرباعي، بخطة مخصوصة لجسم الراجل.',
       procs: [['علاج التثدي', 'Gynecomastia'], ['نحت البطن الرباعي', 'Six-pack']] }
   ];
 
   var REELS = [
-    { title: 'شفط الدهون بالفيزر: مين يناسبه؟', spec: 0, poster: 'office', short: 'الفيزر' },
-    { title: 'شد الوجه Deep Plane في دقيقة', spec: 1, art: 1, short: 'شد الوجه' },
-    { title: 'أسئلة بتتسأل قبل تجميل الأنف', spec: 3, poster: 'casual', short: 'تجميل الأنف' },
-    { title: 'إزاي تجهز لأول كشف أونلاين', spec: null, poster: 'banner', short: 'الكشف أونلاين' },
-    { title: 'التعافي بعد شد البطن', spec: 0, art: 3, short: 'شد البطن' },
-    { title: 'علاج التثدي للرجال', spec: 5, art: 4, short: 'التثدي' }
+    { title: 'شفط الدهون بالفيزر: مين يناسبه؟', spec: 0, short: 'الفيزر' },
+    { title: 'شد الوجه Deep Plane في دقيقة', spec: 1, short: 'شد الوجه' },
+    { title: 'أسئلة بتتسأل قبل تجميل الأنف', spec: 3, short: 'تجميل الأنف' },
+    { title: 'إزاي تجهز لأول كشف أونلاين', spec: null, short: 'الكشف أونلاين' },
+    { title: 'التعافي بعد شد البطن', spec: 0, short: 'شد البطن' },
+    { title: 'علاج التثدي للرجال', spec: 5, short: 'التثدي' }
   ];
 
   var CASES = [
@@ -55,6 +55,8 @@
     arrow: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     play: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
     swap: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>',
+    photo: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/></svg>',
+    video: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="5.5" width="13" height="13" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
     rings: '<svg aria-hidden="true" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width=".8"><circle cx="200" cy="200" r="60"/><circle cx="200" cy="200" r="110"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="210" stroke-dasharray="2 6"/><path d="M0 260 C120 180 280 340 400 220" stroke-width="1"/></svg>'
   };
 
@@ -69,12 +71,17 @@
     return n;
   }
   function text(tag, cls, value) { var n = el(tag, cls); n.textContent = value; return n; }
-  function art(variant, numeral) {
-    var a = el('div', 'art', ICON.rings);
-    a.setAttribute('data-v', String(variant));
-    a.setAttribute('aria-hidden', 'true');
-    if (numeral) a.appendChild(text('span', 'numeral', numeral));
-    return a;
+  /* stands in for a photo or video until the clinic's own media is uploaded */
+  function slot(kind, caption, size) {
+    var s = el('div', 'slot', ICON.rings);
+    s.setAttribute('data-kind', kind);
+    s.setAttribute('aria-hidden', 'true');
+    var mark = el('span', 'slot-mark');
+    mark.appendChild(el('span', 'slot-ico', ICON[kind]));
+    mark.appendChild(text('span', 'slot-cap', caption));
+    mark.appendChild(text('span', 'slot-size ltr', size));
+    s.appendChild(mark);
+    return s;
   }
   function pad(n) { return ('0' + n).slice(-2); }
 
@@ -288,12 +295,6 @@
     return api;
   }
 
-  var photos = {
-    banner: $('.hero-photo img').src,
-    office: $('.doc-photo img').src,
-    casual: $('#imgCasual').src
-  };
-
   /* theme */
   var root = document.documentElement;
   try { var saved = localStorage.getItem('gz-theme'); if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved); } catch (e) {}
@@ -351,7 +352,7 @@
     p.id = 'spec-panel-' + i;
     p.setAttribute('role', 'tabpanel');
     p.setAttribute('aria-labelledby', b.id);
-    p.appendChild(art(sp.art, pad(i + 1)));
+    p.appendChild(slot('photo', 'صورة ' + sp.name, '4:5 · 1600 × 2000'));
     p.appendChild(text('span', 'panel-term ltr', sp.term));
     var card = el('div', 'panel-card glass-strong');
     card.appendChild(text('h3', '', sp.name));
@@ -414,16 +415,24 @@
       li.appendChild(b); dialTrack.appendChild(li);
       return b;
     });
-    function startEdge() { return railEl.getBoundingClientRect().right - parseFloat(getComputedStyle(railEl).paddingRight); }
+    function middle(r) { return r.left + r.width / 2; }
+    function offCenter(k) { return middle(cards[k].getBoundingClientRect()) - middle(railEl.getBoundingClientRect()); }
+    function pad() {
+      if (!dialEl.clientWidth) { railEl.style.paddingInline = ''; railEl.style.scrollPaddingInline = ''; return; }
+      var first = cards.find(function (c) { return !c.hidden; });
+      if (!first) return;
+      var side = Math.max(0, (railEl.clientWidth - first.getBoundingClientRect().width) / 2) + 'px';
+      railEl.style.paddingInline = side; railEl.style.scrollPaddingInline = '0px';
+    }
     function mark(k) {
       current = k;
       items.forEach(function (b, j) { if (j === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     }
-    function railTo(k) {
-      var delta = cards[k].getBoundingClientRect().right - startEdge();
+    function railTo(k, instant) {
+      var delta = offCenter(k);
       if (Math.abs(delta) < 2) return;
-      fromDial = true;
-      railEl.scrollBy({ left: delta, behavior: reduceMotion ? 'auto' : 'smooth' });
+      fromDial = !instant;
+      railEl.scrollBy({ left: delta, behavior: instant || reduceMotion ? 'auto' : 'smooth' });
     }
     var dial = makeDial(dialEl, function () { return items; }, {
       axis: function () { return 'x'; },
@@ -433,10 +442,10 @@
       clearTimeout(timer);
       timer = setTimeout(function () {
         if (fromDial) { fromDial = false; return; }
-        var edge = startEdge(), best = -1, bestD = Infinity;
+        var best = -1, bestD = Infinity;
         cards.forEach(function (c, k) {
           if (c.hidden) return;
-          var d = Math.abs(c.getBoundingClientRect().right - edge);
+          var d = Math.abs(offCenter(k));
           if (d < bestD) { bestD = d; best = k; }
         });
         if (best >= 0 && best !== current) dial.goTo(best, true, true);
@@ -445,19 +454,20 @@
     function layout(keep) {
       items.forEach(function (b, k) { b.parentNode.hidden = cards[k].hidden; });
       var k = keep === true && !cards[current].hidden ? current : cards.findIndex(function (c) { return !c.hidden; });
+      pad();
       if (k < 0 || !dialEl.clientWidth) return;
       dial.measure(); dial.jump(k); mark(k);
+      railTo(k, true);
     }
     onWidthChange(function () { layout(true); });
     return { layout: layout };
   }
 
-  /* reels: poster only; video loads on tap */
+  /* reels: the video itself loads only on tap */
   var reelRail = $('#reels'), reelSheet = $('#reelSheet'), reelSpec = null;
   REELS.forEach(function (r) {
     var card = el('article', 'reel');
-    if (r.poster) { var img = el('img'); img.src = photos[r.poster]; img.alt = ''; img.loading = 'lazy'; img.setAttribute('data-poster', r.poster); card.appendChild(img); }
-    else card.appendChild(art(r.art));
+    card.appendChild(slot('video', 'فيديو رأسي', '9:16 · 1080 × 1920'));
     var tag = r.spec == null ? 'الكشف' : SPECIALTIES[r.spec].name;
     card.appendChild(text('span', 'dur', tag));
     var play = el('button', 'reel-play', '<span class="orb">' + ICON.play + '</span>');
@@ -481,9 +491,6 @@
   function openReel(r) {
     reelSpec = r.spec;
     $('#rlTitle').textContent = r.title;
-    var player = $('#rlPlayer'), old = $('img', player);
-    if (old) old.remove();
-    if (r.poster) { var img = el('img'); img.src = photos[r.poster]; img.alt = ''; player.insertBefore(img, player.firstChild); }
     openDlg(reelSheet);
   }
   $('#rlBook').addEventListener('click', function () {
@@ -500,7 +507,11 @@
     var cmp = el('div', 'compare');
     cmp.appendChild(text('div', 'side before', 'قبل'));
     cmp.appendChild(text('div', 'side after', 'بعد'));
-    cmp.appendChild(text('div', 'ph', 'صورة الحالة الحقيقية هنا، بموافقة مكتوبة من صاحبها'));
+    var ph = el('div', 'ph');
+    ph.appendChild(el('span', 'slot-ico', ICON.photo));
+    ph.appendChild(text('span', '', 'صورة الحالة الحقيقية هنا، بموافقة مكتوبة من صاحبها'));
+    ph.appendChild(text('span', 'slot-size ltr', '4:5 · 1600 × 2000'));
+    cmp.appendChild(ph);
     cmp.appendChild(el('span', 'bar'));
     var knob = el('span', 'knob glass-strong', ICON.swap);
     cmp.appendChild(knob);
@@ -563,7 +574,7 @@
   Object.keys(BRANCHES).forEach(function (id) {
     var b = BRANCHES[id];
     var card = el('article', 'branch');
-    card.appendChild(art(b.art));
+    card.appendChild(slot('photo', 'صورة ' + b.label, '4:5 · 1600 × 2000'));
     card.appendChild(text('span', 'place ltr', b.term));
     var bar = el('div', 'branch-bar glass-strong');
     bar.appendChild(text('h3', '', b.label));
