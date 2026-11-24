@@ -11,6 +11,7 @@ export const PERMISSIONS = [
   'integrations',
   'team',
   'settings',
+  'backups',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
@@ -28,4 +29,5 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   integrations: 'التكاملات والمفاتيح',
   team: 'إضافة حسابات الفريق',
   settings: 'الإعدادات العامة',
+  backups: 'النسخ الاحتياطي على Drive',
 }

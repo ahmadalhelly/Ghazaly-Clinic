@@ -65,6 +65,26 @@ crontab -e
 
 احتفظ بنسخة من الـ passphrase برة السيرفر (مدير باسوردات). من غيرها النسخ الاحتياطية ملهاش لازمة.
 
+بعد كل تشغيل، `backup.sh` بيبلّغ اللوحة بالنتيجة على `/api/internal/backup-report` بالـ `BACKUP_REPORT_SECRET` اللي في `.env`، وده اللي بيظهر في كارت «النسخ الاحتياطي» في الرئيسية. لو فات يوم من غير نسخة ناجحة، الكارت بيقلب تحذير.
+
+### نسخة يدوي على Drive من اللوحة
+
+من **النسخ الاحتياطي** في اللوحة، المالك (أو أي حد ليه صلاحية النسخ الاحتياطي) يكتب كلمة سر للنسخة ويختار أي حساب جوجل. الداتابيز والصور بيتشفروا بكلمة السر دي جوه السيرفر وبيترفعوا على Drive، وإذن جوجل بيتلغى أول ما الرفع يخلص. كلمة السر ما بتتحفظش في أي مكان.
+
+فك تشفير نسخة يدوي:
+
+```sh
+BACKUP_PASSPHRASE='...' node scripts/decrypt-backup.mjs ghazaly-<stamp>-db.dump.enc > db.dump
+BACKUP_PASSPHRASE='...' node scripts/decrypt-backup.mjs ghazaly-<stamp>-media.tar.gz.enc | tar -xzf - -C media/
+```
+
+### ربط جوجل (مرة واحدة)
+
+1. في Google Cloud Console: APIs & Services ← Credentials ← Create OAuth client ← Web application.
+2. Authorized redirect URI: `https://DOMAIN/api/google/callback` (اللوحة بتعرضه بالظبط في «التكاملات»).
+3. فعّل Google Drive API، وفي OAuth consent screen ضيف scope `drive.file` بس.
+4. حط الـ Client ID والـ Client Secret في **التكاملات ← حساب جوجل** في اللوحة، وعلّم على «اسمح للفريق يدخل بحساب جوجل» لو عاوز الدخول بجوجل.
+
 الاسترجاع:
 
 ```sh

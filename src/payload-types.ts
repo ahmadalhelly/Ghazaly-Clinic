@@ -77,6 +77,7 @@ export interface Config {
     faqs: Faq;
     media: Media;
     'booking-drafts': BookingDraft;
+    'backup-runs': BackupRun;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -95,6 +96,7 @@ export interface Config {
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'booking-drafts': BookingDraftsSelect<false> | BookingDraftsSelect<true>;
+    'backup-runs': BackupRunsSelect<false> | BackupRunsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -217,6 +219,7 @@ export interface Role {
         | 'integrations'
         | 'team'
         | 'settings'
+        | 'backups'
       )[]
     | null;
   updatedAt: string;
@@ -467,6 +470,25 @@ export interface BookingDraft {
   createdAt: string;
 }
 /**
+ * كل نسخة احتياطية اتعملت: اليومية من السيرفر، واللي اتاخدت يدوي على Drive.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "backup-runs".
+ */
+export interface BackupRun {
+  id: number;
+  kind: 'daily' | 'manual';
+  status: 'running' | 'succeeded' | 'failed';
+  startedAt: string;
+  finishedAt?: string | null;
+  destination?: string | null;
+  sizeBytes?: number | null;
+  requestedBy?: (number | null) | User;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -630,6 +652,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'booking-drafts';
         value: number | BookingDraft;
+      } | null)
+    | ({
+        relationTo: 'backup-runs';
+        value: number | BackupRun;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -907,6 +933,22 @@ export interface BookingDraftsSelect<T extends boolean = true> {
         source?: T;
         campaign?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "backup-runs_select".
+ */
+export interface BackupRunsSelect<T extends boolean = true> {
+  kind?: T;
+  status?: T;
+  startedAt?: T;
+  finishedAt?: T;
+  destination?: T;
+  sizeBytes?: T;
+  requestedBy?: T;
+  error?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1285,6 +1327,15 @@ export interface BookingSetting {
  */
 export interface Integration {
   id: number;
+  googleClientId?: string | null;
+  /**
+   * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
+   */
+  googleClientSecret?: string | null;
+  /**
+   * بيدخل بس اللي إيميله متسجل في المستخدمين. محدش بيتعمله حساب جديد من جوجل.
+   */
+  googleSignInEnabled?: boolean | null;
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
    */
@@ -1560,6 +1611,9 @@ export interface BookingSettingsSelect<T extends boolean = true> {
  * via the `definition` "integrations_select".
  */
 export interface IntegrationsSelect<T extends boolean = true> {
+  googleClientId?: T;
+  googleClientSecret?: T;
+  googleSignInEnabled?: T;
   metaConversionsToken?: T;
   tiktokEventsToken?: T;
   googleBusinessToken?: T;

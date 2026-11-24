@@ -22,6 +22,19 @@ export const SOURCE_LABEL: Record<BookingSource, string> = {
 
 const dayFormatter = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 
+const dateTimeFormatter = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Africa/Cairo',
+})
+
+export function formatDateTime(instant: string): string {
+  return dateTimeFormatter.format(new Date(instant))
+}
+
 export function formatDay(isoDate: string): string {
   return dayFormatter.format(new Date(`${isoDate}T12:00:00Z`))
 }

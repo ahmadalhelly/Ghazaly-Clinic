@@ -10,12 +10,26 @@ env_value() {
 }
 
 REMOTE=$(env_value BACKUP_REMOTE)
+DOMAIN=$(env_value DOMAIN)
+REPORT_SECRET=$(env_value BACKUP_REPORT_SECRET)
+STARTED=$(date -Iseconds)
 PASSPHRASE_FILE="$HOME/.config/ghazaly/backup-passphrase"
 KEEP_DAYS=14
 STAMP=$(date +%Y%m%d-%H%M)
 
-[ -n "$REMOTE" ] || { echo "BACKUP_REMOTE is not set" >&2; exit 1; }
-[ -r "$PASSPHRASE_FILE" ] || { echo "passphrase file is missing" >&2; exit 1; }
+# Tells the dashboard how the run went, so the backup card can warn when a night is missed.
+report() {
+  local status=$1 error=${2:-}
+  [ -n "$DOMAIN" ] && [ -n "$REPORT_SECRET" ] || return 0
+  curl -fsS --max-time 15 -X POST "https://$DOMAIN/api/internal/backup-report" \
+    -H 'content-type: application/json' -H @<(printf 'x-backup-secret: %s\n' "$REPORT_SECRET") \
+    --data "{\"status\":\"$status\",\"startedAt\":\"$STARTED\",\"finishedAt\":\"$(date -Iseconds)\"${error:+,\"error\":\"$error\"}${SIZE:+,\"sizeBytes\":$SIZE}}" \
+    >/dev/null || echo "could not report to the dashboard" >&2
+}
+trap 'report failed "backup.sh stopped at line $LINENO"' ERR
+
+[ -n "$REMOTE" ] || { echo "BACKUP_REMOTE is not set" >&2; report failed "BACKUP_REMOTE is not set"; exit 1; }
+[ -r "$PASSPHRASE_FILE" ] || { echo "passphrase file is missing" >&2; report failed "passphrase file is missing"; exit 1; }
 
 encrypt() {
   gpg --batch --yes --quiet --symmetric --cipher-algo AES256 \
@@ -28,3 +42,7 @@ docker compose exec -T web tar -C /app/media -czf - . | encrypt "backups/media-$
 
 find backups -name '*.gpg' -mtime +"$KEEP_DAYS" -delete
 rclone copy backups "$REMOTE" --include '*.gpg' --max-age 25h
+
+SIZE=$(du -cb backups/*-"$STAMP".*.gpg | tail -n 1 | cut -f 1)
+trap - ERR
+report succeeded

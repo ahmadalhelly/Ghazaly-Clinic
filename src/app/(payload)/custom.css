@@ -265,3 +265,31 @@ a.gz-notice {
   display: block;
   text-decoration: none;
 }
+
+a.gz-backup {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.gz-backup[data-tone='warn'] h2 {
+  color: var(--gz-warn);
+}
+
+.gz-backup[data-tone='ok'] h2 {
+  color: var(--gz-ok);
+}
+
+.gz-google {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.gz-google a.gz-button {
+  justify-content: center;
+}
+
+.gz-form + .gz-muted {
+  margin-block-start: 1rem;
+}

@@ -3,6 +3,7 @@ import importPlugin from 'eslint-plugin-import'
 import tseslint from 'typescript-eslint'
 
 const layer = (target, from, message) => ({ target, from, message })
+const FEATURES = ['backup', 'booking', 'consent', 'google-account', 'maintenance']
 
 export default tseslint.config(
   { ignores: ['.next/', 'node_modules/', 'prototype/', 'admin-prototype/', 'src/payload-types.ts', 'src/payload/migrations/', 'src/app/(payload)/admin/importMap.js', 'next-env.d.ts'] },
@@ -24,12 +25,16 @@ export default tseslint.config(
             layer('./src/domain', './src/!(domain)/**', 'domain/ depends on nothing.'),
             layer('./src/lib', './src/features', 'lib/ must not depend on features/.'),
             layer('./src/lib', './src/payload', 'lib/ must not depend on payload/.'),
-            layer('./src/features/booking', './src/features/!(booking)/**', 'Features do not import each other.'),
-            layer('./src/features/consent', './src/features/!(consent)/**', 'Features do not import each other.'),
+            ...FEATURES.map((feature) => layer(`./src/features/${feature}`, `./src/features/!(${feature})/**`, 'Features do not import each other.')),
           ],
         },
       ],
     },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', Buffer: 'readonly' } },
+    rules: { 'no-restricted-properties': 'off' },
   },
   {
     files: ['src/lib/env.ts'],
