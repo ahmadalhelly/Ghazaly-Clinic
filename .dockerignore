@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+coverage
+.env
+.env.*
+!.env.example
+deploy
+docs
+admin-prototype
+prototype/dist
+tests
+*.md

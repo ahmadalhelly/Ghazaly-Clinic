@@ -1,0 +1,85 @@
+name: ghazaly
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: local
+    options: { max-size: 10m, max-file: "5" }
+
+x-router: &router
+  traefik.enable: "true"
+  traefik.docker.network: root_default
+
+services:
+  web:
+    <<: *hardened
+    image: ghcr.io/ahmadalhelly/ghazaly-clinic-web:${APP_TAG:?}
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://ghazaly_app:${APP_DB_PASSWORD:?}@db:5432/ghazaly
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?}
+      SITE_URL: https://${DOMAIN:?}
+      NOTION_TOKEN: ${NOTION_TOKEN:?}
+      NOTION_SCHEDULE_DATA_SOURCE_ID: ${NOTION_SCHEDULE_DATA_SOURCE_ID:?}
+      NOTION_CLOSURES_DATA_SOURCE_ID: ${NOTION_CLOSURES_DATA_SOURCE_ID:?}
+      NOTION_PRICES_DATA_SOURCE_ID: ${NOTION_PRICES_DATA_SOURCE_ID:?}
+      N8N_WEBHOOK_BASE: ${N8N_WEBHOOK_BASE:?}
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:?}
+      TZ: Africa/Cairo
+    volumes:
+      - media:/app/media
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    networks: [internal, proxy]
+    mem_limit: 1g
+    pids_limit: 256
+    labels:
+      <<: *router
+      traefik.http.routers.ghazaly-web.rule: Host(`${DOMAIN}`)
+      traefik.http.routers.ghazaly-web.entrypoints: websecure
+      traefik.http.routers.ghazaly-web.tls.certresolver: mytlschallenge
+      traefik.http.routers.ghazaly-web.middlewares: ghazaly-web-robots
+      traefik.http.services.ghazaly-web.loadbalancer.server.port: "3000"
+      traefik.http.middlewares.ghazaly-web-robots.headers.customresponseheaders.X-Robots-Tag: ${ROBOTS_TAG:-noindex, nofollow}
+
+  db:
+    <<: *hardened
+    image: postgres:17.12-alpine3.24
+    # The official entrypoint starts as root to fix data-dir ownership, then drops to postgres.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    environment:
+      POSTGRES_DB: ghazaly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+      TZ: Africa/Cairo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    shm_size: 128m
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, ghazaly]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+    mem_limit: 512m
+    pids_limit: 128
+
+volumes:
+  pgdata:
+  media:
+
+networks:
+  internal:
+    internal: true
+  proxy:
+    name: root_default
+    external: true
