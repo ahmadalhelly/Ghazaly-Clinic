@@ -9,12 +9,14 @@ x-hardened: &hardened
     driver: local
     options: { max-size: 10m, max-file: "5" }
 
+x-router: &router
+  traefik.enable: "true"
+  traefik.docker.network: root_default
+
 services:
   web:
     <<: *hardened
-    build:
-      context: ..
-    image: ghazaly-web:${RELEASE:?set RELEASE in .env}
+    image: ghcr.io/ahmadalhelly/ghazaly-clinic-web:${APP_TAG:?}
     depends_on:
       db: { condition: service_healthy }
     environment:
@@ -33,9 +35,34 @@ services:
     tmpfs:
       - /tmp
       - /app/.next/cache:uid=1000,gid=1000
-    networks: [internal, edge]
+    networks: [internal, proxy]
     mem_limit: 1g
     pids_limit: 256
+    labels:
+      <<: *router
+      traefik.http.routers.ghazaly-web.rule: Host(`${ADMIN_DOMAIN}`)
+      traefik.http.routers.ghazaly-web.entrypoints: websecure
+      traefik.http.routers.ghazaly-web.tls.certresolver: mytlschallenge
+      traefik.http.routers.ghazaly-web.middlewares: ghazaly-web-robots
+      traefik.http.services.ghazaly-web.loadbalancer.server.port: "3000"
+      traefik.http.middlewares.ghazaly-web-robots.headers.customresponseheaders.X-Robots-Tag: noindex, nofollow
+
+  site:
+    <<: *hardened
+    image: ghcr.io/ahmadalhelly/ghazaly-clinic-site:${APP_TAG:?}
+    tmpfs:
+      - /tmp
+    networks: [proxy]
+    mem_limit: 64m
+    pids_limit: 32
+    labels:
+      <<: *router
+      traefik.http.routers.ghazaly-site.rule: Host(`${SITE_DOMAIN:?}`)
+      traefik.http.routers.ghazaly-site.entrypoints: websecure
+      traefik.http.routers.ghazaly-site.tls.certresolver: mytlschallenge
+      traefik.http.routers.ghazaly-site.middlewares: ghazaly-site-robots
+      traefik.http.services.ghazaly-site.loadbalancer.server.port: "8080"
+      traefik.http.middlewares.ghazaly-site-robots.headers.customresponseheaders.X-Robots-Tag: ${SITE_ROBOTS_TAG:-noindex, nofollow}
 
   db:
     <<: *hardened
@@ -48,7 +75,7 @@ services:
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
       TZ: Africa/Cairo
     volumes:
-      - db:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
     tmpfs:
       - /tmp
@@ -63,26 +90,13 @@ services:
     mem_limit: 512m
     pids_limit: 128
 
-  site:
-    <<: *hardened
-    build:
-      context: site
-      additional_contexts:
-        prototype: ../prototype
-    image: ghazaly-site:${RELEASE:?}
-    tmpfs:
-      - /tmp
-    networks: [edge]
-    mem_limit: 64m
-    pids_limit: 32
-
 volumes:
-  db:
+  pgdata:
   media:
 
 networks:
   internal:
     internal: true
-  edge:
-    name: ${PROXY_NETWORK:?set PROXY_NETWORK to the reverse proxy network}
+  proxy:
+    name: root_default
     external: true
