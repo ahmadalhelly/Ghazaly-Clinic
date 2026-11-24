@@ -6,6 +6,13 @@ import { allow, can, isOwner } from '../access/permissions'
 
 const ownerOnly: FieldAccess = ({ req }) => Boolean((req.user as { isOwner?: boolean } | null)?.isOwner)
 
+// The first account is created signed out, so it has to be allowed to carry the owner flag the hook below sets.
+const ownerOrFirstAccount: FieldAccess = async (args) => {
+  if (ownerOnly(args)) return true
+  const { totalDocs } = await args.req.payload.count({ collection: 'users', overrideAccess: true })
+  return totalDocs === 0
+}
+
 // Team managers assign roles to others, never to themselves, so nobody can widen their own access.
 const assignRole: FieldAccess = ({ req, id }) => can(req.user, 'team') && (id === undefined || req.user?.id !== id)
 
@@ -52,7 +59,7 @@ export const Users: CollectionConfig = {
       label: 'مالك (كل الصلاحيات)',
       type: 'checkbox',
       defaultValue: false,
-      access: { create: ownerOnly, update: ownerOnly },
+      access: { create: ownerOrFirstAccount, update: ownerOnly },
       admin: { position: 'sidebar' },
     },
   ],
