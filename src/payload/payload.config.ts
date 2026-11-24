@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ar } from '@payloadcms/translations/languages/ar'
-import { en } from '@payloadcms/translations/languages/en'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
@@ -53,7 +52,7 @@ export default buildConfig({
   upload: { limits: { fileSize: 50 * 1024 * 1024 } },
   typescript: { outputFile: path.resolve(dirname, '../payload-types.ts') },
 
-  i18n: { supportedLanguages: { ar, en }, fallbackLanguage: 'ar' },
+  i18n: { supportedLanguages: { ar }, fallbackLanguage: 'ar' },
   localization: {
     locales: [
       { code: 'ar', label: 'العربية', rtl: true },
@@ -68,8 +67,11 @@ export default buildConfig({
     avatar: 'default',
     importMap: { baseDir: path.resolve(dirname, '..') },
     meta: { titleSuffix: ' · لوحة الغزالي', icons: [{ url: '/favicon.ico' }] },
+    theme: 'all',
     components: {
-      beforeNavLinks: ['@/payload/admin/components/OperationsNav#OperationsNav'],
+      Nav: '@/payload/admin/shell/Rail#Rail',
+      actions: ['@/payload/admin/shell/HeaderActions#HeaderActions'],
+      graphics: { Logo: '@/payload/admin/shell/Brand#LoginLogo', Icon: '@/payload/admin/shell/Brand#HeaderIcon' },
       afterLogin: ['@/payload/admin/components/GoogleSignIn#GoogleSignIn'],
       views: {
         dashboard: { Component: view('Overview', 'Overview') },
