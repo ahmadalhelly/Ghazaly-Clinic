@@ -40,7 +40,7 @@ def build(fragment):
     page = (HERE / 'index.html').read_text(encoding='utf-8')
     page = page.replace('{{CSS}}', (HERE / 'styles.css').read_text(encoding='utf-8'))
     page = page.replace('{{JS}}', (HERE / 'app.js').read_text(encoding='utf-8'))
-    page = re.sub(r'\{\{IMG:([a-z/-]+)\}\}', inline_image, page)
+    page = re.sub(r'\{\{IMG:([a-z0-9/-]+)\}\}', inline_image, page)
     if '{{' in page:
         sys.exit('unresolved placeholder in index.html')
 

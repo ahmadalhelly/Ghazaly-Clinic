@@ -164,24 +164,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .panel.on .media{transform:scale(var(--zoom,1))}
 .reel:hover .media,.branch:hover .media{transform:scale(calc(var(--zoom,1) * 1.04))}
 
-/* media slots: neutral frames that mark where the clinic's photos and videos go */
-.slot{position:absolute;inset:0;overflow:hidden;color:var(--muted);
-  background:radial-gradient(90% 70% at 50% 38%,var(--glow1),transparent 70%),linear-gradient(var(--tile),var(--tile)),var(--bg2)}
-.slot::before{content:"";position:absolute;inset:0;opacity:.7;
-  background:repeating-linear-gradient(135deg,var(--line) 0 1px,transparent 1px 14px)}
-.slot::after{content:"";position:absolute;inset:16px;pointer-events:none;--c:var(--ink2);
-  background:linear-gradient(var(--c),var(--c)) 0 0/18px 1px,linear-gradient(var(--c),var(--c)) 0 0/1px 18px,
-    linear-gradient(var(--c),var(--c)) 100% 0/18px 1px,linear-gradient(var(--c),var(--c)) 100% 0/1px 18px,
-    linear-gradient(var(--c),var(--c)) 0 100%/18px 1px,linear-gradient(var(--c),var(--c)) 0 100%/1px 18px,
-    linear-gradient(var(--c),var(--c)) 100% 100%/18px 1px,linear-gradient(var(--c),var(--c)) 100% 100%/1px 18px;
-  background-repeat:no-repeat;opacity:.55}
-.slot>svg{position:absolute;width:130%;height:130%;left:-15%;top:-15%;color:var(--line)}
-.slot-mark{position:absolute;inset-inline:24px;top:34%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-.slot-ico{width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+/* round badge over the reel sheet poster */
+.play-badge{width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
   border:1px solid var(--glass-line);background:var(--glass);color:var(--ink2);
   -webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur))}
-.slot-cap{font-size:14px;color:var(--ink2)}
-.slot-size{font-size:11px;letter-spacing:.12em;color:var(--muted)}
 
 /* specialties wheel */
 .wheel{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center}
@@ -265,9 +251,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .compare .side{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;font-size:12px;color:var(--ink2)}
 .compare .before{background:linear-gradient(160deg,var(--bg2),var(--tile))}
 .compare .after{background:linear-gradient(200deg,var(--art-a),var(--art-b));clip-path:inset(0 calc(100% - var(--pos)) 0 0);justify-content:flex-end}
-.compare .ph{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:flex-start;text-align:center;padding:14% 20px 24px;font-size:13px;line-height:1.8;color:var(--ink2);pointer-events:none}
-.compare .ph .slot-ico{display:none}
-.compare .ph>span:nth-child(2){max-width:15em;padding:8px 14px;border-radius:14px;background:var(--sheet);border:1px solid var(--line)}
+.compare .side{overflow:hidden}
+.compare .side-label{position:relative;z-index:1;color:#F3EFE8;font-size:13px}
+.compare .before .media{filter:saturate(.55) brightness(.9) contrast(.95)}
+.compare .side::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(to top,rgba(0,0,0,.45),transparent);pointer-events:none}
 .compare .knob{z-index:2}
 .compare .bar{position:absolute;top:0;bottom:0;left:var(--pos);width:1px;background:var(--ink);pointer-events:none}
 .compare .knob{position:absolute;top:50%;left:var(--pos);transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -461,7 +448,7 @@ dialog.sheet[open] .sheet-panel{animation:gzsheet .5s var(--ease)}
 .stack{display:flex;flex-direction:column;gap:10px}
 .reel-player{aspect-ratio:9/16;max-height:60vh;margin-inline:auto;border-radius:22px;overflow:hidden;position:relative;background:#0E0E0F;color:#F3EFE8;display:flex;align-items:flex-end}
 .reel-player .media{opacity:.5}
-.reel-player .slot-ico{position:absolute;z-index:1;left:50%;top:42%;transform:translate(-50%,-50%);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F3EFE8}
+.reel-player .play-badge{position:absolute;z-index:1;left:50%;top:42%;transform:translate(-50%,-50%);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F3EFE8}
 .reel-player p{position:relative;padding:18px;font-size:13px;line-height:1.8}
 
 /* Noor */

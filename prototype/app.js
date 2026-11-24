@@ -43,21 +43,18 @@
   ];
 
   var CASES = [
-    { proc: 'شفط البطن بالفيزر', cat: 'body', label: 'نحت الجسم' },
-    { proc: 'شد الوجه والرقبة Deep Plane', cat: 'face', label: 'الوجه' },
-    { proc: 'تجميل الأنف بتقنية Piezo', cat: 'nose', label: 'الأنف' },
-    { proc: 'الجفون العلوية', cat: 'face', label: 'الجفون' },
-    { proc: 'شد البطن', cat: 'body', label: 'نحت الجسم' },
-    { proc: 'علاج التثدي', cat: 'men', label: 'للرجال' }
+    { proc: 'شفط البطن بالفيزر', cat: 'body', label: 'نحت الجسم' , photo: 'case-1' },
+    { proc: 'شد الوجه والرقبة Deep Plane', cat: 'face', label: 'الوجه' , photo: 'case-2' },
+    { proc: 'تجميل الأنف بتقنية Piezo', cat: 'nose', label: 'الأنف' , photo: 'case-3' },
+    { proc: 'الجفون العلوية', cat: 'face', label: 'الجفون' , photo: 'case-4' },
+    { proc: 'شد البطن', cat: 'body', label: 'نحت الجسم' , photo: 'case-5' },
+    { proc: 'علاج التثدي', cat: 'men', label: 'للرجال' , photo: 'case-6' }
   ];
 
   var ICON = {
     arrow: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     play: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
-    swap: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>',
-    photo: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/></svg>',
-    video: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="5.5" width="13" height="13" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
-    rings: '<svg aria-hidden="true" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width=".8"><circle cx="200" cy="200" r="60"/><circle cx="200" cy="200" r="110"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="210" stroke-dasharray="2 6"/><path d="M0 260 C120 180 280 340 400 220" stroke-width="1"/></svg>'
+    swap: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>'
   };
 
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,18 +81,6 @@
     return img;
   }
 
-  /* marks a slot that has no picture yet, with what goes there and its export size */
-  function slot(kind, caption, size) {
-    var s = el('div', 'slot', ICON.rings);
-    s.setAttribute('data-kind', kind);
-    s.setAttribute('aria-hidden', 'true');
-    var mark = el('span', 'slot-mark');
-    mark.appendChild(el('span', 'slot-ico', ICON[kind]));
-    mark.appendChild(text('span', 'slot-cap', caption));
-    mark.appendChild(text('span', 'slot-size ltr', size));
-    s.appendChild(mark);
-    return s;
-  }
   function pad(n) { return ('0' + n).slice(-2); }
 
   /* detent feedback: a short vibration and a soft gear click */
@@ -521,13 +506,12 @@
     fig.style.margin = '0';
     fig.setAttribute('data-cat', c.cat);
     var cmp = el('div', 'compare');
-    cmp.appendChild(text('div', 'side before', 'قبل'));
-    cmp.appendChild(text('div', 'side after', 'بعد'));
-    var ph = el('div', 'ph');
-    ph.appendChild(el('span', 'slot-ico', ICON.photo));
-    ph.appendChild(text('span', '', 'صورة الحالة الحقيقية هنا، بموافقة مكتوبة من صاحبها'));
-    ph.appendChild(text('span', 'slot-size ltr', '4:5 · 1600 × 2000'));
-    cmp.appendChild(ph);
+    ['before', 'after'].forEach(function (side) {
+      var s = el('div', 'side ' + side);
+      s.appendChild(photo(c.photo));
+      s.appendChild(text('span', 'side-label', side === 'before' ? 'قبل' : 'بعد'));
+      cmp.appendChild(s);
+    });
     cmp.appendChild(el('span', 'bar'));
     var knob = el('span', 'knob glass-strong', ICON.swap);
     cmp.appendChild(knob);
