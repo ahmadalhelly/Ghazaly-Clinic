@@ -1,0 +1,24 @@
+import type { CollectionConfig } from 'payload'
+
+import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
+
+import { isOwner, isStaff } from '../access/permissions'
+
+export const Roles: CollectionConfig = {
+  slug: 'roles',
+  labels: { singular: 'دور', plural: 'الأدوار' },
+  admin: { useAsTitle: 'name', group: 'الفريق', defaultColumns: ['name', 'permissions'] },
+  access: { read: isStaff, create: isOwner, update: isOwner, delete: isOwner },
+  fields: [
+    { name: 'name', label: 'اسم الدور', type: 'text', required: true, unique: true },
+    { name: 'description', label: 'وصف قصير', type: 'text' },
+    {
+      name: 'permissions',
+      label: 'يقدر يعمل إيه',
+      type: 'select',
+      hasMany: true,
+      options: PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] })),
+      admin: { description: 'المالك عنده كل الصلاحيات دايماً، والأدوار دي للباقيين.' },
+    },
+  ],
+}

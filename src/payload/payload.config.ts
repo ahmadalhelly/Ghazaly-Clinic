@@ -1,0 +1,90 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { ar } from '@payloadcms/translations/languages/ar'
+import { en } from '@payloadcms/translations/languages/en'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+
+import { getEnv } from '@/lib/env'
+
+import { Articles } from './collections/Articles'
+import { BookingDrafts } from './collections/BookingDrafts'
+import { CaseStudies } from './collections/CaseStudies'
+import { Faqs } from './collections/Faqs'
+import { Media } from './collections/Media'
+import { ProcedureCategories } from './collections/ProcedureCategories'
+import { Procedures } from './collections/Procedures'
+import { Reels } from './collections/Reels'
+import { Roles } from './collections/Roles'
+import { Users } from './collections/Users'
+import { Appearance } from './globals/Appearance'
+import { BookingSettings } from './globals/BookingSettings'
+import { Home } from './globals/Home'
+import { Integrations } from './globals/Integrations'
+import { Marketing } from './globals/Marketing'
+import { Noor } from './globals/Noor'
+import { Notifications } from './globals/Notifications'
+import { SiteSettings } from './globals/SiteSettings'
+import { expireConsents } from './jobs/expire-consents'
+import { recoverBookingDrafts } from './jobs/recover-booking-drafts'
+import { migrations } from './migrations'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+const env = getEnv()
+const view = (file: string, name: string) => `@/payload/admin/views/${file}#${name}`
+
+export default buildConfig({
+  secret: env.PAYLOAD_SECRET,
+  serverURL: env.SITE_URL,
+  db: postgresAdapter({
+    pool: { connectionString: env.DATABASE_URL },
+    migrationDir: path.resolve(dirname, 'migrations'),
+    prodMigrations: migrations,
+  }),
+  editor: lexicalEditor(),
+  sharp,
+  graphQL: { disable: true },
+  cors: [env.SITE_URL],
+  csrf: [env.SITE_URL],
+  upload: { limits: { fileSize: 50 * 1024 * 1024 } },
+  typescript: { outputFile: path.resolve(dirname, '../payload-types.ts') },
+
+  i18n: { supportedLanguages: { ar, en }, fallbackLanguage: 'ar' },
+  localization: {
+    locales: [
+      { code: 'ar', label: 'العربية', rtl: true },
+      { code: 'en', label: 'English' },
+    ],
+    defaultLocale: 'ar',
+    fallback: true,
+  },
+
+  admin: {
+    user: Users.slug,
+    avatar: 'default',
+    importMap: { baseDir: path.resolve(dirname, '..') },
+    meta: { titleSuffix: ' · لوحة الغزالي', icons: [{ url: '/favicon.ico' }] },
+    components: {
+      beforeNavLinks: ['@/payload/admin/components/OperationsNav#OperationsNav'],
+      views: {
+        dashboard: { Component: view('Overview', 'Overview') },
+        bookings: { Component: view('Bookings', 'BookingsView'), path: '/bookings', meta: { title: 'الحجوزات' } },
+        schedule: { Component: view('Schedule', 'ScheduleView'), path: '/schedule', meta: { title: 'المواعيد والإجازات' } },
+      },
+    },
+  },
+
+  collections: [Users, Roles, Procedures, ProcedureCategories, CaseStudies, Reels, Articles, Faqs, Media, BookingDrafts],
+  globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations],
+
+  jobs: {
+    tasks: [recoverBookingDrafts, expireConsents],
+    autoRun: [
+      { cron: '*/10 * * * *', queue: 'frequent' },
+      { cron: '15 3 * * *', queue: 'daily' },
+    ],
+  },
+})

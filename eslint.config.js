@@ -1,0 +1,42 @@
+import js from '@eslint/js'
+import importPlugin from 'eslint-plugin-import'
+import tseslint from 'typescript-eslint'
+
+const layer = (target, from, message) => ({ target, from, message })
+
+export default tseslint.config(
+  { ignores: ['.next/', 'node_modules/', 'prototype/', 'admin-prototype/', 'src/payload-types.ts', 'src/payload/migrations/', 'src/app/(payload)/admin/importMap.js', 'next-env.d.ts'] },
+  js.configs.recommended,
+  ...tseslint.configs.strict,
+  {
+    plugins: { import: importPlugin },
+    rules: {
+      'no-console': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+      'no-restricted-syntax': ['error', { selector: 'TSEnumDeclaration', message: 'Use a union of string literals.' }],
+      'no-restricted-properties': ['error', { object: 'process', property: 'env', message: 'Read configuration through lib/env.ts.' }],
+      'no-restricted-imports': ['error', { paths: [{ name: '@notionhq/client', message: 'Only lib/notion talks to Notion.' }] }],
+      'import/no-restricted-paths': [
+        'error',
+        {
+          zones: [
+            layer('./src/domain', './src/!(domain)/**', 'domain/ depends on nothing.'),
+            layer('./src/lib', './src/features', 'lib/ must not depend on features/.'),
+            layer('./src/lib', './src/payload', 'lib/ must not depend on payload/.'),
+            layer('./src/features/booking', './src/features/!(booking)/**', 'Features do not import each other.'),
+            layer('./src/features/consent', './src/features/!(consent)/**', 'Features do not import each other.'),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/lib/env.ts'],
+    rules: { 'no-restricted-properties': 'off' },
+  },
+  {
+    files: ['src/lib/notion/**'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+)

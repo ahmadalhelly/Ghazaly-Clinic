@@ -1,0 +1,47 @@
+import type { CollectionConfig } from 'payload'
+
+import { contentAccess } from '../access/content'
+import { seoField } from '../fields/seo'
+import { slugField } from '../fields/slug'
+import { requirePublishPermission } from '../hooks/require-publish-permission'
+
+export const Procedures: CollectionConfig = {
+  slug: 'procedures',
+  labels: { singular: 'عملية', plural: 'العمليات' },
+  orderable: true,
+  admin: { useAsTitle: 'title', group: 'المحتوى', defaultColumns: ['title', 'category', '_status', 'updatedAt'] },
+  access: contentAccess,
+  versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 50 },
+  hooks: { beforeChange: [requirePublishPermission] },
+  fields: [
+    { name: 'title', label: 'اسم العملية', type: 'text', required: true, localized: true },
+    { name: 'category', label: 'التخصص', type: 'relationship', relationTo: 'procedure-categories', required: true },
+    {
+      name: 'notionPriceName',
+      label: 'اسمها في جدول الأسعار في Notion',
+      type: 'text',
+      admin: { description: 'عشان سعر الكشف ونور يعرفوا العملية دي. لازم يطابق «Operation Name» بالظبط.' },
+    },
+    { name: 'summary', label: 'وصف قصير', type: 'textarea', localized: true },
+    { name: 'image', label: 'الصورة', type: 'upload', relationTo: 'media' },
+    { name: 'body', label: 'الشرح', type: 'richText', localized: true },
+    {
+      type: 'row',
+      fields: [
+        { name: 'duration', label: 'مدة العملية', type: 'text', localized: true },
+        { name: 'recovery', label: 'فترة النقاهة', type: 'text', localized: true },
+      ],
+    },
+    {
+      name: 'faqs',
+      label: 'أسئلة عن العملية',
+      type: 'array',
+      fields: [
+        { name: 'question', label: 'السؤال', type: 'text', required: true, localized: true },
+        { name: 'answer', label: 'الإجابة', type: 'textarea', required: true, localized: true },
+      ],
+    },
+    slugField(),
+    seoField,
+  ],
+}
