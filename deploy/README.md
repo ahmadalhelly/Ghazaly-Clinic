@@ -4,8 +4,8 @@
 
 | الكونتينر | الدومين | فيه إيه |
 |---|---|---|
-| `ghazaly-web-1` | `DOMAIN` | الموقع ولوحة التحكم (Next.js + Payload) |
-| `ghazaly-db-1` | من غير دومين | PostgreSQL على شبكة داخلية مقفولة |
+| `ghazaly-web` | `DOMAIN` | الموقع ولوحة التحكم (Next.js + Payload) |
+| `ghazaly-db` | من غير دومين | PostgreSQL على شبكة داخلية مقفولة |
 
 الحاجات اللي ما بنلمسهاش: Traefik والـ n8n والـ Evolution API وأي موقع تاني. مفيش `ports:` في الملف، والدخول كله من Traefik على شبكة `root_default`.
 
@@ -25,7 +25,7 @@ ls ~/sites/
 1. الـ DNS: سجل A لـ `DOMAIN` على IP السيرفر، ونستنى لحد ما يرد.
 2. الفولدر:
    ```sh
-   mkdir -p ~/sites/ghazaly && cd ~/sites/ghazaly
+   mkdir -p ~/sites/ghazaly-web && cd ~/sites/ghazaly-web
    # انسخ هنا: docker-compose.yml و backup.sh و db/init/
    cp .env.example .env && chmod 600 .env
    ```
@@ -45,7 +45,7 @@ ls ~/sites/
 ## التحديث والرجوع
 
 ```sh
-cd ~/sites/ghazaly
+cd ~/sites/ghazaly-web
 sed -i 's/^APP_TAG=.*/APP_TAG=<sha>/' .env
 docker compose pull && docker compose up -d
 ```
@@ -60,7 +60,7 @@ docker compose pull && docker compose up -d
 mkdir -p ~/.config/ghazaly
 openssl rand -hex 32 > ~/.config/ghazaly/backup-passphrase && chmod 600 ~/.config/ghazaly/backup-passphrase
 crontab -e
-# 15 2 * * * ~/sites/ghazaly/backup.sh >> ~/sites/ghazaly/backups/backup.log 2>&1
+# 15 2 * * * ~/sites/ghazaly-web/backup.sh >> ~/sites/ghazaly-web/backups/backup.log 2>&1
 ```
 
 احتفظ بنسخة من الـ passphrase برة السيرفر (مدير باسوردات). من غيرها النسخ الاحتياطية ملهاش لازمة.
