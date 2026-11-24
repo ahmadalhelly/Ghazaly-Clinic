@@ -54,22 +54,30 @@ docker compose pull && docker compose up -d
 
 ## النسخ الاحتياطي
 
-`backup.sh` بياخد dump من الداتابيز وأرشيف من الصور، ويشفرهم بـ gpg، ويسيبهم في `backups/` 14 يوم، ويرفعهم على Google Drive بـ rclone.
+`backup.sh` بيشتغل كل يوم:
+- dump من الداتابيز متشفر بـ gpg، بيترفع على `BACKUP_REMOTE/db` وبيتمسح بعد 30 يوم.
+- الصور والملفات بتترفع على `BACKUP_MEDIA_REMOTE` (remote من نوع crypt في rclone)، والجديد بس هو اللي بيترفع. أي ملف يتمسح من اللوحة بيتنقل لـ `removed/<التاريخ>` بدل ما يتمسح.
+
+الإعداد مرة واحدة:
 
 ```sh
 mkdir -p ~/.config/ghazaly
 openssl rand -hex 32 > ~/.config/ghazaly/backup-passphrase && chmod 600 ~/.config/ghazaly/backup-passphrase
+rclone config create ghazaly-media crypt remote=<BACKUP_REMOTE>/media \
+  password="$(rclone obscure "$(openssl rand -hex 32)")" password2="$(rclone obscure "$(openssl rand -hex 32)")"
 crontab -e
 # 15 2 * * * ~/sites/ghazaly-web/backup.sh >> ~/sites/ghazaly-web/backups/backup.log 2>&1
 ```
 
-احتفظ بنسخة من الـ passphrase برة السيرفر (مدير باسوردات). من غيرها النسخ الاحتياطية ملهاش لازمة.
+احتفظ برة السيرفر (مدير باسوردات) بنسخة من `~/.config/ghazaly/backup-passphrase` و `~/.config/rclone/rclone.conf`. من غيرهم النسخ الاحتياطية ملهاش لازمة.
 
 الاسترجاع:
 
 ```sh
+rclone copy <BACKUP_REMOTE>/db/db-<stamp>.dump.gpg backups/
 gpg --decrypt --passphrase-file ~/.config/ghazaly/backup-passphrase backups/db-<stamp>.dump.gpg \
   | docker compose exec -T db pg_restore -U postgres -d ghazaly --clean --if-exists --no-owner --role=ghazaly_app
+rclone copy ghazaly-media:current "$(docker volume inspect ghazaly_media --format '{{ .Mountpoint }}')"
 ```
 
 ## يوم الإطلاق
