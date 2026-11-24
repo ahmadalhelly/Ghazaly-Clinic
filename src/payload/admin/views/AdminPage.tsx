@@ -2,25 +2,40 @@ import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 import type { ReactNode } from 'react'
 
-type BodyProps = { title: string; lead?: ReactNode; actions?: ReactNode; children: ReactNode }
+type BodyProps = {
+  title?: string
+  lead?: ReactNode
+  actions?: ReactNode
+  children: ReactNode
+}
 
 // The dashboard route already sits inside Payload's template; custom routes get it from AdminPage.
 export function PageBody({ title, lead, actions, children }: BodyProps) {
   return (
     <div className="gutter--left gutter--right gz-page">
-      <header className="gz-head">
-        <div>
-          <h1>{title}</h1>
-          {lead && <p className="gz-muted">{lead}</p>}
-        </div>
-        {actions}
-      </header>
+      {title && (
+        <header className="gz-head">
+          <div>
+            <h1>{title}</h1>
+            {lead && <p className="gz-muted">{lead}</p>}
+          </div>
+          {actions}
+        </header>
+      )}
       {children}
     </div>
   )
 }
 
-export function AdminPage({ initPageResult, params, searchParams, title, lead, actions, children }: AdminViewServerProps & BodyProps) {
+export function AdminPage({
+  initPageResult,
+  params,
+  searchParams,
+  title,
+  lead,
+  actions,
+  children,
+}: AdminViewServerProps & BodyProps & { title: string }) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   return (
     <DefaultTemplate
@@ -31,6 +46,7 @@ export function AdminPage({ initPageResult, params, searchParams, title, lead, a
       permissions={permissions}
       searchParams={searchParams}
       user={req.user ?? undefined}
+      viewActions={req.payload.config.admin.components?.actions}
       visibleEntities={visibleEntities}
     >
       <PageBody title={title} lead={lead} actions={actions}>
