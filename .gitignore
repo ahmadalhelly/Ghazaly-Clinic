@@ -1,7 +1,12 @@
 prototype/dist/
+admin-prototype/dist/
 __pycache__/
 .DS_Store
 node_modules/
 .env
 .env.*
 !.env.example
+.next/
+*.tsbuildinfo
+coverage/
+next-env.d.ts

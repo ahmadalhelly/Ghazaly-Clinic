@@ -1,0 +1,267 @@
+/* Obsidian Glass over Payload's admin. Payload sets data-theme on <html> from the user's
+   choice or the system, so both palettes hang off that attribute and nothing else. */
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@200;300;400;500&display=swap');
+
+html[data-theme='light'] {
+  --gz-bg: #f4f1ec;
+  --gz-ink: #141210;
+  --gz-muted: #625a50;
+  --gz-accent: #7a5a36;
+  --gz-on-accent: #ffffff;
+  --gz-glass: rgb(255 255 255 / 0.42);
+  --gz-glass-line: rgb(255 255 255 / 0.95);
+  --gz-line: rgb(20 18 16 / 0.12);
+  --gz-glow: rgb(212 184 140 / 0.5);
+  --gz-ok: #2f6b4a;
+  --gz-warn: #8a5a12;
+  --gz-danger: #a1361f;
+  --gz-shadow: 0 24px 60px -28px rgb(70 50 30 / 0.25);
+  --theme-bg: var(--gz-bg);
+  --theme-input-bg: rgb(255 255 255 / 0.75);
+  --theme-success-500: var(--gz-accent);
+}
+
+html[data-theme='dark'] {
+  --gz-bg: #0b0b0c;
+  --gz-ink: #f3efe8;
+  --gz-muted: #a9a296;
+  --gz-accent: #d4b88c;
+  --gz-on-accent: #1a140c;
+  --gz-glass: rgb(255 255 255 / 0.04);
+  --gz-glass-line: rgb(255 255 255 / 0.13);
+  --gz-line: rgb(255 255 255 / 0.1);
+  --gz-glow: rgb(212 184 140 / 0.14);
+  --gz-ok: #8fd0a9;
+  --gz-warn: #e8c07a;
+  --gz-danger: #f0937e;
+  --gz-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
+  --theme-bg: var(--gz-bg);
+  --theme-input-bg: rgb(255 255 255 / 0.05);
+  --theme-success-500: var(--gz-accent);
+}
+
+html {
+  --font-body: 'Alexandria', system-ui, sans-serif;
+  --style-radius-s: 10px;
+  --style-radius-m: 14px;
+  --style-radius-l: 22px;
+}
+
+/* Lexical parks its hidden toolbars at a large negative left offset, which in RTL becomes ten thousand pixels of sideways scroll. */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background:
+    radial-gradient(60vw 60vw at 100% -10%, var(--gz-glow), transparent 66%),
+    var(--gz-bg);
+  background-attachment: fixed;
+  font-weight: 300;
+}
+
+.btn--style-primary {
+  background: var(--gz-accent);
+  color: var(--gz-on-accent);
+}
+
+.gz-page {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 1.5rem 4rem;
+}
+
+.gz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gz-head h1 {
+  margin: 0;
+  font-weight: 200;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+
+.gz-muted {
+  color: var(--gz-muted);
+}
+
+.gz-card {
+  padding: 1.25rem;
+  border: 1px solid var(--gz-glass-line);
+  border-radius: var(--style-radius-l);
+  background: var(--gz-glass);
+  box-shadow: var(--gz-shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.gz-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.gz-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+}
+
+.gz-stat strong {
+  display: block;
+  font-size: 2rem;
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+}
+
+.gz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+
+.gz-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.625rem;
+  border-block-end: 1px solid var(--gz-line);
+}
+
+.gz-row:last-child {
+  border-block-end: 0;
+}
+
+.gz-pill {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--gz-line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+.gz-pill[data-tone='ok'] { color: var(--gz-ok); }
+.gz-pill[data-tone='warn'] { color: var(--gz-warn); }
+.gz-pill[data-tone='danger'] { color: var(--gz-danger); }
+
+.gz-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.gz-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.gz-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--gz-muted);
+}
+
+.gz-form input,
+.gz-form select {
+  min-block-size: 2.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--gz-line);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-input-bg);
+  color: var(--gz-ink);
+  font: inherit;
+}
+
+.gz-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.gz-days label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--gz-line);
+  border-radius: 999px;
+  color: var(--gz-ink);
+}
+
+.gz-button {
+  min-block-size: 2.5rem;
+  padding-inline: 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gz-accent);
+  color: var(--gz-on-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gz-button[data-variant='ghost'] {
+  border: 1px solid var(--gz-line);
+  background: transparent;
+  color: var(--gz-ink);
+}
+
+.gz-nav {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-end: 1rem;
+}
+
+.gz-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.gz-notice {
+  padding: 0.75rem 1rem;
+  border-radius: var(--style-radius-m);
+  border: 1px solid var(--gz-line);
+  color: var(--gz-warn);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+.gz-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+a.gz-stat,
+a.gz-button {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.gz-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+a.gz-notice {
+  display: block;
+  text-decoration: none;
+}
