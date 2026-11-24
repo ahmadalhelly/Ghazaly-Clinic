@@ -6,6 +6,8 @@ import { logger } from '@/lib/logger'
 import { getBookings } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
+import { loadBackupStatus } from '../backup-status'
+import { BackupStatusCard } from '../components/BackupStatusCard'
 import { BRANCH_LABEL, formatDay, STATUS_LABEL, STATUS_TONE } from '../labels'
 import { NotionUnavailable, PageBody } from './AdminPage'
 
@@ -55,11 +57,12 @@ export async function Overview(props: AdminViewServerProps) {
   const today = toCairoDate(new Date())
   const canBookings = can(req.user, 'bookings')
 
-  const [settings, bookings, openDrafts, expiringConsents] = await Promise.all([
+  const [settings, bookings, openDrafts, expiringConsents, backups] = await Promise.all([
     req.payload.findGlobal({ slug: 'site-settings', depth: 0, req }),
     canBookings ? loadBookings(req) : Promise.resolve(null),
     can(req.user, 'patientData') ? countOpenDrafts(req) : Promise.resolve(null),
     can(req.user, 'content') ? countExpiringConsents(req, today) : Promise.resolve(null),
+    can(req.user, 'backups') ? loadBackupStatus(req) : Promise.resolve(null),
   ])
 
   const horizon = addDays(today, UPCOMING_DAYS)
@@ -81,6 +84,8 @@ export async function Overview(props: AdminViewServerProps) {
           الموقع في وضع الصيانة دلوقتي، والزوار شايفين صفحة «راجعين قريب». اقفله من الإعدادات العامة.
         </a>
       )}
+
+      {backups && <BackupStatusCard status={backups} href={`${admin}/backups`} />}
 
       {canBookings && bookings === null && <NotionUnavailable />}
 

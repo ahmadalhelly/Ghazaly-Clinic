@@ -22,10 +22,12 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ColorField as ColorField_3792a0d155135c6f8f991c1d61492d03 } from '@/payload/admin/components/ColorField'
+import { GoogleSignIn as GoogleSignIn_0bf3a5d64f58293608d129218139df94 } from '@/payload/admin/components/GoogleSignIn'
 import { OperationsNav as OperationsNav_606962bc982a178b27459f14fe6980ec } from '@/payload/admin/components/OperationsNav'
 import { Overview as Overview_873f7a5b5fff85b29542dccf78c954ac } from '@/payload/admin/views/Overview'
 import { BookingsView as BookingsView_dd1c74daa19e04987138df70ede0d9e9 } from '@/payload/admin/views/Bookings'
 import { ScheduleView as ScheduleView_69cec15017b8ec4ba74a5996bafb2b6e } from '@/payload/admin/views/Schedule'
+import { BackupsView as BackupsView_b7fece4763455ad141377e0ff971eccf } from '@/payload/admin/views/Backups'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -54,9 +56,11 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/payload/admin/components/ColorField#ColorField": ColorField_3792a0d155135c6f8f991c1d61492d03,
+  "@/payload/admin/components/GoogleSignIn#GoogleSignIn": GoogleSignIn_0bf3a5d64f58293608d129218139df94,
   "@/payload/admin/components/OperationsNav#OperationsNav": OperationsNav_606962bc982a178b27459f14fe6980ec,
   "@/payload/admin/views/Overview#Overview": Overview_873f7a5b5fff85b29542dccf78c954ac,
   "@/payload/admin/views/Bookings#BookingsView": BookingsView_dd1c74daa19e04987138df70ede0d9e9,
   "@/payload/admin/views/Schedule#ScheduleView": ScheduleView_69cec15017b8ec4ba74a5996bafb2b6e,
+  "@/payload/admin/views/Backups#BackupsView": BackupsView_b7fece4763455ad141377e0ff971eccf,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
