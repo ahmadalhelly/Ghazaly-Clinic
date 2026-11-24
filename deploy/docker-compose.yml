@@ -22,7 +22,7 @@ services:
     environment:
       DATABASE_URL: postgres://ghazaly_app:${APP_DB_PASSWORD:?}@db:5432/ghazaly
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?}
-      SITE_URL: https://${ADMIN_DOMAIN:?}
+      SITE_URL: https://${DOMAIN:?}
       NOTION_TOKEN: ${NOTION_TOKEN:?}
       NOTION_SCHEDULE_DATA_SOURCE_ID: ${NOTION_SCHEDULE_DATA_SOURCE_ID:?}
       NOTION_CLOSURES_DATA_SOURCE_ID: ${NOTION_CLOSURES_DATA_SOURCE_ID:?}
@@ -40,29 +40,12 @@ services:
     pids_limit: 256
     labels:
       <<: *router
-      traefik.http.routers.ghazaly-web.rule: Host(`${ADMIN_DOMAIN}`)
+      traefik.http.routers.ghazaly-web.rule: Host(`${DOMAIN}`)
       traefik.http.routers.ghazaly-web.entrypoints: websecure
       traefik.http.routers.ghazaly-web.tls.certresolver: mytlschallenge
       traefik.http.routers.ghazaly-web.middlewares: ghazaly-web-robots
       traefik.http.services.ghazaly-web.loadbalancer.server.port: "3000"
-      traefik.http.middlewares.ghazaly-web-robots.headers.customresponseheaders.X-Robots-Tag: noindex, nofollow
-
-  site:
-    <<: *hardened
-    image: ghcr.io/ahmadalhelly/ghazaly-clinic-site:${APP_TAG:?}
-    tmpfs:
-      - /tmp
-    networks: [proxy]
-    mem_limit: 64m
-    pids_limit: 32
-    labels:
-      <<: *router
-      traefik.http.routers.ghazaly-site.rule: Host(`${SITE_DOMAIN:?}`)
-      traefik.http.routers.ghazaly-site.entrypoints: websecure
-      traefik.http.routers.ghazaly-site.tls.certresolver: mytlschallenge
-      traefik.http.routers.ghazaly-site.middlewares: ghazaly-site-robots
-      traefik.http.services.ghazaly-site.loadbalancer.server.port: "8080"
-      traefik.http.middlewares.ghazaly-site-robots.headers.customresponseheaders.X-Robots-Tag: ${SITE_ROBOTS_TAG:-noindex, nofollow}
+      traefik.http.middlewares.ghazaly-web-robots.headers.customresponseheaders.X-Robots-Tag: ${ROBOTS_TAG:-noindex, nofollow}
 
   db:
     <<: *hardened

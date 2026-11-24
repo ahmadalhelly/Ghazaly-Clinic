@@ -16,15 +16,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        include:
-          - name: web
-            context: .
-            file: Dockerfile
-          - name: site
-            context: deploy/site
-            file: deploy/site/Dockerfile
     steps:
       - uses: actions/checkout@v5
         with:
@@ -40,13 +31,11 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.file }}
-          build-contexts: prototype=prototype
+          context: .
           push: true
           provenance: false
           tags: |
-            ghcr.io/ahmadalhelly/ghazaly-clinic-${{ matrix.name }}:${{ github.sha }}
-            ghcr.io/ahmadalhelly/ghazaly-clinic-${{ matrix.name }}:latest
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,scope=${{ matrix.name }},mode=max
+            ghcr.io/ahmadalhelly/ghazaly-clinic-web:${{ github.sha }}
+            ghcr.io/ahmadalhelly/ghazaly-clinic-web:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
