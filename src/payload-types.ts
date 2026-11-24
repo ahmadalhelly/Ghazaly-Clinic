@@ -1057,8 +1057,16 @@ export interface SiteSetting {
     endsAt?: string | null;
   };
   maintenance?: {
+    /**
+     * الزوار بيشوفوا صفحة الصيانة. اللوحة ولينكات موافقة المرضى شغالين عادي، وأي حد من الفريق داخل على حسابه بيشوف الموقع الحقيقي.
+     */
     enabled?: boolean | null;
     message?: string | null;
+    /**
+     * بيظهر للزوار، والصيانة بتقفل لوحدها بعد الميعاد ده.
+     */
+    until?: string | null;
+    showWhatsapp?: boolean | null;
   };
   privacyPolicy?: {
     root: {
@@ -1390,6 +1398,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         enabled?: T;
         message?: T;
+        until?: T;
+        showWhatsapp?: T;
       };
   privacyPolicy?: T;
   terms?: T;

@@ -47,6 +47,12 @@ html {
   --style-radius-l: 22px;
 }
 
+/* Lexical parks its hidden toolbars at a large negative left offset, which in RTL becomes ten thousand pixels of sideways scroll. */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background:
     radial-gradient(60vw 60vw at 100% -10%, var(--gz-glow), transparent 66%),
@@ -253,4 +259,9 @@ a.gz-button {
 a.gz-button {
   display: inline-flex;
   align-items: center;
+}
+
+a.gz-notice {
+  display: block;
+  text-decoration: none;
 }

@@ -63,8 +63,30 @@ export const SiteSettings: GlobalConfig = {
               type: 'group',
               label: 'وضع الصيانة',
               fields: [
-                { name: 'enabled', label: 'شغّل وضع الصيانة', type: 'checkbox', defaultValue: false },
-                { name: 'message', label: 'الرسالة', type: 'textarea', localized: true },
+                {
+                  name: 'enabled',
+                  label: 'شغّل وضع الصيانة',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: { description: 'الزوار بيشوفوا صفحة الصيانة. اللوحة ولينكات موافقة المرضى شغالين عادي، وأي حد من الفريق داخل على حسابه بيشوف الموقع الحقيقي.' },
+                },
+                {
+                  name: 'message',
+                  label: 'الرسالة',
+                  type: 'textarea',
+                  localized: true,
+                  defaultValue: 'بنجهّز حاجات جديدة على الموقع وراجعين قريب. للحجز أو أي سؤال كلمنا على واتساب.',
+                },
+                {
+                  name: 'until',
+                  label: 'راجعين إمتى (اختياري)',
+                  type: 'date',
+                  admin: {
+                    date: { pickerAppearance: 'dayAndTime', timeFormat: 'h:mm a' },
+                    description: 'بيظهر للزوار، والصيانة بتقفل لوحدها بعد الميعاد ده.',
+                  },
+                },
+                { name: 'showWhatsapp', label: 'اظهر زرار واتساب للحجز', type: 'checkbox', defaultValue: true },
               ],
             },
             { name: 'privacyPolicy', label: 'سياسة الخصوصية', type: 'richText', localized: true },

@@ -55,7 +55,8 @@ export async function Overview(props: AdminViewServerProps) {
   const today = toCairoDate(new Date())
   const canBookings = can(req.user, 'bookings')
 
-  const [bookings, openDrafts, expiringConsents] = await Promise.all([
+  const [settings, bookings, openDrafts, expiringConsents] = await Promise.all([
+    req.payload.findGlobal({ slug: 'site-settings', depth: 0, req }),
     canBookings ? loadBookings(req) : Promise.resolve(null),
     can(req.user, 'patientData') ? countOpenDrafts(req) : Promise.resolve(null),
     can(req.user, 'content') ? countExpiringConsents(req, today) : Promise.resolve(null),
@@ -74,6 +75,12 @@ export async function Overview(props: AdminViewServerProps) {
         {openDrafts !== null && <Stat value={openDrafts} label="حجز ماكملش" href={`${admin}/collections/booking-drafts`} />}
         {expiringConsents !== null && <Stat value={expiringConsents} label="موافقة صور قربت تخلص" href={`${admin}/collections/case-studies`} />}
       </div>
+
+      {settings.maintenance?.enabled && (
+        <a className="gz-notice" href={`${admin}/globals/site-settings`}>
+          الموقع في وضع الصيانة دلوقتي، والزوار شايفين صفحة «راجعين قريب». اقفله من الإعدادات العامة.
+        </a>
+      )}
 
       {canBookings && bookings === null && <NotionUnavailable />}
 
