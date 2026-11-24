@@ -11,6 +11,7 @@ import sharp from 'sharp'
 import { getEnv } from '@/lib/env'
 
 import { Articles } from './collections/Articles'
+import { BackupRuns } from './collections/BackupRuns'
 import { BookingDrafts } from './collections/BookingDrafts'
 import { CaseStudies } from './collections/CaseStudies'
 import { Faqs } from './collections/Faqs'
@@ -69,15 +70,17 @@ export default buildConfig({
     meta: { titleSuffix: ' · لوحة الغزالي', icons: [{ url: '/favicon.ico' }] },
     components: {
       beforeNavLinks: ['@/payload/admin/components/OperationsNav#OperationsNav'],
+      afterLogin: ['@/payload/admin/components/GoogleSignIn#GoogleSignIn'],
       views: {
         dashboard: { Component: view('Overview', 'Overview') },
         bookings: { Component: view('Bookings', 'BookingsView'), path: '/bookings', meta: { title: 'الحجوزات' } },
         schedule: { Component: view('Schedule', 'ScheduleView'), path: '/schedule', meta: { title: 'المواعيد والإجازات' } },
+        backups: { Component: view('Backups', 'BackupsView'), path: '/backups', meta: { title: 'النسخ الاحتياطي' } },
       },
     },
   },
 
-  collections: [Users, Roles, Procedures, ProcedureCategories, CaseStudies, Reels, Articles, Faqs, Media, BookingDrafts],
+  collections: [Users, Roles, Procedures, ProcedureCategories, CaseStudies, Reels, Articles, Faqs, Media, BookingDrafts, BackupRuns],
   globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations],
 
   jobs: {

@@ -1,5 +1,6 @@
 import * as migration_20261123_231830_initial from './20261123_231830_initial';
 import * as migration_20261124_085133_maintenance_schedule from './20261124_085133_maintenance_schedule';
+import * as migration_20261124_220354_google_backups from './20261124_220354_google_backups';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261124_085133_maintenance_schedule.up,
     down: migration_20261124_085133_maintenance_schedule.down,
-    name: '20261124_085133_maintenance_schedule'
+    name: '20261124_085133_maintenance_schedule',
+  },
+  {
+    up: migration_20261124_220354_google_backups.up,
+    down: migration_20261124_220354_google_backups.down,
+    name: '20261124_220354_google_backups'
   },
 ];

@@ -10,6 +10,8 @@ const schema = z.object({
   NOTION_PRICES_DATA_SOURCE_ID: z.string().uuid(),
   N8N_WEBHOOK_BASE: z.string().url(),
   N8N_WEBHOOK_SECRET: z.string().min(16),
+  // Sent by deploy/backup.sh to record the nightly backup. Unset means the report endpoint is off.
+  BACKUP_REPORT_SECRET: z.string().min(32).optional(),
 })
 
 export type Env = z.infer<typeof schema>
@@ -25,4 +27,9 @@ export function getEnv(): Env {
   }
   cached = parsed.data
   return cached
+}
+
+// Child processes (pg_dump, tar) get only PATH plus what the caller passes, never the app's secrets.
+export function childProcessEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
+  return { NODE_ENV: process.env.NODE_ENV, PATH: process.env.PATH, ...extra }
 }
