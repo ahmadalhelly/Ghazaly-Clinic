@@ -50,6 +50,7 @@ export async function changeBookingStatus(formData: FormData): Promise<void> {
     const template = notifications.whatsapp?.[templateKey]
     if (template) {
       await sendSiteEvent(
+        payload,
         {
           name: 'booking.statusChanged',
           bookingId,

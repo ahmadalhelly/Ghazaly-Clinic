@@ -109,6 +109,22 @@ const PATHS = {
   logout: <path d="M14 4.5h3.5A1.5 1.5 0 0 1 19 6v12a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h9" />,
   alert: <path d="M12 4 21 19.5H3zM12 10v4M12 17h.01" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </>
+  ),
+  chat: <path d="M4 18.5V7a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 7v7a2.5 2.5 0 0 1-2.5 2.5H8z" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.4 2.5 3.5 5.3 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.3-3.5-8.5S9.6 6 12 3.5Z" />
+    </>
+  ),
+  chart: <path d="M4 20V4M4 20h16M7.5 15l4-4.5 3 3L20 7" />,
+  x: <path d="M6 6l12 12M18 6 6 18" />,
+  more: <path d="M4 7h16M4 12h16M4 17h10" />,
   arrow: <path d="M15 6l-6 6 6 6" />,
 } satisfies Record<string, ReactNode>
 

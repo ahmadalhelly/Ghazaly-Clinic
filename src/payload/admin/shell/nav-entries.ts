@@ -56,11 +56,15 @@ export const NAV: EntryGroup[] = [
       { view: '/content', label: 'المحتوى', icon: 'layers', children: HUBS.content },
       { view: '/schedule', permission: 'schedule', label: 'الفروع والمواعيد', icon: 'clock' },
       { global: 'appearance', label: 'المظهر', icon: 'palette' },
+      { view: '/seo', permission: 'content', label: 'السيو واللغات', icon: 'globe' },
     ],
   },
   {
     title: 'النمو',
-    entries: [{ global: 'marketing', label: 'التسويق والحملات', icon: 'megaphone' }],
+    entries: [
+      { global: 'marketing', label: 'التسويق والحملات', icon: 'megaphone' },
+      { view: '/reports', permission: 'bookings', label: 'التقارير', icon: 'chart' },
+    ],
   },
   {
     title: 'النظام',

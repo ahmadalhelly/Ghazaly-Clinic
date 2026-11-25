@@ -85,6 +85,12 @@ export default buildConfig({
   collections: [Users, Roles, Procedures, ProcedureCategories, CaseStudies, Reels, Articles, Faqs, Media, BookingDrafts, BackupRuns],
   globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations],
 
+  // Loaded lazily so the Payload CLI, which runs this file outside Next's bundler, never touches the Notion SDK.
+  onInit: async (payload) => {
+    const { connectNotionToken } = await import('./integrations/notion-token')
+    connectNotionToken(payload)
+  },
+
   jobs: {
     tasks: [recoverBookingDrafts, expireConsents],
     autoRun: [

@@ -49,6 +49,7 @@ export const expireConsents: TaskConfig<{ input: object; output: Output }> = {
 
     if (expired.totalDocs || expiringSoon.totalDocs) {
       await sendSiteEvent(
+        payload,
         {
           name: 'team.alert',
           text: `صور قبل وبعد: ${expired.totalDocs} اتشالت من الموقع لأن الموافقة خلصت، و${expiringSoon.totalDocs} موافقتها هتخلص قبل ${warnUntil}.`,
