@@ -12,14 +12,18 @@ type Props = {
   groups: NavGroup[]
   me: { name: string; role: string; initial: string }
   brand: ReactNode
+  accountHref: string
   logoutHref: string
 }
 
+const within = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
 function isCurrent(link: NavLink, pathname: string) {
-  return link.exact ? pathname === link.href : pathname === link.href || pathname.startsWith(`${link.href}/`)
+  if (link.exact) return pathname === link.href
+  return within(pathname, link.href) || link.also.some((href) => within(pathname, href))
 }
 
-export function RailFrame({ groups, me, brand, logoutHref }: Props) {
+export function RailFrame({ groups, me, brand, accountHref, logoutHref }: Props) {
   const { hydrated, navOpen, navRef, shouldAnimate } = useNav()
   const { breakpoints } = useWindowInfo()
   const pathname = usePathname()
@@ -50,10 +54,10 @@ export function RailFrame({ groups, me, brand, logoutHref }: Props) {
             <span className="gz-avatar" aria-hidden="true">
               {me.initial}
             </span>
-            <span className="gz-me__text">
+            <a className="gz-me__text" href={accountHref}>
               <b>{me.name}</b>
               <small>{me.role}</small>
-            </span>
+            </a>
             <a className="gz-icon-btn" href={logoutHref} aria-label="تسجيل الخروج" title="تسجيل الخروج">
               <Icon name="logout" />
             </a>

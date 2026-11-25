@@ -8,9 +8,9 @@ import type { NavGroup, NavLink } from './nav-model'
 
 const PINNED: { match: string; short: string }[] = [
   { match: 'الرئيسية', short: 'الرئيسية' },
-  { match: 'العمليات', short: 'المحتوى' },
   { match: 'الحجوزات', short: 'الحجوزات' },
-  { match: 'حجوزات ماكملتش', short: 'ماكملش' },
+  { match: 'العملاء', short: 'العملاء' },
+  { match: 'المحتوى', short: 'المحتوى' },
 ]
 
 function pick(groups: NavGroup[]) {
@@ -33,19 +33,19 @@ function Tab({ link, current }: { link: NavLink; current: boolean }) {
 export function TabBar({ groups, isCurrent }: { groups: NavGroup[]; isCurrent: (link: NavLink, pathname: string) => boolean }) {
   const { setNavOpen } = useNav()
   const pathname = usePathname()
-  const [home, content, bookings, drafts] = pick(groups)
-  const fab: { href: string; icon: IconName } | null = bookings ? { href: bookings.href, icon: 'calendar' } : null
+  const [home, bookings, clients, content] = pick(groups)
+  const fab: { href: string; icon: IconName; label: string } | null = content ? { href: content.href, icon: 'plus', label: 'أضف محتوى' } : null
 
   return (
     <nav className="gz-tabbar gz-glass" aria-label="تنقل سريع">
       {home && <Tab link={home} current={isCurrent(home, pathname)} />}
-      {content && <Tab link={content} current={isCurrent(content, pathname)} />}
+      {bookings && <Tab link={bookings} current={isCurrent(bookings, pathname)} />}
       {fab && (
-        <a className="gz-tabbar__fab" href={fab.href} aria-label="الحجوزات">
+        <a className="gz-tabbar__fab" href={fab.href} aria-label={fab.label}>
           <Icon name={fab.icon} />
         </a>
       )}
-      {drafts && <Tab link={drafts} current={isCurrent(drafts, pathname)} />}
+      {clients && <Tab link={clients} current={isCurrent(clients, pathname)} />}
       <button type="button" onClick={() => setNavOpen(true)}>
         <Icon name="grid" />
         المزيد
