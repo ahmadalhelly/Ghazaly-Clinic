@@ -1,36 +1,45 @@
+'use client'
+
+import { useRef, useState } from 'react'
+
 import { Icon } from '@/components/ui/Icon'
 import { Photo } from '@/components/ui/Photo/Photo'
 
 import type { Reel } from './load-reels'
+import { playReel, ReelSheet } from './ReelSheet'
 import styles from './Reels.module.css'
 
-// A compact rail for reels placed inside a specialty's details; links open on the platform itself.
-export function ReelStrip({ reels }: { reels: Reel[] }) {
+type Props = { reels: Reel[]; title?: string }
+
+// A compact rail of reels for other sections; each one opens the same full-screen player as the videos section.
+export function ReelStrip({ reels, title }: Props) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState<Reel | null>(null)
   if (reels.length === 0) return null
   return (
-    <div className={styles.strip} aria-label="فيديوهات عن التخصص ده">
-      {reels.map((reel) =>
-        reel.video?.kind === 'file' ? (
-          <video key={reel.id} className={styles.stripItem} controls playsInline preload="none" poster={reel.poster.src} aria-label={reel.title}>
-            <source src={reel.video.src} type={reel.video.type} />
-          </video>
-        ) : (
-          <a
+    <div className={styles.stripWrap}>
+      {title && <h3 className={styles.stripTitle}>{title}</h3>}
+      <div className={styles.strip}>
+        {reels.map((reel) => (
+          <button
             key={reel.id}
+            type="button"
             className={styles.stripItem}
-            href={reel.video?.kind === 'link' ? reel.video.href : '#videos'}
-            target={reel.video?.kind === 'link' ? '_blank' : undefined}
-            rel="noopener noreferrer"
-            aria-label={reel.video?.kind === 'link' ? `${reel.title} على ${reel.video.platform}` : reel.title}
+            aria-label={`شغّل: ${reel.title}`}
+            onClick={() => {
+              playReel(video.current, reel)
+              setPlaying(reel)
+            }}
           >
-            <Photo picture={reel.poster} zoom={reel.zoom} sizes="120px" className={styles.media} decorative />
+            <Photo picture={reel.poster} zoom={reel.zoom} sizes="150px" className={styles.media} decorative />
             <span className={styles.stripPlay}>
               <Icon name="play" size={14} />
             </span>
             <b>{reel.short}</b>
-          </a>
-        ),
-      )}
+          </button>
+        ))}
+      </div>
+      <ReelSheet reel={playing} video={video} onClose={() => setPlaying(null)} />
     </div>
   )
 }

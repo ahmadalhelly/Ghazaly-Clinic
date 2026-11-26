@@ -42,7 +42,9 @@ export function useBookingDraft() {
       if (body === lastSent.current) return
       timer.current = window.setTimeout(() => {
         lastSent.current = body
-        void fetch('/api/public/booking-drafts', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => undefined)
+        void fetch('/api/public/booking-drafts', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(
+          () => undefined,
+        )
       }, SEND_AFTER_MS)
     },
     [key, utm],

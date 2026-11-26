@@ -10,6 +10,7 @@ export type SocialReel = {
   permalink: string
   thumbnail: string | null
   publishedAt: string
+  views: number | null
 }
 
 export type MetaAccount = { pageId: string; pageName: string; instagramId: string | null; instagramUsername: string | null }
@@ -94,6 +95,7 @@ async function facebookReels(token: string, pageId: string): Promise<SocialReel[
         permalink: absolute(reel.permalink_url),
         thumbnail: (thumbnails.find((thumb) => thumb.is_preferred) ?? thumbnails[0])?.uri ?? null,
         publishedAt: reel.created_time,
+        views: null,
       },
     ]
   })
@@ -111,20 +113,49 @@ async function instagramReels(token: string, instagramId: string): Promise<Socia
             permalink: media.permalink,
             thumbnail: media.thumbnail_url ?? null,
             publishedAt: media.timestamp,
+            views: null,
           },
         ]
       : [],
   )
 }
 
+type Metric = { values?: { value?: unknown }[]; total_value?: { value?: unknown } }
+type WithMetrics = { id: string; video_insights?: { data?: Metric[] }; insights?: { data?: Metric[] } }
+
+function countOf(metric: Metric | undefined): number | null {
+  const value = metric?.total_value?.value ?? metric?.values?.[0]?.value
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
+// Views need the insights permission; without it the reels still list, just without counts.
+async function viewCounts(token: string, account: MetaAccount): Promise<Map<string, number>> {
+  const counts = new Map<string, number>()
+  const collect = async (platform: SocialReel['platform'], path: string, fields: string) => {
+    const items = await graphList<WithMetrics>(token, path, fields).catch(() => [])
+    for (const item of items) {
+      const views = countOf((item.video_insights ?? item.insights)?.data?.[0])
+      if (views !== null) counts.set(`${platform}:${item.id}`, views)
+    }
+  }
+  await Promise.all([
+    collect('facebook', `${account.pageId}/video_reels`, 'id,video_insights.metric(blue_reels_play_count)'),
+    account.instagramId ? collect('instagram', `${account.instagramId}/media`, 'id,insights.metric(views)') : undefined,
+  ])
+  return counts
+}
+
 // One page token reads the Facebook page's reels and, when linked, its Instagram business account.
 export async function listPageReels(token: string): Promise<SocialReel[]> {
   const account = await metaAccount(token)
-  const [facebook, instagram] = await Promise.all([
+  const [facebook, instagram, views] = await Promise.all([
     facebookReels(token, account.pageId),
     account.instagramId ? instagramReels(token, account.instagramId) : Promise.resolve([]),
+    viewCounts(token, account),
   ])
-  return [...facebook, ...instagram].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  return [...facebook, ...instagram]
+    .map((reel) => ({ ...reel, views: views.get(reel.key) ?? null }))
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 }
 
 // Meta signs video links for a limited time, so they are fetched when a visitor plays the reel.

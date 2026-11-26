@@ -97,7 +97,8 @@ export function BookingSheet({ open, session, onClose, procedures, procedure, on
     })
   }
 
-  const whatsappText = branch && picked ? `السلام عليكم، عايز أحجز كشف في ${branch.name} يوم ${picked.label}. الاسم: ${name.trim()}` : 'السلام عليكم، عايز أحجز كشف'
+  const whatsappText =
+    branch && picked ? `السلام عليكم، عايز أحجز كشف في ${branch.name} يوم ${picked.label}. الاسم: ${name.trim()}` : 'السلام عليكم، عايز أحجز كشف'
   const whatsappLink = `https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(whatsappText)}`
 
   return (
@@ -122,10 +123,26 @@ export function BookingSheet({ open, session, onClose, procedures, procedure, on
               {branch?.daysLabel} · {branch?.hours} · {branch?.place}
             </span>
           </div>
-          <DatePicker key={`${session}-${branch?.id}`} dates={branch?.openDates ?? []} hours={branch?.hours ?? ''} value={date ?? soonest} onChange={setDate} />
+          <DatePicker
+            key={`${session}-${branch?.id}`}
+            dates={branch?.openDates ?? []}
+            hours={branch?.hours ?? ''}
+            value={date ?? soonest}
+            onChange={setDate}
+          />
           <div className={styles.field} data-invalid={errors.name ? '' : undefined}>
             <label htmlFor="bkName">الاسم</label>
-            <input id="bkName" name="name" autoComplete="name" placeholder="اسمك بالكامل" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} aria-describedby="bkNameErr" aria-invalid={Boolean(errors.name)} />
+            <input
+              id="bkName"
+              name="name"
+              autoComplete="name"
+              placeholder="اسمك بالكامل"
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              aria-describedby="bkNameErr"
+              aria-invalid={Boolean(errors.name)}
+            />
             <span className={styles.error} id="bkNameErr">
               {errors.name}
             </span>
@@ -178,7 +195,13 @@ export function BookingSheet({ open, session, onClose, procedures, procedure, on
               {failure !== 'date' && <Button variant="glass" small href={whatsappLink} label="كمّل على واتساب" />}
             </div>
           )}
-          <Button type="submit" variant="book" label={pending ? 'بنبعت الطلب…' : 'تأكيد الحجز'} className={styles.full} disabled={pending || !picked} />
+          <Button
+            type="submit"
+            variant="book"
+            label={pending ? 'بنبعت الطلب…' : 'تأكيد الحجز'}
+            className={styles.full}
+            disabled={pending || !picked}
+          />
           <span className={styles.note}>التأكيد بيوصلك على واتساب من فريق العيادة.</span>
         </form>
       )}

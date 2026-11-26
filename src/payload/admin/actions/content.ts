@@ -89,6 +89,16 @@ export async function setReelsStatus(formData: FormData): Promise<void> {
   redirect(`${admin}/content?tab=reels&${intent === 'publish' ? 'published' : 'unpublished'}=${ids.length}`)
 }
 
+export async function deleteReels(formData: FormData): Promise<void> {
+  const { payload, user } = await requirePermission('publish')
+  const admin = payload.config.routes.admin
+  const parsed = statusInput.shape.ids.safeParse(formData.getAll('id'))
+  if (!parsed.success) redirect(`${admin}/content?tab=reels&error=pick`)
+  const ids = [...new Set(parsed.data)]
+  const { docs } = await payload.delete({ collection: 'reels', where: { id: { in: ids } }, overrideAccess: false, user })
+  redirect(`${admin}/content?tab=reels&deleted=${docs.length}`)
+}
+
 export async function pullReelMedia(formData: FormData): Promise<void> {
   const { payload, user } = await requirePermission('content')
   const admin = payload.config.routes.admin

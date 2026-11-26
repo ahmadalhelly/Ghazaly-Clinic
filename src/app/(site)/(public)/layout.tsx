@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { BackToTop } from '@/components/layout/BackToTop/BackToTop'
 import { BottomNav, type Tab } from '@/components/layout/BottomNav/BottomNav'
 import { SiteFooter } from '@/components/layout/SiteFooter/SiteFooter'
 import { SiteHeader, type NavLink } from '@/components/layout/SiteHeader/SiteHeader'
@@ -28,7 +29,11 @@ const TABS_END: Tab[] = [
   { id: 'branches', label: 'الفروع', icon: 'pin' },
 ]
 
-const lines = (text: string | null | undefined) => (text ?? '').split('\n').map((line) => line.trim()).filter(Boolean)
+const lines = (text: string | null | undefined) =>
+  (text ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
   const { settings, appearance, home, noor, branches, specialties, logos, socials } = await loadChrome()
@@ -53,6 +58,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
           socials={socials}
         />
         <BottomNav start={TABS_START} end={TABS_END} />
+        <BackToTop />
       </div>
       {showNoor && (
         <NoorSheet
@@ -67,7 +73,14 @@ export default async function PublicLayout({ children }: { children: ReactNode }
               summary: specialty.summary,
               procedures: specialty.procedures.map((procedure) => procedure.title),
             })),
-            branches: branches.map((branch) => ({ name: branch.name, place: branch.place, daysLabel: branch.daysLabel, hours: branch.hours, fee: branch.consultationFee, online: branch.id === 'online' })),
+            branches: branches.map((branch) => ({
+              name: branch.name,
+              place: branch.place,
+              daysLabel: branch.daysLabel,
+              hours: branch.hours,
+              fee: branch.consultationFee,
+              online: branch.id === 'online',
+            })),
           }}
         />
       )}

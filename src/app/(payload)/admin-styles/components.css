@@ -144,6 +144,17 @@
   background: var(--gz-tile);
 }
 
+.gz-btn--danger {
+  border-color: var(--gz-danger);
+  background: transparent;
+  color: var(--gz-danger);
+}
+
+.gz-btn--danger:hover,
+.gz-btn--danger[data-armed] {
+  background: var(--gz-danger-soft);
+}
+
 .gz-btn--sm {
   min-block-size: 32px;
   padding: 0 12px;

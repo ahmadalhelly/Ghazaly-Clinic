@@ -57,7 +57,10 @@ export async function answerConsent(token: string, answer: 'grant' | 'revoke'): 
       ? {
           status: 'granted' as const,
           grantedAt: now.toISOString(),
-          expiresAt: addMonths(now, (await payload.findGlobal({ slug: 'booking-settings', overrideAccess: true })).consent?.validMonths ?? 24).toISOString(),
+          expiresAt: addMonths(
+            now,
+            (await payload.findGlobal({ slug: 'booking-settings', overrideAccess: true })).consent?.validMonths ?? 24,
+          ).toISOString(),
         }
       : { status: 'revoked' as const }
 

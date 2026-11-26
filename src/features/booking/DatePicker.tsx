@@ -55,7 +55,14 @@ export function DatePicker({ dates, hours, value, onChange }: Props) {
       )}
       <div className={styles.dates} id="bkDates" role="group" aria-labelledby="bkDateLbl" hidden={!showOthers}>
         {others.map((date) => (
-          <button key={date.iso} type="button" className={styles.date} aria-pressed={value === date.iso} aria-label={date.label} onClick={() => onChange(date.iso)}>
+          <button
+            key={date.iso}
+            type="button"
+            className={styles.date}
+            aria-pressed={value === date.iso}
+            aria-label={date.label}
+            onClick={() => onChange(date.iso)}
+          >
             <b>{date.weekday}</b>
             <small>{date.dayMonth}</small>
           </button>

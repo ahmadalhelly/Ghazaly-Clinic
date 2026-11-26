@@ -52,8 +52,20 @@ export function SiteFooter({ question, text, showNoor, doctorTitle, brand, logos
         <div className={`wrap ${styles.footInner}`}>
           <div className={styles.cols}>
             <div>
-              <Image className={`only-light ${styles.logo}`} src={logos.light.src} alt={logos.light.alt} width={logos.light.width} height={logos.light.height} />
-              <Image className={`only-dark ${styles.logo}`} src={logos.dark.src} alt={logos.dark.alt} width={logos.dark.width} height={logos.dark.height} />
+              <Image
+                className={`only-light ${styles.logo}`}
+                src={logos.light.src}
+                alt={logos.light.alt}
+                width={logos.light.width}
+                height={logos.light.height}
+              />
+              <Image
+                className={`only-dark ${styles.logo}`}
+                src={logos.dark.src}
+                alt={logos.dark.alt}
+                width={logos.dark.width}
+                height={logos.dark.height}
+              />
               <span className={styles.key}>{doctorTitle}</span>
             </div>
 
@@ -121,7 +133,14 @@ export function SiteFooter({ question, text, showNoor, doctorTitle, brand, logos
                 <span className={styles.key}>تابعنا</span>
                 <div className={styles.socials}>
                   {socials.map((social) => (
-                    <a key={social.key} className={styles.round} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}>
+                    <a
+                      key={social.key}
+                      className={styles.round}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                    >
                       <Icon name={social.key} />
                     </a>
                   ))}

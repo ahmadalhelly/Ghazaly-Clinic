@@ -40,7 +40,11 @@ export default async function HomePage() {
   const specialtyReels = Object.fromEntries(
     specialties.map((specialty) => [
       specialty.id,
-      <ReelStrip key={specialty.id} reels={reels.filter((reel) => reel.specialtyId === specialty.id && reel.placements.includes('specialty'))} />,
+      <ReelStrip
+        key={specialty.id}
+        title="فيديوهات عن العملية"
+        reels={reels.filter((reel) => reel.specialtyId === specialty.id && reel.placements.includes('specialty'))}
+      />,
     ]),
   )
 
@@ -63,7 +67,7 @@ export default async function HomePage() {
         gateText={home.resultsGateText ?? ''}
         results={results}
         showSound={sound}
-        videos={<ReelStrip reels={placedIn('results')} />}
+        videos={placedIn('results').length > 0 ? <ReelStrip title="فيديوهات النتائج" reels={placedIn('results')} /> : undefined}
       />
     ),
     doctor: () => (
@@ -78,7 +82,7 @@ export default async function HomePage() {
         quote={home.doctor?.quote ?? ''}
         facts={(home.doctor?.facts ?? []).map((fact) => ({ label: fact.label, value: fact.value }))}
         slogan={(settings.slogan ?? '').split(',').at(-1)?.trim() ?? ''}
-        videos={<ReelStrip reels={placedIn('doctor')} />}
+        videos={<ReelStrip title="فيديوهات مع الدكتور" reels={placedIn('doctor')} />}
       />
     ),
     branches: () => (
