@@ -40,11 +40,22 @@ export async function NoorView(props: AdminViewServerProps) {
 
           <Card title="آخر محادثة" sub="من الموقع وواتساب" span={6}>
             <Empty title="المحادثات بتتسجل في n8n">
-              سجل محادثات نور هيظهر هنا لما نوصّله باللوحة في المرحلة التانية، ومعاه «حوّلها لعميل» وتقييم الرد.
+              سجل محادثات نور هيظهر هنا لما نوصّله باللوحة في المرحلة التانية.
               <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
                 حالة ربط n8n
               </a>
             </Empty>
+            <div className="gz-actions">
+              <button type="button" className="gz-btn gz-btn--ink gz-btn--sm" disabled title="المرحلة 2">
+                حوّلها لعميل في الـ CRM
+              </button>
+              <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" disabled title="المرحلة 2">
+                الرد كان كويس
+              </button>
+              <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" disabled title="المرحلة 2">
+                محتاج تعديل
+              </button>
+            </div>
           </Card>
 
           <Card title="الأسئلة المقترحة للزائر" sub="بتظهر كأزرار فوق خانة الكتابة · اسحب للترتيب" span={6}>

@@ -90,6 +90,7 @@ export async function ScheduleView(props: AdminViewServerProps) {
               data && (
                 <ClosureSheet
                   today={today}
+                  openOnLoad={props.searchParams?.close === '1'}
                   branches={[{ value: 'all', label: 'كل الفروع' }, ...BRANCH_ORDER.map((branch) => ({ value: branch, label: BRANCH_LABEL[branch] }))]}
                 />
               )
@@ -146,6 +147,13 @@ export async function ScheduleView(props: AdminViewServerProps) {
                 min={0}
                 max={24}
               />
+            </div>
+            <div className="gz-toggle-row">
+              <span>
+                <b>قائمة انتظار لما اليوم يتملى</b>
+                <small>لو حد ألغى، أول واحد في القائمة يوصله عرض على واتساب</small>
+              </span>
+              <Pill tone="info">المرحلة 2</Pill>
             </div>
           </Card>
         </div>

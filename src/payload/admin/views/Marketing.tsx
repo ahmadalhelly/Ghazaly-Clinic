@@ -122,6 +122,13 @@ export async function MarketingView(props: AdminViewServerProps) {
                 })),
               ]}
             />
+            <div className="gz-toggle-row">
+              <span>
+                <b>اختبار A/B لنص زرار الحجز</b>
+                <small>«احجز كشف» ضد «اعرف أقرب ميعاد»</small>
+              </span>
+              <Pill tone="info">المرحلة 2</Pill>
+            </div>
           </Card>
         </div>
       </EditScope>

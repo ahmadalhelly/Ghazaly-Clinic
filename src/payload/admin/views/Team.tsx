@@ -4,6 +4,9 @@ import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import type { Role } from '@/payload-types'
 
 import { can } from '../../access/permissions'
+import { restoreGlobalVersion } from '../actions/globals'
+import { loadRecentVersions } from '../data/versions'
+import { formatDateTime } from '../labels'
 import { Icon } from '../shell/Icon'
 import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
@@ -22,6 +25,7 @@ const SECURITY = [
   { label: 'خروج تلقائي بعد 8 ساعات', sub: 'لازم يدخل تاني' },
   { label: 'الكوكيز Strict و Secure', sub: 'محدش يقدر يستخدم الجلسة من موقع تاني' },
   { label: 'المفاتيح متشفرة على السيرفر', sub: 'ما بتظهرش لأي حد بعد الحفظ' },
+  { label: 'تسجيل أي تصدير لبيانات المرضى', sub: 'مين صدّر وإمتى' },
 ]
 
 export async function TeamView(props: AdminViewServerProps) {
@@ -29,9 +33,10 @@ export async function TeamView(props: AdminViewServerProps) {
   if (!can(req.user, 'team')) return <Denied {...props} title="الفريق والصلاحيات" />
 
   const admin = req.payload.config.routes.admin
-  const [users, roles] = await Promise.all([
+  const [users, roles, versions] = await Promise.all([
     req.payload.find({ collection: 'users', limit: 100, depth: 1, overrideAccess: false, user: req.user, req }),
     req.payload.find({ collection: 'roles', limit: 50, depth: 0, overrideAccess: false, user: req.user, req }),
+    loadRecentVersions(req),
   ])
 
   return (
@@ -126,6 +131,33 @@ export async function TeamView(props: AdminViewServerProps) {
               </div>
             ))}
           </div>
+        </Card>
+        <Card title="سجل التعديلات" sub="أي تعديل يرجع بضغطة" span={12}>
+          {versions.length === 0 ? (
+            <Empty title="لسه مفيش تعديلات محفوظة" />
+          ) : (
+            <div className="gz-list">
+              {versions.map((version) => (
+                <div key={`${version.slug}-${version.id}`} className="gz-list-row">
+                  <span className="gz-grow">
+                    <b>تعديل في {version.label}</b>
+                    <small>{formatDateTime(version.at)}</small>
+                  </span>
+                  {version.current ? (
+                    <Pill tone="ok">الحالية</Pill>
+                  ) : (
+                    <form action={restoreGlobalVersion}>
+                      <input type="hidden" name="slug" value={version.slug} />
+                      <input type="hidden" name="versionId" value={version.id} />
+                      <button type="submit" className="gz-btn gz-btn--ghost gz-btn--sm">
+                        رجّع
+                      </button>
+                    </form>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       </div>
     </AdminPage>

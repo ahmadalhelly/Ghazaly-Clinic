@@ -5,7 +5,7 @@ import { getEnv } from '@/lib/env'
 
 import { allow } from '../access/permissions'
 import { secretField } from '../fields/secret'
-import { forgetNotionToken } from '../integrations/notion-token-cache'
+import { forgetNotionToken } from '@/lib/notion/token'
 
 export const Integrations: GlobalConfig = {
   slug: 'integrations',

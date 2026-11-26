@@ -8,11 +8,17 @@ import { readCheckbox, readDate, readNumber, readOption, readOptions, readText, 
 // Every Notion property name used by the site lives in this file. Noor (n8n) reads the same
 // databases, so names are matched exactly as the clinic typed them, typos included.
 
-const BRANCH_BY_NAME: Record<string, BranchId> = { 'طنطا': 'tanta', 'التجمع': 'tagamoa', 'أونلاين': 'online' }
+const BRANCH_BY_NAME: Record<string, BranchId> = { طنطا: 'tanta', التجمع: 'tagamoa', أونلاين: 'online' }
 const BRANCH_NAME: Record<BranchId, string> = { tanta: 'طنطا', tagamoa: 'التجمع', online: 'أونلاين' }
 
 const WEEKDAY_BY_NAME: Record<string, Weekday> = {
-  'السبت': 'sat', 'الأحد': 'sun', 'الإثنين': 'mon', 'الثلاثاء': 'tue', 'الأربعاء': 'wed', 'الخميس': 'thu', 'الجمعة': 'fri',
+  السبت: 'sat',
+  الأحد: 'sun',
+  الإثنين: 'mon',
+  الثلاثاء: 'tue',
+  الأربعاء: 'wed',
+  الخميس: 'thu',
+  الجمعة: 'fri',
 }
 const WEEKDAY_NAME = Object.fromEntries(Object.entries(WEEKDAY_BY_NAME).map(([name, day]) => [day, name])) as Record<Weekday, string>
 
@@ -26,7 +32,7 @@ export function toBranchSchedule(page: NotionPage): BranchSchedule | null {
 export function fromBranchSchedule(change: Pick<BranchSchedule, 'days' | 'hours'>) {
   return {
     'الأيام المتاحة': { multi_select: change.days.map((day) => ({ name: WEEKDAY_NAME[day] })) },
-    'التوقيت': { rich_text: [{ text: { content: change.hours } }] },
+    التوقيت: { rich_text: [{ text: { content: change.hours } }] },
   }
 }
 
@@ -48,33 +54,51 @@ export function toClosure(page: NotionPage): Closure | null {
 
 export function fromClosure(closure: Omit<Closure, 'notionPageId'>) {
   return {
-    'السبب': { title: [{ text: { content: closure.reason } }] },
-    'الفترة': { date: { start: closure.from, end: closure.to === closure.from ? null : closure.to } },
-    'الفرع': { select: { name: closure.branch === 'all' ? 'الكل' : BRANCH_NAME[closure.branch] } },
-    'مفعّلة': { checkbox: closure.isActive },
+    السبب: { title: [{ text: { content: closure.reason } }] },
+    الفترة: { date: { start: closure.from, end: closure.to === closure.from ? null : closure.to } },
+    الفرع: { select: { name: closure.branch === 'all' ? 'الكل' : BRANCH_NAME[closure.branch] } },
+    مفعّلة: { checkbox: closure.isActive },
   }
 }
 
 export function fromClosureActive(isActive: boolean) {
-  return { 'مفعّلة': { checkbox: isActive } }
+  return { مفعّلة: { checkbox: isActive } }
 }
 
 const STATUS_BY_NAME: Record<string, BookingStatus> = {
-  'جديد': 'new', 'مؤكد': 'confirmed', 'مرحل': 'rescheduled', 'حالة متابعة': 'followUp', 'إلغاء': 'cancelled',
+  جديد: 'new',
+  مؤكد: 'confirmed',
+  مرحل: 'rescheduled',
+  'حالة متابعة': 'followUp',
+  إلغاء: 'cancelled',
 }
 const STATUS_NAME = Object.fromEntries(Object.entries(STATUS_BY_NAME).map(([name, status]) => [status, name])) as Record<BookingStatus, string>
 
 const ATTENDANCE_BY_NAME: Record<string, Attendance> = { '✅ نعم': 'attended', '❌ لا': 'noShow', '🔜 تأجيل': 'postponed' }
 
 const OUTCOME_BY_NAME: Record<string, OperationOutcome> = {
-  '✅ نعم': 'done', '✍️ تحت التجهيز': 'preparing', '🔄️ متردد': 'hesitant', '❌ إلغاء': 'cancelled',
+  '✅ نعم': 'done',
+  '✍️ تحت التجهيز': 'preparing',
+  '🔄️ متردد': 'hesitant',
+  '❌ إلغاء': 'cancelled',
 }
+
+const OUTCOME_NAME = Object.fromEntries(Object.entries(OUTCOME_BY_NAME).map(([name, outcome]) => [outcome, name])) as Record<
+  Exclude<OperationOutcome, 'unknown'>,
+  string
+>
 
 const SOURCE_BY_NAME: Record<string, BookingSource> = {
-  'Call Center 📞': 'callCenter', Facebook: 'facebook', Instagram: 'instagram', Tiktok: 'tiktok', WhatsApp: 'whatsapp', messenger: 'messenger', 'الموقع': 'website',
+  'Call Center 📞': 'callCenter',
+  Facebook: 'facebook',
+  Instagram: 'instagram',
+  Tiktok: 'tiktok',
+  WhatsApp: 'whatsapp',
+  messenger: 'messenger',
+  الموقع: 'website',
 }
 
-const MODE_BY_NAME: Record<string, ConsultationMode> = { 'في العيادة': 'clinic', 'أونلاين': 'online' }
+const MODE_BY_NAME: Record<string, ConsultationMode> = { 'في العيادة': 'clinic', أونلاين: 'online' }
 
 // The "Day" select mixes weekday and branch ("الأحد - طنطا"), and older rows have only the weekday.
 export function branchFromDayLabel(label: string | null): BranchId | null {
@@ -122,7 +146,9 @@ const DAY_LABEL: Partial<Record<`${BranchId}:${Weekday}`, string>> = {
   'tagamoa:tue': 'الثلاثاء - التجمع',
 }
 
-const SOURCE_NAME = Object.fromEntries(Object.entries(SOURCE_BY_NAME).map(([name, source]) => [source, name])) as Partial<Record<BookingSource, string>>
+const SOURCE_NAME = Object.fromEntries(Object.entries(SOURCE_BY_NAME).map(([name, source]) => [source, name])) as Partial<
+  Record<BookingSource, string>
+>
 
 export function fromNewBooking(booking: NewBooking, weekday: Weekday) {
   const day = booking.branch === 'online' ? 'أونلاين' : DAY_LABEL[`${booking.branch}:${weekday}`]
@@ -131,7 +157,7 @@ export function fromNewBooking(booking: NewBooking, weekday: Weekday) {
   return {
     Name: { title: [{ text: { content: booking.name } }] },
     Phone: text(booking.phone),
-    'الفحص': { select: { name: booking.branch === 'online' ? 'أونلاين' : 'في العيادة' } },
+    الفحص: { select: { name: booking.branch === 'online' ? 'أونلاين' : 'في العيادة' } },
     'تاريخ الفحص': { date: { start: booking.date } },
     'حالة الحجز': { select: { name: STATUS_NAME[booking.status] } },
     NOTES: text(booking.notes),
@@ -144,7 +170,11 @@ export function fromBookingStatus(status: BookingStatus) {
   return { 'حالة الحجز': { select: { name: STATUS_NAME[status] } } }
 }
 
-const PROCEDURE_KIND: Record<string, ProcedurePrice['kind']> = { 'كشف': 'consultation', 'عملية': 'operation', 'حقن': 'injection' }
+export function fromOutcome(outcome: Exclude<OperationOutcome, 'unknown'>) {
+  return { 'تمت العملية؟': { status: { name: OUTCOME_NAME[outcome] } } }
+}
+
+const PROCEDURE_KIND: Record<string, ProcedurePrice['kind']> = { كشف: 'consultation', عملية: 'operation', حقن: 'injection' }
 
 export function toProcedurePrice(page: NotionPage): ProcedurePrice | null {
   const name = readText(page, 'Operation Name')

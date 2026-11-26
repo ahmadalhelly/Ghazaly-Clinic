@@ -104,7 +104,7 @@ html {
   --color-base-950: #070707;
   --color-base-1000: #000000;
   --theme-success-500: var(--gz-accent);
-  --font-body: 'Alexandria', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-body: var(--font-alexandria), 'Alexandria', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
   --style-radius-s: 10px;
   --style-radius-m: 14px;
   --style-radius-l: 22px;

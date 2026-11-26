@@ -5,6 +5,8 @@ import { toCairoDate } from '@/lib/dates'
 import type { Home, Media, SiteSetting } from '@/payload-types'
 
 import { can } from '../../access/permissions'
+import { addReelFromLink } from '../actions/content'
+import { PhonePreview } from '../components/PhonePreview'
 import { EditList } from '../edit/EditList'
 import { EditField, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
@@ -28,7 +30,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-type Context = { req: PayloadRequest; admin: string; home: Home; site: SiteSetting; today: string }
+type Context = { req: PayloadRequest; admin: string; home: Home; site: SiteSetting; today: string; error?: string }
 
 const REEL_SOURCE: Record<string, string> = { upload: 'رفع مباشر', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' }
 
@@ -59,7 +61,7 @@ function PublishState({ status }: { status?: 'draft' | 'published' | null }) {
   return status === 'published' ? <Pill tone="ok">منشور</Pill> : <Pill>مسودة</Pill>
 }
 
-async function Hero({ home }: Context) {
+async function Hero({ home, admin }: Context) {
   return (
     <Card title="الواجهة" sub="أول حاجة الزائر بيشوفها">
       <div className="gz-fields">
@@ -72,6 +74,16 @@ async function Hero({ home }: Context) {
       <div className="gz-fields">
         <EditField slug="home" path="hero.primaryCta" label="نص زرار الحجز" value={home.hero?.primaryCta} />
         <EditField slug="home" path="hero.secondaryCta" label="الزرار التاني" value={home.hero?.secondaryCta} />
+      </div>
+      <div className="gz-list-row">
+        <Thumb media={home.hero?.background} icon="image" />
+        <span className="gz-grow">
+          <b>صورة الخلفية</b>
+          <small>صور العيادة الحقيقية بس · بتتفحص قبل الرفع</small>
+        </span>
+        <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/globals/home`}>
+          غيّر الصورة
+        </a>
       </div>
     </Card>
   )
@@ -151,31 +163,55 @@ async function Specialties({ req, admin, home }: Context) {
   )
 }
 
-async function Reels({ req, admin }: Context) {
+async function Reels({ req, admin, error }: Context) {
   const { docs } = await req.payload.find({ collection: 'reels', sort: '_order', limit: 50, depth: 1, draft: true, req })
   return (
-    <Card
-      title="الريلز"
-      sub="فيديو 9:16 · الزرار تحت كل ريل بيحجز العملية المرتبطة"
-      action={<NewButton href={`${admin}/collections/reels/create`} label="ريل جديد" />}
-    >
-      {docs.length === 0 ? (
-        <Empty title="لسه مفيش ريلز">ارفع فيديو أو الصق رابط إنستجرام أو تيك توك أو يوتيوب.</Empty>
-      ) : (
-        <div className="gz-item-list">
-          {docs.map((doc) => (
-            <a key={doc.id} className="gz-item" href={`${admin}/collections/reels/${doc.id}`}>
-              <Thumb media={doc.cover} icon="play" tall />
-              <div className="gz-grow">
-                <b>{doc.title}</b>
-                <small>{[REEL_SOURCE[doc.source ?? ''] ?? doc.source, titleOf(doc.procedure, 'title')].filter(Boolean).join(' · ')}</small>
-              </div>
-              <PublishState status={doc._status} />
-            </a>
-          ))}
+    <>
+      <Card
+        title="الريلز"
+        sub="فيديو 9:16 · الزرار تحت كل ريل بيحجز العملية المرتبطة"
+        action={<NewButton href={`${admin}/collections/reels/create`} label="ريل جديد" />}
+      >
+        {docs.length === 0 ? (
+          <Empty title="لسه مفيش ريلز">ارفع فيديو أو الصق رابط إنستجرام أو تيك توك أو يوتيوب.</Empty>
+        ) : (
+          <div className="gz-item-list">
+            {docs.map((doc) => (
+              <a key={doc.id} className="gz-item" href={`${admin}/collections/reels/${doc.id}`}>
+                <Thumb media={doc.cover} icon="play" tall />
+                <div className="gz-grow">
+                  <b>{doc.title}</b>
+                  <small>{[REEL_SOURCE[doc.source ?? ''] ?? doc.source, titleOf(doc.procedure, 'title')].filter(Boolean).join(' · ')}</small>
+                </div>
+                <PublishState status={doc._status} />
+              </a>
+            ))}
+          </div>
+        )}
+      </Card>
+      <Card title="مصدر الريلز">
+        <form action={addReelFromLink} className="gz-fields gz-fields--stack">
+          <label className="gz-field">
+            <span>الصق رابط إنستجرام أو تيك توك أو يوتيوب</span>
+            <input name="url" type="url" dir="ltr" required placeholder="https://www.instagram.com/reel/…" />
+            <small data-tone={error ? 'danger' : undefined}>
+              {error ? 'الرابط لازم يكون من إنستجرام أو تيك توك أو يوتيوب' : 'بيتعمل ريل مسودة وتكمّل الغلاف والعملية'}
+            </small>
+          </label>
+          <button type="submit" className="gz-btn gz-btn--ghost gz-btn--sm">
+            <Icon name="plus" />
+            ضيف الريل
+          </button>
+        </form>
+        <div className="gz-toggle-row">
+          <span>
+            <b>اسحب أي ريل جديد من @ghazaly.clinic كمسودة</b>
+            <small>المرحلة 2 · محتاج ربط Instagram</small>
+          </span>
+          <Pill tone="info">المرحلة 2</Pill>
         </div>
-      )}
-    </Card>
+      </Card>
+    </>
   )
 }
 
@@ -223,23 +259,57 @@ async function Results({ req, admin, home, today }: Context) {
           </div>
         )}
       </Card>
+      <div className="gz-actions">
+        <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/collections/case-studies?where[consent.status][equals]=pending`}>
+          ابعت لينك موافقة للمريض
+        </a>
+      </div>
       <Card title="بوابة الموافقة على الموقع" sub="الكلام اللي بيظهر قبل ما الزائر يشوف الصور">
-        <EditField slug="home" path="resultsGateText" kind="area" label="" value={home.resultsGateText} />
+        <EditField slug="home" path="resultsGateText" kind="area" label="نص البوابة" value={home.resultsGateText} />
+        <div className="gz-toggle-row">
+          <span>
+            <b>تغبيش تلقائي لحد ما الزائر يوافق</b>
+            <small>ثابت على الموقع ومينفعش يتقفل</small>
+          </span>
+          <Pill tone="ok">دايماً شغال</Pill>
+        </div>
+        <div className="gz-toggle-row">
+          <span>
+            <b>مسح بيانات المكان من الصور</b>
+            <small>أي صورة بتترفع بتتنضف من الـ GPS وبيانات الكاميرا</small>
+          </span>
+          <Pill tone="ok">دايماً شغال</Pill>
+        </div>
       </Card>
     </>
   )
 }
 
-async function Doctor({ site }: Context) {
+async function Doctor({ home, site }: Context) {
   return (
     <Card title="عن الدكتور">
       <div className="gz-fields">
         <EditField slug="site-settings" path="doctorTitle" label="اللقب الرسمي" value={site.doctorTitle} />
-        <EditField slug="site-settings" path="clinicName" label="اسم العيادة" value={site.clinicName} />
+        <EditField slug="home" path="doctor.name" label="الاسم" value={home.doctor?.name} />
       </div>
       <div className="gz-fields">
-        <Empty title="النبذة والمؤهلات">مستنيين النص الرسمي من الدكتور. أول ما يوصل هيتضاف هنا كخانة تتعدل.</Empty>
+        <EditField slug="home" path="doctor.text" kind="area" label="النبذة" value={home.doctor?.text} />
       </div>
+      <div className="gz-fields">
+        <EditField slug="home" path="doctor.quote" kind="area" label="كلمة الدكتور" value={home.doctor?.quote} />
+      </div>
+      <p className="gz-muted">المؤهلات والمعلومات السريعة</p>
+      <EditList
+        slug="home"
+        path="doctor.facts"
+        rows={(home.doctor?.facts ?? []).map(({ id, label, value }) => ({ id, label, value }))}
+        columns={[
+          { name: 'label', kind: 'text', label: 'العنوان' },
+          { name: 'value', kind: 'text', label: 'القيمة' },
+        ]}
+        blank={{ label: '', value: '' }}
+        addLabel="سطر جديد"
+      />
     </Card>
   )
 }
@@ -298,52 +368,7 @@ const PANES: Record<TabId, (context: Context) => Promise<ReactNode>> = {
   articles: Articles,
 }
 
-const USES_HOME: ReadonlySet<TabId> = new Set(['hero', 'counters', 'specialties', 'results', 'footer'])
-
-function PhonePreview({ home, reels }: { home: Home; reels: string[] }) {
-  const counters = (home.counters ?? []).filter((counter) => counter.visible !== false).slice(0, 4)
-  return (
-    <aside className="gz-phone" aria-label="معاينة">
-      <div className="gz-phone__screen">
-        <div className="gz-pv-hero">
-          <small>{home.hero?.eyebrow}</small>
-          <h3>{home.hero?.title}</h3>
-          <p>{home.hero?.text}</p>
-          <span className="gz-btn gz-btn--book">{home.hero?.primaryCta || 'احجز كشف'}</span>
-        </div>
-        <div className="gz-pv-counters">
-          {counters.map((counter) => (
-            <div key={counter.id}>
-              <b className="gz-num">
-                {counter.value}
-                {counter.suffix}
-              </b>
-              <small>{counter.label}</small>
-            </div>
-          ))}
-        </div>
-        <div className="gz-pv-rail">
-          {reels.map((title) => (
-            <div key={title} className="gz-pv-reel">
-              {title}
-            </div>
-          ))}
-        </div>
-        <div className="gz-pv-nav gz-glass">
-          <i />
-          <i />
-          <span />
-          <i />
-          <i />
-        </div>
-      </div>
-      <div className="gz-phone__label">
-        <span>معاينة · موبايل</span>
-        <span>آخر مسودة</span>
-      </div>
-    </aside>
-  )
-}
+const USES_HOME: ReadonlySet<TabId> = new Set(['hero', 'counters', 'specialties', 'results', 'doctor', 'footer'])
 
 export async function ContentView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
@@ -357,7 +382,8 @@ export async function ContentView(props: AdminViewServerProps) {
     req.payload.findGlobal({ slug: 'site-settings', depth: 0, locale: 'ar', req }),
     req.payload.find({ collection: 'reels', sort: '_order', limit: 3, depth: 0, select: { title: true }, req }),
   ])
-  const pane = await PANES[tab]({ req, admin, home, site, today: toCairoDate(new Date()) })
+  const error = typeof props.searchParams?.error === 'string' ? props.searchParams.error : undefined
+  const pane = await PANES[tab]({ req, admin, home, site, today: toCairoDate(new Date()), error })
 
   return (
     <AdminPage {...props}>
@@ -372,7 +398,7 @@ export async function ContentView(props: AdminViewServerProps) {
       <EditScope drafts={USES_HOME.has(tab)}>
         <div className="gz-editor">
           <div className="gz-editor__pane">{pane}</div>
-          <PhonePreview home={home} reels={reels.docs.map((reel) => reel.title)} />
+          <PhonePreview hero={home.hero ?? {}} counters={home.counters ?? []} reels={reels.docs.map((reel) => reel.title)} />
         </div>
       </EditScope>
       <p className="gz-muted">

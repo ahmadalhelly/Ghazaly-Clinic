@@ -2,6 +2,15 @@ import type { GlobalConfig } from 'payload'
 
 import { allow } from '../access/permissions'
 
+const NOTION_ID = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/i
+
+// Accepts a bare id or a copied Notion link; links end in the database id followed by an optional view id.
+function notionIdIn(text: string): string | null {
+  const path = text.trim().split(/[?#]/)[0] ?? ''
+  const match = path.match(new RegExp(`${NOTION_ID.source}$`, 'i')) ?? path.match(NOTION_ID)
+  return match ? match[0].replaceAll('-', '').toLowerCase() : null
+}
+
 export const BookingSettings: GlobalConfig = {
   slug: 'booking-settings',
   label: 'إعدادات الحجز',
@@ -13,12 +22,11 @@ export const BookingSettings: GlobalConfig = {
       name: 'bookingsDataSourceId',
       label: 'جدول حجوزات الشهر في Notion',
       type: 'text',
-      required: true,
       admin: {
-        description: 'كل شهر بيتعمل «Month’s List» جديد. الصق هنا الـ ID بتاع جدول الشهر الحالي (من رابط الجدول).',
+        description: 'كل شهر بيتعمل «Month’s List» جديد. الصق رابط جدول الشهر الحالي أو الـ ID بتاعه.',
       },
-      validate: (value: string | null | undefined) =>
-        (typeof value === 'string' && /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i.test(value)) || 'ده مش ID صحيح',
+      hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? (notionIdIn(value) ?? value.trim()) : value)] },
+      validate: (value: string | null | undefined) => !value || notionIdIn(value) === value || 'الصق رابط الجدول من نوشن أو الـ ID بتاعه',
     },
     {
       type: 'row',

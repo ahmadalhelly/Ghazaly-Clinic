@@ -23,6 +23,7 @@ const EDITABLE = {
 type EditableGlobal = keyof typeof EDITABLE
 
 const DRAFTABLE = new Set<EditableGlobal>(['home'])
+const VERSIONED = new Set<EditableGlobal>(['home', 'noor', 'appearance', 'marketing', 'notifications', 'site-settings', 'booking-settings'])
 
 const NAME = /^[a-zA-Z][a-zA-Z0-9]*$/
 const PATH = /^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*){0,3}$/
@@ -95,4 +96,20 @@ export async function saveGlobalChanges(raw: unknown): Promise<SaveResult> {
 
   revalidatePath('/', 'layout')
   return { ok: true }
+}
+
+const restoreInput = z.object({
+  slug: z.enum(Object.keys(EDITABLE) as [EditableGlobal, ...EditableGlobal[]]),
+  versionId: z.string().regex(/^\d{1,12}$|^[0-9a-f]{24}$/i),
+})
+
+export async function restoreGlobalVersion(formData: FormData): Promise<void> {
+  const parsed = restoreInput.safeParse(Object.fromEntries(formData))
+  if (!parsed.success || !VERSIONED.has(parsed.data.slug)) throw new Error('النسخة دي مش موجودة')
+  const { payload, user } = await currentSession()
+  const { slug, versionId } = parsed.data
+  if (!can(user, EDITABLE[slug])) throw new Error('مش مسموح لك ترجّع الجزء ده')
+  if (DRAFTABLE.has(slug) && !can(user, 'publish')) throw new Error('الرجوع لنسخة قديمة بينشرها، ومحتاج صلاحية النشر')
+  await payload.restoreGlobalVersion({ slug, id: versionId, depth: 0, overrideAccess: false, user })
+  revalidatePath('/', 'layout')
 }

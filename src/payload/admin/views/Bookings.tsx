@@ -18,6 +18,14 @@ import { Avatar, Empty, Tag } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 
 const STATUSES = Object.keys(STATUS_LABEL) as BookingStatus[]
+
+type Filter = { key: string; label: string; matches: (booking: Booking) => boolean }
+
+const FILTERS: Filter[] = [
+  ...STATUSES.map((status) => ({ key: status, label: STATUS_LABEL[status], matches: (booking: Booking) => booking.status === status })),
+  { key: 'attended', label: 'حضر', matches: (booking) => booking.attendance === 'attended' },
+  { key: 'noShow', label: 'ماحضرش', matches: (booking) => booking.attendance === 'noShow' },
+]
 const BRANCHES: BranchId[] = ['tanta', 'tagamoa', 'online']
 const MANUAL_SOURCES: BookingSource[] = ['callCenter', 'whatsapp', 'facebook', 'instagram', 'tiktok', 'messenger', 'website']
 const HORIZON_DAYS = 21
@@ -82,10 +90,7 @@ export async function BookingsView(props: AdminViewServerProps) {
 
   const admin = req.payload.config.routes.admin
   const today = toCairoDate(new Date())
-  const filter =
-    typeof props.searchParams?.status === 'string' && STATUSES.includes(props.searchParams.status as BookingStatus)
-      ? (props.searchParams.status as BookingStatus)
-      : null
+  const filter = FILTERS.find((item) => item.key === props.searchParams?.status) ?? null
   const showPast = props.searchParams?.show === 'all'
   const canSeePhones = can(req.user, 'patientData')
 
@@ -96,7 +101,7 @@ export async function BookingsView(props: AdminViewServerProps) {
   const bookings = dataOf(loaded)
   const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
   const inRange = (bookings ?? []).filter((booking) => showPast || !booking.date || booking.date >= today)
-  const visible = filter ? inRange.filter((booking) => booking.status === filter) : inRange
+  const visible = filter ? inRange.filter(filter.matches) : inRange
   const statusOptions = STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status], tone: STATUS_TONE[status] }))
 
   const manualBranches = BRANCHES.map((branch) => {
@@ -109,13 +114,14 @@ export async function BookingsView(props: AdminViewServerProps) {
     }
   })
 
-  const chipHref = (status: BookingStatus | null) => {
+  const pageHref = (key: string | null, wholeMonth: boolean) => {
     const params = new URLSearchParams()
-    if (status) params.set('status', status)
-    if (showPast) params.set('show', 'all')
+    if (key) params.set('status', key)
+    if (wholeMonth) params.set('show', 'all')
     const query = params.toString()
     return query ? `?${query}` : '?'
   }
+  const chipHref = (key: string | null) => pageHref(key, showPast)
 
   return (
     <AdminPage {...props}>
@@ -126,20 +132,24 @@ export async function BookingsView(props: AdminViewServerProps) {
       />
 
       <div className="gz-actions">
-        {bookings && (
-          <ManualBooking
-            branches={manualBranches}
-            sources={MANUAL_SOURCES.map((source) => ({ value: source, label: SOURCE_LABEL[source] }))}
-            openOnLoad={props.searchParams?.new === '1'}
-          />
-        )}
-        {bookings && canSeePhones && (
-          <a className="gz-btn gz-btn--ghost" href="/api/exports/bookings" download>
+        <ManualBooking
+          branches={manualBranches}
+          sources={MANUAL_SOURCES.map((source) => ({ value: source, label: SOURCE_LABEL[source] }))}
+          openOnLoad={props.searchParams?.new === '1'}
+          connected={Boolean(bookings)}
+          integrationsHref={`${admin}/integrations`}
+        />
+        {canSeePhones && (
+          <a
+            className="gz-btn gz-btn--ghost"
+            href={bookings ? '/api/exports/bookings' : `${admin}/integrations`}
+            download={bookings ? true : undefined}
+          >
             <Icon name="download" />
             تصدير Excel
           </a>
         )}
-        <a className="gz-btn gz-btn--ghost" href={showPast ? (filter ? `?status=${filter}` : '?') : `?show=all${filter ? `&status=${filter}` : ''}`}>
+        <a className="gz-btn gz-btn--ghost" href={pageHref(filter?.key ?? null, !showPast)}>
           {showPast ? 'الجاية بس' : 'كل الشهر'}
         </a>
       </div>
@@ -148,9 +158,9 @@ export async function BookingsView(props: AdminViewServerProps) {
         <a className="gz-chip" href={chipHref(null)} aria-current={filter === null || undefined}>
           الكل <span className="gz-n gz-num">{inRange.length}</span>
         </a>
-        {STATUSES.map((status) => (
-          <a key={status} className="gz-chip" href={chipHref(status)} aria-current={filter === status || undefined}>
-            {STATUS_LABEL[status]} <span className="gz-n gz-num">{inRange.filter((booking) => booking.status === status).length}</span>
+        {FILTERS.map((item) => (
+          <a key={item.key} className="gz-chip" href={chipHref(item.key)} aria-current={filter?.key === item.key || undefined}>
+            {item.label} <span className="gz-n gz-num">{inRange.filter(item.matches).length}</span>
           </a>
         ))}
       </nav>
@@ -169,32 +179,36 @@ export async function BookingsView(props: AdminViewServerProps) {
             <table className="gz-table">
               <thead>
                 <tr>
-                  <th>المريض</th>
                   <th>الميعاد</th>
+                  <th>المريض</th>
                   <th>الفرع</th>
-                  <th>الحالة</th>
+                  <th>العملية</th>
                   <th>المصدر</th>
+                  <th>الحالة</th>
                 </tr>
               </thead>
               <tbody>
                 {visible.map((booking) => (
                   <tr key={booking.notionPageId}>
+                    <td className="gz-num">{booking.date ? formatDay(booking.date) : 'من غير ميعاد'}</td>
                     <td>
                       <div className="gz-who">
                         <Avatar name={booking.name} />
                         <div>
-                          <b>{[booking.name || 'بدون اسم', booking.caseType].filter(Boolean).join(' · ')}</b>
+                          <b>
+                            <bdi>{booking.name || 'بدون اسم'}</bdi>
+                          </b>
                           <small className="gz-ltr">{canSeePhones ? booking.phone : maskPhone(booking.phone)}</small>
                         </div>
                       </div>
                     </td>
-                    <td className="gz-num">{booking.date ? formatDay(booking.date) : 'من غير ميعاد'}</td>
                     <td>{booking.branch ? BRANCH_LABEL[booking.branch] : '—'}</td>
-                    <td>
-                      <BookingStatusSelect bookingId={booking.notionPageId} status={booking.status} options={statusOptions} />
-                    </td>
+                    <td>{booking.caseType ?? 'كشف'}</td>
                     <td>
                       <Tag>{SOURCE_LABEL[booking.source]}</Tag>
+                    </td>
+                    <td>
+                      <BookingStatusSelect bookingId={booking.notionPageId} status={booking.status} options={statusOptions} />
                     </td>
                   </tr>
                 ))}
