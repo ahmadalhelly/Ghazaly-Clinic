@@ -10,12 +10,18 @@ export function useWidthChange(onChange: () => void): void {
   })
   useEffect(() => {
     let width = window.innerWidth
+    let frame = 0
     const handle = () => {
       if (window.innerWidth === width) return
       width = window.innerWidth
-      latest.current()
+      // Measure once the new layout has settled (rotation and zoom fire resize before it does).
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => latest.current())
     }
     window.addEventListener('resize', handle)
-    return () => window.removeEventListener('resize', handle)
+    return () => {
+      window.removeEventListener('resize', handle)
+      cancelAnimationFrame(frame)
+    }
   }, [])
 }

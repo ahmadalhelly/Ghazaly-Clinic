@@ -77,7 +77,7 @@ describe('noorReply', () => {
 
   it('answers from the live schedule and fees', () => {
     expect(noorReply('المواعيد والفروع', knowledge).text).toContain('طنطا (شارع الاستاد): الأحد والأربعاء 3 إلى 6 مساءً.')
-    expect(noorReply('سعر الكشف', knowledge).text).toContain('٤٥٠ جنيه طنطا')
+    expect(noorReply('سعر الكشف', knowledge).text).toContain('450 جنيه في طنطا')
   })
 
   it('offers booking for a named specialty', () => {

@@ -51,7 +51,7 @@ export default async function HomePage() {
         text={home.doctor?.text ?? ''}
         quote={home.doctor?.quote ?? ''}
         facts={(home.doctor?.facts ?? []).map((fact) => ({ label: fact.label, value: fact.value }))}
-        slogan={settings.slogan ?? ''}
+        slogan={(settings.slogan ?? '').split(',').at(-1)?.trim() ?? ''}
       />
     ),
     branches: () => (

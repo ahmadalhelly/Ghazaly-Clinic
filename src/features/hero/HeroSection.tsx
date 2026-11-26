@@ -42,6 +42,12 @@ function Headline({ title, motion }: { title: string; motion: boolean }) {
   )
 }
 
+// The frame is 4:5; a wider picture is cropped from its height, so it is fetched wider than the frame.
+function photoSizes(photo: Picture): string {
+  const widen = Math.max(1, photo.width / photo.height / (4 / 5))
+  return `(min-width: 901px) ${Math.round(520 * widen)}px, ${Math.round(380 * widen)}px`
+}
+
 export function HeroSection({ eyebrow, title, slogan, text, bookLabel, noorLabel, stats, photo, motion, bookingCard }: Props) {
   return (
     <Section
@@ -83,7 +89,7 @@ export function HeroSection({ eyebrow, title, slogan, text, bookLabel, noorLabel
         <div className={`${styles.photo} ${styles.fade}`} style={{ animationDelay: '.4s' }}>
           <span className={styles.outline} aria-hidden="true" />
           <div className={styles.frame}>
-            <Photo picture={photo} sizes="(min-width: 901px) 520px, 380px" className={styles.media} priority />
+            <Photo picture={photo} sizes={photoSizes(photo)} className={styles.media} priority />
             {bookingCard}
           </div>
         </div>

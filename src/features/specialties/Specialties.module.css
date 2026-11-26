@@ -119,12 +119,17 @@
 .panel {
   position: absolute;
   inset: 0;
+  visibility: hidden;
   opacity: 0;
-  transition: opacity 1s var(--ease);
+  transition:
+    opacity 1s var(--ease),
+    visibility 0s linear 1s;
 }
 
 .panel[data-on] {
+  visibility: visible;
   opacity: 1;
+  transition: opacity 1s var(--ease);
 }
 
 .media {

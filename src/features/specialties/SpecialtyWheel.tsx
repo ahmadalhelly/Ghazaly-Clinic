@@ -120,7 +120,7 @@ export function SpecialtyWheel({ specialties, whatsapp, showSound }: Props) {
             id={`spec-panel-${k}`}
             role="tabpanel"
             aria-labelledby={`spec-tab-${k}`}
-            aria-hidden={k !== active}
+            inert={k !== active}
             className={styles.panel}
             data-on={k === active ? '' : undefined}
           >
@@ -130,13 +130,12 @@ export function SpecialtyWheel({ specialties, whatsapp, showSound }: Props) {
               <h3>{specialty.name}</h3>
               <p>{specialty.summary}</p>
               <div className={styles.actions}>
-                <Button variant="book" small label="احجز كشف" data-book="" data-book-procedure={specialty.name} tabIndex={k === active ? 0 : -1} />
+                <Button variant="book" small label="احجز كشف" data-book="" data-book-procedure={specialty.name} />
                 <Button
                   variant="glass"
                   small
                   label="تفاصيل العمليات"
                   icon={<Icon name="arrow" size={16} />}
-                  tabIndex={k === active ? 0 : -1}
                   onClick={() => setDetails(specialty)}
                 />
               </div>

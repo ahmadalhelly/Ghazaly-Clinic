@@ -8,7 +8,7 @@ export type NoorAction = { kind: 'book'; label: string; procedure?: string } | {
 
 export type NoorReply = { text: string; action?: NoorAction; choices?: string[] }
 
-const formatFee = (fee: number) => `${fee.toLocaleString('ar-EG')} جنيه`
+const formatFee = (fee: number) => `${fee.toLocaleString('en-US')} جنيه`
 
 function schedules(branches: NoorKnowledge['branches']): string {
   return branches.map((branch) => `${branch.name}${branch.place ? ` (${branch.place})` : ''}: ${branch.daysLabel} ${branch.hours}.`).join(' ')
@@ -17,7 +17,7 @@ function schedules(branches: NoorKnowledge['branches']): string {
 function fees(branches: NoorKnowledge['branches']): string | null {
   const priced = branches.filter((branch): branch is typeof branch & { fee: number } => branch.fee !== null)
   if (priced.length === 0) return null
-  return `سعر الكشف: ${priced.map((branch) => `${formatFee(branch.fee)} ${branch.name}`).join('، و')}.`
+  return `سعر الكشف: ${priced.map((branch) => `${formatFee(branch.fee)} في ${branch.name}`).join('، و')}.`
 }
 
 // Answers come only from the clinic's live data; anything else goes to the team on WhatsApp.
