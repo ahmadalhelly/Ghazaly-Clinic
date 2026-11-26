@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/Button/Button'
 import { createDial, type Dial } from '@/components/ui/Dial/dial'
@@ -18,10 +18,10 @@ import styles from './Specialties.module.css'
 const DESKTOP = '(min-width: 901px)'
 const ARROW_STEP: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, ArrowLeft: 1, ArrowRight: -1 }
 
-type Props = { specialties: Specialty[]; whatsapp: string; showSound: boolean }
+type Props = { specialties: Specialty[]; whatsapp: string; showSound: boolean; extras?: Partial<Record<number, ReactNode>> }
 
 // Desktop: a vertical wheel beside a large picture. Phones: the picture first, then a horizontal dial.
-export function SpecialtyWheel({ specialties, whatsapp, showSound }: Props) {
+export function SpecialtyWheel({ specialties, whatsapp, showSound, extras }: Props) {
   const [active, setActive] = useState(0)
   const [details, setDetails] = useState<Specialty | null>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -131,19 +131,13 @@ export function SpecialtyWheel({ specialties, whatsapp, showSound }: Props) {
               <p>{specialty.summary}</p>
               <div className={styles.actions}>
                 <Button variant="book" small label="احجز كشف" data-book="" data-book-procedure={specialty.name} />
-                <Button
-                  variant="glass"
-                  small
-                  label="تفاصيل العمليات"
-                  icon={<Icon name="arrow" size={16} />}
-                  onClick={() => setDetails(specialty)}
-                />
+                <Button variant="glass" small label="تفاصيل العمليات" icon={<Icon name="arrow" size={16} />} onClick={() => setDetails(specialty)} />
               </div>
             </div>
           </div>
         ))}
       </div>
-      <ProcedureSheet specialty={details} whatsapp={whatsapp} onClose={() => setDetails(null)} />
+      <ProcedureSheet specialty={details} whatsapp={whatsapp} extra={details ? extras?.[details.id] : undefined} onClose={() => setDetails(null)} />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 const GRAPH = 'https://graph.facebook.com/v21.0'
 const TIMEOUT_MS = 10_000
 const PAGE_SIZE = 50
+const MAX_PAGES = 6
 
 export type SocialReel = {
   key: string
@@ -8,6 +9,7 @@ export type SocialReel = {
   caption: string
   permalink: string
   thumbnail: string | null
+  videoUrl: string | null
   publishedAt: string
 }
 
@@ -15,10 +17,11 @@ export type MetaAccount = { pageId: string; pageName: string; instagramId: strin
 
 export class MetaRejectedError extends Error {}
 
-async function graph<T>(token: string, path: string, fields: string): Promise<T> {
+async function graph<T>(token: string, path: string, fields: string, after?: string): Promise<T> {
   const url = new URL(`${GRAPH}/${path}`)
   url.searchParams.set('fields', fields)
   url.searchParams.set('limit', String(PAGE_SIZE))
+  if (after) url.searchParams.set('after', after)
   const response = await fetch(url, {
     headers: { authorization: `Bearer ${token}` },
     redirect: 'error',
@@ -28,6 +31,20 @@ async function graph<T>(token: string, path: string, fields: string): Promise<T>
   if (response.status === 400 || response.status === 401 || response.status === 403) throw new MetaRejectedError(path)
   if (!response.ok) throw new Error(`graph ${path}: ${response.status}`)
   return (await response.json()) as T
+}
+
+type Listing<T> = { data: T[]; paging?: { cursors?: { after?: string }; next?: string } }
+
+async function graphList<T>(token: string, path: string, fields: string): Promise<T[]> {
+  const items: T[] = []
+  let after: string | undefined
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const listing = await graph<Listing<T>>(token, path, fields, after)
+    items.push(...listing.data)
+    after = listing.paging?.next ? listing.paging.cursors?.after : undefined
+    if (!after) break
+  }
+  return items
 }
 
 export async function metaAccount(token: string): Promise<MetaAccount> {
@@ -48,6 +65,7 @@ type FacebookReel = {
   id: string
   description?: string
   permalink_url?: string
+  source?: string
   created_time: string
   thumbnails?: { data: { uri: string; is_preferred?: boolean }[] }
 }
@@ -57,6 +75,7 @@ type InstagramMedia = {
   caption?: string
   permalink?: string
   thumbnail_url?: string
+  media_url?: string
   media_product_type?: string
   timestamp: string
 }
@@ -66,10 +85,10 @@ function absolute(permalink: string): string {
 }
 
 async function facebookReels(token: string, pageId: string): Promise<SocialReel[]> {
-  const { data } = await graph<{ data: FacebookReel[] }>(
+  const data = await graphList<FacebookReel>(
     token,
     `${pageId}/video_reels`,
-    'id,description,permalink_url,created_time,thumbnails{uri,is_preferred}',
+    'id,description,permalink_url,source,created_time,thumbnails{uri,is_preferred}',
   )
   return data.flatMap((reel) => {
     if (!reel.permalink_url) return []
@@ -81,6 +100,7 @@ async function facebookReels(token: string, pageId: string): Promise<SocialReel[
         caption: reel.description ?? '',
         permalink: absolute(reel.permalink_url),
         thumbnail: (thumbnails.find((thumb) => thumb.is_preferred) ?? thumbnails[0])?.uri ?? null,
+        videoUrl: reel.source ?? null,
         publishedAt: reel.created_time,
       },
     ]
@@ -88,10 +108,10 @@ async function facebookReels(token: string, pageId: string): Promise<SocialReel[
 }
 
 async function instagramReels(token: string, instagramId: string): Promise<SocialReel[]> {
-  const { data } = await graph<{ data: InstagramMedia[] }>(
+  const data = await graphList<InstagramMedia>(
     token,
     `${instagramId}/media`,
-    'id,caption,permalink,thumbnail_url,media_product_type,timestamp',
+    'id,caption,permalink,thumbnail_url,media_url,media_product_type,timestamp',
   )
   return data.flatMap((media) =>
     media.media_product_type === 'REELS' && media.permalink
@@ -102,6 +122,7 @@ async function instagramReels(token: string, instagramId: string): Promise<Socia
             caption: media.caption ?? '',
             permalink: media.permalink,
             thumbnail: media.thumbnail_url ?? null,
+            videoUrl: media.media_url ?? null,
             publishedAt: media.timestamp,
           },
         ]

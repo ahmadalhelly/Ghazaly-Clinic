@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 
 import type { Picture } from '@/domain/media'
 import { DOCTOR_PHOTOS } from '@/lib/clinic-images'
-import { toPicture } from '@/lib/media'
+import { sitePath, toPicture } from '@/lib/media'
 import { PLATFORM_NAME, type ReelPlatform } from '@/lib/social/platforms'
 import type { Media, Procedure, ProcedureCategory } from '@/payload-types'
 
@@ -18,7 +18,11 @@ export type Reel = {
   poster: Picture
   zoom?: number
   video: ReelVideo
+  specialtyId: number | null
+  placements: ReelPlacement[]
 }
+
+export type ReelPlacement = 'videos' | 'specialty'
 
 // Until a cover is uploaded, each reel borrows a crop of the doctor's portraits, as in the design.
 type Poster = { picture: Picture; focus: string; zoom?: number }
@@ -40,14 +44,14 @@ function category(procedure: number | Procedure | null | undefined): ProcedureCa
 function video(source: string, file: number | Media | null | undefined, externalUrl: string | null | undefined): ReelVideo {
   if (source === 'upload') {
     if (!file || typeof file === 'number' || !file.url || !file.mimeType?.startsWith('video/')) return null
-    return { kind: 'file', src: file.url, type: file.mimeType }
+    return { kind: 'file', src: sitePath(file.url), type: file.mimeType }
   }
   return externalUrl?.startsWith('https://') ? { kind: 'link', href: externalUrl, platform: PLATFORM_NAME[source as ReelPlatform] ?? source } : null
 }
 
 export async function loadReels(): Promise<Reel[]> {
   const payload = await getPayload({ config })
-  const { docs } = await payload.find({ collection: 'reels', sort: '_order', depth: 2, limit: 24, pagination: false, overrideAccess: false })
+  const { docs } = await payload.find({ collection: 'reels', sort: '_order', depth: 2, limit: 60, pagination: false, overrideAccess: false })
   return docs.map((reel, index) => {
     const fallback: Poster = POSTERS[index % POSTERS.length] ?? { picture: DOCTOR_PHOTOS.banner, focus: '50% 50%' }
     const hasCover = typeof reel.cover === 'object' && reel.cover !== null
@@ -61,6 +65,8 @@ export async function loadReels(): Promise<Reel[]> {
       poster: toPicture(reel.cover, { ...fallback.picture, focus: fallback.focus }),
       zoom: hasCover ? undefined : fallback.zoom,
       video: video(reel.source, reel.video, reel.externalUrl),
+      specialtyId: category(reel.procedure)?.id ?? null,
+      placements: reel.placements?.length ? reel.placements : ['videos'],
     }
   })
 }

@@ -1,14 +1,16 @@
 'use client'
 
+import type { ReactNode } from 'react'
+
 import { Button } from '@/components/ui/Button/Button'
 import { Sheet } from '@/components/ui/Sheet/Sheet'
 import type { Specialty } from '@/domain/procedure'
 
 import styles from './Specialties.module.css'
 
-type Props = { specialty: Specialty | null; whatsapp: string; onClose: () => void }
+type Props = { specialty: Specialty | null; whatsapp: string; extra?: ReactNode; onClose: () => void }
 
-export function ProcedureSheet({ specialty, whatsapp, onClose }: Props) {
+export function ProcedureSheet({ specialty, whatsapp, extra, onClose }: Props) {
   const question = specialty ? `السلام عليكم، حابب أستفسر عن ${specialty.name}` : ''
   return (
     <Sheet
@@ -30,6 +32,7 @@ export function ProcedureSheet({ specialty, whatsapp, onClose }: Props) {
           </li>
         ))}
       </ul>
+      {extra}
       <p className={styles.hint}>التكلفة بتتحدد بعد الكشف حسب كل حالة، والدكتور بيشرح الخطة كاملة قبل أي قرار.</p>
       <div className={styles.stack}>
         <Button variant="book" label="احجز كشف" data-book="" data-book-procedure={specialty?.name} />

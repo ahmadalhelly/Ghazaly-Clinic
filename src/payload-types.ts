@@ -395,6 +395,10 @@ export interface Reel {
   externalUrl?: string | null
   cover?: (number | null) | Media
   /**
+   * «جوه التخصص» محتاج الريل يكون مربوط بعملية
+   */
+  placements?: ('videos' | 'specialty')[] | null
+  /**
    * زرار «احجز» تحت الريل بيختار العملية دي تلقائياً
    */
   procedure?: (number | null) | Procedure
@@ -830,6 +834,7 @@ export interface ReelsSelect<T extends boolean = true> {
   video?: T
   externalUrl?: T
   cover?: T
+  placements?: T
   procedure?: T
   updatedAt?: T
   createdAt?: T
