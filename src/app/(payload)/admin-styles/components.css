@@ -1111,3 +1111,31 @@ a.gz-alert:hover {
   background: var(--gz-btn-bg);
   color: var(--gz-btn-ink);
 }
+
+.gz-fold > summary {
+  margin: 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.gz-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.gz-fold:not([open]) > summary {
+  margin-block-end: 0;
+}
+
+.gz-fold__mark {
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-end: 4px;
+  border-block-end: 1.5px solid var(--gz-muted);
+  border-inline-end: 1.5px solid var(--gz-muted);
+  transform: rotate(-45deg);
+  transition: transform 0.3s var(--gz-ease);
+}
+
+.gz-fold[open] .gz-fold__mark {
+  transform: rotate(135deg);
+}

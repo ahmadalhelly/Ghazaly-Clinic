@@ -29,3 +29,20 @@ export function Card({ title, sub, action, span, id, className, children }: Prop
     </section>
   )
 }
+
+// Closed by default: for cards worth a look now and then, so the page stays short.
+export function FoldCard({ title, sub, span, children }: Pick<Props, 'title' | 'sub' | 'span' | 'children'>) {
+  const classes = ['gz-card', 'gz-fold', span && `gz-span-${span}`].filter(Boolean).join(' ')
+  return (
+    <details className={classes}>
+      <summary className="gz-card-head">
+        <div>
+          {title && <h2>{title}</h2>}
+          {sub && <p>{sub}</p>}
+        </div>
+        <span className="gz-fold__mark" aria-hidden="true" />
+      </summary>
+      {children}
+    </details>
+  )
+}

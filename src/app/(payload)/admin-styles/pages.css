@@ -875,3 +875,29 @@
   background: var(--gz-btn-bg);
   color: var(--gz-btn-ink);
 }
+
+.gz-int-logo[data-brand] {
+  border-color: transparent;
+  background: var(--brand);
+  color: #fff;
+}
+
+.gz-int-logo[data-brand='mono'] {
+  background: var(--gz-ink);
+  color: var(--gz-bg);
+}
+
+.gz-int-logo svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: currentColor;
+}
+
+.gz-int-logos {
+  display: flex;
+}
+
+.gz-int-logos > .gz-int-logo + .gz-int-logo {
+  margin-inline-start: -10px;
+  box-shadow: 0 0 0 2px var(--gz-bg);
+}

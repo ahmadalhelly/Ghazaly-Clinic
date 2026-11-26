@@ -11,7 +11,7 @@ import { dataOf, loadMonthBookings, type Loaded } from '../data/notion'
 import { BRANCH_LABEL, formatDateTime, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from '../labels'
 import { Icon, type IconName } from '../shell/Icon'
 import { Bars } from '../ui/Bars'
-import { Card } from '../ui/Card'
+import { Card, FoldCard } from '../ui/Card'
 import { Intro } from '../ui/Intro'
 import { Kpi } from '../ui/Kpi'
 import { Empty, Pill } from '../ui/Status'
@@ -139,7 +139,9 @@ export async function Overview(props: AdminViewServerProps) {
   const actions = [
     canBookings && { href: `${admin}/bookings?new=1`, label: 'حجز يدوي', icon: 'plus', primary: true },
     can(user, 'schedule') && { href: `${admin}/schedule?close=1`, label: 'اقفل يوم', icon: 'lock' },
-    can(user, 'content') && { href: `${admin}/collections/reels/create`, label: 'انشر ريل', icon: 'play' },
+    can(user, 'content') && { href: `${admin}/reels?tab=reels&pull=1`, label: 'انشر ريل', icon: 'play' },
+    can(user, 'content') && { href: `${admin}/collections/site-sections/create`, label: 'قسم جديد', icon: 'layers' },
+    can(user, 'content') && { href: `${admin}/collections/pages/create`, label: 'صفحة جديدة', icon: 'article' },
     can(user, 'patientData') && { href: `${admin}/leads`, label: 'رد على عميل', icon: 'chat' },
   ].filter((action): action is Action => Boolean(action))
 
@@ -223,18 +225,6 @@ export async function Overview(props: AdminViewServerProps) {
       </div>
 
       <div className="gz-grid">
-        <Card title="من الزيارة للحضور" sub="آخر 30 يوم · كل الفروع" span={7}>
-          <Bars
-            rows={[
-              { label: 'زيارات الموقع', value: null, display: '—' },
-              { label: 'بدأوا الحجز', value: drafts && recent ? drafts.total + recent.length : null },
-              { label: 'اختاروا فرع', value: drafts && recent ? drafts.withBranch + recent.length : null },
-              { label: 'حجزوا', value: recent ? recent.length : null },
-              { label: 'حضروا', value: recent ? recent.filter((booking) => booking.attendance === 'attended').length : null },
-            ]}
-          />
-        </Card>
-
         <Card title="محتاج انتباهك" span={5} id="alerts">
           <div className="gz-alerts">
             {alerts.length === 0 ? (
@@ -300,9 +290,22 @@ export async function Overview(props: AdminViewServerProps) {
           )}
         </Card>
 
-        <Card title="الحجوزات جاية منين" sub="آخر 30 يوم" span={5}>
+
+        <FoldCard title="من الزيارة للحضور" sub="آخر 30 يوم · كل الفروع" span={6}>
+          <Bars
+            rows={[
+              { label: 'زيارات الموقع', value: null, display: '—' },
+              { label: 'بدأوا الحجز', value: drafts && recent ? drafts.total + recent.length : null },
+              { label: 'اختاروا فرع', value: drafts && recent ? drafts.withBranch + recent.length : null },
+              { label: 'حجزوا', value: recent ? recent.length : null },
+              { label: 'حضروا', value: recent ? recent.filter((booking) => booking.attendance === 'attended').length : null },
+            ]}
+          />
+        </FoldCard>
+
+        <FoldCard title="الحجوزات جاية منين" sub="آخر 30 يوم" span={6}>
           <Bars rows={sourceShares(recent ?? [])} suffix="%" />
-        </Card>
+        </FoldCard>
       </div>
     </PageBody>
   )

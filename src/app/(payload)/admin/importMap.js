@@ -32,6 +32,7 @@ import { BookingsView as BookingsView_dd1c74daa19e04987138df70ede0d9e9 } from '@
 import { LeadsView as LeadsView_cee9e04526f6fdd3b659ac3e3a712938 } from '@/payload/admin/views/Leads'
 import { NoorView as NoorView_93ac5042c92524e9b29db3ec697762f1 } from '@/payload/admin/views/Noor'
 import { ContentView as ContentView_764e5afd778e66b001874c5d8e5f0e02 } from '@/payload/admin/views/Content'
+import { ReelsView as ReelsView_764e5afd778e66b001874c5d8e5f0e02 } from '@/payload/admin/views/Content'
 import { ScheduleView as ScheduleView_69cec15017b8ec4ba74a5996bafb2b6e } from '@/payload/admin/views/Schedule'
 import { AppearanceView as AppearanceView_b22cfb905b31efc3dde6750c2f228986 } from '@/payload/admin/views/Appearance'
 import { SeoView as SeoView_6b847e9273abd8c38e6188081686c4a5 } from '@/payload/admin/views/Seo'
@@ -81,6 +82,7 @@ export const importMap = {
   "@/payload/admin/views/Leads#LeadsView": LeadsView_cee9e04526f6fdd3b659ac3e3a712938,
   "@/payload/admin/views/Noor#NoorView": NoorView_93ac5042c92524e9b29db3ec697762f1,
   "@/payload/admin/views/Content#ContentView": ContentView_764e5afd778e66b001874c5d8e5f0e02,
+  "@/payload/admin/views/Content#ReelsView": ReelsView_764e5afd778e66b001874c5d8e5f0e02,
   "@/payload/admin/views/Schedule#ScheduleView": ScheduleView_69cec15017b8ec4ba74a5996bafb2b6e,
   "@/payload/admin/views/Appearance#AppearanceView": AppearanceView_b22cfb905b31efc3dde6750c2f228986,
   "@/payload/admin/views/Seo#SeoView": SeoView_6b847e9273abd8c38e6188081686c4a5,

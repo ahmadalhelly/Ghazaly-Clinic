@@ -5,25 +5,18 @@ import { usePathname } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
 
 import { Icon } from './Icon'
-import type { NavGroup, NavLink } from './nav-model'
+import { isCurrent, type NavLink } from './nav-model'
 import { TabBar } from './TabBar'
 
 type Props = {
-  groups: NavGroup[]
+  links: NavLink[]
   me: { name: string; role: string; initial: string }
   brand: ReactNode
   accountHref: string
   logoutHref: string
 }
 
-const within = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`)
-
-function isCurrent(link: NavLink, pathname: string) {
-  if (link.exact) return pathname === link.href
-  return within(pathname, link.href) || link.also.some((href) => within(pathname, href))
-}
-
-export function RailFrame({ groups, me, brand, accountHref, logoutHref }: Props) {
+export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) {
   const { hydrated, navOpen, navRef, setNavOpen, shouldAnimate } = useNav()
   const { breakpoints } = useWindowInfo()
   const pathname = usePathname()
@@ -57,17 +50,15 @@ export function RailFrame({ groups, me, brand, accountHref, logoutHref }: Props)
             )}
           </div>
           <nav className="gz-rail__nav">
-            {groups.map((group) => (
-              <div key={group.title} className="gz-rail__group">
-                <p className="gz-rail__title">{group.title}</p>
-                {group.links.map((link) => (
-                  <a key={link.href} className="gz-rail__link" href={link.href} aria-current={isCurrent(link, pathname) ? 'page' : undefined}>
-                    <Icon name={link.icon} />
-                    <span>{link.label}</span>
-                    {link.count ? <span className="gz-rail__count">{link.count}</span> : null}
-                  </a>
-                ))}
-              </div>
+            {links.map((link) => (
+              <a key={link.href} className="gz-rail__link" href={link.href} aria-current={isCurrent(link, pathname) ? 'page' : undefined}>
+                <Icon name={link.icon} />
+                <span className="gz-rail__label">
+                  {link.label}
+                  <small>{link.hint}</small>
+                </span>
+                {link.count ? <span className="gz-rail__count">{link.count}</span> : null}
+              </a>
             ))}
           </nav>
           <div className="gz-me">
@@ -84,7 +75,7 @@ export function RailFrame({ groups, me, brand, accountHref, logoutHref }: Props)
           </div>
         </div>
       </aside>
-      {drawer && <TabBar groups={groups} isCurrent={isCurrent} />}
+      {drawer && <TabBar links={links} />}
     </>
   )
 }
