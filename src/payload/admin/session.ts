@@ -6,10 +6,18 @@ import type { Permission } from '@/domain/permission'
 
 import { can } from '../access/permissions'
 
+type Session = { payload: Payload; user: PayloadRequest['user'] }
+
 // Server actions run outside Payload's request cycle, so each one re-authenticates from the cookie.
-export async function requirePermission(permission: Permission): Promise<{ payload: Payload; user: PayloadRequest['user'] }> {
+export async function currentSession(): Promise<Session> {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!can(user, permission)) throw new Error('مش مسموح لك تعمل الخطوة دي')
+  if (!user) throw new Error('سجّل دخول الأول')
   return { payload, user }
+}
+
+export async function requirePermission(permission: Permission): Promise<Session> {
+  const session = await currentSession()
+  if (!can(session.user, permission)) throw new Error('مش مسموح لك تعمل الخطوة دي')
+  return session
 }

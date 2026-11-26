@@ -32,18 +32,14 @@ async function openDrafts(payload: Payload, user: PayloadRequest['user'], permis
 export async function Rail({ payload, permissions, user }: ServerProps) {
   if (!permissions || !user) return null
   const adminRoute = payload.config.routes.admin
-  const groups = buildNav({
-    adminRoute,
-    permissions,
-    user,
-    counts: { 'booking-drafts': await openDrafts(payload, user, permissions) },
-  })
+  const groups = buildNav({ adminRoute, permissions, user }, { '/leads': await openDrafts(payload, user, permissions) })
 
   return (
     <RailFrame
       groups={groups}
       me={describe(user)}
       brand={<Brand href={adminRoute} />}
+      accountHref={`${adminRoute}${payload.config.admin.routes.account}`}
       logoutHref={`${adminRoute}${payload.config.admin.routes.logout}`}
     />
   )

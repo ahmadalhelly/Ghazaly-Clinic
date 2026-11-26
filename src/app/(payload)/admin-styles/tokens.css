@@ -1,0 +1,130 @@
+/* Obsidian Glass tokens. Payload sets data-theme on <html> from the user's choice or the system. */
+html[data-theme='light'] {
+  --gz-bg: #f4f1ec;
+  --gz-ink: #141210;
+  --gz-ink2: #3a352e;
+  --gz-muted: #625a50;
+  --gz-line: rgb(20 18 16 / 0.12);
+  --gz-line2: rgb(20 18 16 / 0.06);
+  --gz-accent: #7a5a36;
+  --gz-accent-hover: #5e4426;
+  --gz-on-accent: #ffffff;
+  --gz-accent-soft: rgb(122 90 54 / 0.1);
+  --gz-glass: rgb(255 255 255 / 0.42);
+  --gz-glass-hover: rgb(255 255 255 / 0.62);
+  --gz-glass-line: rgb(255 255 255 / 0.95);
+  --gz-glass-strong: rgb(250 248 244 / 0.72);
+  --gz-glass-blur: 20px;
+  --gz-field: rgb(255 255 255 / 0.75);
+  --gz-tile: rgb(20 18 16 / 0.05);
+  --gz-shadow: 0 24px 60px -28px rgb(70 50 30 / 0.25), 0 2px 6px rgb(70 50 30 / 0.05);
+  --gz-glow1: rgb(212 184 140 / 0.5);
+  --gz-glow2: rgb(196 178 156 / 0.4);
+  --gz-ok: #2f6b4a;
+  --gz-ok-soft: rgb(47 107 74 / 0.12);
+  --gz-warn: #8a5a12;
+  --gz-warn-soft: rgb(176 122 30 / 0.14);
+  --gz-danger: #a1361f;
+  --gz-danger-soft: rgb(161 54 31 / 0.1);
+  --gz-info: #3d5a80;
+  --gz-info-soft: rgb(61 90 128 / 0.1);
+  --gz-logo-light: block;
+  --gz-bg2: #ece6dc;
+  --gz-btn-bg: #141210;
+  --gz-btn-ink: #f4f1ec;
+  --gz-sheet: rgb(250 248 244 / 0.97);
+  --gz-scrim: rgb(20 16 12 / 0.45);
+  --gz-chart-a: #7a5a36;
+  --gz-chart-b: rgb(122 90 54 / 0.35);
+  --gz-logo-dark: none;
+}
+
+html[data-theme='dark'] {
+  --gz-bg: #0b0b0c;
+  --gz-ink: #f3efe8;
+  --gz-ink2: #cfc8bc;
+  --gz-muted: #a9a296;
+  --gz-line: rgb(255 255 255 / 0.1);
+  --gz-line2: rgb(255 255 255 / 0.05);
+  --gz-accent: #d4b88c;
+  --gz-accent-hover: #e4cda6;
+  --gz-on-accent: #1a140c;
+  --gz-accent-soft: rgb(212 184 140 / 0.12);
+  --gz-glass: rgb(255 255 255 / 0.04);
+  --gz-glass-hover: rgb(255 255 255 / 0.08);
+  --gz-glass-line: rgb(255 255 255 / 0.13);
+  --gz-glass-strong: rgb(18 17 19 / 0.7);
+  --gz-glass-blur: 14px;
+  --gz-field: rgb(255 255 255 / 0.05);
+  --gz-tile: rgb(255 255 255 / 0.04);
+  --gz-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.3);
+  --gz-glow1: rgb(212 184 140 / 0.14);
+  --gz-glow2: rgb(130 104 76 / 0.2);
+  --gz-ok: #8fd0a9;
+  --gz-ok-soft: rgb(143 208 169 / 0.12);
+  --gz-warn: #e8c07a;
+  --gz-warn-soft: rgb(232 192 122 / 0.12);
+  --gz-danger: #f0937e;
+  --gz-danger-soft: rgb(240 147 126 / 0.12);
+  --gz-info: #9db8dc;
+  --gz-info-soft: rgb(157 184 220 / 0.12);
+  --gz-logo-light: none;
+  --gz-bg2: #111012;
+  --gz-btn-bg: #f3efe8;
+  --gz-btn-ink: #0b0b0c;
+  --gz-sheet: rgb(20 19 21 / 0.97);
+  --gz-scrim: rgb(0 0 0 / 0.6);
+  --gz-chart-a: #d4b88c;
+  --gz-chart-b: rgb(212 184 140 / 0.3);
+  color-scheme: dark;
+  --gz-logo-dark: block;
+}
+
+/* Payload paints every surface from this neutral scale; warming it is what makes stock screens belong. */
+html {
+  --color-base-0: #f4f1ec;
+  --color-base-50: #ece6dc;
+  --color-base-100: #e2dbcf;
+  --color-base-150: #d6cec0;
+  --color-base-200: #c8bfb0;
+  --color-base-250: #b9af9f;
+  --color-base-300: #a99f8f;
+  --color-base-350: #988e7f;
+  --color-base-400: #877d6f;
+  --color-base-450: #766d60;
+  --color-base-500: #655d52;
+  --color-base-550: #564f46;
+  --color-base-600: #48423a;
+  --color-base-650: #3b362f;
+  --color-base-700: #2f2b26;
+  --color-base-750: #24211d;
+  --color-base-800: #1b1916;
+  --color-base-850: #141311;
+  --color-base-900: #0b0b0c;
+  --color-base-950: #070707;
+  --color-base-1000: #000000;
+  --theme-success-500: var(--gz-accent);
+  --font-body: 'Alexandria', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --style-radius-s: 10px;
+  --style-radius-m: 14px;
+  --style-radius-l: 22px;
+  --nav-width: 264px;
+  --gz-ease: cubic-bezier(0.45, 0, 0.15, 1);
+  --gz-pill: 999px;
+  --gz-r-card: 22px;
+  --gz-r-sm: 12px;
+  --theme-input-bg: var(--gz-field);
+}
+
+.template-default,
+.template-minimal {
+  --gutter-h: 24px;
+  --spacing-view-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .template-default,
+  .template-minimal {
+    --gutter-h: 16px;
+  }
+}

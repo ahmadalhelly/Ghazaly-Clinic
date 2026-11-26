@@ -1,0 +1,337 @@
+import type { AdminViewServerProps } from 'payload'
+import type { ReactNode } from 'react'
+
+import { getEnv } from '@/lib/env'
+import { GOOGLE_CALLBACK_PATH } from '@/lib/google/oauth'
+
+import { can } from '../../access/permissions'
+import { NotionTest } from '../components/ConnectionTest'
+import { loadIntegrationStatus, type Connection } from '../data/integrations'
+import { EditField, EditToggle } from '../edit/fields'
+import { EditScope } from '../edit/EditScope'
+import { Intro } from '../ui/Intro'
+import { Pill, type Tone } from '../ui/Status'
+import { AdminPage, Denied } from './AdminPage'
+
+type State = Connection | 'later'
+
+const STATE_LABEL: Record<State, { label: string; tone: Tone }> = {
+  ok: { label: 'متصل', tone: 'ok' },
+  warn: { label: 'محتاج انتباه', tone: 'warn' },
+  off: { label: 'مش متصل', tone: 'neutral' },
+  later: { label: 'المرحلة 2', tone: 'info' },
+}
+
+type CardProps = {
+  logo: string
+  name: string
+  group: string
+  state: State
+  text: string
+  detail: ReactNode
+  action?: ReactNode
+  children?: ReactNode
+  open?: boolean
+}
+
+function IntegrationCard({ logo, name, group, state, text, detail, action, children, open }: CardProps) {
+  const { label, tone } = STATE_LABEL[state]
+  return (
+    <section className="gz-int gz-glass">
+      <div className="gz-int-top">
+        <span className="gz-int-logo gz-ltr">{logo}</span>
+        <div>
+          <b>{name}</b>
+          <small>{group}</small>
+        </div>
+        <Pill tone={tone}>{label}</Pill>
+      </div>
+      <p>{text}</p>
+      {children && (
+        <details open={open}>
+          <summary>{state === 'off' ? 'اربط' : 'المفاتيح'}</summary>
+          <div className="gz-fields">{children}</div>
+        </details>
+      )}
+      <div className="gz-int-foot">
+        <span>{detail}</span>
+        {action}
+      </div>
+    </section>
+  )
+}
+
+export async function IntegrationsView(props: AdminViewServerProps) {
+  const { req } = props.initPageResult
+  if (!can(req.user, 'integrations')) return <Denied {...props} title="التكاملات" />
+
+  const admin = req.payload.config.routes.admin
+  const [status, integrations, bookingSettings, marketing] = await Promise.all([
+    loadIntegrationStatus(req),
+    req.payload.findGlobal({ slug: 'integrations', depth: 0, req }),
+    req.payload.findGlobal({ slug: 'booking-settings', depth: 0, overrideAccess: true, req }),
+    req.payload.findGlobal({ slug: 'marketing', depth: 0, req }),
+  ])
+  const canSchedule = can(req.user, 'schedule')
+  const redirectUri = new URL(GOOGLE_CALLBACK_PATH, getEnv().SITE_URL).toString()
+  const viaN8n = status.n8n === 'ok' ? 'ok' : 'off'
+
+  return (
+    <AdminPage {...props}>
+      <Intro title="التكاملات" lead="كل منصة مربوطة ليها كارت. المفاتيح بتتحط مرة واحدة ومتشفرة على السيرفر، وما بتظهرش تاني." />
+      <EditScope>
+        <div className="gz-int-grid">
+          <IntegrationCard
+            logo="N"
+            name="Notion"
+            group="بيانات العيادة"
+            state={status.notion}
+            open={status.notion === 'off'}
+            text="المواعيد والإجازات والأسعار والفروع والحجوزات. اللوحة بتقرا وبتكتب فيه مباشرة."
+            detail={status.notion === 'ok' ? 'التوكن متحفظ متشفر' : 'من notion.so/profile/integrations'}
+            action={<NotionTest />}
+          >
+            <EditField
+              slug="integrations"
+              path="notionToken"
+              kind="secret"
+              label="Internal Integration Secret"
+              value={integrations.notionToken}
+              dir="ltr"
+              placeholder="ntn_…"
+              hint="اعمل Internal Integration وانسخ الـ Secret. بعدها افتح كل جدول (المواعيد، الإجازات، الأسعار، حجوزات الشهر) واختار Connections وضيفها."
+            />
+            {canSchedule && (
+              <EditField
+                slug="booking-settings"
+                path="bookingsDataSourceId"
+                label="جدول حجوزات الشهر (Data source ID)"
+                value={bookingSettings.bookingsDataSourceId}
+                dir="ltr"
+                hint="بيتغير كل شهر مع الشيت الجديد."
+              />
+            )}
+          </IntegrationCard>
+
+          <IntegrationCard
+            logo="n8n"
+            name="n8n · نور"
+            group="الأتمتة"
+            state={status.n8n}
+            open={status.n8n === 'off'}
+            text="استقبال الحجز، تأكيد واتساب، إشعار تليجرام، واسترجاع اللي ماكملش."
+            detail="بيستقبل كل أحداث الموقع على Webhook واحد"
+          >
+            <EditField
+              slug="integrations"
+              path="n8nWebhookBase"
+              label="رابط الـ Webhook الأساسي"
+              value={integrations.n8nWebhookBase}
+              dir="ltr"
+              placeholder="https://…/webhook"
+            />
+            <EditField
+              slug="integrations"
+              path="n8nWebhookSecret"
+              kind="secret"
+              label="كلمة سر الـ Webhook"
+              value={integrations.n8nWebhookSecret}
+              dir="ltr"
+              hint="16 حرف على الأقل، ونفس القيمة في n8n."
+            />
+          </IntegrationCard>
+
+          <IntegrationCard
+            logo="WA"
+            name="WhatsApp"
+            group="الرسائل"
+            state={viaN8n}
+            text="تأكيد الحجز، تذكير قبلها بيوم، ومتابعة ما بعد العملية."
+            detail="Evolution API عن طريق n8n"
+            action={
+              <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/notifications`}>
+                القوالب
+              </a>
+            }
+          />
+
+          <IntegrationCard
+            logo="TG"
+            name="Telegram"
+            group="الرسائل"
+            state={viaN8n}
+            text="حجز جديد، إلغاء، عميل مهم، تكامل واقف، والتقرير الأسبوعي."
+            detail="جروب الفريق عن طريق n8n"
+            action={
+              <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/notifications`}>
+                مين يستلم إيه
+              </a>
+            }
+          />
+
+          <IntegrationCard
+            logo="G"
+            name="حساب جوجل"
+            group="الدخول والنسخ الاحتياطي"
+            state={status.google}
+            text="دخول الفريق بحساب جوجل، ونسخة احتياطية على Drive."
+            detail={<span className="gz-ltr">{redirectUri}</span>}
+          >
+            <EditField slug="integrations" path="googleClientId" label="Client ID" value={integrations.googleClientId} dir="ltr" />
+            <EditField
+              slug="integrations"
+              path="googleClientSecret"
+              kind="secret"
+              label="Client Secret"
+              value={integrations.googleClientSecret}
+              dir="ltr"
+            />
+            <EditToggle
+              slug="integrations"
+              path="googleSignInEnabled"
+              label="اسمح للفريق يدخل بحساب جوجل"
+              checked={integrations.googleSignInEnabled}
+            />
+          </IntegrationCard>
+
+          <IntegrationCard
+            logo="GA"
+            name="Google Analytics 4"
+            group="التحليلات"
+            state={status.ga4}
+            text="الزيارات والأحداث، وأرقامها بتظهر في الرئيسية والتقارير."
+            detail={marketing.ga4Id || marketing.gtmId || 'الـ ID من التسويق والحملات'}
+            action={
+              <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/marketing`}>
+                {status.ga4 === 'ok' ? 'عدّل' : 'اربط'}
+              </a>
+            }
+          />
+
+          <IntegrationCard
+            logo="M"
+            name="Meta Pixel + CAPI"
+            group="الإعلانات"
+            state={status.meta}
+            text="تتبع الحجز من المتصفح ومن السيرفر عشان الحملات تتحسن على الحجز الفعلي."
+            detail={
+              status.meta === 'warn'
+                ? marketing.metaPixelId
+                  ? 'البكسل شغال · CAPI محتاج توكن'
+                  : 'التوكن موجود · البكسل ناقص'
+                : 'البكسل من التسويق والتوكن هنا'
+            }
+          >
+            <EditField
+              slug="integrations"
+              path="metaConversionsToken"
+              kind="secret"
+              label="Conversions API · Access Token"
+              value={integrations.metaConversionsToken}
+              dir="ltr"
+            />
+          </IntegrationCard>
+
+          <IntegrationCard
+            logo="TT"
+            name="TikTok Pixel"
+            group="الإعلانات"
+            state={status.tiktok}
+            text="تتبع حملات تيك توك بنفس أحداث الموقع."
+            detail="البكسل من التسويق والتوكن هنا"
+          >
+            <EditField
+              slug="integrations"
+              path="tiktokEventsToken"
+              kind="secret"
+              label="Events API · Access Token"
+              value={integrations.tiktokEventsToken}
+              dir="ltr"
+            />
+          </IntegrationCard>
+
+          <IntegrationCard
+            logo="G"
+            name="Google Business"
+            group="السمعة"
+            state={status.googleBusiness}
+            text="التقييمات وعرضها على الموقع، ومزامنة مواعيد الفروع."
+            detail="Refresh Token"
+          >
+            <EditField
+              slug="integrations"
+              path="googleBusinessToken"
+              kind="secret"
+              label="Refresh Token"
+              value={integrations.googleBusinessToken}
+              dir="ltr"
+            />
+          </IntegrationCard>
+
+          <IntegrationCard
+            logo="PM"
+            name="Paymob"
+            group="الدفع"
+            state={status.paymob === 'ok' ? 'ok' : 'later'}
+            text="دفع الكشف أو العربون، والمعاملات والاسترداد من اللوحة."
+            detail="ممكن يتحط دلوقتي ويشتغل مع تفعيل الدفع"
+          >
+            <EditField slug="integrations" path="paymobApiKey" kind="secret" label="API Key" value={integrations.paymobApiKey} dir="ltr" />
+          </IntegrationCard>
+
+          <IntegrationCard
+            logo="CF"
+            name="Cloudflare"
+            group="الاستضافة"
+            state={status.cloudflare}
+            text="مسح الكاش بعد كل نشر، ووضع الحماية وقت الهجمات."
+            detail="API Token بصلاحية Purge Cache بس"
+          >
+            <EditField
+              slug="integrations"
+              path="cloudflareApiToken"
+              kind="secret"
+              label="API Token"
+              value={integrations.cloudflareApiToken}
+              dir="ltr"
+            />
+          </IntegrationCard>
+
+          <IntegrationCard
+            logo="Ads"
+            name="Meta Ads · Lead Ads"
+            group="الإعلانات"
+            state="later"
+            text="أرقام الحملات وتكلفة الحجز، وفورم الإعلان يدخل العملاء مباشرة."
+            detail="بعد إطلاق الموقع"
+          />
+          <IntegrationCard
+            logo="IG"
+            name="Instagram · Facebook"
+            group="السوشيال"
+            state="later"
+            text="سحب الريلز والبوستات، ونشر مجدول من تقويم المحتوى."
+            detail="بعد إطلاق الموقع"
+          />
+          <IntegrationCard logo="YT" name="YouTube" group="السوشيال" state="later" text="سحب الشورتس لقسم الريلز." detail="بعد إطلاق الموقع" />
+          <IntegrationCard
+            logo="SC"
+            name="Search Console"
+            group="السيو"
+            state="later"
+            text="كلمات البحث اللي بتجيب زيارات، والصفحات اللي فيها مشاكل."
+            detail="بعد إطلاق الموقع"
+          />
+          <IntegrationCard
+            logo="AI"
+            name="Claude"
+            group="الكتابة"
+            state="later"
+            text="مساعد كتابة: وصف عملية، كابشن، ترجمة، وملخص محادثة."
+            detail="بعد إطلاق الموقع"
+          />
+        </div>
+      </EditScope>
+    </AdminPage>
+  )
+}

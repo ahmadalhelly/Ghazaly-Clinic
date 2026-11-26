@@ -76,14 +76,32 @@ export default buildConfig({
       views: {
         dashboard: { Component: view('Overview', 'Overview') },
         bookings: { Component: view('Bookings', 'BookingsView'), path: '/bookings', meta: { title: 'الحجوزات' } },
-        schedule: { Component: view('Schedule', 'ScheduleView'), path: '/schedule', meta: { title: 'المواعيد والإجازات' } },
+        leads: { Component: view('Leads', 'LeadsView'), path: '/leads', meta: { title: 'العملاء' } },
+        noor: { Component: view('Noor', 'NoorView'), path: '/noor', meta: { title: 'نور' } },
+        content: { Component: view('Content', 'ContentView'), path: '/content', meta: { title: 'المحتوى' } },
+        schedule: { Component: view('Schedule', 'ScheduleView'), path: '/schedule', meta: { title: 'الفروع والمواعيد' } },
+        appearance: { Component: view('Appearance', 'AppearanceView'), path: '/appearance', meta: { title: 'المظهر' } },
+        seo: { Component: view('Seo', 'SeoView'), path: '/seo', meta: { title: 'السيو واللغات' } },
+        marketing: { Component: view('Marketing', 'MarketingView'), path: '/marketing', meta: { title: 'التسويق والحملات' } },
+        reports: { Component: view('Reports', 'ReportsView'), path: '/reports', meta: { title: 'التقارير' } },
+        integrations: { Component: view('Integrations', 'IntegrationsView'), path: '/integrations', meta: { title: 'التكاملات' } },
+        notifications: { Component: view('Notifications', 'NotificationsView'), path: '/notifications', meta: { title: 'الإشعارات والرسائل' } },
+        team: { Component: view('Team', 'TeamView'), path: '/team', meta: { title: 'الفريق والصلاحيات' } },
+        settings: { Component: view('Settings', 'SettingsView'), path: '/settings', meta: { title: 'الإعدادات العامة' } },
         backups: { Component: view('Backups', 'BackupsView'), path: '/backups', meta: { title: 'النسخ الاحتياطي' } },
+        search: { Component: view('Search', 'SearchView'), path: '/search', meta: { title: 'البحث' } },
       },
     },
   },
 
   collections: [Users, Roles, Procedures, ProcedureCategories, CaseStudies, Reels, Articles, Faqs, Media, BookingDrafts, BackupRuns],
   globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations],
+
+  // Loaded lazily so the Payload CLI, which runs this file outside Next's bundler, never touches the Notion SDK.
+  onInit: async (payload) => {
+    const { connectNotionToken } = await import('./integrations/notion-token')
+    connectNotionToken(payload)
+  },
 
   jobs: {
     tasks: [recoverBookingDrafts, expireConsents],

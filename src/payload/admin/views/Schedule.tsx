@@ -1,114 +1,155 @@
 import type { AdminViewServerProps } from 'payload'
 
-import type { BranchSchedule, Weekday } from '@/domain/branch'
-import type { Closure } from '@/domain/closure'
-import { logger } from '@/lib/logger'
-import { getClosures, getSchedules } from '@/lib/notion/queries'
+import type { BranchId, Weekday } from '@/domain/branch'
+import type { ProcedurePrice } from '@/domain/procedure'
+import { toCairoDate } from '@/lib/dates'
+import { getClosures, getProcedurePrices, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
-import { addClosure, saveSchedule, toggleClosure } from '../actions/schedule'
+import { toggleClosure } from '../actions/schedule'
+import { ClosureSheet } from '../components/ClosureSheet'
+import { ScheduleCard } from '../components/ScheduleCard'
+import { dataOf, fromNotion } from '../data/notion'
+import { EditField } from '../edit/fields'
+import { EditScope } from '../edit/EditScope'
 import { BRANCH_LABEL, formatDay, WEEKDAY_LABEL } from '../labels'
-import { AdminPage, NotionUnavailable } from './AdminPage'
+import { Card } from '../ui/Card'
+import { Intro } from '../ui/Intro'
+import { Empty, Pill } from '../ui/Status'
+import { AdminPage, Denied } from './AdminPage'
 
-const WEEKDAYS = Object.keys(WEEKDAY_LABEL) as Weekday[]
+const WEEKDAYS = (Object.keys(WEEKDAY_LABEL) as Weekday[]).map((id) => ({ id, label: WEEKDAY_LABEL[id] }))
+const BRANCH_ORDER: BranchId[] = ['tanta', 'tagamoa', 'online']
+const money = new Intl.NumberFormat('en-US')
 
-async function load(): Promise<{ schedules: BranchSchedule[]; closures: Closure[] } | null> {
-  try {
-    const [schedules, closures] = await Promise.all([getSchedules(), getClosures()])
-    return { schedules, closures }
-  } catch (error) {
-    logger.error('schedule: notion query failed', { error: String(error) })
-    return null
-  }
+function consultationFee(prices: ProcedurePrice[], branch: BranchId): string | null {
+  const consultation = prices.find((price) => price.kind === 'consultation')
+  const value = branch === 'tanta' ? consultation?.tantaPriceEgp : consultation?.cairoPriceEgp
+  return typeof value === 'number' ? `${money.format(value)} ج` : null
 }
 
 export async function ScheduleView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
-  if (!can(req.user, 'schedule')) return <AdminPage {...props} title="المواعيد والإجازات"><p className="gz-notice">الصفحة دي محتاجة صلاحية المواعيد.</p></AdminPage>
+  if (!can(req.user, 'schedule')) return <Denied {...props} title="الفروع والمواعيد" />
 
-  const data = await load()
+  const admin = req.payload.config.routes.admin
+  const today = toCairoDate(new Date())
+  const [loaded, settings] = await Promise.all([
+    fromNotion('schedule', async () => {
+      const [schedules, closures, prices] = await Promise.all([getSchedules(), getClosures(), getProcedurePrices()])
+      return { schedules, closures, prices }
+    }),
+    req.payload.findGlobal({ slug: 'booking-settings', depth: 0, req }),
+  ])
+  const data = dataOf(loaded)
+  const schedules = [...(data?.schedules ?? [])].sort((a, b) => BRANCH_ORDER.indexOf(a.branch) - BRANCH_ORDER.indexOf(b.branch))
+  const closures = (data?.closures ?? []).filter((closure) => closure.to >= today)
 
   return (
-    <AdminPage {...props} title="المواعيد والإجازات" lead="نفس جداول نوشن اللي نور بترد منها. التعديل بيظهر على الموقع وفي ردود نور خلال دقيقة.">
-      {data === null ? (
-        <NotionUnavailable />
-      ) : (
-        <>
-          <div className="gz-grid">
-            {data.schedules.map((schedule) => (
-              <form key={schedule.notionPageId} action={saveSchedule} className="gz-card">
-                <h2>{BRANCH_LABEL[schedule.branch]}</h2>
-                <input type="hidden" name="pageId" value={schedule.notionPageId} />
-                <fieldset className="gz-days">
-                  <legend className="gz-muted">الأيام</legend>
-                  {WEEKDAYS.map((day) => (
-                    <label key={day}>
-                      <input type="checkbox" name="days" value={day} defaultChecked={schedule.days.includes(day)} />
-                      {WEEKDAY_LABEL[day]}
-                    </label>
-                  ))}
-                </fieldset>
-                <div className="gz-form">
-                  <label>
-                    التوقيت
-                    <input name="hours" defaultValue={schedule.hours} required minLength={3} maxLength={80} />
-                  </label>
-                  <button className="gz-button" type="submit">حفظ</button>
-                </div>
-              </form>
-            ))}
-          </div>
+    <AdminPage {...props}>
+      <Intro
+        title="الفروع والمواعيد"
+        lead="المواعيد والإجازات بتتكتب في نوشن مباشرة. نور على واتساب والموقع بيشوفوا التغيير في نفس اللحظة."
+        source={loaded.state === 'ok' ? 'من نوشن مباشرة' : 'مستني ربط نوشن'}
+      />
 
-          <section className="gz-card">
-            <h2>الإجازات</h2>
-            <form action={addClosure} className="gz-form">
-              <label>
-                السبب
-                <input name="reason" required minLength={2} maxLength={120} />
-              </label>
-              <label>
-                من
-                <input type="date" name="from" required />
-              </label>
-              <label>
-                إلى
-                <input type="date" name="to" />
-              </label>
-              <label>
-                الفرع
-                <select name="branch" defaultValue="all">
-                  <option value="all">كل الفروع</option>
-                  <option value="tanta">{BRANCH_LABEL.tanta}</option>
-                  <option value="tagamoa">{BRANCH_LABEL.tagamoa}</option>
-                  <option value="online">{BRANCH_LABEL.online}</option>
-                </select>
-              </label>
-              <button className="gz-button" type="submit">إضافة إجازة</button>
-            </form>
-            <ul className="gz-list">
-              {data.closures.map((closure) => (
-                <li key={closure.notionPageId} className="gz-row">
-                  <div>
-                    <strong>{closure.reason}</strong>
-                    <div className="gz-muted">
-                      {formatDay(closure.from)}
-                      {closure.to !== closure.from && ` ← ${formatDay(closure.to)}`}
-                      {` · ${closure.branch === 'all' ? 'كل الفروع' : BRANCH_LABEL[closure.branch]}`}
-                    </div>
-                  </div>
-                  <form action={toggleClosure}>
-                    <input type="hidden" name="pageId" value={closure.notionPageId} />
-                    <input type="hidden" name="isActive" value={String(!closure.isActive)} />
-                    <button className="gz-button" data-variant="ghost" type="submit">
-                      {closure.isActive ? 'إلغاء التفعيل' : 'تفعيل'}
-                    </button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
+      {!data ? (
+        <Card>
+          <Empty title="الفروع والمواعيد بتيجي من جدول المواعيد في نوشن">
+            <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
+              اربط نوشن
+            </a>
+          </Empty>
+        </Card>
+      ) : (
+        <div className="gz-branch-cards">
+          {schedules.map((schedule) => (
+            <ScheduleCard
+              key={schedule.notionPageId}
+              pageId={schedule.notionPageId}
+              title={BRANCH_LABEL[schedule.branch]}
+              kind={schedule.branch === 'online' ? 'أونلاين' : 'عيادة'}
+              online={schedule.branch === 'online'}
+              days={schedule.days}
+              hours={schedule.hours}
+              weekdays={WEEKDAYS}
+              fee={consultationFee(data.prices, schedule.branch)}
+            />
+          ))}
+        </div>
       )}
+
+      <EditScope>
+        <div className="gz-grid">
+          <Card
+            id="closures"
+            title="الإجازات والأيام المقفولة"
+            sub="بتختفي من الحجز تلقائياً"
+            span={7}
+            action={
+              data && (
+                <ClosureSheet
+                  today={today}
+                  branches={[{ value: 'all', label: 'كل الفروع' }, ...BRANCH_ORDER.map((branch) => ({ value: branch, label: BRANCH_LABEL[branch] }))]}
+                />
+              )
+            }
+          >
+            {closures.length === 0 ? (
+              <Empty title={data ? 'مفيش إجازات جاية' : 'الإجازات بتظهر هنا بعد ربط نوشن'} />
+            ) : (
+              <div className="gz-list">
+                {closures.map((closure) => (
+                  <div key={closure.notionPageId} className="gz-list-row">
+                    <span className="gz-time-chip gz-num">
+                      <b>{Number(closure.from.slice(8, 10))}</b>
+                      <small>{Number(closure.from.slice(5, 7))}</small>
+                    </span>
+                    <span className="gz-grow">
+                      <b>{closure.reason}</b>
+                      <small>
+                        {closure.branch === 'all' ? 'كل الفروع' : BRANCH_LABEL[closure.branch]} · {formatDay(closure.from)}
+                        {closure.to !== closure.from && ` لحد ${formatDay(closure.to)}`}
+                      </small>
+                    </span>
+                    <form action={toggleClosure}>
+                      <input type="hidden" name="pageId" value={closure.notionPageId} />
+                      <input type="hidden" name="isActive" value={String(!closure.isActive)} />
+                      <button type="submit" className="gz-btn gz-btn--ghost gz-btn--sm" title={closure.isActive ? 'افتح اليوم تاني' : 'اقفله تاني'}>
+                        {closure.isActive ? 'افتحه' : 'اقفله'}
+                      </button>
+                    </form>
+                    <Pill tone={closure.isActive ? 'danger' : 'neutral'}>{closure.isActive ? 'مقفول' : 'متلغي'}</Pill>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+
+          <Card title="قواعد أقرب ميعاد" span={5}>
+            <div className="gz-fields">
+              <EditField
+                slug="booking-settings"
+                path="horizonDays"
+                kind="number"
+                label="يظهر لحد كام يوم قدام"
+                value={settings.horizonDays}
+                min={1}
+                max={90}
+              />
+              <EditField
+                slug="booking-settings"
+                path="sameDayCutoffHours"
+                kind="number"
+                label="آخر حجز لنفس اليوم قبلها بـ (ساعة)"
+                value={settings.sameDayCutoffHours}
+                min={0}
+                max={24}
+              />
+            </div>
+          </Card>
+        </div>
+      </EditScope>
     </AdminPage>
   )
 }

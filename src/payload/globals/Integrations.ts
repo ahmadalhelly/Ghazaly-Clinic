@@ -5,16 +5,44 @@ import { getEnv } from '@/lib/env'
 
 import { allow } from '../access/permissions'
 import { secretField } from '../fields/secret'
+import { forgetNotionToken } from '../integrations/notion-token-cache'
 
 export const Integrations: GlobalConfig = {
   slug: 'integrations',
   label: 'التكاملات',
   admin: {
     group: 'الإعدادات',
-    description: 'مفاتيح المنصات. بتتحفظ متشفرة وما بتظهرش تاني بعد الحفظ. مفاتيح السيرفر الأساسية (Notion وقاعدة البيانات) في ملف البيئة على السيرفر.',
+    description: 'مفاتيح المنصات. بتتحفظ متشفرة وما بتظهرش تاني بعد الحفظ.',
   },
   access: { read: allow('integrations'), update: allow('integrations') },
+  hooks: { afterChange: [() => forgetNotionToken()] },
   fields: [
+    {
+      type: 'collapsible',
+      label: 'نوشن (الحجوزات والمواعيد والأسعار)',
+      admin: {
+        description:
+          'من notion.so/profile/integrations اعمل Internal Integration وانسخ الـ Secret اللي بيبدأ بـ ntn_. بعدها افتح كل جدول في نوشن (المواعيد، الإجازات، الأسعار، حجوزات الشهر) واختار Connections وضيف الـ Integration دي.',
+      },
+      fields: [secretField('notionToken', 'Internal Integration Secret')],
+    },
+    {
+      type: 'collapsible',
+      label: 'n8n · نور (واتساب وتليجرام)',
+      admin: {
+        description: 'رابط الـ Webhook اللي بيستقبل أحداث الموقع (الحجز، استرجاع العملاء، الموافقات) وكلمة السر اللي n8n بيتأكد منها.',
+      },
+      fields: [
+        {
+          name: 'n8nWebhookBase',
+          label: 'رابط الـ Webhook الأساسي',
+          type: 'text',
+          admin: { placeholder: 'https://n8n.example.com/webhook', autoComplete: 'off' },
+          validate: (value: string | null | undefined) => !value || /^https:\/\/[^\s/$.?#][^\s]*$/.test(value) || 'لازم رابط كامل بيبدأ بـ https://',
+        },
+        secretField('n8nWebhookSecret', 'كلمة سر الـ Webhook', '16 حرف على الأقل، ونفس القيمة متسجلة في n8n.'),
+      ],
+    },
     {
       type: 'collapsible',
       label: 'حساب جوجل (الدخول والنسخ الاحتياطي)',
