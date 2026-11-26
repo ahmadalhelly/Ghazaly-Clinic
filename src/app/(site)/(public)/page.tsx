@@ -1,3 +1,4 @@
+import type { ReelPlacement } from '@/domain/reel'
 import { BookingCard } from '@/features/booking/BookingCard'
 import { BranchesSection } from '@/features/branches/BranchesSection'
 import { DoctorSection } from '@/features/doctor/DoctorSection'
@@ -34,7 +35,8 @@ export default async function HomePage() {
   const sound = home.dial?.sound !== false
   const headings = home.headings
   const whatsappDigits = settings.whatsapp.replace(/\D/g, '')
-  const videoReels = reels.filter((reel) => reel.placements.includes('videos'))
+  const placedIn = (placement: ReelPlacement) => reels.filter((reel) => reel.placements.includes(placement))
+  const videoReels = placedIn('videos')
   const specialtyReels = Object.fromEntries(
     specialties.map((specialty) => [
       specialty.id,
@@ -55,7 +57,14 @@ export default async function HomePage() {
     ),
     reels: () => videoReels.length > 0 && <ReelsSection key="reels" heading={headings?.reels} reels={videoReels} showSound={sound} />,
     results: () => (
-      <ResultsSection key="results" heading={headings?.results} gateText={home.resultsGateText ?? ''} results={results} showSound={sound} />
+      <ResultsSection
+        key="results"
+        heading={headings?.results}
+        gateText={home.resultsGateText ?? ''}
+        results={results}
+        showSound={sound}
+        videos={<ReelStrip reels={placedIn('results')} />}
+      />
     ),
     doctor: () => (
       <DoctorSection
@@ -69,6 +78,7 @@ export default async function HomePage() {
         quote={home.doctor?.quote ?? ''}
         facts={(home.doctor?.facts ?? []).map((fact) => ({ label: fact.label, value: fact.value }))}
         slogan={(settings.slogan ?? '').split(',').at(-1)?.trim() ?? ''}
+        videos={<ReelStrip reels={placedIn('doctor')} />}
       />
     ),
     branches: () => (

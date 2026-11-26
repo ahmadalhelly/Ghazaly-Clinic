@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { REEL_PLACEMENT_LABEL, REEL_PLACEMENTS } from '@/domain/reel'
+
 import { contentAccess } from '../access/content'
 import { requirePublishPermission } from '../hooks/require-publish-permission'
 
@@ -68,11 +70,8 @@ export const Reels: CollectionConfig = {
       type: 'select',
       hasMany: true,
       defaultValue: ['videos'],
-      options: [
-        { value: 'videos', label: 'قسم الفيديوهات في الرئيسية' },
-        { value: 'specialty', label: 'جوه تفاصيل التخصص بتاعه' },
-      ],
-      admin: { description: '«جوه التخصص» محتاج الريل يكون مربوط بعملية' },
+      options: REEL_PLACEMENTS.map((value) => ({ value, label: REEL_PLACEMENT_LABEL[value] })),
+      admin: { description: '«قسم العمليات» بيعرض الريل جوه تفاصيل التخصص بتاعه، فمحتاج يكون مربوط بعملية' },
     },
     {
       name: 'procedure',

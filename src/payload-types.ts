@@ -399,9 +399,9 @@ export interface Reel {
   platformId?: string | null
   cover?: (number | null) | Media
   /**
-   * «جوه التخصص» محتاج الريل يكون مربوط بعملية
+   * «قسم العمليات» بيعرض الريل جوه تفاصيل التخصص بتاعه، فمحتاج يكون مربوط بعملية
    */
-  placements?: ('videos' | 'specialty')[] | null
+  placements?: ('videos' | 'specialty' | 'results' | 'doctor')[] | null
   /**
    * زرار «احجز» تحت الريل بيختار العملية دي تلقائياً
    */

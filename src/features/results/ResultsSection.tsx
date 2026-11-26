@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 
 import { Section, SectionHead } from '@/components/layout/Section/Section'
 import { Button } from '@/components/ui/Button/Button'
@@ -18,12 +18,13 @@ type Props = {
   gateText: string
   results: Results
   showSound: boolean
+  videos?: ReactNode
 }
 
 const ALL = 'all'
 
-// Before/after photos stay blurred until the visitor agrees to see them.
-export function ResultsSection({ heading, gateText, results, showSound }: Props) {
+// Before/after photos and result videos stay hidden until the visitor agrees to see them.
+export function ResultsSection({ heading, gateText, results, showSound, videos }: Props) {
   const rail = useRef<HTMLDivElement>(null)
   const [agreed, setAgreed] = useState(false)
   const [filter, setFilter] = useState(ALL)
@@ -40,8 +41,16 @@ export function ResultsSection({ heading, gateText, results, showSound }: Props)
   }
 
   return (
-    <Section id="results" gap="clamp(24px, 3vw, 36px)" glows={[{ tone: 'deep', size: 720, style: { insetBlockStart: '20%', insetInlineStart: '-15%' } }]}>
-      <SectionHead eyebrow={heading?.eyebrow} title={heading?.title} aside={<RailArrows rail={rail} previousLabel="الحالة السابقة" nextLabel="الحالة التالية" />} />
+    <Section
+      id="results"
+      gap="clamp(24px, 3vw, 36px)"
+      glows={[{ tone: 'deep', size: 720, style: { insetBlockStart: '20%', insetInlineStart: '-15%' } }]}
+    >
+      <SectionHead
+        eyebrow={heading?.eyebrow}
+        title={heading?.title}
+        aside={<RailArrows rail={rail} previousLabel="الحالة السابقة" nextLabel="الحالة التالية" />}
+      />
       <div className={styles.chips} role="group" aria-label="تصفية النتائج">
         {chips.map((chip) => (
           <button key={chip.key} type="button" className={styles.chip} aria-pressed={filter === chip.key} onClick={() => pick(chip.key)}>
@@ -61,6 +70,7 @@ export function ResultsSection({ heading, gateText, results, showSound }: Props)
             </figure>
           ))}
         </div>
+        {agreed && videos}
         {agreed && (
           <RailDial
             rail={rail}

@@ -828,17 +828,39 @@
 
 .gz-bulk-bar__place {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   font-size: 13px;
 }
 
-.gz-bulk-bar__place select {
-  min-block-size: 34px;
-  padding-inline: 10px;
-  border: 1px solid var(--gz-line);
-  border-radius: var(--gz-pill);
-  background: var(--gz-field);
-  color: inherit;
-  font: inherit;
+.gz-bulk-bar__place legend {
+  float: inline-start;
+  margin-inline-end: 4px;
+  padding: 0;
+}
+
+.gz-bulk-bar__place .gz-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.gz-bulk-bar__place input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gz-bulk-bar__place .gz-chip:has(input:focus-visible) {
+  outline: 2px solid var(--gz-accent);
+  outline-offset: 2px;
+}
+
+.gz-bulk-bar__place .gz-chip:has(input:checked) {
+  border-color: var(--gz-btn-bg);
+  background: var(--gz-btn-bg);
+  color: var(--gz-btn-ink);
 }

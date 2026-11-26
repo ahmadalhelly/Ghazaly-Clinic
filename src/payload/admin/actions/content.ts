@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
 import { createReelDraft, draftFromLink, draftOf, importedLinks, loadPageReels, refreshReelMedia } from '@/features/reels/import-reels'
+import { REEL_PLACEMENTS } from '@/domain/reel'
 import { platformOf } from '@/lib/social/platforms'
 
 import { requirePermission } from '../session'
@@ -59,28 +60,27 @@ export async function importPageReels(formData: FormData): Promise<void> {
 const statusInput = z.object({
   ids: z.array(z.coerce.number().int().positive()).min(1).max(100),
   intent: z.enum(['publish', 'draft']),
-  placement: z.enum(['videos', 'specialty', 'both']).default('videos'),
+  placements: z.array(z.enum(REEL_PLACEMENTS)).max(REEL_PLACEMENTS.length),
 })
-
-const PLACEMENTS = { videos: ['videos'], specialty: ['specialty'], both: ['videos', 'specialty'] } as const
 
 export async function setReelsStatus(formData: FormData): Promise<void> {
   const parsed = statusInput.safeParse({
     ids: formData.getAll('id'),
     intent: formData.get('intent'),
-    placement: formData.get('placement') ?? undefined,
+    placements: formData.getAll('placement'),
   })
   const { payload, user } = await requirePermission(parsed.success && parsed.data.intent === 'publish' ? 'publish' : 'content')
   const admin = payload.config.routes.admin
   if (!parsed.success) redirect(`${admin}/content?tab=reels&error=pick`)
 
-  const { ids, intent, placement } = parsed.data
+  const { ids, intent, placements } = parsed.data
+  if (intent === 'publish' && placements.length === 0) redirect(`${admin}/content?tab=reels&error=place`)
   const status = intent === 'publish' ? 'published' : 'draft'
   for (const id of new Set(ids)) {
     await payload.update({
       collection: 'reels',
       id,
-      data: intent === 'publish' ? { _status: status, placements: [...PLACEMENTS[placement]] } : { _status: status },
+      data: intent === 'publish' ? { _status: status, placements: [...new Set(placements)] } : { _status: status },
       locale: 'ar',
       overrideAccess: false,
       user,

@@ -7,6 +7,7 @@ import * as migration_20261126_101312_booking_sheet_link from './20261126_101312
 import * as migration_20261126_152616_reel_import from './20261126_152616_reel_import'
 import * as migration_20261126_154819_reel_placements from './20261126_154819_reel_placements'
 import * as migration_20261126_155916_reel_platform_id from './20261126_155916_reel_platform_id'
+import * as migration_20261126_160650_reel_more_placements from './20261126_160650_reel_more_placements'
 
 export const migrations = [
   {
@@ -53,5 +54,10 @@ export const migrations = [
     up: migration_20261126_155916_reel_platform_id.up,
     down: migration_20261126_155916_reel_platform_id.down,
     name: '20261126_155916_reel_platform_id',
+  },
+  {
+    up: migration_20261126_160650_reel_more_placements.up,
+    down: migration_20261126_160650_reel_more_placements.down,
+    name: '20261126_160650_reel_more_placements',
   },
 ]
