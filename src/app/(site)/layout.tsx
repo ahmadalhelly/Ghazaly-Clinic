@@ -14,6 +14,9 @@ import { themeStyle } from './theme-style'
 const alexandria = Alexandria({ subsets: ['arabic', 'latin'], weight: ['200', '300', '400', '500'], variable: '--font-alexandria', display: 'swap' })
 const bodoni = Bodoni_Moda({ subsets: ['latin'], weight: '400', style: 'italic', variable: '--font-bodoni', display: 'swap' })
 
+// Every page reads the visitor's theme cookie and live clinic data, so nothing is prerendered at build time.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: { default: 'عيادات د. محمد الغزالي لجراحات التجميل', template: '%s · عيادات د. محمد الغزالي' },
   description: 'جراحات تجميل الوجه والجسم والثدي مع د. محمد الغزالي، مدرس واستشاري جراحات التجميل بكلية الطب. عيادات في طنطا والتجمع الخامس وكشف أونلاين.',
