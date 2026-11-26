@@ -12,6 +12,8 @@ import { dataOf, fromNotion } from '../data/notion'
 import { EditField, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
 import { formatMonth } from '../labels'
+import { BrandMark } from '../ui/BrandMark'
+import type { BrandName } from '../ui/brand-marks'
 import { Intro } from '../ui/Intro'
 import { Pill, type Tone } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
@@ -26,7 +28,7 @@ const STATE_LABEL: Record<State, { label: string; tone: Tone }> = {
 }
 
 type CardProps = {
-  logo: string
+  logo: BrandName | BrandName[] | { text: string }
   name: string
   group: string
   state: State
@@ -37,12 +39,30 @@ type CardProps = {
   open?: boolean
 }
 
+function Logo({ logo, name }: { logo: CardProps['logo']; name: string }) {
+  if (typeof logo === 'object' && 'text' in logo) {
+    return (
+      <span className="gz-int-logo gz-ltr" aria-hidden="true">
+        {logo.text}
+      </span>
+    )
+  }
+  const brands = Array.isArray(logo) ? logo : [logo]
+  return (
+    <span className="gz-int-logos">
+      {brands.map((brand) => (
+        <BrandMark key={brand} brand={brand} label={name} />
+      ))}
+    </span>
+  )
+}
+
 function IntegrationCard({ logo, name, group, state, text, detail, action, children, open }: CardProps) {
   const { label, tone } = STATE_LABEL[state]
   return (
     <section className="gz-int gz-glass">
       <div className="gz-int-top">
-        <span className="gz-int-logo gz-ltr">{logo}</span>
+        <Logo logo={logo} name={name} />
         <div>
           <b>{name}</b>
           <small>{group}</small>
@@ -86,7 +106,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
       <EditScope>
         <div className="gz-int-grid">
           <IntegrationCard
-            logo="N"
+            logo="notion"
             name="Notion"
             group="بيانات العيادة"
             state={status.notion}
@@ -142,7 +162,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           </IntegrationCard>
 
           <IntegrationCard
-            logo="WA"
+            logo="whatsapp"
             name="WhatsApp"
             group="الرسائل"
             state={viaN8n}
@@ -156,7 +176,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           />
 
           <IntegrationCard
-            logo="TG"
+            logo="telegram"
             name="Telegram"
             group="الرسائل"
             state={viaN8n}
@@ -170,7 +190,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           />
 
           <IntegrationCard
-            logo="G"
+            logo="google"
             name="حساب جوجل"
             group="الدخول والنسخ الاحتياطي"
             state={status.google}
@@ -195,7 +215,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           </IntegrationCard>
 
           <IntegrationCard
-            logo="GA"
+            logo="googleanalytics"
             name="Google Analytics 4"
             group="التحليلات"
             state={status.ga4}
@@ -209,7 +229,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           />
 
           <IntegrationCard
-            logo="M"
+            logo="meta"
             name="Meta Pixel + CAPI"
             group="الإعلانات"
             state={status.meta}
@@ -234,7 +254,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           </IntegrationCard>
 
           <IntegrationCard
-            logo="TT"
+            logo="tiktok"
             name="TikTok Pixel"
             group="الإعلانات"
             state={status.tiktok}
@@ -252,7 +272,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           </IntegrationCard>
 
           <IntegrationCard
-            logo="G"
+            logo="googlemaps"
             name="Google Business"
             group="السمعة"
             state={status.googleBusiness}
@@ -270,7 +290,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           </IntegrationCard>
 
           <IntegrationCard
-            logo="PM"
+            logo={{ text: 'PM' }}
             name="Paymob"
             group="الدفع"
             state={status.paymob === 'ok' ? 'ok' : 'later'}
@@ -282,7 +302,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           </IntegrationCard>
 
           <IntegrationCard
-            logo="CF"
+            logo="cloudflare"
             name="Cloudflare"
             group="الاستضافة"
             state={status.cloudflare}
@@ -301,7 +321,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           </IntegrationCard>
 
           <IntegrationCard
-            logo="Ads"
+            logo="meta"
             name="Meta Ads · Lead Ads"
             group="الإعلانات"
             state="later"
@@ -309,7 +329,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             detail="بعد إطلاق الموقع"
           />
           <IntegrationCard
-            logo="IG"
+            logo={['facebook', 'instagram']}
             name="Facebook · Instagram"
             group="السوشيال"
             state={integrations.metaPageToken ? 'ok' : 'off'}
@@ -327,9 +347,9 @@ export async function IntegrationsView(props: AdminViewServerProps) {
               hint="توكن طويل المدة للصفحة بصلاحيات pages_read_engagement و instagram_basic."
             />
           </IntegrationCard>
-          <IntegrationCard logo="YT" name="YouTube" group="السوشيال" state="later" text="سحب الشورتس لقسم الريلز." detail="بعد إطلاق الموقع" />
+          <IntegrationCard logo="youtube" name="YouTube" group="السوشيال" state="later" text="سحب الشورتس لقسم الريلز." detail="بعد إطلاق الموقع" />
           <IntegrationCard
-            logo="SC"
+            logo="googlesearchconsole"
             name="Search Console"
             group="السيو"
             state="later"
@@ -337,7 +357,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             detail="بعد إطلاق الموقع"
           />
           <IntegrationCard
-            logo="AI"
+            logo="claude"
             name="Claude"
             group="الكتابة"
             state="later"

@@ -81,6 +81,7 @@ export default buildConfig({
         leads: { Component: view('Leads', 'LeadsView'), path: '/leads', meta: { title: 'العملاء' } },
         noor: { Component: view('Noor', 'NoorView'), path: '/noor', meta: { title: 'نور' } },
         content: { Component: view('Content', 'ContentView'), path: '/content', meta: { title: 'المحتوى' } },
+        reels: { Component: view('Content', 'ReelsView'), path: '/reels', meta: { title: 'الريلز' } },
         schedule: { Component: view('Schedule', 'ScheduleView'), path: '/schedule', meta: { title: 'الفروع والمواعيد' } },
         appearance: { Component: view('Appearance', 'AppearanceView'), path: '/appearance', meta: { title: 'المظهر' } },
         seo: { Component: view('Seo', 'SeoView'), path: '/seo', meta: { title: 'السيو واللغات' } },

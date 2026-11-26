@@ -4,6 +4,7 @@ import { cache, type ReactNode } from 'react'
 import { importedLinks, loadPageReels, titleFromCaption } from '@/features/reels/import-reels'
 import { matchesReelFilter, type ReelFilter } from '@/features/reels/reel-filter'
 import { SECTION_ANCHORS } from '@/domain/custom-section'
+import { HOME_SECTIONS } from '@/payload/globals/Home'
 import { REEL_PLACEMENT_LABEL, REEL_PLACEMENTS, type ReelPlacement } from '@/domain/reel'
 import { toCairoDate } from '@/lib/dates'
 import type { SocialReel } from '@/lib/social/meta'
@@ -598,13 +599,26 @@ const ANCHOR_LABEL: Record<string, string> = Object.fromEntries(SECTION_ANCHORS.
 
 const BLOCK_LABEL: Record<string, string> = { wheel: 'عجلة كروت', text: 'نص', imageText: 'صورة ونص' }
 
-async function Sections({ req, admin }: Context) {
+const HOME_SECTION_LABEL = Object.fromEntries(HOME_SECTIONS.map((section) => [section.value, section.label]))
+
+async function Sections({ req, admin, home }: Context) {
   const [sections, pages] = await Promise.all([
     req.payload.find({ collection: 'site-sections', sort: '_order', limit: 100, depth: 0, draft: true, req }),
     req.payload.find({ collection: 'pages', sort: '_order', limit: 100, depth: 0, draft: true, req }),
   ])
   return (
     <>
+      <Card title="ترتيب أقسام الرئيسية" sub="اسحب للترتيب · اقفل أي قسم مش عايزه يظهر · الأقسام الجديدة بتظهر بعد القسم اللي تختاره ليها">
+        <EditList
+          slug="home"
+          path="sections"
+          rows={(home.sections ?? []).map(({ id, section, visible }) => ({ id, section, visible: visible ?? true }))}
+          columns={[
+            { name: 'section', kind: 'label', label: 'القسم', options: HOME_SECTION_LABEL },
+            { name: 'visible', kind: 'switch', label: 'ظاهر' },
+          ]}
+        />
+      </Card>
       <Card
         title="الأقسام"
         sub="عجلة كروت · نص · صورة ونص. القسم يظهر في الرئيسية في المكان اللي تختاره، أو تحطه في صفحة"
@@ -701,15 +715,27 @@ async function findReel(req: PayloadRequest, id: string): Promise<PreviewReel | 
   return reel ? toPreviewReel(reel) : null
 }
 
-const USES_HOME: ReadonlySet<TabId> = new Set(['hero', 'counters', 'specialties', 'results', 'doctor', 'footer'])
+const USES_HOME: ReadonlySet<TabId> = new Set(['hero', 'counters', 'specialties', 'results', 'doctor', 'footer', 'sections'])
 
-export async function ContentView(props: AdminViewServerProps) {
+type Layout = { title: string; lead: string; tabs: boolean }
+
+const CONTENT_LAYOUT: Layout = {
+  title: 'محتوى الموقع',
+  lead: 'كل نص وصورة على الموقع. تعديلات الصفحة الرئيسية بتتحفظ مسودة وبتظهر في المعاينة جنبك قبل ما تنشر.',
+  tabs: true,
+}
+
+const REELS_LAYOUT: Layout = {
+  title: 'الريلز',
+  lead: 'اسحب ريلز فيسبوك وإنستجرام، اختار هتظهر فين على الموقع، وانشر.',
+  tabs: false,
+}
+
+async function ContentPage(props: AdminViewServerProps, tab: TabId, layout: Layout) {
   const { req } = props.initPageResult
-  if (!can(req.user, 'content')) return <Denied {...props} title="المحتوى" />
+  if (!can(req.user, 'content')) return <Denied {...props} title={layout.title} />
 
   const admin = req.payload.config.routes.admin
-  const requested = props.searchParams?.tab
-  const tab: TabId = TABS.find((item) => item.id === requested)?.id ?? 'hero'
   const params = Object.fromEntries(
     PARAM_KEYS.flatMap((key) => {
       const value = props.searchParams?.[key]
@@ -728,14 +754,21 @@ export async function ContentView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="محتوى الموقع" lead="كل نص وصورة وريل على الموقع. تعديلات الصفحة الرئيسية بتتحفظ مسودة وبتظهر في المعاينة جنبك قبل ما تنشر." />
-      <nav className="gz-tabs" aria-label="أقسام المحتوى">
-        {TABS.map((item) => (
-          <a key={item.id} className="gz-tab" href={`?tab=${item.id}`} aria-current={item.id === tab ? 'page' : undefined}>
-            {item.label}
-          </a>
-        ))}
-      </nav>
+      <Intro title={layout.title} lead={layout.lead} />
+      {layout.tabs && (
+        <nav className="gz-tabs" aria-label="أقسام المحتوى">
+          {TABS.map((item) => (
+            <a
+              key={item.id}
+              className="gz-tab"
+              href={item.id === 'reels' ? `${admin}/reels` : `?tab=${item.id}`}
+              aria-current={item.id === tab ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      )}
       <EditScope drafts={USES_HOME.has(tab)}>
         <div className="gz-editor">
           <div className="gz-editor__pane">{pane}</div>
@@ -749,4 +782,14 @@ export async function ContentView(props: AdminViewServerProps) {
       </p>
     </AdminPage>
   )
+}
+
+export async function ContentView(props: AdminViewServerProps) {
+  const requested = props.searchParams?.tab
+  const tab: TabId = TABS.find((item) => item.id === requested && item.id !== 'reels')?.id ?? 'hero'
+  return ContentPage(props, tab, CONTENT_LAYOUT)
+}
+
+export async function ReelsView(props: AdminViewServerProps) {
+  return ContentPage(props, 'reels', REELS_LAYOUT)
 }

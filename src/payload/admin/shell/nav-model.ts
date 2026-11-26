@@ -2,10 +2,10 @@ import type { PayloadRequest, SanitizedPermissions } from 'payload'
 
 import { can } from '../../access/permissions'
 import type { IconName } from './Icon'
-import { NAV, pathOf, type Target } from './nav-entries'
+import { HUBS, pathOf, type Target } from './nav-entries'
 
-export type NavLink = { href: string; label: string; icon: IconName; exact: boolean; also: string[]; count?: number }
-export type NavGroup = { title: string; links: NavLink[] }
+export type NavTab = { href: string; label: string; also: string[]; count?: number }
+export type NavLink = { href: string; label: string; short: string; hint: string; icon: IconName; exact: boolean; also: string[]; count?: number; tabs: NavTab[] }
 
 export type Access = { adminRoute: string; permissions: SanitizedPermissions; user: PayloadRequest['user'] }
 
@@ -15,21 +15,46 @@ export function canOpen(target: Target, { permissions, user }: Access): boolean 
   return Boolean(permissions.globals?.[target.global]?.read)
 }
 
-export function buildNav(access: Access, counts: Partial<Record<string, number>> = {}): NavGroup[] {
-  return NAV.map(({ title, entries }) => ({
-    title,
-    links: entries.flatMap((entry): NavLink[] => {
-      if (!canOpen(entry, access)) return []
-      return [
-        {
-          href: pathOf(entry, access.adminRoute),
-          label: entry.label,
-          icon: entry.icon,
-          exact: 'view' in entry && entry.view === '',
-          also: (entry.related ?? []).map((screen) => pathOf(screen, access.adminRoute)),
-          count: counts[pathOf(entry, '')],
-        },
-      ]
-    }),
-  })).filter((group) => group.links.length > 0)
+export function buildNav(access: Access, counts: Partial<Record<string, number>> = {}): NavLink[] {
+  return HUBS.flatMap((hub): NavLink[] => {
+    const tabs = hub.entries.flatMap((entry): NavTab[] =>
+      canOpen(entry, access)
+        ? [
+            {
+              href: pathOf(entry, access.adminRoute),
+              label: entry.label,
+              also: (entry.related ?? []).map((screen) => pathOf(screen, access.adminRoute)),
+              count: counts[pathOf(entry, '')],
+            },
+          ]
+        : [],
+    )
+    const first = tabs[0]
+    if (!first) return []
+    const total = tabs.reduce((sum, tab) => sum + (tab.count ?? 0), 0)
+    return [
+      {
+        href: first.href,
+        label: hub.label,
+        short: hub.short,
+        hint: hub.hint,
+        icon: hub.icon,
+        exact: first.href === access.adminRoute,
+        also: tabs.flatMap((tab) => [tab.href, ...tab.also]),
+        count: total || undefined,
+        tabs,
+      },
+    ]
+  })
+}
+
+const within = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
+export function isCurrent(link: NavLink, pathname: string): boolean {
+  if (link.exact) return pathname === link.href
+  return link.also.some((href) => within(pathname, href))
+}
+
+export function isCurrentTab(tab: NavTab, pathname: string): boolean {
+  return within(pathname, tab.href) || tab.also.some((href) => within(pathname, href))
 }

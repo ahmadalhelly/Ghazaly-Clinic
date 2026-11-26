@@ -2,6 +2,8 @@ import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 import type { ReactNode } from 'react'
 
+import { HubTabs } from '../shell/HubTabs'
+import { buildNav } from '../shell/nav-model'
 import { Intro } from '../ui/Intro'
 
 export function PageBody({ children }: { children: ReactNode }) {
@@ -23,7 +25,10 @@ export function AdminPage({ initPageResult, params, searchParams, children }: Ad
       viewActions={req.payload.config.admin.components?.actions}
       visibleEntities={visibleEntities}
     >
-      <PageBody>{children}</PageBody>
+      <PageBody>
+        {req.user && <HubTabs links={buildNav({ adminRoute: req.payload.config.routes.admin, permissions, user: req.user })} />}
+        {children}
+      </PageBody>
     </DefaultTemplate>
   )
 }

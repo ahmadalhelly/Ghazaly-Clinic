@@ -4,40 +4,28 @@ import { useNav } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 
 import { Icon, type IconName } from './Icon'
-import type { NavGroup, NavLink } from './nav-model'
+import { isCurrent, type NavLink } from './nav-model'
 
-const PINNED: { match: string; short: string }[] = [
-  { match: 'الرئيسية', short: 'الرئيسية' },
-  { match: 'الحجوزات', short: 'الحجوزات' },
-  { match: 'العملاء', short: 'العملاء' },
-  { match: 'المحتوى', short: 'المحتوى' },
-]
-
-function pick(groups: NavGroup[]) {
-  const links = groups.flatMap((group) => group.links)
-  return PINNED.map(({ match, short }) => {
-    const link = links.find((candidate) => candidate.label === match)
-    return link ? { ...link, label: short } : null
-  })
-}
+const PINNED = ['الرئيسية', 'الحجوزات والعملاء', 'الريلز'] as const
 
 function Tab({ link, current }: { link: NavLink; current: boolean }) {
   return (
     <a href={link.href} aria-current={current ? 'page' : undefined}>
       <Icon name={link.icon} />
-      {link.label}
+      {link.short}
     </a>
   )
 }
 
-export function TabBar({ groups, isCurrent }: { groups: NavGroup[]; isCurrent: (link: NavLink, pathname: string) => boolean }) {
+export function TabBar({ links }: { links: NavLink[] }) {
   const { setNavOpen } = useNav()
   const pathname = usePathname()
-  const [home, bookings, clients, content] = pick(groups)
-  const fab: { href: string; icon: IconName; label: string } | null = bookings
-    ? { href: `${bookings.href}?new=1`, icon: 'plus', label: 'حجز يدوي' }
-    : content
-      ? { href: content.href, icon: 'plus', label: 'أضف محتوى' }
+  const [home, bookings, reels] = PINNED.map((label) => links.find((link) => link.label === label))
+  const bookingsTab = bookings?.tabs.find((tab) => tab.href.endsWith('/bookings'))
+  const fab: { href: string; icon: IconName; label: string } | null = bookingsTab
+    ? { href: `${bookingsTab.href}?new=1`, icon: 'plus', label: 'حجز يدوي' }
+    : reels
+      ? { href: `${reels.href}?tab=reels&pull=1`, icon: 'plus', label: 'ريل جديد' }
       : null
 
   return (
@@ -49,7 +37,7 @@ export function TabBar({ groups, isCurrent }: { groups: NavGroup[]; isCurrent: (
           <Icon name={fab.icon} />
         </a>
       )}
-      {clients && <Tab link={clients} current={isCurrent(clients, pathname)} />}
+      {reels && <Tab link={reels} current={isCurrent(reels, pathname)} />}
       <button type="button" onClick={() => setNavOpen(true)}>
         <Icon name="grid" />
         المزيد

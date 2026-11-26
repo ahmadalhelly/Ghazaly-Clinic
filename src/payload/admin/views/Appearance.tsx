@@ -1,10 +1,8 @@
 import type { AdminViewServerProps } from 'payload'
 
 import { contrastRatio, isHexColor } from '@/lib/contrast'
-import { HOME_SECTIONS } from '@/payload/globals/Home'
 
 import { can } from '../../access/permissions'
-import { EditList } from '../edit/EditList'
 import { EditField, EditRange, EditSegment, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
 import { Logo } from '../shell/Brand'
@@ -27,7 +25,6 @@ const SWATCHES = [
   { key: 'accent', label: 'لون الحجز' },
 ] as const
 
-const SECTION_LABELS = Object.fromEntries(HOME_SECTIONS.map((section) => [section.value, section.label]))
 
 function ContrastPill({ palette, mode }: { palette: Palette | null | undefined; mode: string }) {
   if (!isHexColor(palette?.text) || !isHexColor(palette?.background)) return null
@@ -57,18 +54,16 @@ export async function AppearanceView(props: AdminViewServerProps) {
   if (!can(req.user, 'appearance')) return <Denied {...props} title="المظهر" />
 
   const admin = req.payload.config.routes.admin
-  const canContent = can(req.user, 'content')
   const canSettings = can(req.user, 'settings')
-  const [appearance, home, site] = await Promise.all([
+  const [appearance, site] = await Promise.all([
     req.payload.findGlobal({ slug: 'appearance', depth: 0, req }),
-    canContent ? req.payload.findGlobal({ slug: 'home', depth: 0, draft: true, locale: 'ar', req }) : null,
     req.payload.findGlobal({ slug: 'site-settings', depth: 0, req }),
   ])
 
   return (
     <AdminPage {...props}>
-      <Intro title="المظهر والهوية" lead="الألوان والخطوط والزجاج وترتيب الأقسام. أي لون بتختاره بيتفحص تباينه في الوضعين قبل ما يتحفظ." />
-      <EditScope drafts={canContent}>
+      <Intro title="المظهر والهوية" lead="الألوان والخطوط والزجاج. ترتيب أقسام الرئيسية اتنقل لـ «المحتوى ← أقسام وصفحات». أي لون بتختاره بيتفحص تباينه في الوضعين قبل ما يتحفظ." />
+      <EditScope>
         <div className="gz-grid">
           <Card title="الألوان" sub="لكل لون قيمة للفاتح وقيمة للغامق · اكتب اللون بالشكل ده: #D4B88C" span={7}>
             <p className="gz-muted">الوضع الفاتح</p>
@@ -103,21 +98,7 @@ export async function AppearanceView(props: AdminViewServerProps) {
             />
           </Card>
 
-          {home && (
-            <Card title="ترتيب أقسام الرئيسية" sub="اسحب للترتيب · اقفل أي قسم مش عايزه يظهر" span={6}>
-              <EditList
-                slug="home"
-                path="sections"
-                rows={(home.sections ?? []).map(({ id, section, visible }) => ({ id, section, visible: visible ?? true }))}
-                columns={[
-                  { name: 'section', kind: 'label', label: 'القسم', options: SECTION_LABELS },
-                  { name: 'visible', kind: 'switch', label: 'ظاهر' },
-                ]}
-              />
-            </Card>
-          )}
-
-          <Card title="الخطوط واللوجو" span={6}>
+          <Card title="الخطوط واللوجو" span={12}>
             <div className="gz-list">
               <div className="gz-list-row">
                 <span className="gz-grow">
