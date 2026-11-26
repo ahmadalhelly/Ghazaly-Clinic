@@ -104,3 +104,11 @@ rclone copy ghazaly-media:current "$(docker volume inspect ghazaly_media --forma
 
 - اقفل وضع الصيانة من لوحة التحكم.
 - خلّي `ROBOTS_TAG=all` في `.env`، وبعدين `docker compose up -d`.
+
+## نسخة المعاينة والتحديث التلقائي
+
+- أي دفع على فرع `preview` يبني صورة بوسم `preview`، وأي دمج في `main` يبني صورة بوسم `main`.
+- `~/sites/ghazaly-preview` فيها `preview/docker-compose.yml` على `preview.ghazalyclinics.com`: قاعدة بيانات منفصلة، محمية بكلمة سر، غير مفهرسة، ومن غير مفاتيح Notion أو n8n.
+- `.env` للمعاينة: `PREVIEW_DOMAIN`، `POSTGRES_PASSWORD`، `APP_DB_PASSWORD`، `PAYLOAD_SECRET`، معرفات Notion الثلاثة، و`PREVIEW_AUTH` بين علامتي `'` (من `htpasswd`/`openssl passwd -apr1`).
+- `auto-update.sh` يشتغل من cron كل 5 دقائق، فيسحب أحدث صورة للموقعين ويعيد تشغيل اللي اتغير بس.
+- في `.env` الإنتاج: `APP_TAG=main`.

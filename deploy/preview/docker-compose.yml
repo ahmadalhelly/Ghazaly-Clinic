@@ -1,0 +1,83 @@
+# Preview copy of the site at PREVIEW_DOMAIN: its own database, behind a password,
+# never indexed, and with no Notion or n8n keys, so nothing it does reaches real patients.
+name: ghazaly-preview
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: local
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  web:
+    container_name: ghazaly-preview-web
+    <<: *hardened
+    image: ghcr.io/ahmadalhelly/ghazaly-clinic-web:preview
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://ghazaly_app:${APP_DB_PASSWORD:?}@db:5432/ghazaly
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?}
+      SITE_URL: https://${PREVIEW_DOMAIN:?}
+      NOTION_SCHEDULE_DATA_SOURCE_ID: ${NOTION_SCHEDULE_DATA_SOURCE_ID:?}
+      NOTION_CLOSURES_DATA_SOURCE_ID: ${NOTION_CLOSURES_DATA_SOURCE_ID:?}
+      NOTION_PRICES_DATA_SOURCE_ID: ${NOTION_PRICES_DATA_SOURCE_ID:?}
+      TZ: Africa/Cairo
+    volumes:
+      - media:/app/media
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    networks: [internal, proxy]
+    mem_limit: 768m
+    pids_limit: 256
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: root_default
+      traefik.http.routers.ghazaly-preview.rule: Host(`${PREVIEW_DOMAIN}`)
+      traefik.http.routers.ghazaly-preview.entrypoints: websecure
+      traefik.http.routers.ghazaly-preview.tls.certresolver: mytlschallenge
+      traefik.http.routers.ghazaly-preview.middlewares: ghazaly-preview-auth,ghazaly-preview-robots
+      traefik.http.services.ghazaly-preview.loadbalancer.server.port: "3000"
+      traefik.http.middlewares.ghazaly-preview-auth.basicauth.users: ${PREVIEW_AUTH:?}
+      traefik.http.middlewares.ghazaly-preview-robots.headers.customresponseheaders.X-Robots-Tag: noindex, nofollow
+
+  db:
+    container_name: ghazaly-preview-db
+    <<: *hardened
+    image: postgres:17.12-alpine3.24
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    environment:
+      POSTGRES_DB: ghazaly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+      TZ: Africa/Cairo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../ghazaly-web/db/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    shm_size: 64m
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, ghazaly]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+    mem_limit: 256m
+    pids_limit: 128
+
+volumes:
+  pgdata:
+  media:
+
+networks:
+  internal:
+    internal: true
+  proxy:
+    name: root_default
+    external: true

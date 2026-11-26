@@ -2,7 +2,7 @@ name: images
 
 on:
   push:
-    branches: [main]
+    branches: [main, preview]
   workflow_dispatch:
 
 permissions:
@@ -36,6 +36,6 @@ jobs:
           provenance: false
           tags: |
             ghcr.io/ahmadalhelly/ghazaly-clinic-web:${{ github.sha }}
-            ghcr.io/ahmadalhelly/ghazaly-clinic-web:latest
+            ghcr.io/ahmadalhelly/ghazaly-clinic-web:${{ github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
