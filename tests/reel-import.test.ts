@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { titleFromCaption } from '@/features/reels/import-reels'
+import { filterReels, titleFromCaption } from '@/features/reels/import-reels'
+import type { SocialReel } from '@/lib/social/meta'
 import { platformOf } from '@/lib/social/platforms'
-import { isAllowedImageUrl } from '@/lib/social/remote-image'
+import { isAllowedMediaUrl } from '@/lib/social/remote-file'
 
 describe('platformOf', () => {
   it.each([
@@ -23,10 +24,10 @@ describe('platformOf', () => {
   )
 })
 
-describe('isAllowedImageUrl', () => {
+describe('isAllowedMediaUrl', () => {
   it('accepts platform CDNs over https', () => {
-    expect(isAllowedImageUrl('https://scontent.xx.fbcdn.net/v/t15/cover.jpg')).toBe(true)
-    expect(isAllowedImageUrl('https://i.ytimg.com/vi/abc/hqdefault.jpg')).toBe(true)
+    expect(isAllowedMediaUrl('https://scontent.xx.fbcdn.net/v/t15/cover.jpg')).toBe(true)
+    expect(isAllowedMediaUrl('https://i.ytimg.com/vi/abc/hqdefault.jpg')).toBe(true)
   })
 
   it.each([
@@ -36,7 +37,7 @@ describe('isAllowedImageUrl', () => {
     'https://localhost/cover.jpg',
     'https://scontent.fbcdn.net:8443/cover.jpg',
   ])('rejects %s', (url) => {
-    expect(isAllowedImageUrl(url)).toBe(false)
+    expect(isAllowedMediaUrl(url)).toBe(false)
   })
 })
 
@@ -51,5 +52,28 @@ describe('titleFromCaption', () => {
 
   it('shortens long captions', () => {
     expect(titleFromCaption('أ'.repeat(80), 'tiktok')).toHaveLength(60)
+  })
+})
+
+describe('filterReels', () => {
+  const reel = (key: string, platform: SocialReel['platform'], publishedAt: string, caption: string): SocialReel => ({
+    key,
+    platform,
+    caption,
+    permalink: `https://example.com/${key}`,
+    thumbnail: null,
+    videoUrl: null,
+    publishedAt,
+  })
+  const reels = [
+    reel('a', 'facebook', '2026-11-20T10:00:00Z', 'نحت البطن'),
+    reel('b', 'instagram', '2026-10-31T22:30:00Z', 'شد الوجه'),
+    reel('c', 'instagram', '2026-09-01T10:00:00Z', 'نحت الجسم'),
+  ]
+
+  it('filters by platform, Cairo day range and caption', () => {
+    expect(filterReels(reels, { platform: 'instagram' }).map((item) => item.key)).toEqual(['b', 'c'])
+    expect(filterReels(reels, { from: '2026-11-01' }).map((item) => item.key)).toEqual(['a', 'b'])
+    expect(filterReels(reels, { query: 'نحت', to: '2026-10-31' }).map((item) => item.key)).toEqual(['c'])
   })
 })

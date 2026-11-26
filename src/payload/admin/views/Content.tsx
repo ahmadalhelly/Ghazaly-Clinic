@@ -1,14 +1,15 @@
 import type { AdminViewServerProps, PayloadRequest } from 'payload'
-import type { ReactNode } from 'react'
+import { cache, type ReactNode } from 'react'
 
-import { importedLinks, loadPageReels, titleFromCaption } from '@/features/reels/import-reels'
+import { filterReels, importedLinks, loadPageReels, titleFromCaption, type ReelFilter } from '@/features/reels/import-reels'
 import { toCairoDate } from '@/lib/dates'
 import { PLATFORM_NAME } from '@/lib/social/platforms'
 import type { Home, Media, Reel, SiteSetting } from '@/payload-types'
 
 import { can } from '../../access/permissions'
-import { addReelFromLink, importPageReels } from '../actions/content'
+import { addReelFromLink, importPageReels, pullReelMedia, setReelsStatus } from '../actions/content'
 import { PhonePreview, type PreviewReel } from '../components/PhonePreview'
+import { SelectAll } from '../components/SelectAll'
 import { EditList } from '../edit/EditList'
 import { EditField, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
@@ -18,6 +19,8 @@ import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
 import { Empty, Pill, type Tone } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
+
+const PARAM_KEYS = ['error', 'pull', 'imported', 'published', 'unpublished', 'refreshed', 'reel', 'preview', 'platform', 'from', 'to', 'find'] as const
 
 const TABS = [
   { id: 'hero', label: 'الواجهة' },
@@ -32,7 +35,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-type Params = Partial<Record<'error' | 'pull' | 'imported' | 'reel' | 'preview', string>>
+type Params = Partial<Record<(typeof PARAM_KEYS)[number], string>>
 
 type Context = { req: PayloadRequest; admin: string; home: Home; site: SiteSetting; today: string; params: Params }
 
@@ -185,8 +188,54 @@ function coverProxy(thumbnail: string | null): string | null {
   return thumbnail ? `/api/reel-cover?u=${encodeURIComponent(thumbnail)}` : null
 }
 
-async function PageReels({ req, admin }: Pick<Context, 'req' | 'admin'>) {
-  const page = await loadPageReels(req.payload)
+const pageReelsOnce = cache(loadPageReels)
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+function reelFilterOf(params: Params): ReelFilter {
+  return {
+    platform: params.platform === 'facebook' || params.platform === 'instagram' ? params.platform : undefined,
+    from: params.from && ISO_DAY.test(params.from) ? params.from : undefined,
+    to: params.to && ISO_DAY.test(params.to) ? params.to : undefined,
+    query: params.find?.slice(0, 80),
+  }
+}
+
+function ReelFilterForm({ filter }: { filter: ReelFilter }) {
+  return (
+    <form method="get" className="gz-reel-filter">
+      <input type="hidden" name="tab" value="reels" />
+      <input type="hidden" name="pull" value="1" />
+      <label className="gz-field">
+        <span>بحث</span>
+        <input name="find" type="search" defaultValue={filter.query ?? ''} placeholder="كلمة من الكابشن" maxLength={80} />
+      </label>
+      <label className="gz-field">
+        <span>المنصة</span>
+        <select name="platform" defaultValue={filter.platform ?? ''}>
+          <option value="">الكل</option>
+          <option value="facebook">فيسبوك</option>
+          <option value="instagram">إنستجرام</option>
+        </select>
+      </label>
+      <label className="gz-field">
+        <span>من</span>
+        <input name="from" type="date" defaultValue={filter.from ?? ''} />
+      </label>
+      <label className="gz-field">
+        <span>لحد</span>
+        <input name="to" type="date" defaultValue={filter.to ?? ''} />
+      </label>
+      <button type="submit" className="gz-btn gz-btn--ghost gz-btn--sm">
+        <Icon name="search" />
+        فلتر
+      </button>
+    </form>
+  )
+}
+
+async function PageReels({ req, admin, params }: Pick<Context, 'req' | 'admin' | 'params'>) {
+  const page = await pageReelsOnce(req.payload)
   if (page.state !== 'ok') {
     return (
       <Empty title={PAGE_REELS_PROBLEM[page.state]}>
@@ -197,62 +246,98 @@ async function PageReels({ req, admin }: Pick<Context, 'req' | 'admin'>) {
     )
   }
   if (page.reels.length === 0) return <Empty title="مفيش ريلز على الصفحة أو الحساب المربوط" />
+  const filter = reelFilterOf(params)
+  const reels = filterReels(page.reels, filter)
   const imported = await importedLinks(
     req.payload,
-    page.reels.map((reel) => reel.permalink),
+    reels.map((reel) => reel.permalink),
   )
+  const filterQuery = new URLSearchParams(
+    Object.entries({ platform: filter.platform, from: filter.from, to: filter.to, find: filter.query }).flatMap(([key, value]) =>
+      value ? [[key, value]] : [],
+    ),
+  ).toString()
   return (
-    <form action={importPageReels} className="gz-fields gz-fields--stack">
-      <div className="gz-reel-pick">
-        {page.reels.map((reel) => {
-          const done = imported.has(reel.permalink)
-          const cover = coverProxy(reel.thumbnail)
-          return (
-            <label key={reel.key} className="gz-reel-pick__item">
-              <span className="gz-reel-pick__cover">{cover ? <img src={cover} alt="" loading="lazy" /> : null}</span>
-              <input
-                type="checkbox"
-                name="key"
-                value={reel.key}
-                className="gz-check"
-                disabled={done}
-                aria-label={titleFromCaption(reel.caption, reel.platform)}
-              />
-              <p>{titleFromCaption(reel.caption, reel.platform)}</p>
-              <small>
-                {PLATFORM_NAME[reel.platform]} · {postedOn.format(new Date(reel.publishedAt))}
-                {done && ' · موجود'}
-              </small>
-              <a href={`?tab=reels&pull=1&preview=${encodeURIComponent(reel.key)}`}>معاينة</a>
-            </label>
-          )
-        })}
-      </div>
-      <label className="gz-toggle-row">
-        <span>
-          <b>خد الغلاف زي ما هو على المنصة</b>
-          <small>أكّد إن الأغلفة من العيادة ومفيهاش جسم مكشوف ولا شعر ستات مكشوف</small>
-        </span>
-        <input type="checkbox" name="coverConfirmed" defaultChecked className="gz-check" />
-      </label>
-      <button type="submit" className="gz-btn gz-btn--book gz-btn--sm">
-        <Icon name="plus" />
-        ضيف المختار كمسودة
-      </button>
-    </form>
+    <>
+      <ReelFilterForm filter={filter} />
+      {reels.length === 0 ? (
+        <Empty title="مفيش ريلز بالفلتر ده" />
+      ) : (
+        <form action={importPageReels} className="gz-fields gz-fields--stack">
+          <SelectAll name="key" label={`علّم على الكل (${reels.length})`} />
+          <div className="gz-reel-pick">
+            {reels.map((reel) => {
+              const done = imported.has(reel.permalink)
+              const cover = coverProxy(reel.thumbnail)
+              return (
+                <label key={reel.key} className="gz-reel-pick__item">
+                  <span className="gz-reel-pick__cover">{cover ? <img src={cover} alt="" loading="lazy" /> : null}</span>
+                  <input
+                    type="checkbox"
+                    name="key"
+                    value={reel.key}
+                    className="gz-check"
+                    disabled={done}
+                    aria-label={titleFromCaption(reel.caption, reel.platform)}
+                  />
+                  <p>{titleFromCaption(reel.caption, reel.platform)}</p>
+                  <small>
+                    {PLATFORM_NAME[reel.platform]} · {postedOn.format(new Date(reel.publishedAt))}
+                    {done && ' · موجود'}
+                  </small>
+                  <a href={`?tab=reels&pull=1&preview=${encodeURIComponent(reel.key)}${filterQuery ? `&${filterQuery}` : ''}`}>معاينة</a>
+                </label>
+              )
+            })}
+          </div>
+          <label className="gz-toggle-row">
+            <span>
+              <b>نزّل الفيديو والغلاف على الموقع</b>
+              <small>أكّد إن الفيديوهات والأغلفة من العيادة ومفيهاش جسم مكشوف ولا شعر ستات مكشوف</small>
+            </span>
+            <input type="checkbox" name="mediaConfirmed" defaultChecked className="gz-check" />
+          </label>
+          <button type="submit" className="gz-btn gz-btn--book gz-btn--sm">
+            <Icon name="plus" />
+            ضيف المختار كمسودة
+          </button>
+        </form>
+      )}
+    </>
   )
+}
+
+const PLACEMENT_LABEL: Record<string, string> = { videos: 'قسم الفيديوهات', specialty: 'جوه التخصص' }
+
+function placementLabel(placements: Reel['placements']): string {
+  return (placements?.length ? placements : ['videos']).map((value) => PLACEMENT_LABEL[value] ?? value).join(' + ')
+}
+
+function reelNotice(params: Params): string | null {
+  const count = (value: string | undefined) => (value && /^\d{1,3}$/.test(value) ? Number(value) : null)
+  const imported = count(params.imported)
+  const published = count(params.published)
+  const unpublished = count(params.unpublished)
+  if (imported !== null) return imported > 0 ? `اتضاف ${imported} ريل كمسودة. علّم عليهم وانشرهم مرة واحدة.` : 'الريلز دي كانت موجودة قبل كده.'
+  if (published !== null) return `اتنشر ${published} ريل على الموقع.`
+  const refreshed = count(params.refreshed)
+  if (refreshed !== null)
+    return refreshed > 0 ? `اتنزّل الفيديو والغلاف لـ ${refreshed} ريل.` : 'مالقيتش الريلز دي على الصفحة أو كانت متنزّلة قبل كده.'
+  if (unpublished !== null) return `${unpublished} ريل رجعوا مسودة ومش ظاهرين على الموقع.`
+  return null
 }
 
 async function Reels({ req, admin, params }: Context) {
   const { docs } = await req.payload.find({ collection: 'reels', sort: '_order', limit: 50, depth: 1, draft: true, req })
   const error = params.error ? REEL_ERROR[params.error] : undefined
-  const imported = Number(params.imported)
+  const notice = reelNotice(params)
+  const drafts = docs.filter((doc) => doc._status !== 'published').length
   return (
     <>
-      {Number.isInteger(imported) && params.imported !== undefined && (
+      {notice && (
         <p className="gz-alert" data-tone="ok" role="status">
           <Icon name="check" />
-          <span>{imported > 0 ? `اتضاف ${imported} ريل كمسودة. راجع المعاينة وانشر اللي عاجبك.` : 'الريلز دي كانت موجودة قبل كده.'}</span>
+          <span>{notice}</span>
         </p>
       )}
       {error && (
@@ -269,22 +354,51 @@ async function Reels({ req, admin, params }: Context) {
         {docs.length === 0 ? (
           <Empty title="لسه مفيش ريلز">اسحبهم من الصفحة أو الصق رابط فيسبوك أو إنستجرام أو تيك توك أو يوتيوب.</Empty>
         ) : (
-          <div className="gz-item-list">
-            {docs.map((doc) => (
-              <div key={doc.id} className="gz-item">
-                <Thumb media={doc.cover} icon="play" tall />
-                <a className="gz-grow gz-item__link" href={`${admin}/collections/reels/${doc.id}`}>
-                  <b>{doc.title}</b>
-                  <small>{[REEL_SOURCE[doc.source ?? ''] ?? doc.source, titleOf(doc.procedure, 'title')].filter(Boolean).join(' · ')}</small>
-                </a>
-                <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`?tab=reels&reel=${doc.id}`}>
-                  <Icon name="eye" />
-                  معاينة
-                </a>
-                <PublishState status={doc._status} />
-              </div>
-            ))}
-          </div>
+          <form action={setReelsStatus} className="gz-fields gz-fields--stack">
+            <div className="gz-bulk-bar">
+              <SelectAll name="id" label={drafts > 0 ? `علّم على الكل · ${drafts} مسودة` : 'علّم على الكل'} />
+              <label className="gz-bulk-bar__place">
+                <span>انشره في</span>
+                <select name="placement" defaultValue="videos">
+                  <option value="videos">قسم الفيديوهات</option>
+                  <option value="specialty">جوه التخصص بتاعه</option>
+                  <option value="both">الاتنين</option>
+                </select>
+              </label>
+              <button type="submit" name="intent" value="publish" className="gz-btn gz-btn--book gz-btn--sm">
+                <Icon name="check" />
+                انشر المختار
+              </button>
+              <button type="submit" name="intent" value="draft" className="gz-btn gz-btn--ghost gz-btn--sm">
+                رجّعه مسودة
+              </button>
+              <button type="submit" formAction={pullReelMedia} className="gz-btn gz-btn--ghost gz-btn--sm">
+                <Icon name="download" />
+                نزّل الفيديو والغلاف
+              </button>
+            </div>
+            <div className="gz-item-list">
+              {docs.map((doc) => (
+                <div key={doc.id} className="gz-item">
+                  <input type="checkbox" name="id" value={doc.id} className="gz-check" aria-label={doc.title} />
+                  <Thumb media={doc.cover} icon="play" tall />
+                  <a className="gz-grow gz-item__link" href={`${admin}/collections/reels/${doc.id}`}>
+                    <b>{doc.title}</b>
+                    <small>
+                      {[REEL_SOURCE[doc.source ?? ''] ?? doc.source, titleOf(doc.procedure, 'title'), placementLabel(doc.placements)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </small>
+                  </a>
+                  <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`?tab=reels&reel=${doc.id}`}>
+                    <Icon name="eye" />
+                    معاينة
+                  </a>
+                  <PublishState status={doc._status} />
+                </div>
+              ))}
+            </div>
+          </form>
         )}
       </Card>
       <Card
@@ -300,7 +414,7 @@ async function Reels({ req, admin, params }: Context) {
         }
       >
         {params.pull ? (
-          <PageReels req={req} admin={admin} />
+          <PageReels req={req} admin={admin} params={params} />
         ) : (
           <p className="gz-muted">بيجيب آخر ريلز من الصفحة والحساب المربوط بيها، وتختار منهم اللي يدخل الموقع كمسودة.</p>
         )}
@@ -314,10 +428,10 @@ async function Reels({ req, admin, params }: Context) {
           </label>
           <label className="gz-toggle-row">
             <span>
-              <b>خد الغلاف من المنصة</b>
-              <small>الغلاف من العيادة ومفيهوش جسم مكشوف ولا شعر ستات مكشوف</small>
+              <b>نزّل الفيديو والغلاف على الموقع</b>
+              <small>المحتوى من العيادة ومفيهوش جسم مكشوف ولا شعر ستات مكشوف · فيسبوك وإنستجرام بس</small>
             </span>
-            <input type="checkbox" name="coverConfirmed" defaultChecked className="gz-check" />
+            <input type="checkbox" name="mediaConfirmed" defaultChecked className="gz-check" />
           </label>
           <button type="submit" className="gz-btn gz-btn--ghost gz-btn--sm">
             <Icon name="plus" />
@@ -482,8 +596,6 @@ const PANES: Record<TabId, (context: Context) => Promise<ReactNode>> = {
   articles: Articles,
 }
 
-const PARAM_KEYS = ['error', 'pull', 'imported', 'reel', 'preview'] as const
-
 function toPreviewReel(reel: Reel): PreviewReel {
   const procedure = typeof reel.procedure === 'object' ? reel.procedure : null
   const category = procedure && typeof procedure.category === 'object' ? procedure.category : null
@@ -499,7 +611,7 @@ function toPreviewReel(reel: Reel): PreviewReel {
 async function focusedReel(req: PayloadRequest, params: Params, loaded: PreviewReel[]): Promise<PreviewReel | null> {
   if (params.reel) return loaded.find((reel) => reel.id === params.reel) ?? (await findReel(req, params.reel))
   if (!params.preview) return null
-  const page = await loadPageReels(req.payload)
+  const page = await pageReelsOnce(req.payload)
   const candidate = page.state === 'ok' ? page.reels.find((reel) => reel.key === params.preview) : undefined
   return candidate
     ? {

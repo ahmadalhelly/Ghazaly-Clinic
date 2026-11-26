@@ -4,6 +4,7 @@ import { DoctorSection } from '@/features/doctor/DoctorSection'
 import { HeroSection } from '@/features/hero/HeroSection'
 import { loadReels } from '@/features/reels/load-reels'
 import { ReelsSection } from '@/features/reels/ReelsSection'
+import { ReelStrip } from '@/features/reels/ReelStrip'
 import { loadCases } from '@/features/results/load-cases'
 import { ResultsSection } from '@/features/results/ResultsSection'
 import { SpecialtiesSection } from '@/features/specialties/SpecialtiesSection'
@@ -33,10 +34,26 @@ export default async function HomePage() {
   const sound = home.dial?.sound !== false
   const headings = home.headings
   const whatsappDigits = settings.whatsapp.replace(/\D/g, '')
+  const videoReels = reels.filter((reel) => reel.placements.includes('videos'))
+  const specialtyReels = Object.fromEntries(
+    specialties.map((specialty) => [
+      specialty.id,
+      <ReelStrip key={specialty.id} reels={reels.filter((reel) => reel.specialtyId === specialty.id && reel.placements.includes('specialty'))} />,
+    ]),
+  )
 
   const render: Partial<Record<SectionKey, () => React.ReactNode>> = {
-    specialties: () => <SpecialtiesSection key="specialties" heading={headings?.specialties} specialties={specialties} whatsapp={settings.whatsapp} showSound={sound} />,
-    reels: () => reels.length > 0 && <ReelsSection key="reels" heading={headings?.reels} reels={reels} showSound={sound} />,
+    specialties: () => (
+      <SpecialtiesSection
+        key="specialties"
+        heading={headings?.specialties}
+        specialties={specialties}
+        whatsapp={settings.whatsapp}
+        showSound={sound}
+        extras={specialtyReels}
+      />
+    ),
+    reels: () => videoReels.length > 0 && <ReelsSection key="reels" heading={headings?.reels} reels={videoReels} showSound={sound} />,
     results: () => (
       <ResultsSection key="results" heading={headings?.results} gateText={home.resultsGateText ?? ''} results={results} showSound={sound} />
     ),
@@ -86,7 +103,9 @@ export default async function HomePage() {
           noorLabel={noor.enabledOnSite !== false ? (hero?.secondaryCta ?? null) : null}
           stats={
             shown.has('counters')
-              ? (home.counters ?? []).filter((counter) => counter.visible !== false).map((counter) => ({ value: counter.value, suffix: counter.suffix ?? '', label: counter.label }))
+              ? (home.counters ?? [])
+                  .filter((counter) => counter.visible !== false)
+                  .map((counter) => ({ value: counter.value, suffix: counter.suffix ?? '', label: counter.label }))
               : []
           }
           photo={toPicture(hero?.background, { ...DOCTOR_PHOTOS.banner, focus: '84% 50%' })}

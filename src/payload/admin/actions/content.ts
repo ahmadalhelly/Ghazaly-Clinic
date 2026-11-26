@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
-import { createReelDraft, draftFromLink, importedLinks, loadPageReels } from '@/features/reels/import-reels'
+import { createReelDraft, draftFromLink, importedLinks, loadPageReels, refreshReelMedia } from '@/features/reels/import-reels'
 import { platformOf } from '@/lib/social/platforms'
 
 import { requirePermission } from '../session'
@@ -18,7 +18,7 @@ export async function addReelFromLink(formData: FormData): Promise<void> {
   const platform = link ? platformOf(link) : null
   if (!link || !platform) redirect(`${admin}/content?tab=reels&error=link`)
 
-  const draft = await draftFromLink(payload, new URL(link).toString(), platform, formData.get('coverConfirmed') === 'on')
+  const draft = await draftFromLink(payload, new URL(link).toString(), platform, formData.get('mediaConfirmed') === 'on')
   const id = await createReelDraft(payload, user, draft)
   redirect(`${admin}/content?tab=reels&reel=${id}`)
 }
@@ -28,14 +28,14 @@ const importInput = z.object({
     .array(z.string().regex(/^(facebook|instagram):\d{1,30}$/))
     .min(1)
     .max(MAX_IMPORT),
-  coverConfirmed: z.literal('on').optional(),
+  mediaConfirmed: z.literal('on').optional(),
 })
 
 // The browser only sends reel ids; captions, links and covers are re-read from Meta on the server.
 export async function importPageReels(formData: FormData): Promise<void> {
   const { payload, user } = await requirePermission('content')
   const admin = payload.config.routes.admin
-  const parsed = importInput.safeParse({ keys: formData.getAll('key'), coverConfirmed: formData.get('coverConfirmed') ?? undefined })
+  const parsed = importInput.safeParse({ keys: formData.getAll('key'), mediaConfirmed: formData.get('mediaConfirmed') ?? undefined })
   if (!parsed.success) redirect(`${admin}/content?tab=reels&pull=1&error=pick`)
 
   const page = await loadPageReels(payload)
@@ -55,9 +55,52 @@ export async function importPageReels(formData: FormData): Promise<void> {
       link: reel.permalink,
       caption: reel.caption,
       thumbnail: reel.thumbnail,
-      coverConfirmed: parsed.data.coverConfirmed === 'on',
+      videoUrl: reel.videoUrl,
+      mediaConfirmed: parsed.data.mediaConfirmed === 'on',
     })
     added += 1
   }
   redirect(`${admin}/content?tab=reels&imported=${added}`)
+}
+
+const statusInput = z.object({
+  ids: z.array(z.coerce.number().int().positive()).min(1).max(100),
+  intent: z.enum(['publish', 'draft']),
+  placement: z.enum(['videos', 'specialty', 'both']).default('videos'),
+})
+
+const PLACEMENTS = { videos: ['videos'], specialty: ['specialty'], both: ['videos', 'specialty'] } as const
+
+export async function setReelsStatus(formData: FormData): Promise<void> {
+  const parsed = statusInput.safeParse({
+    ids: formData.getAll('id'),
+    intent: formData.get('intent'),
+    placement: formData.get('placement') ?? undefined,
+  })
+  const { payload, user } = await requirePermission(parsed.success && parsed.data.intent === 'publish' ? 'publish' : 'content')
+  const admin = payload.config.routes.admin
+  if (!parsed.success) redirect(`${admin}/content?tab=reels&error=pick`)
+
+  const { ids, intent, placement } = parsed.data
+  const status = intent === 'publish' ? 'published' : 'draft'
+  for (const id of new Set(ids)) {
+    await payload.update({
+      collection: 'reels',
+      id,
+      data: intent === 'publish' ? { _status: status, placements: [...PLACEMENTS[placement]] } : { _status: status },
+      locale: 'ar',
+      overrideAccess: false,
+      user,
+    })
+  }
+  redirect(`${admin}/content?tab=reels&${intent === 'publish' ? 'published' : 'unpublished'}=${ids.length}`)
+}
+
+export async function pullReelMedia(formData: FormData): Promise<void> {
+  const { payload, user } = await requirePermission('content')
+  const admin = payload.config.routes.admin
+  const parsed = statusInput.shape.ids.safeParse(formData.getAll('id'))
+  if (!parsed.success) redirect(`${admin}/content?tab=reels&error=pick`)
+  const updated = await refreshReelMedia(payload, user, [...new Set(parsed.data)])
+  redirect(`${admin}/content?tab=reels&refreshed=${updated}`)
 }

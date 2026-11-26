@@ -52,6 +52,18 @@ export const Reels: CollectionConfig = {
     },
     { name: 'cover', label: 'الغلاف', type: 'upload', relationTo: 'media' },
     {
+      name: 'placements',
+      label: 'يظهر فين',
+      type: 'select',
+      hasMany: true,
+      defaultValue: ['videos'],
+      options: [
+        { value: 'videos', label: 'قسم الفيديوهات في الرئيسية' },
+        { value: 'specialty', label: 'جوه تفاصيل التخصص بتاعه' },
+      ],
+      admin: { description: '«جوه التخصص» محتاج الريل يكون مربوط بعملية' },
+    },
+    {
       name: 'procedure',
       label: 'العملية المرتبطة',
       type: 'relationship',

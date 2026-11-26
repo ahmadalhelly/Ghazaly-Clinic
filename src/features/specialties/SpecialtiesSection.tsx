@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Section, SectionHead } from '@/components/layout/Section/Section'
 import { LinkLine } from '@/components/ui/LinkLine/LinkLine'
 import type { Specialty } from '@/domain/procedure'
@@ -9,9 +11,10 @@ type Props = {
   specialties: Specialty[]
   whatsapp: string
   showSound: boolean
+  extras?: Partial<Record<number, ReactNode>>
 }
 
-export function SpecialtiesSection({ heading, specialties, whatsapp, showSound }: Props) {
+export function SpecialtiesSection({ heading, specialties, whatsapp, showSound, extras }: Props) {
   if (specialties.length === 0) return null
   return (
     <Section
@@ -24,7 +27,7 @@ export function SpecialtiesSection({ heading, specialties, whatsapp, showSound }
         title={heading?.title}
         aside={heading?.linkLabel && <LinkLine href="#procedures" data-toast="soon" label={heading.linkLabel} />}
       />
-      <SpecialtyWheel specialties={specialties} whatsapp={whatsapp} showSound={showSound} />
+      <SpecialtyWheel specialties={specialties} whatsapp={whatsapp} showSound={showSound} extras={extras} />
     </Section>
   )
 }

@@ -8,12 +8,19 @@ export function toPicture(media: Media | number | null | undefined, fallback: Pi
   if (!media.mimeType?.startsWith('image/')) return fallback
   const hasFocus = typeof media.focalX === 'number' && typeof media.focalY === 'number'
   return {
-    src: media.url,
+    src: sitePath(media.url),
     alt: media.alt || fallback.alt,
     width: media.width,
     height: media.height,
     focus: hasFocus ? `${media.focalX}% ${media.focalY}%` : fallback.focus,
   }
+}
+
+// Payload prefixes uploads with the public site URL; next/image only optimizes same-origin paths without remotePatterns.
+export function sitePath(url: string): string {
+  if (url.startsWith('/')) return url
+  const parsed = new URL(url)
+  return `${parsed.pathname}${parsed.search}`
 }
 
 export function standIn(name: string, alt: string, width = 720, height = 900): Picture {
