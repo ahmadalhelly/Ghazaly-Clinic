@@ -4,41 +4,21 @@ import type { IconName } from './Icon'
 
 export type Target = { view: string; permission?: Permission } | { collection: string } | { global: string }
 
-export type HubChild = Target & { label: string; hint: string; icon: IconName }
-
-export type Entry = Target & { label: string; icon: IconName; children?: HubChild[] }
+export type Entry = Target & { label: string; icon: IconName; related?: Target[] }
 
 export type EntryGroup = { title: string; entries: Entry[] }
 
-export const HUBS = {
-  content: [
-    { global: 'home', label: 'الصفحة الرئيسية', hint: 'العناوين والأرقام وترتيب الأقسام', icon: 'home' },
-    { collection: 'procedures', label: 'العمليات', hint: 'الوصف والأسعار والصور لكل عملية', icon: 'spark' },
-    { collection: 'procedure-categories', label: 'التخصصات', hint: 'المجموعات اللي بتظهر في عجلة التخصصات', icon: 'grid' },
-    { collection: 'case-studies', label: 'قبل وبعد', hint: 'صور النتايج وموافقات المرضى', icon: 'compare' },
-    { collection: 'reels', label: 'الريلز', hint: 'الفيديوهات القصيرة وزرار الحجز تحتها', icon: 'play' },
-    { collection: 'articles', label: 'المقالات', hint: 'مقالات الدكتور للسيو', icon: 'article' },
-    { collection: 'faqs', label: 'الأسئلة الشائعة', hint: 'الأسئلة اللي بتظهر قبل الحجز', icon: 'question' },
-    { collection: 'media', label: 'الصور والفيديو', hint: 'كل الملفات المرفوعة', icon: 'image' },
-  ],
-  team: [
-    { collection: 'users', label: 'الفريق', hint: 'حسابات الدخول للوحة', icon: 'users' },
-    { collection: 'roles', label: 'الأدوار والصلاحيات', hint: 'مين يقدر يشوف ويعدل إيه', icon: 'key' },
-  ],
-  settings: [
-    { global: 'site-settings', label: 'بيانات العيادة والصيانة', hint: 'التليفونات والسوشيال ووضع الصيانة', icon: 'gear' },
-    { global: 'booking-settings', label: 'إعدادات الحجز', hint: 'جدول الحجوزات في نوشن والموافقات', icon: 'ticket' },
-    { view: '/backups', permission: 'backups', label: 'النسخ الاحتياطي', hint: 'حالة النسخة اليومية ونسخة على Drive', icon: 'cloud' },
-  ],
-} satisfies Record<string, HubChild[]>
-
-export type HubName = keyof typeof HUBS
-
-export const HUB_TITLES: Record<HubName, { title: string; lead: string }> = {
-  content: { title: 'المحتوى', lead: 'كل اللي بيظهر على الموقع، وكل تعديل بيتحفظ مسودة لحد ما تنشره.' },
-  team: { title: 'الفريق والصلاحيات', lead: 'مين يدخل اللوحة، وكل دور يقدر يعمل إيه.' },
-  settings: { title: 'الإعدادات العامة', lead: 'بيانات العيادة والحجز والنسخ الاحتياطي.' },
-}
+// Stock Payload screens that belong to a custom page, so the rail keeps that page highlighted.
+const CONTENT_SCREENS: Target[] = [
+  { global: 'home' },
+  { collection: 'procedures' },
+  { collection: 'procedure-categories' },
+  { collection: 'case-studies' },
+  { collection: 'reels' },
+  { collection: 'articles' },
+  { collection: 'faqs' },
+  { collection: 'media' },
+]
 
 export const NAV: EntryGroup[] = [
   {
@@ -46,33 +26,39 @@ export const NAV: EntryGroup[] = [
     entries: [
       { view: '', label: 'الرئيسية', icon: 'home' },
       { view: '/bookings', permission: 'bookings', label: 'الحجوزات', icon: 'calendar' },
-      { collection: 'booking-drafts', label: 'العملاء', icon: 'users' },
-      { global: 'noor', label: 'نور', icon: 'spark' },
+      { view: '/leads', permission: 'patientData', label: 'العملاء', icon: 'users', related: [{ collection: 'booking-drafts' }] },
+      { view: '/noor', permission: 'noor', label: 'نور', icon: 'spark', related: [{ global: 'noor' }] },
     ],
   },
   {
     title: 'الموقع',
     entries: [
-      { view: '/content', label: 'المحتوى', icon: 'layers', children: HUBS.content },
-      { view: '/schedule', permission: 'schedule', label: 'الفروع والمواعيد', icon: 'clock' },
-      { global: 'appearance', label: 'المظهر', icon: 'palette' },
+      { view: '/content', permission: 'content', label: 'المحتوى', icon: 'layers', related: CONTENT_SCREENS },
+      { view: '/schedule', permission: 'schedule', label: 'الفروع والمواعيد', icon: 'clock', related: [{ global: 'booking-settings' }] },
+      { view: '/appearance', permission: 'appearance', label: 'المظهر', icon: 'palette', related: [{ global: 'appearance' }] },
       { view: '/seo', permission: 'content', label: 'السيو واللغات', icon: 'globe' },
     ],
   },
   {
     title: 'النمو',
     entries: [
-      { global: 'marketing', label: 'التسويق والحملات', icon: 'megaphone' },
+      { view: '/marketing', permission: 'marketing', label: 'التسويق والحملات', icon: 'megaphone', related: [{ global: 'marketing' }] },
       { view: '/reports', permission: 'bookings', label: 'التقارير', icon: 'chart' },
     ],
   },
   {
     title: 'النظام',
     entries: [
-      { global: 'integrations', label: 'التكاملات', icon: 'plug' },
-      { global: 'notifications', label: 'الإشعارات والرسائل', icon: 'bell' },
-      { view: '/team', label: 'الفريق والصلاحيات', icon: 'shield', children: HUBS.team },
-      { view: '/settings', label: 'الإعدادات العامة', icon: 'gear', children: HUBS.settings },
+      { view: '/integrations', permission: 'integrations', label: 'التكاملات', icon: 'plug', related: [{ global: 'integrations' }] },
+      { view: '/notifications', permission: 'notifications', label: 'الإشعارات والرسائل', icon: 'bell', related: [{ global: 'notifications' }] },
+      { view: '/team', permission: 'team', label: 'الفريق والصلاحيات', icon: 'shield', related: [{ collection: 'users' }, { collection: 'roles' }] },
+      {
+        view: '/settings',
+        permission: 'settings',
+        label: 'الإعدادات العامة',
+        icon: 'gear',
+        related: [{ global: 'site-settings' }, { view: '/backups', permission: 'backups' }],
+      },
     ],
   },
 ]
@@ -93,10 +79,11 @@ export function locate(pathname: string, adminRoute: string): { group: string; t
     for (const entry of group.entries) {
       const href = pathOf(entry, adminRoute)
       consider(group.title, entry.label, href, 'view' in entry && entry.view === '')
-      for (const child of entry.children ?? []) consider(entry.label, child.label, pathOf(child, adminRoute), false)
+      for (const screen of entry.related ?? []) consider(group.title, entry.label, pathOf(screen, adminRoute), false)
     }
   }
   if (pathname === `${adminRoute}/search`) return { group: 'اليوم', title: 'البحث' }
   if (pathname === `${adminRoute}/account`) return { group: 'حسابك', title: 'بياناتك' }
+  if (pathname === `${adminRoute}/backups`) return { group: 'النظام', title: 'النسخ الاحتياطي' }
   return best
 }

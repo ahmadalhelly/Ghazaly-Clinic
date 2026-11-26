@@ -1090,3 +1090,7 @@ a.gz-alert:hover {
   flex-shrink: 0;
   accent-color: var(--gz-accent);
 }
+
+.gz-fields--stack {
+  grid-template-columns: minmax(0, 1fr);
+}

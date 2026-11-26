@@ -34,7 +34,11 @@ export function TabBar({ groups, isCurrent }: { groups: NavGroup[]; isCurrent: (
   const { setNavOpen } = useNav()
   const pathname = usePathname()
   const [home, bookings, clients, content] = pick(groups)
-  const fab: { href: string; icon: IconName; label: string } | null = content ? { href: content.href, icon: 'plus', label: 'أضف محتوى' } : null
+  const fab: { href: string; icon: IconName; label: string } | null = bookings
+    ? { href: `${bookings.href}?new=1`, icon: 'plus', label: 'حجز يدوي' }
+    : content
+      ? { href: content.href, icon: 'plus', label: 'أضف محتوى' }
+      : null
 
   return (
     <nav className="gz-tabbar gz-glass" aria-label="تنقل سريع">

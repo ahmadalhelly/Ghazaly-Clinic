@@ -128,7 +128,15 @@ export async function ScheduleView(props: AdminViewServerProps) {
 
           <Card title="قواعد أقرب ميعاد" span={5}>
             <div className="gz-fields">
-              <EditField slug="booking-settings" path="horizonDays" kind="number" label="يظهر لحد كام يوم قدام" value={settings.horizonDays} min={1} max={90} />
+              <EditField
+                slug="booking-settings"
+                path="horizonDays"
+                kind="number"
+                label="يظهر لحد كام يوم قدام"
+                value={settings.horizonDays}
+                min={1}
+                max={90}
+              />
               <EditField
                 slug="booking-settings"
                 path="sameDayCutoffHours"

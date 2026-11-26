@@ -83,7 +83,13 @@ async function Counters({ home }: Context) {
       <EditList
         slug="home"
         path="counters"
-        rows={(home.counters ?? []).map(({ id, value, suffix, label, visible }) => ({ id, value, suffix: suffix ?? '', label, visible: visible ?? true }))}
+        rows={(home.counters ?? []).map(({ id, value, suffix, label, visible }) => ({
+          id,
+          value,
+          suffix: suffix ?? '',
+          label,
+          visible: visible ?? true,
+        }))}
         columns={[
           { name: 'value', kind: 'number', label: 'الرقم', width: 64 },
           { name: 'suffix', kind: 'text', label: 'اللاحقة', width: 48 },
@@ -148,7 +154,11 @@ async function Specialties({ req, admin, home }: Context) {
 async function Reels({ req, admin }: Context) {
   const { docs } = await req.payload.find({ collection: 'reels', sort: '_order', limit: 50, depth: 1, draft: true, req })
   return (
-    <Card title="الريلز" sub="فيديو 9:16 · الزرار تحت كل ريل بيحجز العملية المرتبطة" action={<NewButton href={`${admin}/collections/reels/create`} label="ريل جديد" />}>
+    <Card
+      title="الريلز"
+      sub="فيديو 9:16 · الزرار تحت كل ريل بيحجز العملية المرتبطة"
+      action={<NewButton href={`${admin}/collections/reels/create`} label="ريل جديد" />}
+    >
       {docs.length === 0 ? (
         <Empty title="لسه مفيش ريلز">ارفع فيديو أو الصق رابط إنستجرام أو تيك توك أو يوتيوب.</Empty>
       ) : (
@@ -170,7 +180,8 @@ async function Reels({ req, admin }: Context) {
 }
 
 function consentState(status: string | null | undefined, expiresAt: string | null | undefined, today: string): { tone: Tone; label: string } {
-  if (status !== 'granted') return { tone: status === 'pending' ? 'neutral' : 'danger', label: status === 'pending' ? 'مستنية موافقة' : 'الموافقة مش سارية' }
+  if (status !== 'granted')
+    return { tone: status === 'pending' ? 'neutral' : 'danger', label: status === 'pending' ? 'مستنية موافقة' : 'الموافقة مش سارية' }
   if (expiresAt && expiresAt.slice(0, 10) <= today) return { tone: 'danger', label: 'الموافقة خلصت' }
   return { tone: 'ok', label: 'الموافقة سارية' }
 }
@@ -197,7 +208,10 @@ async function Results({ req, admin, home, today }: Context) {
                   <div className="gz-grow">
                     <b>{titleOf(doc.procedure, 'title') || doc.label}</b>
                     <small>
-                      {[doc.branch && BRANCH_LABEL[doc.branch], doc.consent?.expiresAt && `الموافقة لحد ${formatDay(doc.consent.expiresAt.slice(0, 10))}`]
+                      {[
+                        doc.branch && BRANCH_LABEL[doc.branch],
+                        doc.consent?.expiresAt && `الموافقة لحد ${formatDay(doc.consent.expiresAt.slice(0, 10))}`,
+                      ]
                         .filter(Boolean)
                         .join(' · ')}
                     </small>
@@ -362,11 +376,10 @@ export async function ContentView(props: AdminViewServerProps) {
         </div>
       </EditScope>
       <p className="gz-muted">
-        كل الحقول (الصور والترتيب المتقدم):{' '}
-        <a href={`${admin}/globals/home`}>الصفحة الرئيسية</a> · <a href={`${admin}/collections/procedures`}>العمليات</a> ·{' '}
-        <a href={`${admin}/collections/faqs`}>الأسئلة الشائعة</a> · <a href={`${admin}/collections/media`}>الصور والفيديو</a>
+        كل الحقول (الصور والترتيب المتقدم): <a href={`${admin}/globals/home`}>الصفحة الرئيسية</a> ·{' '}
+        <a href={`${admin}/collections/procedures`}>العمليات</a> · <a href={`${admin}/collections/faqs`}>الأسئلة الشائعة</a> ·{' '}
+        <a href={`${admin}/collections/media`}>الصور والفيديو</a>
       </p>
     </AdminPage>
   )
 }
-

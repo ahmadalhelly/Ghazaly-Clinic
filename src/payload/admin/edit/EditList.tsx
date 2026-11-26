@@ -117,7 +117,9 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
                   placeholder={column.label}
                   value={value === null ? '' : String(value)}
                   maxLength={numeric ? undefined : 300}
-                  onChange={(event) => update(index, column.name, numeric ? (event.target.value === '' ? null : Number(event.target.value)) : event.target.value)}
+                  onChange={(event) =>
+                    update(index, column.name, numeric ? (event.target.value === '' ? null : Number(event.target.value)) : event.target.value)
+                  }
                 />
               )
             })}
@@ -130,7 +132,12 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
               </button>
             </span>
             {removable && (
-              <button type="button" className="gz-icon-btn gz-icon-btn--sm" aria-label="احذف" onClick={() => commit(items.filter((_, at) => at !== index))}>
+              <button
+                type="button"
+                className="gz-icon-btn gz-icon-btn--sm"
+                aria-label="احذف"
+                onClick={() => commit(items.filter((_, at) => at !== index))}
+              >
                 <Icon name="x" />
               </button>
             )}
@@ -138,7 +145,11 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
         ))}
       </div>
       {blank && (
-        <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm gz-add" onClick={() => commit([...items, { key: nextKey(), row: { ...blank } }])}>
+        <button
+          type="button"
+          className="gz-btn gz-btn--ghost gz-btn--sm gz-add"
+          onClick={() => commit([...items, { key: nextKey(), row: { ...blank } }])}
+        >
           <Icon name="plus" />
           {addLabel ?? 'ضيف'}
         </button>

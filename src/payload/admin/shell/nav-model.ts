@@ -19,16 +19,15 @@ export function buildNav(access: Access, counts: Partial<Record<string, number>>
   return NAV.map(({ title, entries }) => ({
     title,
     links: entries.flatMap((entry): NavLink[] => {
-      const children = (entry.children ?? []).filter((child) => canOpen(child, access))
-      if (entry.children ? children.length === 0 : !canOpen(entry, access)) return []
+      if (!canOpen(entry, access)) return []
       return [
         {
           href: pathOf(entry, access.adminRoute),
           label: entry.label,
           icon: entry.icon,
           exact: 'view' in entry && entry.view === '',
-          also: children.map((child) => pathOf(child, access.adminRoute)),
-          count: 'collection' in entry ? counts[entry.collection] : undefined,
+          also: (entry.related ?? []).map((screen) => pathOf(screen, access.adminRoute)),
+          count: counts[pathOf(entry, '')],
         },
       ]
     }),

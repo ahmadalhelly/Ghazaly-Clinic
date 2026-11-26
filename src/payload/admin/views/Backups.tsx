@@ -46,7 +46,11 @@ export async function BackupsView(props: AdminViewServerProps) {
   return (
     <AdminPage {...props}>
       <Intro title="النسخ الاحتياطي" lead="السيرفر بياخد نسخة مشفرة كل ليلة. ومن هنا تقدر تاخد نسخة إضافية على أي حساب Drive وقت ما تحب." />
-      {notice && <p className="gz-notice" role="status">{notice}</p>}
+      {notice && (
+        <p className="gz-notice" role="status">
+          {notice}
+        </p>
+      )}
       <BackupStatusCard status={status} href="#history" />
 
       <section className="gz-card">
@@ -73,8 +77,8 @@ export async function BackupsView(props: AdminViewServerProps) {
           <p className="gz-notice">محتاج تحط Client ID و Client Secret بتوع جوجل في «التكاملات» الأول.</p>
         )}
         <p className="gz-muted">
-          النسخة بتتشفر بكلمة السر دي قبل ما تخرج من السيرفر، ومش بنحفظها في أي مكان. من غيرها النسخة ملهاش لازمة، فاحفظها في مكان أمين.
-          إذن جوجل بيتلغى أول ما الرفع يخلص.
+          النسخة بتتشفر بكلمة السر دي قبل ما تخرج من السيرفر، ومش بنحفظها في أي مكان. من غيرها النسخة ملهاش لازمة، فاحفظها في مكان أمين. إذن جوجل
+          بيتلغى أول ما الرفع يخلص.
         </p>
       </section>
 

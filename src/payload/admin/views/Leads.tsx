@@ -62,7 +62,9 @@ function whatsappLink(phone: string): string {
 function LeadCard({ lead }: { lead: Lead }) {
   return (
     <div className="gz-lead">
-      <b>{lead.name}</b>
+      <b>
+        <bdi>{lead.name}</bdi>
+      </b>
       <div className="gz-lead__meta">
         <Tag>{lead.interest}</Tag>
         <Tag>{lead.source}</Tag>
@@ -139,7 +141,11 @@ export async function LeadsView(props: AdminViewServerProps) {
         draft,
       })),
     },
-    { id: 'consult', label: 'كشف محجوز', leads: live.filter((b) => b.date && b.date >= today && b.status !== 'followUp').map((b) => fromBooking(b, now, bookingsHref)) },
+    {
+      id: 'consult',
+      label: 'كشف محجوز',
+      leads: live.filter((b) => b.date && b.date >= today && b.status !== 'followUp').map((b) => fromBooking(b, now, bookingsHref)),
+    },
     { id: 'decided', label: 'عملية متحددة', leads: live.filter((b) => b.outcome === 'preparing').map((b) => fromBooking(b, now, bookingsHref)) },
     { id: 'done', label: 'اتعملت', leads: live.filter((b) => b.outcome === 'done').map((b) => fromBooking(b, now, bookingsHref)) },
     {
@@ -179,7 +185,11 @@ export async function LeadsView(props: AdminViewServerProps) {
                 <span className="gz-num">{stage.leads.length}</span>
               </Pill>
             </div>
-            {stage.leads.length === 0 ? <p className="gz-empty">مفيش حد هنا دلوقتي</p> : stage.leads.map((lead) => <LeadCard key={lead.key} lead={lead} />)}
+            {stage.leads.length === 0 ? (
+              <p className="gz-empty">مفيش حد هنا دلوقتي</p>
+            ) : (
+              stage.leads.map((lead) => <LeadCard key={lead.key} lead={lead} />)
+            )}
           </section>
         ))}
       </div>
@@ -217,7 +227,10 @@ export async function LeadsView(props: AdminViewServerProps) {
                   <div key={draft.id} className="gz-list-row">
                     <Avatar name={draft.patientName || '؟'} />
                     <span className="gz-grow">
-                      <b>{[draft.patientName || draft.phone, draft.procedure].filter(Boolean).join(' · ')}</b>
+                      <b>
+                        <bdi>{draft.patientName || draft.phone}</bdi>
+                        {draft.procedure && ` · ${draft.procedure}`}
+                      </b>
                       <small>
                         {draftSource(draft)} · {formatDateTime(draft.createdAt)}
                       </small>

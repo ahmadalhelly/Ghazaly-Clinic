@@ -511,3 +511,41 @@
   font-size: 20px;
   font-weight: 200;
 }
+
+.gz-int-foot {
+  flex-wrap: wrap;
+}
+
+.gz-test {
+  flex-basis: 100%;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.gz-test[data-tone='ok'] {
+  color: var(--gz-ok);
+}
+
+.gz-test[data-tone='danger'] {
+  color: var(--gz-danger);
+}
+
+.gz-int details {
+  border-block-start: 1px solid var(--gz-line2);
+  padding-block-start: 10px;
+}
+
+.gz-int summary {
+  color: var(--gz-ink2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.gz-int details[open] summary {
+  margin-block-end: 10px;
+}
+
+.gz-int details .gz-fields {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}

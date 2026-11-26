@@ -185,3 +185,23 @@
     animation: none !important;
   }
 }
+
+/* The floating tab bar shows wherever the rail turns into a drawer; nothing may sit under it. */
+@media (max-width: 1024px) {
+  .gz-page {
+    padding-block-end: calc(110px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .template-default .collection-list,
+  .template-default .collection-edit,
+  .template-default .global-edit,
+  .template-default .account,
+  .template-default__wrap {
+    padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .gz-publish {
+    inset-inline: 16px;
+    inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}

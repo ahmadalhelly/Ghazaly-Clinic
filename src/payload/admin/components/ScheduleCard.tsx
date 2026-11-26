@@ -58,7 +58,14 @@ export function ScheduleCard({ pageId, title, kind, online, days, hours, weekday
             <span className="gz-hrs gz-num" data-off={!on || undefined}>
               {on ? time || '—' : 'مفيش'}
             </span>
-            <button type="button" role="switch" className="gz-switch" aria-checked={on} aria-label={`${title} · ${day.label}`} onClick={() => toggle(day.id)} />
+            <button
+              type="button"
+              role="switch"
+              className="gz-switch"
+              aria-checked={on}
+              aria-label={`${title} · ${day.label}`}
+              onClick={() => toggle(day.id)}
+            />
           </div>
         )
       })}

@@ -27,10 +27,10 @@ const input = z.object({
 async function composeMessage(template: string, booking: Pick<Booking, 'name' | 'date' | 'branch'>): Promise<string> {
   const schedules = await getSchedules()
   return fillTemplate(template, {
-    'الاسم': booking.name,
-    'اليوم': booking.date ? formatDay(booking.date) : '',
-    'الساعة': schedules.find((schedule) => schedule.branch === booking.branch)?.hours ?? '',
-    'الفرع': booking.branch ? BRANCH_LABEL[booking.branch] : '',
+    الاسم: booking.name,
+    اليوم: booking.date ? formatDay(booking.date) : '',
+    الساعة: schedules.find((schedule) => schedule.branch === booking.branch)?.hours ?? '',
+    الفرع: booking.branch ? BRANCH_LABEL[booking.branch] : '',
   })
 }
 
@@ -105,7 +105,14 @@ export async function createManualBooking(_previous: ManualBookingState, formDat
     if (template) {
       await sendSiteEvent(
         payload,
-        { name: 'booking.statusChanged', bookingId, status, phone: booking.phone, patientName: booking.name, template: await composeMessage(template, booking) },
+        {
+          name: 'booking.statusChanged',
+          bookingId,
+          status,
+          phone: booking.phone,
+          patientName: booking.name,
+          template: await composeMessage(template, booking),
+        },
         `booking-${bookingId}-${status}-${booking.date}`,
       )
     }

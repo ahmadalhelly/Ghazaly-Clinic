@@ -88,9 +88,15 @@ function connectionAlerts(status: IntegrationStatus | null, notion: Loaded<Booki
   } else if (notion?.state === 'error') {
     alerts.push({ tone: 'danger', title: 'نوشن مش بيرد دلوقتي', body: 'جرّب كمان دقيقة، ولو اتكررت اختبر الربط من التكاملات.', href })
   }
-  if (status?.n8n === 'off') alerts.push({ tone: 'warn', title: 'n8n مش متربط', body: 'رسايل واتساب وتليجرام مش هتتبعت لحد ما تحط رابط الـ Webhook.', href })
+  if (status?.n8n === 'off')
+    alerts.push({ tone: 'warn', title: 'n8n مش متربط', body: 'رسايل واتساب وتليجرام مش هتتبعت لحد ما تحط رابط الـ Webhook.', href })
   if (status?.meta === 'warn') {
-    alerts.push({ tone: 'danger', title: 'Meta Conversions API محتاج توكن', body: 'البكسل شغال من المتصفح بس، فجزء من الحجوزات مش بيوصل للإعلانات.', href })
+    alerts.push({
+      tone: 'danger',
+      title: 'Meta Conversions API محتاج توكن',
+      body: 'البكسل شغال من المتصفح بس، فجزء من الحجوزات مش بيوصل للإعلانات.',
+      href,
+    })
   }
   return alerts
 }
@@ -119,7 +125,12 @@ export async function Overview(props: AdminViewServerProps) {
     .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
   const waiting = (bookings ?? []).filter((booking) => booking.status === 'new').length
   const recent = bookings ? createdBetween(bookings, windowStart, today) : null
-  const bookingWeek = bookings ? weekOverWeek(bookings.map((booking) => booking.createdAt), today) : null
+  const bookingWeek = bookings
+    ? weekOverWeek(
+        bookings.map((booking) => booking.createdAt),
+        today,
+      )
+    : null
   const draftWeek = drafts ? weekOverWeek(drafts.created, today) : null
   const attendance = bookings ? attendanceRate(bookings, windowStart, today) : null
   const name = typeof user?.name === 'string' ? (user.name.split(' ')[0] ?? '') : ''
@@ -159,11 +170,7 @@ export async function Overview(props: AdminViewServerProps) {
 
   return (
     <PageBody>
-      <Intro
-        eyebrow={greeting(now, name)}
-        title={bookings ? headline(upcoming, waiting) : 'كل حاجة في الموقع والعيادة من هنا'}
-        source={notionNote}
-      />
+      <Intro eyebrow={greeting(now, name)} title={bookings ? headline(upcoming, waiting) : 'كل حاجة في الموقع والعيادة من هنا'} source={notionNote} />
 
       {actions.length > 0 && (
         <div className="gz-actions">
@@ -182,7 +189,15 @@ export async function Overview(props: AdminViewServerProps) {
           value={bookingWeek ? String(bookingWeek.current) : null}
           delta={bookingWeek ? changeText(bookingWeek.current, bookingWeek.previous) : undefined}
           note="محتاج ربط نوشن"
-          series={bookings ? dailyCounts(bookings.map((booking) => booking.createdAt), today, SERIES_DAYS) : null}
+          series={
+            bookings
+              ? dailyCounts(
+                  bookings.map((booking) => booking.createdAt),
+                  today,
+                  SERIES_DAYS,
+                )
+              : null
+          }
           href={canBookings ? `${admin}/bookings` : undefined}
         />
         <Kpi
@@ -193,7 +208,12 @@ export async function Overview(props: AdminViewServerProps) {
           series={drafts ? dailyCounts(drafts.created, today, SERIES_DAYS) : null}
           href={drafts ? `${admin}/leads` : undefined}
         />
-        <Kpi label="زيارات الموقع" value={null} note={status?.ga4 === 'ok' ? 'بتتجمع من Google Analytics' : 'محتاج ربط Google Analytics'} href={integrationsHref} />
+        <Kpi
+          label="زيارات الموقع"
+          value={null}
+          note={status?.ga4 === 'ok' ? 'بتتجمع من Google Analytics' : 'محتاج ربط Google Analytics'}
+          href={integrationsHref}
+        />
         <Kpi label="تكلفة الحجز من الإعلانات" value={null} note="Meta Ads · المرحلة 2" href={integrationsHref} />
         <Kpi
           label="نسبة الحضور"

@@ -41,7 +41,14 @@ export function EditField({ label, value, hint, kind = 'text', dir, placeholder,
     <label className="gz-field" htmlFor={id}>
       {label && <span>{label}</span>}
       {kind === 'area' ? (
-        <textarea id={id} value={shown} dir={dir} placeholder={placeholder} maxLength={maxLength} onChange={(event) => onChange(event.target.value)} />
+        <textarea
+          id={id}
+          value={shown}
+          dir={dir}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          onChange={(event) => onChange(event.target.value)}
+        />
       ) : (
         <input
           id={id}
@@ -112,5 +119,39 @@ export function EditRange({ value, label, min, max, unit = '', ...target }: Rang
       </span>
       <input type="range" className="gz-range" min={min} max={max} value={current} onChange={(event) => setCurrent(Number(event.target.value))} />
     </label>
+  )
+}
+
+type MultiProps = Target & { value: string[] | null | undefined; options: { value: string; label: string; hint?: string }[] }
+
+export function EditMultiToggle({ value, options, slug, path }: MultiProps) {
+  const stage = useStage()
+  const initial = value ?? []
+  const [selected, setSelected] = useState(initial)
+  const toggle = (option: string) => {
+    const next = selected.includes(option) ? selected.filter((item) => item !== option) : [...selected, option]
+    setSelected(next)
+    const same = next.length === initial.length && next.every((item) => initial.includes(item))
+    stage({ slug, path, value: next }, same)
+  }
+  return (
+    <>
+      {options.map((option) => (
+        <div key={option.value} className="gz-toggle-row">
+          <div>
+            <b>{option.label}</b>
+            {option.hint && <small className="gz-ltr">{option.hint}</small>}
+          </div>
+          <button
+            type="button"
+            role="switch"
+            className="gz-switch"
+            aria-checked={selected.includes(option.value)}
+            aria-label={option.label}
+            onClick={() => toggle(option.value)}
+          />
+        </div>
+      ))}
+    </>
   )
 }

@@ -29,7 +29,17 @@ function maskPhone(phone: string): string {
   return phone.length > 4 ? `${phone.slice(0, 3)}•••${phone.slice(-3)}` : '•••'
 }
 
-function WeekCalendar({ bookings, schedules, closures, today }: { bookings: Booking[]; schedules: BranchSchedule[]; closures: Closure[]; today: string }) {
+function WeekCalendar({
+  bookings,
+  schedules,
+  closures,
+  today,
+}: {
+  bookings: Booking[]
+  schedules: BranchSchedule[]
+  closures: Closure[]
+  today: string
+}) {
   const days = Array.from({ length: WEEK_DAYS }, (_, index) => addDays(today, index))
   return (
     <div className="gz-table-wrap">
@@ -72,7 +82,10 @@ export async function BookingsView(props: AdminViewServerProps) {
 
   const admin = req.payload.config.routes.admin
   const today = toCairoDate(new Date())
-  const filter = typeof props.searchParams?.status === 'string' && STATUSES.includes(props.searchParams.status as BookingStatus) ? (props.searchParams.status as BookingStatus) : null
+  const filter =
+    typeof props.searchParams?.status === 'string' && STATUSES.includes(props.searchParams.status as BookingStatus)
+      ? (props.searchParams.status as BookingStatus)
+      : null
   const showPast = props.searchParams?.show === 'all'
   const canSeePhones = can(req.user, 'patientData')
 
@@ -89,7 +102,11 @@ export async function BookingsView(props: AdminViewServerProps) {
   const manualBranches = BRANCHES.map((branch) => {
     const schedule = schedules.find((item) => item.branch === branch)
     const dates = schedule ? openDates(schedule, closures, today, HORIZON_DAYS) : []
-    return { id: branch, label: BRANCH_LABEL[branch], dates: dates.map((date) => ({ value: date, label: shortDay.format(new Date(`${date}T12:00:00Z`)) })) }
+    return {
+      id: branch,
+      label: BRANCH_LABEL[branch],
+      dates: dates.map((date) => ({ value: date, label: shortDay.format(new Date(`${date}T12:00:00Z`)) })),
+    }
   })
 
   const chipHref = (status: BookingStatus | null) => {

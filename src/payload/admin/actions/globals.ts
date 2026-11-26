@@ -33,7 +33,7 @@ const row = z.record(z.string().regex(NAME), z.union([scalar, z.array(z.string()
 const changeSchema = z.object({
   slug: z.enum(Object.keys(EDITABLE) as [EditableGlobal, ...EditableGlobal[]]),
   path: z.string().regex(PATH),
-  value: z.union([scalar, z.array(row).max(60)]),
+  value: z.union([scalar, z.array(z.string().max(100)).max(50), z.array(row).max(60)]),
 })
 
 const inputSchema = z.object({ changes: z.array(changeSchema).min(1).max(100), publish: z.boolean() })

@@ -5,6 +5,8 @@ import { getBookings } from '@/lib/notion/queries'
 import { can } from '@/payload/access/permissions'
 import { BRANCH_LABEL, SOURCE_LABEL, STATUS_LABEL } from '@/payload/admin/labels'
 
+// Lets Excel open the Arabic text as UTF-8.
+const BYTE_ORDER_MARK = '\uFEFF'
 const HEADER = ['الاسم', 'الموبايل', 'الفرع', 'تاريخ الفحص', 'الحالة', 'المصدر', 'نوع الحالة', 'اتسجل يوم']
 
 // Spreadsheet apps execute cells that start with these characters as formulas.
@@ -38,7 +40,7 @@ export async function GET(request: Request): Promise<Response> {
   )
   payload.logger.info({ msg: 'bookings exported', user: user?.id, rows: rows.length })
 
-  return new Response(`﻿${[HEADER.map(cell).join(','), ...rows].join('\r\n')}`, {
+  return new Response(`${BYTE_ORDER_MARK}${[HEADER.map(cell).join(','), ...rows].join('\r\n')}`, {
     headers: {
       'content-type': 'text/csv; charset=utf-8',
       'content-disposition': `attachment; filename="bookings-${new Date().toISOString().slice(0, 10)}.csv"`,

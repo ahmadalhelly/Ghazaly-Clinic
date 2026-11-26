@@ -25,7 +25,13 @@ export async function NoorView(props: AdminViewServerProps) {
           <Card title="الإعدادات" span={6}>
             <EditToggle slug={slug} path="enabledOnSite" label="نور على الموقع" sub="زرار «عندك سؤال؟» في كل الصفحات" checked={noor.enabledOnSite} />
             <EditToggle slug={slug} path="canBook" label="نور تحجز مباشرة" sub="تعرض أقرب ميعاد وتسجل الحجز" checked={noor.canBook} />
-            <EditToggle slug={slug} path="canQuotePrices" label="نور تقول أسعار تقريبية" sub="متفق إن الأسعار ما تتقالش قبل الكشف" checked={noor.canQuotePrices} />
+            <EditToggle
+              slug={slug}
+              path="canQuotePrices"
+              label="نور تقول أسعار تقريبية"
+              sub="متفق إن الأسعار ما تتقالش قبل الكشف"
+              checked={noor.canQuotePrices}
+            />
             <div className="gz-fields">
               <EditField slug={slug} path="greeting" kind="area" label="رسالة الترحيب" value={noor.greeting} />
               <EditField slug={slug} path="consentText" kind="area" label="نص شاشة الموافقة" value={noor.consentText} />
@@ -55,7 +61,13 @@ export async function NoorView(props: AdminViewServerProps) {
           <Card title="تحويل لموظف" sub="نور بتسيب المحادثة للاستقبال لما" span={6}>
             <EditToggle slug={slug} path="handoff.onFinalPrice" label="المريض يطلب سعر نهائي" checked={noor.handoff?.onFinalPrice} />
             <EditToggle slug={slug} path="handoff.onComplaint" label="شكوى أو كلمة زعل" checked={noor.handoff?.onComplaint} />
-            <EditToggle slug={slug} path="handoff.onPostOpQuestion" label="سؤال طبي بعد العملية" sub="بيتبعت للدكتور على تليجرام" checked={noor.handoff?.onPostOpQuestion} />
+            <EditToggle
+              slug={slug}
+              path="handoff.onPostOpQuestion"
+              label="سؤال طبي بعد العملية"
+              sub="بيتبعت للدكتور على تليجرام"
+              checked={noor.handoff?.onPostOpQuestion}
+            />
           </Card>
         </div>
       </EditScope>
