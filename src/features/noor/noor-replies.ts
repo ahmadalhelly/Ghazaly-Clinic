@@ -1,6 +1,6 @@
 export type NoorKnowledge = {
   specialties: { name: string; summary: string; procedures: string[] }[]
-  branches: { name: string; place: string; daysLabel: string; hours: string; fee: number | null }[]
+  branches: { name: string; place: string; daysLabel: string; hours: string; fee: number | null; online: boolean }[]
   canBook: boolean
 }
 
@@ -17,7 +17,7 @@ function schedules(branches: NoorKnowledge['branches']): string {
 function fees(branches: NoorKnowledge['branches']): string | null {
   const priced = branches.filter((branch): branch is typeof branch & { fee: number } => branch.fee !== null)
   if (priced.length === 0) return null
-  return `سعر الكشف: ${priced.map((branch) => `${formatFee(branch.fee)} في ${branch.name}`).join('، و')}.`
+  return `سعر الكشف: ${priced.map((branch) => `${formatFee(branch.fee)} ${branch.online ? branch.name : `في ${branch.name}`}`).join('، و')}.`
 }
 
 // Answers come only from the clinic's live data; anything else goes to the team on WhatsApp.

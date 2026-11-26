@@ -67,7 +67,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
               summary: specialty.summary,
               procedures: specialty.procedures.map((procedure) => procedure.title),
             })),
-            branches: branches.map((branch) => ({ name: branch.name, place: branch.place, daysLabel: branch.daysLabel, hours: branch.hours, fee: branch.consultationFee })),
+            branches: branches.map((branch) => ({ name: branch.name, place: branch.place, daysLabel: branch.daysLabel, hours: branch.hours, fee: branch.consultationFee, online: branch.id === 'online' })),
           }}
         />
       )}

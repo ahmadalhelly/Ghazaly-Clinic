@@ -70,14 +70,14 @@ describe('noorReply', () => {
     canBook: true,
     specialties: [{ name: 'تجميل الأنف', summary: 'تجميل الأنف بالبيزو.', procedures: ['تجميل الأنف بالبيزو'] }],
     branches: [
-      { name: 'طنطا', place: 'شارع الاستاد', daysLabel: 'الأحد والأربعاء', hours: '3 إلى 6 مساءً', fee: 450 },
-      { name: 'أونلاين', place: '', daysLabel: 'الأحد والأربعاء', hours: 'بعد 6 مساءً', fee: 700 },
+      { name: 'طنطا', place: 'شارع الاستاد', daysLabel: 'الأحد والأربعاء', hours: '3 إلى 6 مساءً', fee: 450, online: false },
+      { name: 'أونلاين', place: '', daysLabel: 'الأحد والأربعاء', hours: 'بعد 6 مساءً', fee: 700, online: true },
     ],
   }
 
   it('answers from the live schedule and fees', () => {
     expect(noorReply('المواعيد والفروع', knowledge).text).toContain('طنطا (شارع الاستاد): الأحد والأربعاء 3 إلى 6 مساءً.')
-    expect(noorReply('سعر الكشف', knowledge).text).toContain('450 جنيه في طنطا')
+    expect(noorReply('سعر الكشف', knowledge).text).toContain('450 جنيه في طنطا، و700 جنيه أونلاين')
   })
 
   it('offers booking for a named specialty', () => {
