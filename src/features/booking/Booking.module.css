@@ -1,0 +1,296 @@
+.segment {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pick {
+  min-block-size: 42px;
+  border: 1px solid var(--color-glass-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    border-color var(--slow) var(--ease),
+    background-color var(--slow) var(--ease);
+}
+
+.pick[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-tile);
+  font-weight: 500;
+}
+
+.card {
+  position: absolute;
+  inset-inline: 14px;
+  inset-block-end: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 22px;
+}
+
+.cardRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardRow b {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.cardRow span,
+.cardMeta small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.cardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cardMeta strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cardButton {
+  min-block-size: 46px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label,
+.label {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.field input,
+.field select {
+  inline-size: 100%;
+  min-block-size: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-field);
+  color: var(--color-ink);
+  font-size: 16px;
+}
+
+.field[data-invalid] input {
+  border-color: var(--color-danger);
+}
+
+.phone {
+  text-align: end;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.error:empty {
+  display: none;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.soonest {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-field);
+  cursor: pointer;
+  transition:
+    border-color var(--slow) var(--ease),
+    background-color var(--slow) var(--ease);
+}
+
+.soonest > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.soonest small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.soonest b {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.soonest[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-tile);
+}
+
+.soonest:focus-visible,
+.otherLink:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.soonestTag {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-tile);
+  color: var(--color-ink-soft);
+  font-size: 11px;
+}
+
+.otherLink {
+  all: unset;
+  align-self: flex-start;
+  padding: 6px 0;
+  border-block-end: 1px solid var(--color-line);
+  color: var(--color-ink-soft);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dates {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dates::-webkit-scrollbar {
+  display: none;
+}
+
+.date {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-inline-size: 92px;
+  min-block-size: 64px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-field);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.date b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.date small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.date[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-tile);
+}
+
+.summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--color-tile);
+  font-size: 14px;
+}
+
+.fee {
+  font-weight: 500;
+}
+
+.full {
+  inline-size: 100%;
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.failure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-danger);
+  border-radius: 14px;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Off-screen rather than display:none, which some bots skip. */
+.trap {
+  position: absolute;
+  inset-inline-start: -10000px;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.doneText {
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.okMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border: 1px solid var(--color-ink);
+  border-radius: 50%;
+}

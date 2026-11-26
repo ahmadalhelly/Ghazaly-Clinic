@@ -1,0 +1,40 @@
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 16px;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  padding-block: 6px 10px;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail > * {
+  scroll-snap-align: start;
+}
+
+.centered > * {
+  scroll-snap-align: center;
+}
+
+.arrows {
+  display: none;
+  gap: 8px;
+}
+
+@media (min-width: 721px) {
+  .centered > * {
+    scroll-snap-align: start;
+  }
+
+  .arrows {
+    display: flex;
+  }
+}

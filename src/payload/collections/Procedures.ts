@@ -15,6 +15,7 @@ export const Procedures: CollectionConfig = {
   hooks: { beforeChange: [requirePublishPermission] },
   fields: [
     { name: 'title', label: 'اسم العملية', type: 'text', required: true, localized: true },
+    { name: 'term', label: 'اسم التقنية باللاتيني', type: 'text', admin: { description: 'بيظهر جنب اسم العملية، مثال: Vaser' } },
     { name: 'category', label: 'التخصص', type: 'relationship', relationTo: 'procedure-categories', required: true },
     {
       name: 'notionPriceName',
