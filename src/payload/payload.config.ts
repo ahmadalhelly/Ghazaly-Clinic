@@ -15,10 +15,12 @@ import { BookingDrafts } from './collections/BookingDrafts'
 import { CaseStudies } from './collections/CaseStudies'
 import { Faqs } from './collections/Faqs'
 import { Media } from './collections/Media'
+import { Pages } from './collections/Pages'
 import { ProcedureCategories } from './collections/ProcedureCategories'
 import { Procedures } from './collections/Procedures'
 import { Reels } from './collections/Reels'
 import { Roles } from './collections/Roles'
+import { SiteSections } from './collections/SiteSections'
 import { Users } from './collections/Users'
 import { Appearance } from './globals/Appearance'
 import { BookingSettings } from './globals/BookingSettings'
@@ -94,7 +96,7 @@ export default buildConfig({
     },
   },
 
-  collections: [Users, Roles, Procedures, ProcedureCategories, CaseStudies, Reels, Articles, Faqs, Media, BookingDrafts, BackupRuns],
+  collections: [Users, Roles, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns],
   globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations],
 
   // Loaded lazily so the Payload CLI, which runs this file outside Next's bundler, never touches the Notion SDK.

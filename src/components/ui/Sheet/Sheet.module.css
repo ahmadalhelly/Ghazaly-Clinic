@@ -81,6 +81,32 @@
   font-size: 12px;
 }
 
+.tall .panel {
+  gap: 14px;
+  block-size: 94dvh;
+  max-block-size: none;
+  padding-block-start: 12px;
+}
+
+.tall .grip {
+  inline-size: 56px;
+  block-size: 5px;
+  margin: 0 auto 2px;
+  background: var(--color-muted);
+  opacity: 0.6;
+}
+
+.tall .head h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 @media (min-width: 721px) {
   .sheet {
     position: fixed;
@@ -97,5 +123,18 @@
 
   .grip {
     display: none;
+  }
+
+  .tall {
+    inline-size: min(calc((92dvh - 190px) * 9 / 16 + 52px), calc(100% - 32px));
+  }
+
+  .tall .panel {
+    block-size: 92dvh;
+    max-block-size: none;
+  }
+
+  .tall .grip {
+    display: block;
   }
 }

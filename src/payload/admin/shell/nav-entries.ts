@@ -15,6 +15,8 @@ const CONTENT_SCREENS: Target[] = [
   { collection: 'procedure-categories' },
   { collection: 'case-studies' },
   { collection: 'reels' },
+  { collection: 'site-sections' },
+  { collection: 'pages' },
   { collection: 'articles' },
   { collection: 'faqs' },
   { collection: 'media' },

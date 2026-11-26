@@ -1,7 +1,7 @@
 import type { Payload, PayloadRequest } from 'payload'
 
 import { shortReelTitle } from '@/domain/reel'
-import { listPageReels, MetaRejectedError, type SocialReel } from '@/lib/social/meta'
+import { listPageReels, MetaRejectedError, type PageReelsListing, type SocialReel } from '@/lib/social/meta'
 import { previewOf } from '@/lib/social/oembed'
 import { PLATFORM_NAME, type ReelPlatform } from '@/lib/social/platforms'
 import { fetchRemoteFile, IMAGE } from '@/lib/social/remote-file'
@@ -10,10 +10,10 @@ const TITLE_LENGTH = 60
 const PAGE_REELS_TTL_MS = 3 * 60_000
 const PAGE_REELS_KEY = Symbol.for('ghazaly.meta.pageReels')
 
-type PageReelsCache = { at: number; token: string; reels: SocialReel[] }
+type PageReelsCache = { at: number; token: string; listing: PageReelsListing }
 const scope = globalThis as typeof globalThis & { [PAGE_REELS_KEY]?: PageReelsCache }
 
-export type PageReels = { state: 'ok'; reels: SocialReel[] } | { state: 'missing' | 'rejected' | 'unreachable' }
+export type PageReels = ({ state: 'ok' } & PageReelsListing) | { state: 'missing' | 'rejected' | 'unreachable' }
 
 export type ReelDraft = {
   platform: ReelPlatform
@@ -34,11 +34,11 @@ export async function loadPageReels(payload: Payload): Promise<PageReels> {
   const token = await pageToken(payload)
   if (!token) return { state: 'missing' }
   const cached = scope[PAGE_REELS_KEY]
-  if (cached && cached.token === token && Date.now() - cached.at < PAGE_REELS_TTL_MS) return { state: 'ok', reels: cached.reels }
+  if (cached && cached.token === token && Date.now() - cached.at < PAGE_REELS_TTL_MS) return { state: 'ok', ...cached.listing }
   try {
-    const reels = await listPageReels(token)
-    scope[PAGE_REELS_KEY] = { at: Date.now(), token, reels }
-    return { state: 'ok', reels }
+    const listing = await listPageReels(token)
+    scope[PAGE_REELS_KEY] = { at: Date.now(), token, listing }
+    return { state: 'ok', ...listing }
   } catch (error) {
     if (error instanceof MetaRejectedError) return { state: 'rejected' }
     payload.logger.warn({ msg: 'page reels fetch failed', error: String(error) })

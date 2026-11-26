@@ -7,6 +7,7 @@ import { SiteHeader, type NavLink } from '@/components/layout/SiteHeader/SiteHea
 import { ToastHost } from '@/components/layout/Toast/ToastHost'
 import { DialFeedback } from '@/components/ui/Dial/DialFeedback'
 import { BookingProvider } from '@/features/booking/BookingProvider'
+import { loadFooterPages } from '@/features/custom-sections/load-sections'
 import { NoorSheet } from '@/features/noor/NoorSheet'
 
 import { loadChrome } from './load-chrome'
@@ -36,7 +37,7 @@ const lines = (text: string | null | undefined) =>
     .filter(Boolean)
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const { settings, appearance, home, noor, branches, specialties, logos, socials } = await loadChrome()
+  const [{ settings, appearance, home, noor, branches, specialties, logos, socials }, footerPages] = await Promise.all([loadChrome(), loadFooterPages()])
   const showNoor = noor.enabledOnSite !== false
   const brand = 'د. محمد الغزالي'
 
@@ -56,6 +57,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
           phone={settings.phone ?? null}
           whatsapp={settings.whatsapp}
           socials={socials}
+          pages={footerPages}
         />
         <BottomNav start={TABS_START} end={TABS_END} />
         <BackToTop />
