@@ -103,6 +103,14 @@ export async function BackupsView(props: AdminViewServerProps) {
           {runs.docs.length === 0 && <li className="gz-muted">لسه مفيش نسخ متسجلة.</li>}
         </ul>
       </section>
+
+      <section className="gz-card" id="restore">
+        <h2>الاسترجاع</h2>
+        <p className="gz-muted">
+          الاسترجاع بيوقف الموقع دقايق وبيرجّع كل البيانات لوقت النسخة، فمش بيتعمل بزرار من هنا. ابعت للمسؤول التقني اسم النسخة من الجدول اللي فوق
+          وكلمة السر بتاعتها، وهو بيفكها ويرجّعها على السيرفر.
+        </p>
+      </section>
     </AdminPage>
   )
 }

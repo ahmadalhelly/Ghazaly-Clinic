@@ -1390,9 +1390,9 @@ export interface Notification {
 export interface BookingSetting {
   id: number;
   /**
-   * كل شهر بيتعمل «Month’s List» جديد. الصق هنا الـ ID بتاع جدول الشهر الحالي (من رابط الجدول).
+   * كل شهر بيتعمل «Month’s List» جديد. الصق رابط جدول الشهر الحالي أو الـ ID بتاعه.
    */
-  bookingsDataSourceId: string;
+  bookingsDataSourceId?: string | null;
   horizonDays?: number | null;
   sameDayCutoffHours?: number | null;
   recovery?: {

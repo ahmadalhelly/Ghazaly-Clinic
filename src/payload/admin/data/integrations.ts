@@ -2,6 +2,7 @@ import type { PayloadRequest } from 'payload'
 
 import { resolveWebhook } from '@/features/booking/n8n-client'
 import { getEnv } from '@/lib/env'
+import { looksLikeNotionToken } from '@/lib/notion/token'
 
 export type Connection = 'ok' | 'warn' | 'off'
 
@@ -26,7 +27,7 @@ export async function loadIntegrationStatus(req: PayloadRequest): Promise<Integr
     req.payload.findGlobal({ slug: 'marketing', depth: 0, overrideAccess: true, req }),
     resolveWebhook(req.payload),
   ])
-  const notion = filled(integrations.notionToken) || filled(getEnv().NOTION_TOKEN)
+  const notion = filled(integrations.notionToken) || looksLikeNotionToken(getEnv().NOTION_TOKEN)
   const pixel = filled(marketing.metaPixelId)
   const capi = filled(integrations.metaConversionsToken)
   return {

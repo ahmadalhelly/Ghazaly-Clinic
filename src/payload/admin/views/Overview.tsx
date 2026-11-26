@@ -138,7 +138,7 @@ export async function Overview(props: AdminViewServerProps) {
 
   const actions = [
     canBookings && { href: `${admin}/bookings?new=1`, label: 'حجز يدوي', icon: 'plus', primary: true },
-    can(user, 'schedule') && { href: `${admin}/schedule#closures`, label: 'اقفل يوم', icon: 'lock' },
+    can(user, 'schedule') && { href: `${admin}/schedule?close=1`, label: 'اقفل يوم', icon: 'lock' },
     can(user, 'content') && { href: `${admin}/collections/reels/create`, label: 'انشر ريل', icon: 'play' },
     can(user, 'patientData') && { href: `${admin}/leads`, label: 'رد على عميل', icon: 'chat' },
   ].filter((action): action is Action => Boolean(action))

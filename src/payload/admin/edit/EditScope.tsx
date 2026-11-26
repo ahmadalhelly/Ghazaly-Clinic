@@ -9,11 +9,18 @@ import { Icon } from '../shell/Icon'
 type Stage = (change: GlobalChange, pristine: boolean) => void
 
 const ScopeContext = createContext<Stage | null>(null)
+const StagedContext = createContext<ReadonlyMap<string, GlobalChange>>(new Map())
 
 export function useStage(): Stage {
   const stage = useContext(ScopeContext)
   if (!stage) throw new Error('edit fields must sit inside <EditScope>')
   return stage
+}
+
+// Lets a preview show unsaved edits as they are typed.
+export function useStagedValue<T>(slug: GlobalChange['slug'], path: string, saved: T): T | GlobalChange['value'] {
+  const change = useContext(StagedContext).get(`${slug}:${path}`)
+  return change ? change.value : saved
 }
 
 type Notice = { tone: 'ok' | 'danger'; text: string }
@@ -28,7 +35,8 @@ function countLabel(count: number): string {
 export function EditScope({ drafts = false, children }: { drafts?: boolean; children: ReactNode }) {
   const router = useRouter()
   const staged = useRef(new Map<string, GlobalChange>())
-  const [count, setCount] = useState(0)
+  const [snapshot, setSnapshot] = useState<ReadonlyMap<string, GlobalChange>>(new Map())
+  const count = snapshot.size
   const [generation, setGeneration] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
@@ -39,7 +47,7 @@ export function EditScope({ drafts = false, children }: { drafts?: boolean; chil
     const key = `${change.slug}:${change.path}`
     if (pristine) staged.current.delete(key)
     else staged.current.set(key, change)
-    setCount(staged.current.size)
+    setSnapshot(new Map(staged.current))
     setError(null)
   }, [])
 
@@ -51,7 +59,7 @@ export function EditScope({ drafts = false, children }: { drafts?: boolean; chil
 
   const discard = () => {
     staged.current.clear()
-    setCount(0)
+    setSnapshot(new Map())
     setError(null)
     setGeneration((value) => value + 1)
   }
@@ -64,7 +72,7 @@ export function EditScope({ drafts = false, children }: { drafts?: boolean; chil
         return
       }
       staged.current.clear()
-      setCount(0)
+      setSnapshot(new Map())
       announce({ tone: 'ok', text: drafts && !publish ? 'اتحفظت مسودة' : 'اتحفظ واتنشر على الموقع' })
       router.refresh()
     })
@@ -73,9 +81,11 @@ export function EditScope({ drafts = false, children }: { drafts?: boolean; chil
 
   return (
     <ScopeContext.Provider value={value}>
-      <div key={generation} className="gz-scope">
-        {children}
-      </div>
+      <StagedContext.Provider value={snapshot}>
+        <div key={generation} className="gz-scope">
+          {children}
+        </div>
+      </StagedContext.Provider>
       {count > 0 && (
         <div className="gz-publish gz-glass" role="region" aria-label="تعديلات مش محفوظة">
           <p>

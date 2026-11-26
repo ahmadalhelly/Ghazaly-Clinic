@@ -19,8 +19,9 @@ export async function fromNotion<T>(what: string, load: () => Promise<T>): Promi
 
 export async function loadMonthBookings(req: PayloadRequest): Promise<Loaded<Booking[]>> {
   const settings = await req.payload.findGlobal({ slug: 'booking-settings', depth: 0, overrideAccess: true, req })
-  if (!settings.bookingsDataSourceId) return { state: 'disconnected' }
-  return fromNotion('bookings', () => getBookings(settings.bookingsDataSourceId))
+  const dataSourceId = settings.bookingsDataSourceId
+  if (!dataSourceId) return { state: 'disconnected' }
+  return fromNotion('bookings', () => getBookings(dataSourceId))
 }
 
 export function dataOf<T>(loaded: Loaded<T>): T | null {

@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from 'react'
 
-import { testNotionConnection, type ConnectionTest as Result } from '../actions/integrations'
+import { testConnection, type ConnectionTest as Result, type TestableService } from '../actions/integrations'
 
-export function NotionTest() {
+export function ConnectionTest({ service }: { service: TestableService }) {
   const [result, setResult] = useState<Result | null>(null)
   const [pending, startTransition] = useTransition()
   return (
@@ -13,7 +13,7 @@ export function NotionTest() {
         type="button"
         className="gz-btn gz-btn--ghost gz-btn--sm"
         disabled={pending}
-        onClick={() => startTransition(async () => setResult(await testNotionConnection()))}
+        onClick={() => startTransition(async () => setResult(await testConnection(service)))}
       >
         {pending ? 'بيختبر…' : 'اختبر'}
       </button>

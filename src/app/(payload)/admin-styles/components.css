@@ -92,7 +92,7 @@
 }
 
 .gz-serif {
-  font-family: 'Bodoni Moda', Didot, Georgia, serif;
+  font-family: var(--font-bodoni), 'Bodoni Moda', Didot, Georgia, serif;
   font-style: italic;
   font-weight: 400;
 }
@@ -1093,4 +1093,10 @@ a.gz-alert:hover {
 
 .gz-fields--stack {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.gz-btn--ink {
+  border-color: transparent;
+  background: var(--gz-btn-bg);
+  color: var(--gz-btn-ink);
 }

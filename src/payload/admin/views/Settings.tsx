@@ -73,7 +73,10 @@ export async function SettingsView(props: AdminViewServerProps) {
               </div>
               <div className="gz-card-foot">
                 <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/backups`}>
-                  خد نسخة على Drive
+                  خد نسخة دلوقتي
+                </a>
+                <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/backups#restore`}>
+                  استرجاع
                 </a>
               </div>
             </Card>

@@ -7,9 +7,15 @@ import { Icon } from '../shell/Icon'
 
 type Branch = { id: 'tanta' | 'tagamoa' | 'online'; label: string; dates: { value: string; label: string }[] }
 
-type Props = { branches: Branch[]; sources: { value: string; label: string }[]; openOnLoad?: boolean }
+type Props = {
+  branches: Branch[]
+  sources: { value: string; label: string }[]
+  openOnLoad?: boolean
+  connected: boolean
+  integrationsHref: string
+}
 
-export function ManualBooking({ branches, sources, openOnLoad = false }: Props) {
+export function ManualBooking({ branches, sources, openOnLoad = false, connected, integrationsHref }: Props) {
   const [open, setOpen] = useState(openOnLoad)
   const [branchId, setBranchId] = useState(branches[0]?.id)
   const [state, action, pending] = useActionState<ManualBookingState, FormData>(createManualBooking, null)
@@ -47,6 +53,17 @@ export function ManualBooking({ branches, sources, openOnLoad = false }: Props) 
                 <Icon name="x" />
               </button>
             </div>
+            {!connected && (
+              <p className="gz-alert" data-tone="info" role="note">
+                <Icon name="alert" />
+                <span>
+                  <b>الحجز بيتسجل في شيت الشهر على نوشن</b>
+                  <small>
+                    اربط نوشن وحط رابط جدول الحجوزات من <a href={integrationsHref}>التكاملات</a> الأول.
+                  </small>
+                </span>
+              </p>
+            )}
             <div className="gz-fields">
               <label className="gz-field">
                 <span>الاسم</span>
@@ -110,7 +127,7 @@ export function ManualBooking({ branches, sources, openOnLoad = false }: Props) 
                 </span>
               </p>
             )}
-            <button type="submit" className="gz-btn gz-btn--book" disabled={pending || !branch?.dates.length}>
+            <button type="submit" className="gz-btn gz-btn--book" disabled={pending || !connected || !branch?.dates.length}>
               {pending ? 'بيتسجل…' : 'سجّل الحجز'}
             </button>
           </form>

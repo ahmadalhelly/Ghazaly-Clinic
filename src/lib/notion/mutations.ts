@@ -1,13 +1,13 @@
 import { revalidateTag } from 'next/cache'
 
 import type { BranchSchedule } from '@/domain/branch'
-import type { BookingStatus } from '@/domain/booking'
+import type { BookingStatus, OperationOutcome } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
 import { weekdayOf } from '@/lib/dates'
 import { getEnv } from '@/lib/env'
 
-import { notion, retrievePageIn } from './client'
-import { fromBookingStatus, fromBranchSchedule, fromClosure, fromClosureActive, fromNewBooking, type NewBooking } from './mappers'
+import { dataSourceOf, notion, retrievePageIn } from './client'
+import { fromBookingStatus, fromBranchSchedule, fromClosure, fromClosureActive, fromNewBooking, fromOutcome, type NewBooking } from './mappers'
 import { NOTION_TAGS } from './queries'
 
 type PageProperties = Parameters<Awaited<ReturnType<typeof notion>>['pages']['update']>[0]['properties']
@@ -25,8 +25,10 @@ export async function updateSchedule(pageId: string, change: Pick<BranchSchedule
 }
 
 export async function createClosure(closure: Omit<Closure, 'notionPageId'>): Promise<void> {
-  await (await notion()).pages.create({
-    parent: { data_source_id: getEnv().NOTION_CLOSURES_DATA_SOURCE_ID, type: 'data_source_id' },
+  await (
+    await notion()
+  ).pages.create({
+    parent: { data_source_id: await dataSourceOf(getEnv().NOTION_CLOSURES_DATA_SOURCE_ID), type: 'data_source_id' },
     properties: fromClosure(closure) as PageProperties,
   })
   revalidateTag(NOTION_TAGS.closures, 'max')
@@ -41,9 +43,22 @@ export async function updateBookingStatus(bookingsDataSourceId: string, pageId: 
   await updatePageIn(bookingsDataSourceId, pageId, fromBookingStatus(status))
 }
 
+export async function updateBookingProgress(
+  bookingsDataSourceId: string,
+  pageId: string,
+  change: { status?: BookingStatus; outcome?: Exclude<OperationOutcome, 'unknown'> },
+): Promise<void> {
+  await updatePageIn(bookingsDataSourceId, pageId, {
+    ...(change.status && fromBookingStatus(change.status)),
+    ...(change.outcome && fromOutcome(change.outcome)),
+  })
+}
+
 export async function createBooking(bookingsDataSourceId: string, booking: NewBooking): Promise<string> {
-  const page = await (await notion()).pages.create({
-    parent: { data_source_id: bookingsDataSourceId, type: 'data_source_id' },
+  const page = await (
+    await notion()
+  ).pages.create({
+    parent: { data_source_id: await dataSourceOf(bookingsDataSourceId), type: 'data_source_id' },
     properties: fromNewBooking(booking, weekdayOf(booking.date)) as PageProperties,
   })
   return page.id

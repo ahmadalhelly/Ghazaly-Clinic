@@ -39,10 +39,12 @@ export async function changeBookingStatus(formData: FormData): Promise<void> {
   const { bookingId, status, notify } = input.parse(Object.fromEntries(formData))
 
   const settings = await payload.findGlobal({ slug: 'booking-settings', overrideAccess: true })
-  const booking = await getBooking(bookingId, settings.bookingsDataSourceId)
+  const dataSourceId = settings.bookingsDataSourceId
+  if (!dataSourceId) throw new Error('حط رابط جدول الحجوزات في التكاملات الأول')
+  const booking = await getBooking(bookingId, dataSourceId)
   if (!booking) throw new Error('الحجز ده مش في شيت الشهر الحالي')
 
-  await updateBookingStatus(settings.bookingsDataSourceId, bookingId, status)
+  await updateBookingStatus(dataSourceId, bookingId, status)
 
   const templateKey = TEMPLATE_BY_STATUS[status]
   if (notify && templateKey && booking.phone) {

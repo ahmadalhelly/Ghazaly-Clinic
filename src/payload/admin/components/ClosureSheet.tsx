@@ -5,10 +5,10 @@ import { useEffect, useState } from 'react'
 import { addClosure } from '../actions/schedule'
 import { Icon } from '../shell/Icon'
 
-type Props = { branches: { value: string; label: string }[]; today: string }
+type Props = { branches: { value: string; label: string }[]; today: string; openOnLoad?: boolean }
 
-export function ClosureSheet({ branches, today }: Props) {
-  const [open, setOpen] = useState(false)
+export function ClosureSheet({ branches, today, openOnLoad = false }: Props) {
+  const [open, setOpen] = useState(openOnLoad)
 
   useEffect(() => {
     if (!open) return

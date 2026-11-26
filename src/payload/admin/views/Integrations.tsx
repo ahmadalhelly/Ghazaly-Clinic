@@ -5,7 +5,7 @@ import { getEnv } from '@/lib/env'
 import { GOOGLE_CALLBACK_PATH } from '@/lib/google/oauth'
 
 import { can } from '../../access/permissions'
-import { NotionTest } from '../components/ConnectionTest'
+import { ConnectionTest } from '../components/ConnectionTest'
 import { loadIntegrationStatus, type Connection } from '../data/integrations'
 import { EditField, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
@@ -89,7 +89,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             open={status.notion === 'off'}
             text="المواعيد والإجازات والأسعار والفروع والحجوزات. اللوحة بتقرا وبتكتب فيه مباشرة."
             detail={status.notion === 'ok' ? 'التوكن متحفظ متشفر' : 'من notion.so/profile/integrations'}
-            action={<NotionTest />}
+            action={<ConnectionTest service="notion" />}
           >
             <EditField
               slug="integrations"
@@ -105,10 +105,11 @@ export async function IntegrationsView(props: AdminViewServerProps) {
               <EditField
                 slug="booking-settings"
                 path="bookingsDataSourceId"
-                label="جدول حجوزات الشهر (Data source ID)"
+                label="جدول حجوزات الشهر"
                 value={bookingSettings.bookingsDataSourceId}
                 dir="ltr"
-                hint="بيتغير كل شهر مع الشيت الجديد."
+                placeholder="https://www.notion.so/…"
+                hint="افتح جدول الشهر في نوشن، Share ثم Copy link، والصقه هنا. بيتغير كل شهر مع الشيت الجديد."
               />
             )}
           </IntegrationCard>
@@ -121,6 +122,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             open={status.n8n === 'off'}
             text="استقبال الحجز، تأكيد واتساب، إشعار تليجرام، واسترجاع اللي ماكملش."
             detail="بيستقبل كل أحداث الموقع على Webhook واحد"
+            action={<ConnectionTest service="n8n" />}
           >
             <EditField
               slug="integrations"
@@ -221,6 +223,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
                   : 'التوكن موجود · البكسل ناقص'
                 : 'البكسل من التسويق والتوكن هنا'
             }
+            action={<ConnectionTest service="meta" />}
           >
             <EditField
               slug="integrations"
@@ -275,6 +278,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             state={status.paymob === 'ok' ? 'ok' : 'later'}
             text="دفع الكشف أو العربون، والمعاملات والاسترداد من اللوحة."
             detail="ممكن يتحط دلوقتي ويشتغل مع تفعيل الدفع"
+            action={<ConnectionTest service="paymob" />}
           >
             <EditField slug="integrations" path="paymobApiKey" kind="secret" label="API Key" value={integrations.paymobApiKey} dir="ltr" />
           </IntegrationCard>
@@ -286,6 +290,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             state={status.cloudflare}
             text="مسح الكاش بعد كل نشر، ووضع الحماية وقت الهجمات."
             detail="API Token بصلاحية Purge Cache بس"
+            action={<ConnectionTest service="cloudflare" />}
           >
             <EditField
               slug="integrations"

@@ -1,6 +1,6 @@
 import { APIErrorCode, isNotionClientError } from '@notionhq/client'
 
-import { notion, NotionNotConnectedError } from './client'
+import { dataSourceOf, notion, NotionNotConnectedError } from './client'
 
 export type NotionHealth = { state: 'ok'; botName: string } | { state: 'missing' | 'unauthorized' | 'unshared' | 'unreachable' }
 
@@ -8,7 +8,7 @@ export async function checkNotion(bookingsDataSourceId?: string | null): Promise
   try {
     const client = await notion()
     const bot = await client.users.me({})
-    if (bookingsDataSourceId) await client.dataSources.retrieve({ data_source_id: bookingsDataSourceId })
+    if (bookingsDataSourceId) await dataSourceOf(bookingsDataSourceId)
     return { state: 'ok', botName: bot.name ?? 'Integration' }
   } catch (error) {
     if (error instanceof NotionNotConnectedError) return { state: 'missing' }

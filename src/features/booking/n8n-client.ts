@@ -23,6 +23,7 @@ export type SiteEvent =
   | { name: 'bookingDraft.recover'; draftId: string; phone: string; patientName: string; message: string }
   | { name: 'caseStudy.consentRequested'; caseStudyId: string; phone: string; link: string }
   | { name: 'team.alert'; text: string }
+  | { name: 'ping' }
 
 type Webhook = { base: string; secret: string }
 
@@ -60,5 +61,23 @@ export async function sendSiteEvent(payload: Payload, event: SiteEvent, idempote
   } catch (error) {
     logger.error('n8n unreachable', { event: event.name, error: String(error) })
     return false
+  }
+}
+
+export async function pingWebhook(payload: Payload): Promise<'ok' | 'missing' | 'rejected' | 'unreachable'> {
+  const webhook = await resolveWebhook(payload)
+  if (!webhook) return 'missing'
+  try {
+    const response = await fetch(`${webhook.base}/site-events`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-site-secret': webhook.secret },
+      body: JSON.stringify({ name: 'ping' } satisfies SiteEvent),
+      redirect: 'error',
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (response.ok) return 'ok'
+    return response.status >= 500 ? 'unreachable' : 'rejected'
+  } catch {
+    return 'unreachable'
   }
 }
