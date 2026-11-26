@@ -1,0 +1,165 @@
+.rail {
+  grid-auto-columns: 58vw;
+}
+
+.reel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  border: 1px solid var(--color-photo-line);
+  border-radius: 24px;
+  background: var(--color-photo-bg);
+  color: var(--color-on-photo);
+}
+
+.reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, var(--color-photo-shade) 0%, var(--color-photo-shade-mid) 45%, var(--color-photo-shade-top) 100%);
+  pointer-events: none;
+}
+
+.media {
+  object-fit: cover;
+  transform: scale(var(--zoom, 1));
+  transition: transform 1.2s var(--ease);
+}
+
+.reel:hover .media {
+  transform: scale(calc(var(--zoom, 1) * 1.04));
+}
+
+.tag {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-photo-chip);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.play {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.orb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 58px;
+  block-size: 58px;
+  border: 1px solid var(--color-photo-orb-line);
+  border-radius: 50%;
+  background: var(--color-photo-orb);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    transform var(--slow) var(--ease),
+    background-color var(--slow) var(--ease);
+}
+
+.play:hover .orb,
+.play:focus-visible .orb {
+  background: var(--color-photo-orb-hover);
+  transform: scale(1.08);
+}
+
+.play:focus-visible {
+  border-radius: 24px;
+  outline: 2px solid var(--color-on-photo);
+  outline-offset: -4px;
+}
+
+.foot {
+  position: absolute;
+  inset-inline: 12px;
+  inset-block-end: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.foot b {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.book {
+  align-self: flex-start;
+  min-block-size: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+  pointer-events: auto;
+}
+
+.player {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  max-block-size: 60vh;
+  margin-inline: auto;
+  border-radius: 22px;
+  background: var(--color-photo-bg);
+  color: var(--color-on-photo);
+}
+
+.dim {
+  opacity: 0.5;
+}
+
+.video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: 42%;
+  inset-inline-start: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border: 1px solid var(--color-photo-orb-line);
+  border-radius: 50%;
+  background: var(--color-photo-orb);
+  color: var(--color-on-photo);
+  transform: translate(50%, -50%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.playerNote {
+  position: relative;
+  padding: 18px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (min-width: 721px) {
+  .rail {
+    grid-auto-columns: clamp(200px, 19vw, 250px);
+  }
+}

@@ -17,8 +17,8 @@ const STAND_INS: Record<string, string> = {
 export async function loadSpecialties(): Promise<Specialty[]> {
   const payload = await getPayload({ config })
   const [categories, procedures] = await Promise.all([
-    payload.find({ collection: 'procedure-categories', sort: '_order', depth: 1, limit: 24, pagination: false }),
-    payload.find({ collection: 'procedures', sort: '_order', depth: 0, limit: 200, pagination: false }),
+    payload.find({ collection: 'procedure-categories', sort: '_order', depth: 1, limit: 24, pagination: false, overrideAccess: false }),
+    payload.find({ collection: 'procedures', sort: '_order', depth: 0, limit: 200, pagination: false, overrideAccess: false }),
   ])
   return categories.docs.map((category) => ({
     id: category.id,

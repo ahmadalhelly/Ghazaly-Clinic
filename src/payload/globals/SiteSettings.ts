@@ -44,6 +44,7 @@ export const SiteSettings: GlobalConfig = {
             { name: 'doctorTitle', label: 'اللقب الرسمي', type: 'text', localized: true, defaultValue: 'مدرس واستشاري جراحات التجميل بكلية الطب' },
             { name: 'slogan', label: 'الشعار', type: 'text', defaultValue: 'Be Natural, Be True' },
             { name: 'whatsapp', label: 'واتساب', type: 'text', required: true, defaultValue: '+201044378856' },
+            { name: 'phone', label: 'رقم الاتصال', type: 'text', defaultValue: '+201030575262' },
             { name: 'responseHours', label: 'ساعات الرد', type: 'text', localized: true },
           ],
         },
