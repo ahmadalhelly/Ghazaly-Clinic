@@ -10,6 +10,12 @@ export type BookingSource = 'callCenter' | 'facebook' | 'instagram' | 'tiktok' |
 
 export type ConsultationMode = 'clinic' | 'online'
 
+export type FollowUp = 'done' | 'inProgress' | 'no' | 'other' | 'unknown'
+
+export type PaymentMethod = 'awaitingTransfer' | 'cash' | 'instapay' | 'vodafoneCash' | 'unknown'
+
+export type Attachment = { name: string; url: string }
+
 export type Booking = {
   notionPageId: string
   name: string
@@ -24,4 +30,21 @@ export type Booking = {
   caseType: string | null
   notes: string
   createdAt: string
+  dayLabel: string | null
+  procedure: string | null
+  country: string | null
+  followUp: FollowUp
+  payment: PaymentMethod
+  transferAmount: number | null
+  transferProofs: Attachment[]
+  registeredBy: string | null
+  lastEditedBy: string | null
+  lastEditedAt: string | null
+  notionUrl: string | null
+}
+
+export type BookingMonth = {
+  pageId: string
+  key: string
+  dataSourceId: string
 }

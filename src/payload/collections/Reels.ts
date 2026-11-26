@@ -29,6 +29,7 @@ export const Reels: CollectionConfig = {
       defaultValue: 'upload',
       options: [
         { value: 'upload', label: 'رفع مباشر' },
+        { value: 'facebook', label: 'Facebook' },
         { value: 'instagram', label: 'Instagram' },
         { value: 'tiktok', label: 'TikTok' },
         { value: 'youtube', label: 'YouTube' },

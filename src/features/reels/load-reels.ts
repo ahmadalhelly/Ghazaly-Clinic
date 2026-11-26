@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import type { Picture } from '@/domain/media'
 import { DOCTOR_PHOTOS } from '@/lib/clinic-images'
 import { toPicture } from '@/lib/media'
+import { PLATFORM_NAME, type ReelPlatform } from '@/lib/social/platforms'
 import type { Media, Procedure, ProcedureCategory } from '@/payload-types'
 
 export type ReelVideo = { kind: 'file'; src: string; type: string } | { kind: 'link'; href: string; platform: string } | null
@@ -31,8 +32,6 @@ const POSTERS: Poster[] = [
   { picture: DOCTOR_PHOTOS.casual, focus: '35% 30%', zoom: 1.2 },
 ]
 
-const PLATFORMS: Record<string, string> = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' }
-
 function category(procedure: number | Procedure | null | undefined): ProcedureCategory | null {
   if (!procedure || typeof procedure === 'number') return null
   return typeof procedure.category === 'object' ? procedure.category : null
@@ -43,7 +42,7 @@ function video(source: string, file: number | Media | null | undefined, external
     if (!file || typeof file === 'number' || !file.url || !file.mimeType?.startsWith('video/')) return null
     return { kind: 'file', src: file.url, type: file.mimeType }
   }
-  return externalUrl?.startsWith('https://') ? { kind: 'link', href: externalUrl, platform: PLATFORMS[source] ?? source } : null
+  return externalUrl?.startsWith('https://') ? { kind: 'link', href: externalUrl, platform: PLATFORM_NAME[source as ReelPlatform] ?? source } : null
 }
 
 export async function loadReels(): Promise<Reel[]> {

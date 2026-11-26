@@ -5,30 +5,33 @@ import { z } from 'zod'
 import { pingWebhook } from '@/features/booking/n8n-client'
 import { checkCloudflareToken, checkMetaPixel, checkPaymobKey, type CheckOutcome } from '@/lib/integrations/checks'
 import { checkNotion } from '@/lib/notion/health'
+import { forgetBookingMonths, listBookingMonths } from '@/lib/notion/months'
 import { forgetNotionToken } from '@/lib/notion/token'
+import { metaAccount, MetaRejectedError } from '@/lib/social/meta'
 
+import { formatMonth } from '../labels'
 import { requirePermission } from '../session'
 
 export type ConnectionTest = { ok: boolean; detail: string }
 
-const SERVICES = ['notion', 'n8n', 'cloudflare', 'paymob', 'meta'] as const
+const SERVICES = ['notion', 'n8n', 'cloudflare', 'paymob', 'meta', 'social'] as const
 export type TestableService = (typeof SERVICES)[number]
 
 const NOTION_PROBLEM = {
   missing: 'لسه مفيش توكن. الصقه واحفظ الأول.',
   unauthorized: 'نوشن رفض التوكن. انسخه تاني من صفحة الـ Integration.',
-  unshared: 'التوكن شغال، بس جدول الحجوزات مش متشارك مع الـ Integration أو الرابط غلط. افتح الجدول في نوشن واختار Connections.',
+  unshared: 'التوكن شغال، بس جدول من الجداول مش متشارك مع الـ Integration. افتح الصفحة في نوشن واختار Connections.',
   unreachable: 'نوشن مش بيرد دلوقتي. جرّب كمان دقيقة.',
 } as const
 
-const NAME: Record<Exclude<TestableService, 'notion'>, string> = {
+const NAME: Record<Exclude<TestableService, 'notion' | 'social'>, string> = {
   n8n: 'n8n',
   cloudflare: 'Cloudflare',
   paymob: 'Paymob',
   meta: 'Meta',
 }
 
-function fromOutcome(service: Exclude<TestableService, 'notion'>, outcome: CheckOutcome | 'missing'): ConnectionTest {
+function fromOutcome(service: keyof typeof NAME, outcome: CheckOutcome | 'missing'): ConnectionTest {
   const name = NAME[service]
   if (outcome === 'ok') return { ok: true, detail: `${name} شغال تمام` }
   if (outcome === 'missing') return { ok: false, detail: 'المفتاح لسه مش متحط. الصقه واحفظ الأول.' }
@@ -36,16 +39,29 @@ function fromOutcome(service: Exclude<TestableService, 'notion'>, outcome: Check
   return { ok: false, detail: `${name} مش بيرد دلوقتي. جرّب كمان دقيقة.` }
 }
 
-async function testNotion(bookingsDataSourceId: string | null | undefined): Promise<ConnectionTest> {
+const MONTHS_UNSHARED = 'التوكن شغال، بس شيتات الحجز الشهرية مش متشاركة. افتح «Booking List Sheets» في نوشن، Connections، وضيف الـ Integration.'
+
+async function testNotion(): Promise<ConnectionTest> {
   forgetNotionToken()
-  const health = await checkNotion(bookingsDataSourceId)
-  if (health.state === 'ok') {
-    return {
-      ok: true,
-      detail: bookingsDataSourceId ? `متصل باسم «${health.botName}» وشايف جدول الحجوزات` : `متصل باسم «${health.botName}». حط رابط جدول الحجوزات.`,
-    }
+  forgetBookingMonths()
+  const health = await checkNotion()
+  if (health.state !== 'ok') return { ok: false, detail: NOTION_PROBLEM[health.state] }
+  const months = await listBookingMonths().catch(() => null)
+  const latest = months?.[0]
+  if (!latest) return { ok: false, detail: MONTHS_UNSHARED }
+  return { ok: true, detail: `متصل باسم «${health.botName}» ولاقي ${months.length} شهر حجوزات، آخرهم ${formatMonth(latest.key)}` }
+}
+
+async function testSocial(token: string | null | undefined): Promise<ConnectionTest> {
+  if (!token) return { ok: false, detail: 'لسه مفيش توكن للصفحة. الصقه واحفظ الأول.' }
+  try {
+    const account = await metaAccount(token)
+    const instagram = account.instagramUsername ? ` وإنستجرام @${account.instagramUsername}` : ' (مفيش إنستجرام مربوط بالصفحة)'
+    return { ok: true, detail: `شايف صفحة «${account.pageName}»${instagram}` }
+  } catch (error) {
+    if (error instanceof MetaRejectedError) return { ok: false, detail: 'فيسبوك رفض التوكن. اعمل توكن صفحة جديد.' }
+    return { ok: false, detail: 'فيسبوك مش بيرد دلوقتي. جرّب كمان دقيقة.' }
   }
-  return { ok: false, detail: NOTION_PROBLEM[health.state] }
 }
 
 export async function testConnection(service: TestableService): Promise<ConnectionTest> {
@@ -56,9 +72,11 @@ export async function testConnection(service: TestableService): Promise<Connecti
   const reveal = { depth: 0, overrideAccess: true, context: { revealSecrets: true } } as const
 
   switch (parsed.data) {
-    case 'notion': {
-      const settings = await payload.findGlobal({ slug: 'booking-settings', depth: 0, overrideAccess: true })
-      return testNotion(settings.bookingsDataSourceId)
+    case 'notion':
+      return testNotion()
+    case 'social': {
+      const { metaPageToken } = await payload.findGlobal({ slug: 'integrations', ...reveal })
+      return testSocial(metaPageToken)
     }
     case 'n8n':
       return fromOutcome('n8n', await pingWebhook(payload))
