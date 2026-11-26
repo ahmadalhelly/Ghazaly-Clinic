@@ -1,0 +1,92 @@
+.haptic {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wrap {
+  position: relative;
+  margin-block-start: 6px;
+}
+
+.list {
+  position: relative;
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-block: 10px 22px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to left, transparent, currentColor 24%, currentColor 76%, transparent);
+  mask-image: linear-gradient(to left, transparent, currentColor 24%, currentColor 76%, transparent);
+}
+
+.list::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 20px;
+  inset-inline-start: 50%;
+  inline-size: 2px;
+  block-size: 16px;
+  margin-inline-start: -1px;
+  border-radius: 2px;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+
+.track {
+  display: flex;
+  gap: 4px;
+  inline-size: max-content;
+  margin: 0;
+  padding: 0 0 18px;
+  list-style: none;
+  background: repeating-linear-gradient(90deg, var(--color-line) 0 1px, transparent 1px 10px) bottom / 100% 8px no-repeat;
+  will-change: transform;
+}
+
+.item {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  padding: 9px 15px;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-soft);
+  font-size: 14px;
+  font-weight: 300;
+  white-space: nowrap;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition:
+    background-color var(--slow) var(--ease),
+    color var(--slow) var(--ease);
+}
+
+.item[aria-current='true'] {
+  background: var(--color-btn);
+  color: var(--color-on-btn);
+  font-weight: 500;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.sound {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 0;
+  z-index: 2;
+}
+
+@media (min-width: 721px) {
+  .wrap {
+    display: none;
+  }
+}

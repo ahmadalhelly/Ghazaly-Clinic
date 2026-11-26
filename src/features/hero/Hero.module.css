@@ -1,0 +1,158 @@
+section.hero {
+  margin-block-start: -78px;
+  padding-block-start: 150px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 96px);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-inline-size: 0;
+}
+
+.copy h1 {
+  font-size: clamp(44px, 6.2vw, 96px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.word {
+  display: inline-block;
+  animation: blur-in 1.1s var(--ease) both;
+  animation-delay: calc(var(--i) * 110ms + 150ms);
+}
+
+.fade {
+  animation: fade-in 1s var(--ease) both;
+  animation-delay: 0.9s;
+}
+
+.tagline {
+  color: var(--color-ink-soft);
+  font-size: clamp(22px, 2.2vw, 30px);
+  text-align: end;
+}
+
+.lede {
+  max-inline-size: 34em;
+  color: var(--color-ink-soft);
+  font-size: 17px;
+  line-height: 1.95;
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ctas > * {
+  flex: 1 1 100%;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  margin: 8px 0 0;
+  padding: 0;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block-start: 18px;
+}
+
+.stats dt {
+  order: 2;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: clamp(28px, 2.6vw, 38px);
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 380px;
+  margin-inline: auto;
+}
+
+.frame,
+.outline {
+  border-radius: 300px 300px 28px 28px;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--color-photo-line);
+  background: var(--color-photo-bg);
+  box-shadow: var(--shadow);
+}
+
+.media {
+  object-fit: cover;
+}
+
+.outline {
+  position: absolute;
+  inset: 16px -16px -16px 16px;
+  border: 1px solid var(--color-line);
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(10px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (max-width: 900px) {
+  section.hero {
+    padding-block-start: 118px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 901px) {
+  .ctas > * {
+    flex: 0 0 auto;
+  }
+
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0;
+  }
+
+  .photo {
+    max-inline-size: 520px;
+  }
+}

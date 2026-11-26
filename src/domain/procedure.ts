@@ -1,3 +1,5 @@
+import type { Picture } from './media'
+
 export type ProcedurePrice = {
   notionPageId: string
   name: string
@@ -6,4 +8,13 @@ export type ProcedurePrice = {
   tantaPriceEgp: number | null
   cairoPriceEgp: number | null
   isActiveInBot: boolean
+}
+
+export type Specialty = {
+  id: number
+  name: string
+  term: string
+  summary: string
+  photo: Picture
+  procedures: { title: string; term: string }[]
 }

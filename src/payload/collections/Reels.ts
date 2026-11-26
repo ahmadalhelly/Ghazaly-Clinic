@@ -14,6 +14,14 @@ export const Reels: CollectionConfig = {
   fields: [
     { name: 'title', label: 'العنوان', type: 'text', required: true, localized: true },
     {
+      name: 'shortTitle',
+      label: 'اسم قصير',
+      type: 'text',
+      localized: true,
+      maxLength: 24,
+      admin: { description: 'بيظهر في عجلة الاختيار على الموبايل، مثال: الفيزر' },
+    },
+    {
       name: 'source',
       label: 'المصدر',
       type: 'select',

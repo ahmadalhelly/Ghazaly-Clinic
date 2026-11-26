@@ -1,0 +1,94 @@
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-block-size: 52px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--slow) var(--ease),
+    border-color var(--slow) var(--ease),
+    color var(--slow) var(--ease);
+}
+
+.btn svg {
+  flex-shrink: 0;
+  transition: transform var(--slow) var(--ease);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.book {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.ink {
+  background: var(--color-btn);
+  color: var(--color-on-btn);
+}
+
+.glass {
+  color: var(--color-ink);
+}
+
+.small {
+  min-block-size: 40px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.roll {
+  display: inline-block;
+  overflow: hidden;
+  block-size: 1.5em;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.roll > span {
+  position: relative;
+  display: block;
+  transition: transform var(--slow) var(--ease);
+}
+
+.roll > span::after {
+  content: attr(data-t);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) .roll > span {
+    transform: translateY(-100%);
+  }
+
+  .btn:hover:not(:disabled) svg {
+    transform: translateX(-4px);
+  }
+
+  .book:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+  }
+
+  .glass:hover:not(:disabled) {
+    background: var(--color-glass-hover);
+  }
+
+  .ink:hover:not(:disabled) {
+    background: var(--color-ink-soft);
+  }
+}

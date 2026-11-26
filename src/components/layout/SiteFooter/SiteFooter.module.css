@@ -1,0 +1,354 @@
+.ask {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  border-block-start: 1px solid var(--color-line);
+  text-align: center;
+}
+
+.glow {
+  position: absolute;
+  inset-block-start: -120px;
+  inset-inline-start: 50%;
+  z-index: -1;
+  inline-size: 700px;
+  block-size: 700px;
+  margin-inline-start: -350px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-glow), transparent 68%);
+  pointer-events: none;
+}
+
+.askInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding-block: clamp(72px, 10vw, 128px);
+}
+
+.askInner h2 {
+  font-size: clamp(36px, 5vw, 72px);
+  line-height: 1.2;
+}
+
+.askInner p {
+  max-inline-size: 32em;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.foot {
+  padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--color-line);
+}
+
+.footInner {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-block: 48px 36px;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+
+.cols > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.cols a {
+  text-decoration: none;
+  transition: color var(--slow) var(--ease);
+}
+
+.key {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.logo {
+  align-self: flex-start;
+  inline-size: auto;
+  block-size: 52px;
+}
+
+.branches {
+  order: -1;
+}
+
+.mapCards {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.mapCards::-webkit-scrollbar {
+  display: none;
+}
+
+.mapCard {
+  all: unset;
+  display: flex;
+  flex: 0 0 62%;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-glass);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    border-color var(--slow) var(--ease),
+    transform var(--slow) var(--ease);
+}
+
+.mapCard:hover {
+  border-color: var(--color-ink-soft);
+  transform: translateY(-2px);
+}
+
+.mapCard:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.mapFrame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  block-size: 96px;
+  background: var(--color-tile);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.road {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 5;
+}
+
+.main {
+  stroke: var(--color-photo-line);
+  stroke-width: 9;
+}
+
+.thin {
+  stroke-width: 2;
+}
+
+.water {
+  fill: var(--color-glow-alt);
+  opacity: 0.55;
+}
+
+.park {
+  fill: var(--color-glow);
+  opacity: 0.5;
+}
+
+.pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: -20px 0 0 -8px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-ink);
+  box-shadow: 0 6px 14px -4px var(--color-orb-shadow);
+  transform: rotate(-45deg);
+}
+
+.pin::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--color-bg);
+}
+
+.online {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 50%, var(--color-glow), transparent 70%),
+    var(--color-tile);
+}
+
+.onlineIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border: 1px solid var(--color-glass-line);
+  border-radius: 50%;
+  background: var(--color-glass);
+  color: var(--color-ink);
+}
+
+.onlineDot {
+  position: absolute;
+  top: 30px;
+  left: calc(50% + 12px);
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--color-ok);
+  box-shadow: 0 0 0 3px var(--color-bg);
+}
+
+.mapMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px 14px;
+}
+
+.mapMeta b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mapMeta small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-ink);
+}
+
+.contact > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.contact small {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.number {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.round {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  color: var(--color-ink);
+  transition:
+    background-color var(--slow) var(--ease),
+    border-color var(--slow) var(--ease);
+}
+
+.contact:hover .round,
+.socials .round:hover {
+  border-color: var(--color-ink-soft);
+  background: var(--color-tile);
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block-start: 22px;
+  border-block-start: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.legal {
+  display: flex;
+  gap: 20px;
+}
+
+.legal a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (min-width: 561px) {
+  .cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .branches {
+    grid-column: 1 / -1;
+  }
+
+  .mapCards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 721px) {
+  .foot {
+    padding-block-end: 0;
+  }
+}
+
+@media (min-width: 1001px) {
+  .cols {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .branches {
+    grid-column: auto;
+    order: 0;
+  }
+}

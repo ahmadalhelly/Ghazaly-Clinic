@@ -1,6 +1,29 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
 import { allow } from '../access/permissions'
+
+const httpsUrl = (value: string | null | undefined) => !value || /^https:\/\/\S+$/.test(value) || 'حط رابط يبدأ بـ https://'
+
+function branch(name: string, label: string, withMap: boolean): Field {
+  return {
+    name,
+    label,
+    type: 'group',
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          { name: 'name', label: 'الاسم', type: 'text', required: true, localized: true },
+          { name: 'term', label: 'الاسم باللاتيني فوق الصورة', type: 'text' },
+        ],
+      },
+      { name: 'place', label: 'سطر قصير تحت الاسم', type: 'text', localized: true, admin: { description: 'بيظهر في الفوتر وفي شيت الحجز' } },
+      { name: 'address', label: 'العنوان كامل', type: 'textarea', localized: true },
+      ...(withMap ? [{ name: 'mapUrl', label: 'رابط جوجل ماب', type: 'text' as const, validate: httpsUrl }] : []),
+      { name: 'photo', label: 'الصورة (4:5)', type: 'upload', relationTo: 'media' },
+    ],
+  }
+}
 
 const handle = (name: string, label: string) => ({ name, label, type: 'text' as const, defaultValue: '@ghazaly.clinic' })
 
@@ -21,8 +44,14 @@ export const SiteSettings: GlobalConfig = {
             { name: 'doctorTitle', label: 'اللقب الرسمي', type: 'text', localized: true, defaultValue: 'مدرس واستشاري جراحات التجميل بكلية الطب' },
             { name: 'slogan', label: 'الشعار', type: 'text', defaultValue: 'Be Natural, Be True' },
             { name: 'whatsapp', label: 'واتساب', type: 'text', required: true, defaultValue: '+201044378856' },
+            { name: 'phone', label: 'رقم الاتصال', type: 'text', defaultValue: '+201030575262' },
             { name: 'responseHours', label: 'ساعات الرد', type: 'text', localized: true },
           ],
+        },
+        {
+          label: 'الفروع',
+          description: 'المواعيد وسعر الكشف بيتقروا من Notion. هنا بيانات العرض بس.',
+          fields: [branch('tanta', 'طنطا', true), branch('tagamoa', 'التجمع الخامس', true), branch('online', 'أونلاين', false)],
         },
         {
           label: 'السوشيال',

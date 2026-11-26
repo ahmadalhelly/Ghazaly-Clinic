@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
 import { allow } from '../access/permissions'
 import { requirePublishPermission } from '../hooks/require-publish-permission'
@@ -13,6 +13,18 @@ export const HOME_SECTIONS = [
   { value: 'doctor', label: 'عن الدكتور' },
   { value: 'faq', label: 'الأسئلة' },
 ] as const
+
+const text = (name: string, label: string, extra: Partial<Field> = {}): Field =>
+  ({ name, label, type: 'text', localized: true, ...extra }) as Field
+
+const area = (name: string, label: string): Field => ({ name, label, type: 'textarea', localized: true })
+
+const heading = (name: string, label: string, fields: Field[]): Field => ({
+  name,
+  label,
+  type: 'group',
+  fields: [{ type: 'row', fields: [text('eyebrow', 'السطر الصغير'), text('title', 'العنوان')] }, ...fields],
+})
 
 export const Home: GlobalConfig = {
   slug: 'home',
@@ -36,10 +48,10 @@ export const Home: GlobalConfig = {
               type: 'row',
               fields: [
                 { name: 'primaryCta', label: 'نص زرار الحجز', type: 'text', localized: true, defaultValue: 'احجز كشف' },
-                { name: 'secondaryCta', label: 'الزرار التاني', type: 'text', localized: true, defaultValue: 'شوف النتائج' },
+                { name: 'secondaryCta', label: 'زرار نور', type: 'text', localized: true, defaultValue: 'ابدأ رحلتك مع نور' },
               ],
             },
-            { name: 'background', label: 'الخلفية', type: 'upload', relationTo: 'media' },
+            { name: 'background', label: 'صورة الدكتور (4:5)', type: 'upload', relationTo: 'media' },
           ],
         },
         {
@@ -63,6 +75,44 @@ export const Home: GlobalConfig = {
                 },
               ],
             },
+          ],
+        },
+        {
+          label: 'عناوين الأقسام',
+          name: 'headings',
+          fields: [
+            heading('specialties', 'التخصصات', [text('linkLabel', 'نص لينك كل العمليات')]),
+            heading('reels', 'الريلز', [area('text', 'النص')]),
+            heading('results', 'النتائج', []),
+            heading('branches', 'الفروع', []),
+          ],
+        },
+        {
+          label: 'عن الدكتور',
+          name: 'doctor',
+          fields: [
+            { name: 'photo', label: 'الصورة (4:5)', type: 'upload', relationTo: 'media' },
+            { type: 'row', fields: [text('name', 'الاسم على الصورة'), text('role', 'اللقب على الصورة')] },
+            { type: 'row', fields: [text('eyebrow', 'السطر الصغير'), text('title', 'العنوان')] },
+            area('text', 'النبذة'),
+            area('quote', 'كلمة الدكتور'),
+            {
+              name: 'facts',
+              label: 'معلومات سريعة',
+              type: 'array',
+              maxRows: 4,
+              fields: [{ type: 'row', fields: [text('label', 'العنوان', { required: true }), text('value', 'القيمة', { required: true })] }],
+            },
+          ],
+        },
+        {
+          label: 'باقة VIP',
+          name: 'vip',
+          fields: [
+            { name: 'enabled', label: 'ظاهرة', type: 'checkbox', defaultValue: true },
+            text('title', 'العنوان'),
+            area('text', 'التفاصيل'),
+            { type: 'row', fields: [text('ctaLabel', 'نص الزرار'), { name: 'whatsappMessage', label: 'رسالة واتساب الجاهزة', type: 'text' }] },
           ],
         },
         {
@@ -100,6 +150,7 @@ export const Home: GlobalConfig = {
           fields: [
             { name: 'resultsGateText', label: 'نص بوابة النتائج', type: 'textarea', localized: true },
             { name: 'footerQuestion', label: 'سؤال الفوتر', type: 'text', localized: true, defaultValue: 'عندك سؤال قبل ما تحجز؟' },
+            area('footerText', 'النص تحت السؤال'),
           ],
         },
       ],

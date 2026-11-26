@@ -233,6 +233,10 @@ export interface Procedure {
   id: number;
   _order?: string | null;
   title: string;
+  /**
+   * بيظهر جنب اسم العملية، مثال: Vaser
+   */
+  term?: string | null;
   category: number | ProcedureCategory;
   /**
    * عشان سعر الكشف ونور يعرفوا العملية دي. لازم يطابق «Operation Name» بالظبط.
@@ -382,6 +386,10 @@ export interface Reel {
   id: number;
   _order?: string | null;
   title: string;
+  /**
+   * بيظهر في عجلة الاختيار على الموبايل، مثال: الفيزر
+   */
+  shortTitle?: string | null;
   source: 'upload' | 'instagram' | 'tiktok' | 'youtube';
   video?: (number | null) | Media;
   externalUrl?: string | null;
@@ -743,6 +751,7 @@ export interface RolesSelect<T extends boolean = true> {
 export interface ProceduresSelect<T extends boolean = true> {
   _order?: T;
   title?: T;
+  term?: T;
   category?: T;
   notionPriceName?: T;
   summary?: T;
@@ -816,6 +825,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
 export interface ReelsSelect<T extends boolean = true> {
   _order?: T;
   title?: T;
+  shortTitle?: T;
   source?: T;
   video?: T;
   externalUrl?: T;
@@ -1056,6 +1066,49 @@ export interface Home {
         id?: string | null;
       }[]
     | null;
+  headings?: {
+    specialties?: {
+      eyebrow?: string | null;
+      title?: string | null;
+      linkLabel?: string | null;
+    };
+    reels?: {
+      eyebrow?: string | null;
+      title?: string | null;
+      text?: string | null;
+    };
+    results?: {
+      eyebrow?: string | null;
+      title?: string | null;
+    };
+    branches?: {
+      eyebrow?: string | null;
+      title?: string | null;
+    };
+  };
+  doctor?: {
+    photo?: (number | null) | Media;
+    name?: string | null;
+    role?: string | null;
+    eyebrow?: string | null;
+    title?: string | null;
+    text?: string | null;
+    quote?: string | null;
+    facts?:
+      | {
+          label: string;
+          value: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  vip?: {
+    enabled?: boolean | null;
+    title?: string | null;
+    text?: string | null;
+    ctaLabel?: string | null;
+    whatsappMessage?: string | null;
+  };
   /**
    * اسحب للترتيب، واقفل أي قسم مش عايزه يظهر.
    */
@@ -1072,6 +1125,7 @@ export interface Home {
   };
   resultsGateText?: string | null;
   footerQuestion?: string | null;
+  footerText?: string | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1086,7 +1140,40 @@ export interface SiteSetting {
   doctorTitle?: string | null;
   slogan?: string | null;
   whatsapp: string;
+  phone?: string | null;
   responseHours?: string | null;
+  tanta: {
+    name: string;
+    term?: string | null;
+    /**
+     * بيظهر في الفوتر وفي شيت الحجز
+     */
+    place?: string | null;
+    address?: string | null;
+    mapUrl?: string | null;
+    photo?: (number | null) | Media;
+  };
+  tagamoa: {
+    name: string;
+    term?: string | null;
+    /**
+     * بيظهر في الفوتر وفي شيت الحجز
+     */
+    place?: string | null;
+    address?: string | null;
+    mapUrl?: string | null;
+    photo?: (number | null) | Media;
+  };
+  online: {
+    name: string;
+    term?: string | null;
+    /**
+     * بيظهر في الفوتر وفي شيت الحجز
+     */
+    place?: string | null;
+    address?: string | null;
+    photo?: (number | null) | Media;
+  };
   instagram?: string | null;
   tiktok?: string | null;
   youtube?: string | null;
@@ -1410,6 +1497,63 @@ export interface HomeSelect<T extends boolean = true> {
         visible?: T;
         id?: T;
       };
+  headings?:
+    | T
+    | {
+        specialties?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              linkLabel?: T;
+            };
+        reels?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              text?: T;
+            };
+        results?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+            };
+        branches?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+            };
+      };
+  doctor?:
+    | T
+    | {
+        photo?: T;
+        name?: T;
+        role?: T;
+        eyebrow?: T;
+        title?: T;
+        text?: T;
+        quote?: T;
+        facts?:
+          | T
+          | {
+              label?: T;
+              value?: T;
+              id?: T;
+            };
+      };
+  vip?:
+    | T
+    | {
+        enabled?: T;
+        title?: T;
+        text?: T;
+        ctaLabel?: T;
+        whatsappMessage?: T;
+      };
   sections?:
     | T
     | {
@@ -1425,6 +1569,7 @@ export interface HomeSelect<T extends boolean = true> {
       };
   resultsGateText?: T;
   footerQuestion?: T;
+  footerText?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1439,7 +1584,37 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   doctorTitle?: T;
   slogan?: T;
   whatsapp?: T;
+  phone?: T;
   responseHours?: T;
+  tanta?:
+    | T
+    | {
+        name?: T;
+        term?: T;
+        place?: T;
+        address?: T;
+        mapUrl?: T;
+        photo?: T;
+      };
+  tagamoa?:
+    | T
+    | {
+        name?: T;
+        term?: T;
+        place?: T;
+        address?: T;
+        mapUrl?: T;
+        photo?: T;
+      };
+  online?:
+    | T
+    | {
+        name?: T;
+        term?: T;
+        place?: T;
+        address?: T;
+        photo?: T;
+      };
   instagram?: T;
   tiktok?: T;
   youtube?: T;
