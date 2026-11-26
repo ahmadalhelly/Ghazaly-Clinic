@@ -1,88 +1,195 @@
 import type { AdminViewServerProps } from 'payload'
 
-import type { Booking, BookingStatus } from '@/domain/booking'
-import { toCairoDate } from '@/lib/dates'
-import { logger } from '@/lib/logger'
-import { getBookings } from '@/lib/notion/queries'
+import type { BranchId, BranchSchedule } from '@/domain/branch'
+import type { Booking, BookingSource, BookingStatus } from '@/domain/booking'
+import type { Closure } from '@/domain/closure'
+import { addDays, isClosed, openDates, toCairoDate, weekdayOf } from '@/lib/dates'
+import { getClosures, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
-import { changeBookingStatus } from '../actions/bookings'
-import { BRANCH_LABEL, formatDay, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from '../labels'
-import { AdminPage, NotionUnavailable } from './AdminPage'
+import { BookingStatusSelect } from '../components/BookingStatusSelect'
+import { ManualBooking } from '../components/ManualBooking'
+import { dataOf, fromNotion, loadMonthBookings } from '../data/notion'
+import { BRANCH_LABEL, formatDay, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, WEEKDAY_LABEL } from '../labels'
+import { Icon } from '../shell/Icon'
+import { Card } from '../ui/Card'
+import { Intro } from '../ui/Intro'
+import { Avatar, Empty, Tag } from '../ui/Status'
+import { AdminPage, Denied } from './AdminPage'
 
 const STATUSES = Object.keys(STATUS_LABEL) as BookingStatus[]
+const BRANCHES: BranchId[] = ['tanta', 'tagamoa', 'online']
+const MANUAL_SOURCES: BookingSource[] = ['callCenter', 'whatsapp', 'facebook', 'instagram', 'tiktok', 'messenger', 'website']
+const HORIZON_DAYS = 21
+const WEEK_DAYS = 7
 
-async function loadBookings(dataSourceId: string): Promise<Booking[] | null> {
-  try {
-    return await getBookings(dataSourceId)
-  } catch (error) {
-    logger.error('bookings: notion query failed', { error: String(error) })
-    return null
-  }
-}
+const shortDay = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 function maskPhone(phone: string): string {
-  return phone.length > 4 ? `••••${phone.slice(-4)}` : '••••'
+  return phone.length > 4 ? `${phone.slice(0, 3)}•••${phone.slice(-3)}` : '•••'
+}
+
+function WeekCalendar({ bookings, schedules, closures, today }: { bookings: Booking[]; schedules: BranchSchedule[]; closures: Closure[]; today: string }) {
+  const days = Array.from({ length: WEEK_DAYS }, (_, index) => addDays(today, index))
+  return (
+    <div className="gz-table-wrap">
+      <div className="gz-week">
+        <div className="gz-week__hd" />
+        {days.map((day) => (
+          <div key={day} className="gz-week__hd">
+            {WEEKDAY_LABEL[weekdayOf(day)]}
+            <b className="gz-num">{Number(day.slice(8, 10))}</b>
+          </div>
+        ))}
+        {BRANCHES.map((branch) => (
+          <div key={branch} style={{ display: 'contents' }}>
+            <div className="gz-week__row">{BRANCH_LABEL[branch]}</div>
+            {days.map((day) => {
+              const works = schedules.some((schedule) => schedule.branch === branch && schedule.days.includes(weekdayOf(day)))
+              const state = isClosed(day, branch, closures) ? 'closed' : works ? undefined : 'off'
+              return (
+                <div key={day} data-state={state}>
+                  {bookings
+                    .filter((booking) => booking.date === day && booking.branch === branch && booking.status !== 'cancelled')
+                    .map((booking) => (
+                      <span key={booking.notionPageId} className="gz-slot" data-online={branch === 'online' || undefined}>
+                        {booking.name || 'بدون اسم'}
+                      </span>
+                    ))}
+                </div>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export async function BookingsView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
-  if (!can(req.user, 'bookings')) return <AdminPage {...props} title="الحجوزات"><p className="gz-notice">الصفحة دي محتاجة صلاحية الحجوزات.</p></AdminPage>
+  if (!can(req.user, 'bookings')) return <Denied {...props} title="الحجوزات" />
 
-  const showAll = props.searchParams?.show === 'all'
-  const canSeePhones = can(req.user, 'patientData')
-  const settings = await req.payload.findGlobal({ slug: 'booking-settings', req })
-  const bookings = await loadBookings(settings.bookingsDataSourceId)
+  const admin = req.payload.config.routes.admin
   const today = toCairoDate(new Date())
-  const visible = (bookings ?? []).filter((booking) => showAll || !booking.date || booking.date >= today)
+  const filter = typeof props.searchParams?.status === 'string' && STATUSES.includes(props.searchParams.status as BookingStatus) ? (props.searchParams.status as BookingStatus) : null
+  const showPast = props.searchParams?.show === 'all'
+  const canSeePhones = can(req.user, 'patientData')
+
+  const [loaded, calendar] = await Promise.all([
+    loadMonthBookings(req),
+    fromNotion('bookings calendar', async () => ({ schedules: await getSchedules(), closures: await getClosures() })),
+  ])
+  const bookings = dataOf(loaded)
+  const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
+  const inRange = (bookings ?? []).filter((booking) => showPast || !booking.date || booking.date >= today)
+  const visible = filter ? inRange.filter((booking) => booking.status === filter) : inRange
+  const statusOptions = STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status], tone: STATUS_TONE[status] }))
+
+  const manualBranches = BRANCHES.map((branch) => {
+    const schedule = schedules.find((item) => item.branch === branch)
+    const dates = schedule ? openDates(schedule, closures, today, HORIZON_DAYS) : []
+    return { id: branch, label: BRANCH_LABEL[branch], dates: dates.map((date) => ({ value: date, label: shortDay.format(new Date(`${date}T12:00:00Z`)) })) }
+  })
+
+  const chipHref = (status: BookingStatus | null) => {
+    const params = new URLSearchParams()
+    if (status) params.set('status', status)
+    if (showPast) params.set('show', 'all')
+    const query = params.toString()
+    return query ? `?${query}` : '?'
+  }
 
   return (
-    <AdminPage
-      {...props}
-      title="الحجوزات"
-      lead="من شيت الشهر في نوشن. أي تعديل هنا بيتكتب في نوشن على طول ونور بتشوفه."
-      actions={
-        <a className="gz-button" data-variant="ghost" href={showAll ? '?' : '?show=all'}>
-          {showAll ? 'الجاية بس' : 'كل الشهر'}
+    <AdminPage {...props}>
+      <Intro
+        title="الحجوزات"
+        lead="كل حجز من الموقع أو نور أو التليفون في مكان واحد. تغيير الحالة بيتكتب في نوشن ويبعت رسالة واتساب للمريض حسب القالب."
+        source={loaded.state === 'ok' ? 'من نوشن مباشرة' : 'مستني ربط نوشن'}
+      />
+
+      <div className="gz-actions">
+        {bookings && (
+          <ManualBooking
+            branches={manualBranches}
+            sources={MANUAL_SOURCES.map((source) => ({ value: source, label: SOURCE_LABEL[source] }))}
+            openOnLoad={props.searchParams?.new === '1'}
+          />
+        )}
+        {bookings && canSeePhones && (
+          <a className="gz-btn gz-btn--ghost" href="/api/exports/bookings" download>
+            <Icon name="download" />
+            تصدير Excel
+          </a>
+        )}
+        <a className="gz-btn gz-btn--ghost" href={showPast ? (filter ? `?status=${filter}` : '?') : `?show=all${filter ? `&status=${filter}` : ''}`}>
+          {showPast ? 'الجاية بس' : 'كل الشهر'}
         </a>
-      }
-    >
-      {bookings === null ? (
-        <NotionUnavailable />
-      ) : (
-        <section className="gz-card">
-          <h2>{visible.length} حجز</h2>
-          <ul className="gz-list">
-            {visible.map((booking) => (
-              <li key={booking.notionPageId} className="gz-row">
-                <div>
-                  <strong>{booking.name || 'بدون اسم'}</strong>
-                  <div className="gz-muted">
-                    {booking.date ? formatDay(booking.date) : 'من غير ميعاد'}
-                    {booking.branch && ` · ${BRANCH_LABEL[booking.branch]}`}
-                    {` · ${SOURCE_LABEL[booking.source]}`}
-                  </div>
-                  <span className="gz-ltr gz-muted">{canSeePhones ? booking.phone : maskPhone(booking.phone)}</span>
-                </div>
-                <form action={changeBookingStatus} className="gz-form">
-                  <input type="hidden" name="bookingId" value={booking.notionPageId} />
-                  <span className="gz-pill" data-tone={STATUS_TONE[booking.status]}>{STATUS_LABEL[booking.status]}</span>
-                  <select name="status" defaultValue={booking.status} aria-label="حالة الحجز">
-                    {STATUSES.map((status) => (
-                      <option key={status} value={status}>{STATUS_LABEL[status]}</option>
-                    ))}
-                  </select>
-                  <label className="gz-check">
-                    <input type="checkbox" name="notify" defaultChecked />
-                    ابعت واتساب
-                  </label>
-                  <button className="gz-button" type="submit">حفظ</button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      </div>
+
+      <nav className="gz-chips" aria-label="فلترة بالحالة">
+        <a className="gz-chip" href={chipHref(null)} aria-current={filter === null || undefined}>
+          الكل <span className="gz-n gz-num">{inRange.length}</span>
+        </a>
+        {STATUSES.map((status) => (
+          <a key={status} className="gz-chip" href={chipHref(status)} aria-current={filter === status || undefined}>
+            {STATUS_LABEL[status]} <span className="gz-n gz-num">{inRange.filter((booking) => booking.status === status).length}</span>
+          </a>
+        ))}
+      </nav>
+
+      <Card title="قائمة الحجوزات" sub={showPast ? 'شيت الشهر كله · غيّر الحالة من القائمة' : 'من النهارده ورايح · غيّر الحالة من القائمة'}>
+        {!bookings ? (
+          <Empty title="الحجوزات بتيجي من شيت الشهر في نوشن">
+            <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
+              اربط نوشن
+            </a>
+          </Empty>
+        ) : visible.length === 0 ? (
+          <Empty title="مفيش حجوزات بالفلتر ده" />
+        ) : (
+          <div className="gz-table-wrap">
+            <table className="gz-table">
+              <thead>
+                <tr>
+                  <th>المريض</th>
+                  <th>الميعاد</th>
+                  <th>الفرع</th>
+                  <th>الحالة</th>
+                  <th>المصدر</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((booking) => (
+                  <tr key={booking.notionPageId}>
+                    <td>
+                      <div className="gz-who">
+                        <Avatar name={booking.name} />
+                        <div>
+                          <b>{[booking.name || 'بدون اسم', booking.caseType].filter(Boolean).join(' · ')}</b>
+                          <small className="gz-ltr">{canSeePhones ? booking.phone : maskPhone(booking.phone)}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="gz-num">{booking.date ? formatDay(booking.date) : 'من غير ميعاد'}</td>
+                    <td>{booking.branch ? BRANCH_LABEL[booking.branch] : '—'}</td>
+                    <td>
+                      <BookingStatusSelect bookingId={booking.notionPageId} status={booking.status} options={statusOptions} />
+                    </td>
+                    <td>
+                      <Tag>{SOURCE_LABEL[booking.source]}</Tag>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Card className="gz-desktop-only" title="تقويم الأسبوع" sub="الأيام المشرّطة مفيهاش مواعيد · الأحمر مقفول">
+        <WeekCalendar bookings={bookings ?? []} schedules={schedules} closures={closures} today={today} />
+      </Card>
     </AdminPage>
   )
 }

@@ -1,0 +1,108 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
+
+import { saveGlobalChanges, type GlobalChange } from '../actions/globals'
+import { Icon } from '../shell/Icon'
+
+type Stage = (change: GlobalChange, pristine: boolean) => void
+
+const ScopeContext = createContext<Stage | null>(null)
+
+export function useStage(): Stage {
+  const stage = useContext(ScopeContext)
+  if (!stage) throw new Error('edit fields must sit inside <EditScope>')
+  return stage
+}
+
+type Notice = { tone: 'ok' | 'danger'; text: string }
+
+function countLabel(count: number): string {
+  if (count === 1) return 'تعديل واحد'
+  if (count === 2) return 'تعديلين'
+  return `${count} تعديلات`
+}
+
+// Holds every unsaved edit on the page and saves them together from one floating bar, like the prototype.
+export function EditScope({ drafts = false, children }: { drafts?: boolean; children: ReactNode }) {
+  const router = useRouter()
+  const staged = useRef(new Map<string, GlobalChange>())
+  const [count, setCount] = useState(0)
+  const [generation, setGeneration] = useState(0)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [pending, startTransition] = useTransition()
+  const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const stage = useCallback<Stage>((change, pristine) => {
+    const key = `${change.slug}:${change.path}`
+    if (pristine) staged.current.delete(key)
+    else staged.current.set(key, change)
+    setCount(staged.current.size)
+    setError(null)
+  }, [])
+
+  const announce = (next: Notice) => {
+    setNotice(next)
+    clearTimeout(noticeTimer.current)
+    noticeTimer.current = setTimeout(() => setNotice(null), 2600)
+  }
+
+  const discard = () => {
+    staged.current.clear()
+    setCount(0)
+    setError(null)
+    setGeneration((value) => value + 1)
+  }
+
+  const save = (publish: boolean) =>
+    startTransition(async () => {
+      const result = await saveGlobalChanges({ changes: [...staged.current.values()], publish })
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+      staged.current.clear()
+      setCount(0)
+      announce({ tone: 'ok', text: drafts && !publish ? 'اتحفظت مسودة' : 'اتحفظ واتنشر على الموقع' })
+      router.refresh()
+    })
+
+  const value = useMemo(() => stage, [stage])
+
+  return (
+    <ScopeContext.Provider value={value}>
+      <div key={generation} className="gz-scope">
+        {children}
+      </div>
+      {count > 0 && (
+        <div className="gz-publish gz-glass" role="region" aria-label="تعديلات مش محفوظة">
+          <p>
+            <span className="gz-num">{countLabel(count)}</span> مش محفوظة
+            <small data-tone={error ? 'danger' : undefined} role={error ? 'alert' : undefined}>
+              {error ?? (drafts ? 'المسودة مش بتظهر للزوار لحد ما تنشر' : 'هتظهر على الموقع أول ما تحفظ')}
+            </small>
+          </p>
+          <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={discard} disabled={pending}>
+            تراجع
+          </button>
+          {drafts && (
+            <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={() => save(false)} disabled={pending}>
+              احفظ مسودة
+            </button>
+          )}
+          <button type="button" className="gz-btn gz-btn--book gz-btn--sm" onClick={() => save(true)} disabled={pending}>
+            {pending ? 'بيتحفظ…' : drafts ? 'انشر' : 'احفظ'}
+          </button>
+        </div>
+      )}
+      {notice && (
+        <div className="gz-toast gz-glass" role="status" data-tone={notice.tone}>
+          <Icon name={notice.tone === 'ok' ? 'check' : 'alert'} />
+          <span>{notice.text}</span>
+        </div>
+      )}
+    </ScopeContext.Provider>
+  )
+}

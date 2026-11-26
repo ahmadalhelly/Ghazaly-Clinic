@@ -6,7 +6,7 @@ import { z } from 'zod'
 import type { Booking, BookingStatus } from '@/domain/booking'
 import { fillTemplate } from '@/features/booking/message-template'
 import { sendSiteEvent } from '@/features/booking/n8n-client'
-import { updateBookingStatus } from '@/lib/notion/mutations'
+import { createBooking, updateBookingStatus } from '@/lib/notion/mutations'
 import { getBooking, getSchedules } from '@/lib/notion/queries'
 
 import { BRANCH_LABEL, formatDay } from '../labels'
@@ -24,7 +24,7 @@ const input = z.object({
   notify: z.literal('on').optional(),
 })
 
-async function composeMessage(template: string, booking: Booking): Promise<string> {
+async function composeMessage(template: string, booking: Pick<Booking, 'name' | 'date' | 'branch'>): Promise<string> {
   const schedules = await getSchedules()
   return fillTemplate(template, {
     'الاسم': booking.name,
@@ -65,4 +65,52 @@ export async function changeBookingStatus(formData: FormData): Promise<void> {
   }
 
   revalidatePath('/admin/bookings')
+}
+
+const manualInput = z.object({
+  name: z.string().trim().min(2).max(80),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9 ]{8,18}$/),
+  branch: z.enum(['tanta', 'tagamoa', 'online']),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  source: z.enum(['callCenter', 'facebook', 'instagram', 'tiktok', 'whatsapp', 'messenger', 'website']),
+  procedure: z.string().trim().max(120),
+  notify: z.literal('on').optional(),
+})
+
+export type ManualBookingState = { ok: boolean; error?: string } | null
+
+export async function createManualBooking(_previous: ManualBookingState, formData: FormData): Promise<ManualBookingState> {
+  const { payload } = await requirePermission('bookings')
+  const parsed = manualInput.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { ok: false, error: 'راجع الاسم ورقم الموبايل والميعاد' }
+
+  const { notify, procedure, ...booking } = parsed.data
+  const settings = await payload.findGlobal({ slug: 'booking-settings', overrideAccess: true })
+  if (!settings.bookingsDataSourceId) return { ok: false, error: 'حدد جدول حجوزات الشهر في إعدادات الحجز الأول' }
+
+  const status = notify ? 'confirmed' : 'new'
+  const bookingId = await createBooking(settings.bookingsDataSourceId, {
+    ...booking,
+    phone: booking.phone.replace(/\s+/g, ''),
+    status,
+    notes: procedure ? `العملية: ${procedure} · اتسجل من اللوحة` : 'اتسجل من اللوحة',
+  })
+
+  if (notify) {
+    const notifications = await payload.findGlobal({ slug: 'notifications', overrideAccess: true })
+    const template = notifications.whatsapp?.bookingConfirmed
+    if (template) {
+      await sendSiteEvent(
+        payload,
+        { name: 'booking.statusChanged', bookingId, status, phone: booking.phone, patientName: booking.name, template: await composeMessage(template, booking) },
+        `booking-${bookingId}-${status}-${booking.date}`,
+      )
+    }
+  }
+
+  revalidatePath('/admin/bookings')
+  return { ok: true }
 }

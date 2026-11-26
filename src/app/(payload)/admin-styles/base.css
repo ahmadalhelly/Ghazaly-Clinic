@@ -1,0 +1,71 @@
+/* Lexical parks its hidden toolbars at a large negative left offset, which in RTL becomes ten thousand pixels of sideways scroll. */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--gz-bg);
+  color: var(--gz-ink);
+  font-size: 14px;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 30vw at 12vw 8vw, var(--gz-glow1), transparent 66%),
+    radial-gradient(circle 25vw at 89vw calc(100vh - 1vw), var(--gz-glow2), transparent 66%);
+}
+
+body h1,
+body h2,
+body h3,
+body h4,
+body h5 {
+  font-family: var(--font-body);
+  font-weight: 300;
+  letter-spacing: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gz-accent);
+  outline-offset: 2px;
+}
+
+.template-default__wrap {
+  background: transparent;
+}
+
+.gz-logo img {
+  display: var(--gz-logo-light);
+  block-size: 34px;
+  inline-size: auto;
+}
+
+.gz-logo .gz-only-dark {
+  display: var(--gz-logo-dark);
+}
+
+.gz-logo--sm img {
+  block-size: 26px;
+}
+
+.gz-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.gz-muted {
+  color: var(--gz-muted);
+}
+
+.gz-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}

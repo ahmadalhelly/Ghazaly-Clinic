@@ -3,10 +3,11 @@ import { revalidateTag } from 'next/cache'
 import type { BranchSchedule } from '@/domain/branch'
 import type { BookingStatus } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
+import { weekdayOf } from '@/lib/dates'
 import { getEnv } from '@/lib/env'
 
 import { notion, retrievePageIn } from './client'
-import { fromBookingStatus, fromBranchSchedule, fromClosure, fromClosureActive } from './mappers'
+import { fromBookingStatus, fromBranchSchedule, fromClosure, fromClosureActive, fromNewBooking, type NewBooking } from './mappers'
 import { NOTION_TAGS } from './queries'
 
 type PageProperties = Parameters<Awaited<ReturnType<typeof notion>>['pages']['update']>[0]['properties']
@@ -38,4 +39,12 @@ export async function setClosureActive(pageId: string, isActive: boolean): Promi
 
 export async function updateBookingStatus(bookingsDataSourceId: string, pageId: string, status: BookingStatus): Promise<void> {
   await updatePageIn(bookingsDataSourceId, pageId, fromBookingStatus(status))
+}
+
+export async function createBooking(bookingsDataSourceId: string, booking: NewBooking): Promise<string> {
+  const page = await (await notion()).pages.create({
+    parent: { data_source_id: bookingsDataSourceId, type: 'data_source_id' },
+    properties: fromNewBooking(booking, weekdayOf(booking.date)) as PageProperties,
+  })
+  return page.id
 }

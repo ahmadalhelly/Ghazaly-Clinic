@@ -2,40 +2,14 @@ import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 import type { ReactNode } from 'react'
 
-type BodyProps = {
-  title?: string
-  lead?: ReactNode
-  actions?: ReactNode
-  children: ReactNode
+import { Intro } from '../ui/Intro'
+
+export function PageBody({ children }: { children: ReactNode }) {
+  return <div className="gutter--left gutter--right gz-page">{children}</div>
 }
 
-// The dashboard route already sits inside Payload's template; custom routes get it from AdminPage.
-export function PageBody({ title, lead, actions, children }: BodyProps) {
-  return (
-    <div className="gutter--left gutter--right gz-page">
-      {title && (
-        <header className="gz-head">
-          <div>
-            <h1>{title}</h1>
-            {lead && <p className="gz-muted">{lead}</p>}
-          </div>
-          {actions}
-        </header>
-      )}
-      {children}
-    </div>
-  )
-}
-
-export function AdminPage({
-  initPageResult,
-  params,
-  searchParams,
-  title,
-  lead,
-  actions,
-  children,
-}: AdminViewServerProps & BodyProps & { title: string }) {
+// The dashboard route already sits inside Payload's template; every other custom route gets it from here.
+export function AdminPage({ initPageResult, params, searchParams, children }: AdminViewServerProps & { children: ReactNode }) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   return (
     <DefaultTemplate
@@ -49,13 +23,15 @@ export function AdminPage({
       viewActions={req.payload.config.admin.components?.actions}
       visibleEntities={visibleEntities}
     >
-      <PageBody title={title} lead={lead} actions={actions}>
-        {children}
-      </PageBody>
+      <PageBody>{children}</PageBody>
     </DefaultTemplate>
   )
 }
 
-export function NotionUnavailable() {
-  return <p className="gz-notice">نوشن مش بيرد دلوقتي. البيانات دي بتيجي منه مباشرة، جرّب كمان دقيقة.</p>
+export function Denied({ title, ...props }: AdminViewServerProps & { title: string }) {
+  return (
+    <AdminPage {...props}>
+      <Intro title={title} lead="الصفحة دي محتاجة صلاحية مش متاحة لحسابك. كلّم صاحب الحساب الأساسي لو محتاجها." />
+    </AdminPage>
+  )
 }

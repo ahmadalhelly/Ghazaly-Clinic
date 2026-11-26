@@ -2,6 +2,7 @@ import type { AdminViewServerProps, CollectionSlug, PayloadRequest, Where } from
 import { z } from 'zod'
 
 import { Icon, type IconName } from '../shell/Icon'
+import { Intro } from '../ui/Intro'
 import { AdminPage } from './AdminPage'
 
 type Source = { collection: CollectionSlug; label: string; icon: IconName; fields: string[]; title: string }
@@ -54,7 +55,8 @@ export async function SearchView(props: AdminViewServerProps) {
   const found = results.some((hits) => hits.length > 0)
 
   return (
-    <AdminPage {...props} title="البحث" lead={parsed.success ? `نتايج «${parsed.data}»` : 'اكتب حرفين على الأقل في البحث اللي فوق.'}>
+    <AdminPage {...props}>
+      <Intro title="البحث" lead={parsed.success ? `نتايج «${parsed.data}»` : 'اكتب حرفين على الأقل في البحث اللي فوق.'} />
       {parsed.success && !found && <p className="gz-muted">مفيش نتايج. جرّب كلمة تانية أو جزء من رقم الموبايل.</p>}
       <div className="gz-grid">
         {sources.map((source, index) =>

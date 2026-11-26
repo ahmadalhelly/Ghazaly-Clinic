@@ -1,6 +1,8 @@
 import type { BranchId, Weekday } from '@/domain/branch'
 import type { BookingSource, BookingStatus } from '@/domain/booking'
 
+import type { Tone } from './ui/Status'
+
 export const BRANCH_LABEL: Record<BranchId, string> = { tanta: 'طنطا', tagamoa: 'التجمع الخامس', online: 'أونلاين' }
 
 export const WEEKDAY_LABEL: Record<Weekday, string> = {
@@ -11,8 +13,8 @@ export const STATUS_LABEL: Record<BookingStatus, string> = {
   new: 'جديد', confirmed: 'مؤكد', rescheduled: 'مرحّل', followUp: 'متابعة', cancelled: 'ملغي',
 }
 
-export const STATUS_TONE: Record<BookingStatus, 'ok' | 'warn' | 'danger' | undefined> = {
-  new: 'warn', confirmed: 'ok', rescheduled: undefined, followUp: undefined, cancelled: 'danger',
+export const STATUS_TONE: Record<BookingStatus, Tone> = {
+  new: 'info', confirmed: 'ok', rescheduled: 'warn', followUp: 'gold', cancelled: 'neutral',
 }
 
 export const SOURCE_LABEL: Record<BookingSource, string> = {

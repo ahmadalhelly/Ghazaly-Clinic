@@ -8,7 +8,8 @@ import { startDriveBackup } from '../actions/backups'
 import { loadBackupStatus } from '../backup-status'
 import { BackupStatusCard } from '../components/BackupStatusCard'
 import { formatDateTime } from '../labels'
-import { AdminPage } from './AdminPage'
+import { Intro } from '../ui/Intro'
+import { AdminPage, Denied } from './AdminPage'
 
 const DRIVE_NOTICE: Record<string, string> = {
   started: 'النسخة بتترفع دلوقتي على Drive. حدّث الصفحة بعد دقايق تشوف النتيجة.',
@@ -31,7 +32,7 @@ function megabytes(bytes: number | null | undefined): string {
 export async function BackupsView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
   if (!can(req.user, 'backups')) {
-    return <AdminPage {...props} title="النسخ الاحتياطي"><p className="gz-notice">الصفحة دي محتاجة صلاحية النسخ الاحتياطي.</p></AdminPage>
+    return <Denied {...props} title="النسخ الاحتياطي" />
   }
 
   const [status, google, runs] = await Promise.all([
@@ -43,7 +44,8 @@ export async function BackupsView(props: AdminViewServerProps) {
   const busy = isDriveBackupRunning()
 
   return (
-    <AdminPage {...props} title="النسخ الاحتياطي" lead="السيرفر بياخد نسخة مشفرة كل ليلة. ومن هنا تقدر تاخد نسخة إضافية على أي حساب Drive وقت ما تحب.">
+    <AdminPage {...props}>
+      <Intro title="النسخ الاحتياطي" lead="السيرفر بياخد نسخة مشفرة كل ليلة. ومن هنا تقدر تاخد نسخة إضافية على أي حساب Drive وقت ما تحب." />
       {notice && <p className="gz-notice" role="status">{notice}</p>}
       <BackupStatusCard status={status} href="#history" />
 

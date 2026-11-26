@@ -3,6 +3,7 @@ import type { AdminViewServerProps, CollectionSlug, PayloadRequest } from 'paylo
 import { Icon } from '../shell/Icon'
 import { HUB_TITLES, HUBS, pathOf, type HubChild, type HubName } from '../shell/nav-entries'
 import { canOpen } from '../shell/nav-model'
+import { Intro } from '../ui/Intro'
 import { AdminPage } from './AdminPage'
 
 async function countOf(child: HubChild, req: PayloadRequest): Promise<number | null> {
@@ -19,7 +20,8 @@ async function Hub({ name, props }: { name: HubName; props: AdminViewServerProps
   const { title, lead } = HUB_TITLES[name]
 
   return (
-    <AdminPage {...props} title={title} lead={lead}>
+    <AdminPage {...props}>
+      <Intro title={title} lead={lead} />
       {children.length === 0 ? (
         <p className="gz-notice">الصفحة دي محتاجة صلاحيات مش عندك.</p>
       ) : (
