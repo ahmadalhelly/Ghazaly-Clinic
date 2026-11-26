@@ -3,8 +3,10 @@ import { cache, type ReactNode } from 'react'
 
 import { importedLinks, loadPageReels, titleFromCaption } from '@/features/reels/import-reels'
 import { matchesReelFilter, type ReelFilter } from '@/features/reels/reel-filter'
+import { SECTION_ANCHORS } from '@/domain/custom-section'
 import { REEL_PLACEMENT_LABEL, REEL_PLACEMENTS, type ReelPlacement } from '@/domain/reel'
 import { toCairoDate } from '@/lib/dates'
+import type { SocialReel } from '@/lib/social/meta'
 import { PLATFORM_NAME } from '@/lib/social/platforms'
 import type { Home, Media, Reel, SiteSetting } from '@/payload-types'
 
@@ -49,6 +51,7 @@ const TABS = [
   { id: 'doctor', label: 'عن الدكتور' },
   { id: 'footer', label: 'الفوتر' },
   { id: 'articles', label: 'المقالات' },
+  { id: 'sections', label: 'أقسام وصفحات' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
@@ -201,6 +204,11 @@ const PAGE_REELS_PROBLEM = {
   unreachable: 'فيسبوك مش بيرد دلوقتي. جرّب كمان دقيقة.',
 } as const
 
+const VIEWS_PERMISSION: Record<SocialReel['platform'], string> = {
+  facebook: 'read_insights',
+  instagram: 'instagram_manage_insights',
+}
+
 const postedOn = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Cairo' })
 const viewCount = new Intl.NumberFormat('ar-EG-u-nu-latn', { notation: 'compact', maximumFractionDigits: 1 })
 
@@ -245,6 +253,13 @@ async function PageReels({ req, admin, params }: Pick<Context, 'req' | 'admin' |
   )
   return (
     <form action={importPageReels} className="gz-fields gz-fields--stack">
+      {page.viewsDenied.length > 0 && (
+        <p className="gz-alert" data-tone="info" role="note">
+          عدد المشاهدات مش ظاهر لأن توكن الصفحة ناقصه صلاحية{' '}
+          <bdi dir="ltr">{page.viewsDenied.map((platform) => VIEWS_PERMISSION[platform]).join(' + ')}</bdi>. اعمل توكن جديد فيه الصلاحية دي
+          وحطه في التكاملات.
+        </p>
+      )}
       <ReelPickFilter initial={filter} total={reels.length} />
       <SelectAll name="key" label="علّم على اللي ظاهرين" />
       <div className="gz-reel-pick">
@@ -579,6 +594,67 @@ async function Articles({ req, admin }: Context) {
   )
 }
 
+const ANCHOR_LABEL: Record<string, string> = Object.fromEntries(SECTION_ANCHORS.map(({ value, label }) => [value, label]))
+
+const BLOCK_LABEL: Record<string, string> = { wheel: 'عجلة كروت', text: 'نص', imageText: 'صورة ونص' }
+
+async function Sections({ req, admin }: Context) {
+  const [sections, pages] = await Promise.all([
+    req.payload.find({ collection: 'site-sections', sort: '_order', limit: 100, depth: 0, draft: true, req }),
+    req.payload.find({ collection: 'pages', sort: '_order', limit: 100, depth: 0, draft: true, req }),
+  ])
+  return (
+    <>
+      <Card
+        title="الأقسام"
+        sub="عجلة كروت · نص · صورة ونص. القسم يظهر في الرئيسية في المكان اللي تختاره، أو تحطه في صفحة"
+        action={<NewButton href={`${admin}/collections/site-sections/create`} label="قسم جديد" />}
+      >
+        {sections.docs.length === 0 ? (
+          <Empty title="لسه مفيش أقسام. اعمل قسم واختار نوعه «عجلة كروت» عشان تعمل عجلة جديدة." />
+        ) : (
+          <div className="gz-list">
+            {sections.docs.map((doc) => (
+              <a key={doc.id} className="gz-list-row" href={`${admin}/collections/site-sections/${doc.id}`}>
+                <span className="gz-grow">
+                  <b>{doc.name}</b>
+                  <small>
+                    {[...new Set(doc.blocks.map((block) => BLOCK_LABEL[block.blockType]))].join(' + ')} ·{' '}
+                    {doc.anchor ? `الرئيسية ${ANCHOR_LABEL[doc.anchor]}` : 'للصفحات بس'}
+                  </small>
+                </span>
+                <PublishState status={doc._status} />
+              </a>
+            ))}
+          </div>
+        )}
+        <div className="gz-card-foot">
+          <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/collections/site-sections`}>
+            غيّر الترتيب
+          </a>
+        </div>
+      </Card>
+      <Card title="الصفحات" sub="كل صفحة ليها لينك خاص وبتتعمل من الأقسام" action={<NewButton href={`${admin}/collections/pages/create`} label="صفحة جديدة" />}>
+        {pages.docs.length === 0 ? (
+          <Empty title="لسه مفيش صفحات" />
+        ) : (
+          <div className="gz-list">
+            {pages.docs.map((doc) => (
+              <a key={doc.id} className="gz-list-row" href={`${admin}/collections/pages/${doc.id}`}>
+                <span className="gz-grow">
+                  <b>{doc.title}</b>
+                  <small className="gz-ltr">/{doc.slug}</small>
+                </span>
+                <PublishState status={doc._status} />
+              </a>
+            ))}
+          </div>
+        )}
+      </Card>
+    </>
+  )
+}
+
 const PANES: Record<TabId, (context: Context) => Promise<ReactNode>> = {
   hero: Hero,
   counters: Counters,
@@ -588,6 +664,7 @@ const PANES: Record<TabId, (context: Context) => Promise<ReactNode>> = {
   doctor: Doctor,
   footer: Footer,
   articles: Articles,
+  sections: Sections,
 }
 
 function toPreviewReel(reel: Reel): PreviewReel {

@@ -1,6 +1,8 @@
 import type { ReelPlacement } from '@/domain/reel'
 import { BookingCard } from '@/features/booking/BookingCard'
 import { BranchesSection } from '@/features/branches/BranchesSection'
+import { CustomSectionView } from '@/features/custom-sections/CustomSectionView'
+import { loadHomeSections } from '@/features/custom-sections/load-sections'
 import { DoctorSection } from '@/features/doctor/DoctorSection'
 import { HeroSection } from '@/features/hero/HeroSection'
 import { loadReels } from '@/features/reels/load-reels'
@@ -31,6 +33,7 @@ function orderedSections(home: Home): SectionKey[] {
 
 export default async function HomePage() {
   const [{ settings, appearance, home, noor, branches, specialties }, reels, results] = await Promise.all([loadChrome(), loadReels(), loadCases()])
+  const custom = await loadHomeSections(settings.whatsapp)
   const shown = visibleSections(home)
   const sound = home.dial?.sound !== false
   const headings = home.headings
@@ -104,6 +107,11 @@ export default async function HomePage() {
     ),
   }
 
+  const customAfter = (key: SectionKey) =>
+    custom
+      .filter((section) => section.anchor === key)
+      .map((section) => <CustomSectionView key={`custom-${section.id}`} section={section} showSound={sound} />)
+
   const hero = home.hero
   return (
     <>
@@ -127,9 +135,10 @@ export default async function HomePage() {
           bookingCard={branches.length > 0 ? <BookingCard /> : null}
         />
       )}
+      {customAfter('hero')}
       {orderedSections(home)
-        .filter((key) => shown.has(key))
-        .map((key) => render[key]?.())}
+        .filter((key) => key !== 'hero')
+        .flatMap((key) => [shown.has(key) ? render[key]?.() : null, ...customAfter(key)])}
     </>
   )
 }

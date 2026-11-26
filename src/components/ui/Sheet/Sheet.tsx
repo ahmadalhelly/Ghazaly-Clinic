@@ -12,10 +12,11 @@ type Props = {
   labelledBy: string
   heading: ReactNode
   children: ReactNode
+  size?: 'regular' | 'tall'
 }
 
 // A modal <dialog>: a bottom sheet on phones and a centred card on larger screens.
-export function Sheet({ open, onClose, labelledBy, heading, children }: Props) {
+export function Sheet({ open, onClose, labelledBy, heading, children, size = 'regular' }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const close = useCallback(() => dialog.current?.close(), [])
@@ -36,7 +37,7 @@ export function Sheet({ open, onClose, labelledBy, heading, children }: Props) {
     <dialog
       ref={dialog}
       dir="rtl"
-      className={styles.sheet}
+      className={size === 'tall' ? `${styles.sheet} ${styles.tall}` : styles.sheet}
       aria-labelledby={labelledBy}
       onClose={onClose}
       onClick={(event) => {

@@ -21,6 +21,7 @@ type Props = {
   phone: string | null
   whatsapp: string
   socials: Social[]
+  pages: { href: string; label: string }[]
 }
 
 const digits = (number: string) => number.replace(/\D/g, '')
@@ -31,7 +32,7 @@ function localNumber(number: string): string {
   return /^01\d{9}$/.test(local) ? `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}` : number
 }
 
-export function SiteFooter({ question, text, showNoor, doctorTitle, brand, logos, branches, phone, whatsapp, socials }: Props) {
+export function SiteFooter({ question, text, showNoor, doctorTitle, brand, logos, branches, phone, whatsapp, socials, pages }: Props) {
   const whatsappLink = `https://wa.me/${digits(whatsapp)}`
   return (
     <>
@@ -152,6 +153,11 @@ export function SiteFooter({ question, text, showNoor, doctorTitle, brand, logos
           <div className={styles.base}>
             <span>© {brand} لجراحات التجميل</span>
             <span className={styles.legal}>
+              {pages.map((page) => (
+                <Link key={page.href} href={page.href}>
+                  {page.label}
+                </Link>
+              ))}
               <Link href="/privacy">سياسة الخصوصية</Link>
               <Link href="/terms">الشروط</Link>
             </span>

@@ -1,7 +1,9 @@
-const GRAPH = 'https://graph.facebook.com/v21.0'
+const GRAPH = 'https://graph.facebook.com/v24.0'
 const TIMEOUT_MS = 10_000
 const PAGE_SIZE = 50
 const MAX_PAGES = 6
+const VIEWS_FOR_NEWEST = 60
+const VIEWS_PARALLEL = 6
 
 export type SocialReel = {
   key: string
@@ -15,22 +17,42 @@ export type SocialReel = {
 
 export type MetaAccount = { pageId: string; pageName: string; instagramId: string | null; instagramUsername: string | null }
 
-export class MetaRejectedError extends Error {}
+export class MetaRejectedError extends Error {
+  constructor(
+    path: string,
+    readonly code: number | null,
+  ) {
+    super(path)
+  }
 
-async function graph<T>(token: string, path: string, fields: string, after?: string): Promise<T> {
+  get missingPermission(): boolean {
+    return this.code === 10 || (this.code !== null && this.code >= 200 && this.code < 300)
+  }
+}
+
+async function errorCode(response: Response): Promise<number | null> {
+  const body = (await response.json().catch(() => null)) as { error?: { code?: unknown } } | null
+  return typeof body?.error?.code === 'number' ? body.error.code : null
+}
+
+async function graphGet<T>(token: string, path: string, params: Record<string, string>): Promise<T> {
   const url = new URL(`${GRAPH}/${path}`)
-  url.searchParams.set('fields', fields)
-  url.searchParams.set('limit', String(PAGE_SIZE))
-  if (after) url.searchParams.set('after', after)
+  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value)
   const response = await fetch(url, {
     headers: { authorization: `Bearer ${token}` },
     redirect: 'error',
     cache: 'no-store',
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
-  if (response.status === 400 || response.status === 401 || response.status === 403) throw new MetaRejectedError(path)
+  if (response.status === 400 || response.status === 401 || response.status === 403) {
+    throw new MetaRejectedError(path, await errorCode(response))
+  }
   if (!response.ok) throw new Error(`graph ${path}: ${response.status}`)
   return (await response.json()) as T
+}
+
+function graph<T>(token: string, path: string, fields: string, after?: string): Promise<T> {
+  return graphGet<T>(token, path, { fields, limit: String(PAGE_SIZE), ...(after ? { after } : {}) })
 }
 
 type Listing<T> = { data: T[]; paging?: { cursors?: { after?: string }; next?: string } }
@@ -121,41 +143,52 @@ async function instagramReels(token: string, instagramId: string): Promise<Socia
 }
 
 type Metric = { values?: { value?: unknown }[]; total_value?: { value?: unknown } }
-type WithMetrics = { id: string; video_insights?: { data?: Metric[] }; insights?: { data?: Metric[] } }
 
 function countOf(metric: Metric | undefined): number | null {
   const value = metric?.total_value?.value ?? metric?.values?.[0]?.value
   return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
 
-// Views need the insights permission; without it the reels still list, just without counts.
-async function viewCounts(token: string, account: MetaAccount): Promise<Map<string, number>> {
-  const counts = new Map<string, number>()
-  const collect = async (platform: SocialReel['platform'], path: string, fields: string) => {
-    const items = await graphList<WithMetrics>(token, path, fields).catch(() => [])
-    for (const item of items) {
-      const views = countOf((item.video_insights ?? item.insights)?.data?.[0])
-      if (views !== null) counts.set(`${platform}:${item.id}`, views)
+const VIEWS_REQUEST: Record<SocialReel['platform'], (id: string) => [string, Record<string, string>]> = {
+  facebook: (id) => [`${id}/video_insights`, { metric: 'blue_reels_play_count' }],
+  instagram: (id) => [`${id}/insights`, { metric: 'views' }],
+}
+
+export type PageReelsListing = { reels: SocialReel[]; viewsDenied: SocialReel['platform'][] }
+
+// Views come from one insights call per reel, so only the newest reels are counted; a refused call means the token lacks the insights permission.
+async function withViews(token: string, reels: SocialReel[]): Promise<PageReelsListing> {
+  const denied = new Set<SocialReel['platform']>()
+  const counted = reels.slice(0, VIEWS_FOR_NEWEST)
+  let next = 0
+  const worker = async () => {
+    while (next < counted.length) {
+      const reel = counted[next++]
+      if (!reel || denied.has(reel.platform)) continue
+      const [path, params] = VIEWS_REQUEST[reel.platform](reel.key.slice(reel.platform.length + 1))
+      try {
+        const insights = await graphGet<{ data?: Metric[] }>(token, path, params)
+        reel.views = countOf(insights.data?.[0])
+      } catch (error) {
+        if (error instanceof MetaRejectedError && error.missingPermission) denied.add(reel.platform)
+      }
     }
   }
-  await Promise.all([
-    collect('facebook', `${account.pageId}/video_reels`, 'id,video_insights.metric(blue_reels_play_count)'),
-    account.instagramId ? collect('instagram', `${account.instagramId}/media`, 'id,insights.metric(views)') : undefined,
-  ])
-  return counts
+  await Promise.all(Array.from({ length: VIEWS_PARALLEL }, worker))
+  return { reels, viewsDenied: [...denied] }
 }
 
 // One page token reads the Facebook page's reels and, when linked, its Instagram business account.
-export async function listPageReels(token: string): Promise<SocialReel[]> {
+export async function listPageReels(token: string): Promise<PageReelsListing> {
   const account = await metaAccount(token)
-  const [facebook, instagram, views] = await Promise.all([
+  const [facebook, instagram] = await Promise.all([
     facebookReels(token, account.pageId),
     account.instagramId ? instagramReels(token, account.instagramId) : Promise.resolve([]),
-    viewCounts(token, account),
   ])
-  return [...facebook, ...instagram]
-    .map((reel) => ({ ...reel, views: views.get(reel.key) ?? null }))
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  return withViews(
+    token,
+    [...facebook, ...instagram].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+  )
 }
 
 // Meta signs video links for a limited time, so they are fetched when a visitor plays the reel.
