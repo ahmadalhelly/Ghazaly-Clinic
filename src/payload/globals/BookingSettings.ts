@@ -20,10 +20,10 @@ export const BookingSettings: GlobalConfig = {
   fields: [
     {
       name: 'bookingsDataSourceId',
-      label: 'جدول حجوزات الشهر في Notion',
+      label: 'جدول حجوزات احتياطي في Notion',
       type: 'text',
       admin: {
-        description: 'كل شهر بيتعمل «Month’s List» جديد. الصق رابط جدول الشهر الحالي أو الـ ID بتاعه.',
+        description: 'شيت الشهر بيتسحب لوحده من «Monthly Booking List». الرابط ده بيستخدم بس لو السحب التلقائي ما لقاش حاجة.',
       },
       hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? (notionIdIn(value) ?? value.trim()) : value)] },
       validate: (value: string | null | undefined) => !value || notionIdIn(value) === value || 'الصق رابط الجدول من نوشن أو الـ ID بتاعه',

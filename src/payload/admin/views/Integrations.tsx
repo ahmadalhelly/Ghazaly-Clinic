@@ -3,12 +3,15 @@ import type { ReactNode } from 'react'
 
 import { getEnv } from '@/lib/env'
 import { GOOGLE_CALLBACK_PATH } from '@/lib/google/oauth'
+import { listBookingMonths } from '@/lib/notion/months'
 
 import { can } from '../../access/permissions'
 import { ConnectionTest } from '../components/ConnectionTest'
 import { loadIntegrationStatus, type Connection } from '../data/integrations'
+import { dataOf, fromNotion } from '../data/notion'
 import { EditField, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
+import { formatMonth } from '../labels'
 import { Intro } from '../ui/Intro'
 import { Pill, type Tone } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
@@ -66,13 +69,14 @@ export async function IntegrationsView(props: AdminViewServerProps) {
   if (!can(req.user, 'integrations')) return <Denied {...props} title="التكاملات" />
 
   const admin = req.payload.config.routes.admin
-  const [status, integrations, bookingSettings, marketing] = await Promise.all([
+  const [status, integrations, months, marketing] = await Promise.all([
     loadIntegrationStatus(req),
     req.payload.findGlobal({ slug: 'integrations', depth: 0, req }),
-    req.payload.findGlobal({ slug: 'booking-settings', depth: 0, overrideAccess: true, req }),
+    fromNotion('booking months', listBookingMonths),
     req.payload.findGlobal({ slug: 'marketing', depth: 0, req }),
   ])
-  const canSchedule = can(req.user, 'schedule')
+  const monthCount = dataOf(months)?.length ?? 0
+  const latestMonth = dataOf(months)?.[0]
   const redirectUri = new URL(GOOGLE_CALLBACK_PATH, getEnv().SITE_URL).toString()
   const viaN8n = status.n8n === 'ok' ? 'ok' : 'off'
 
@@ -99,19 +103,13 @@ export async function IntegrationsView(props: AdminViewServerProps) {
               value={integrations.notionToken}
               dir="ltr"
               placeholder="ntn_…"
-              hint="اعمل Internal Integration وانسخ الـ Secret. بعدها افتح كل جدول (المواعيد، الإجازات، الأسعار، حجوزات الشهر) واختار Connections وضيفها."
+              hint="اعمل Internal Integration وانسخ الـ Secret. بعدها افتح المواعيد والإجازات والأسعار و«Booking List Sheets» واختار Connections وضيفها."
             />
-            {canSchedule && (
-              <EditField
-                slug="booking-settings"
-                path="bookingsDataSourceId"
-                label="جدول حجوزات الشهر"
-                value={bookingSettings.bookingsDataSourceId}
-                dir="ltr"
-                placeholder="https://www.notion.so/…"
-                hint="افتح جدول الشهر في نوشن، Share ثم Copy link، والصقه هنا. بيتغير كل شهر مع الشيت الجديد."
-              />
-            )}
+            <p className="gz-int-note">
+              {latestMonth
+                ? `شيت الحجز: ${formatMonth(latestMonth.key)} · بيتسحب لوحده كل شهر من «Monthly Booking List» ومعاه هيستوري ${monthCount} شهر`
+                : 'شيت الحجز بيتسحب لوحده كل شهر من «Monthly Booking List» أول ما الـ Integration يتضاف على «Booking List Sheets».'}
+            </p>
           </IntegrationCard>
 
           <IntegrationCard
@@ -312,12 +310,23 @@ export async function IntegrationsView(props: AdminViewServerProps) {
           />
           <IntegrationCard
             logo="IG"
-            name="Instagram · Facebook"
+            name="Facebook · Instagram"
             group="السوشيال"
-            state="later"
-            text="سحب الريلز والبوستات، ونشر مجدول من تقويم المحتوى."
-            detail="بعد إطلاق الموقع"
-          />
+            state={integrations.metaPageToken ? 'ok' : 'off'}
+            text="سحب ريلز الصفحة وإنستجرام المربوط بيها بغلافها، وتختار منها اللي يتنشر على الموقع."
+            detail={integrations.metaPageToken ? 'التوكن متحفظ متشفر' : 'من Meta Business Suite · Page access token'}
+            action={<ConnectionTest service="social" />}
+          >
+            <EditField
+              slug="integrations"
+              path="metaPageToken"
+              kind="secret"
+              label="Page Access Token"
+              value={integrations.metaPageToken}
+              dir="ltr"
+              hint="توكن طويل المدة للصفحة بصلاحيات pages_read_engagement و instagram_basic."
+            />
+          </IntegrationCard>
           <IntegrationCard logo="YT" name="YouTube" group="السوشيال" state="later" text="سحب الشورتس لقسم الريلز." detail="بعد إطلاق الموقع" />
           <IntegrationCard
             logo="SC"

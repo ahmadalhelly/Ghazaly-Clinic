@@ -1,9 +1,12 @@
-import type { PayloadRequest } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 
-import type { Booking } from '@/domain/booking'
+import type { Booking, BookingMonth } from '@/domain/booking'
 import { logger } from '@/lib/logger'
 import { NotionNotConnectedError } from '@/lib/notion/client'
+import { listBookingMonths } from '@/lib/notion/months'
 import { getBookings } from '@/lib/notion/queries'
+
+class MissingSheetError extends Error {}
 
 export type Loaded<T> = { state: 'ok'; data: T } | { state: 'disconnected' } | { state: 'error' }
 
@@ -11,17 +14,47 @@ export async function fromNotion<T>(what: string, load: () => Promise<T>): Promi
   try {
     return { state: 'ok', data: await load() }
   } catch (error) {
-    if (error instanceof NotionNotConnectedError) return { state: 'disconnected' }
+    if (error instanceof NotionNotConnectedError || error instanceof MissingSheetError) return { state: 'disconnected' }
     logger.error(`${what}: notion query failed`, { error: String(error) })
     return { state: 'error' }
   }
 }
 
+export type MonthSheet = { months: BookingMonth[]; month: BookingMonth; bookings: Booking[] }
+
+// The latest month sheet is found automatically; the saved link is only a fallback when discovery finds nothing.
+export async function resolveBookingMonths(payload: Payload): Promise<BookingMonth[]> {
+  const months = await listBookingMonths().catch((error: unknown) => {
+    if (error instanceof NotionNotConnectedError) throw error
+    logger.warn('booking months: discovery failed', { error: String(error) })
+    return []
+  })
+  if (months.length > 0) return months
+  const settings = await payload.findGlobal({ slug: 'booking-settings', depth: 0, overrideAccess: true })
+  const saved = settings.bookingsDataSourceId
+  return saved ? [{ pageId: saved, key: 'saved', dataSourceId: saved }] : []
+}
+
+function pick(months: BookingMonth[], key?: string | null): BookingMonth | null {
+  return (key ? months.find((month) => month.key === key) : undefined) ?? months[0] ?? null
+}
+
+export async function findMonth(payload: Payload, key?: string | null): Promise<BookingMonth | null> {
+  return pick(await resolveBookingMonths(payload), key)
+}
+
+export async function loadMonthSheet(req: PayloadRequest, key?: string | null): Promise<Loaded<MonthSheet>> {
+  return fromNotion('bookings', async () => {
+    const months = await resolveBookingMonths(req.payload)
+    const month = pick(months, key)
+    if (!month) throw new MissingSheetError()
+    return { months, month, bookings: await getBookings(month.dataSourceId) }
+  })
+}
+
 export async function loadMonthBookings(req: PayloadRequest): Promise<Loaded<Booking[]>> {
-  const settings = await req.payload.findGlobal({ slug: 'booking-settings', depth: 0, overrideAccess: true, req })
-  const dataSourceId = settings.bookingsDataSourceId
-  if (!dataSourceId) return { state: 'disconnected' }
-  return fromNotion('bookings', () => getBookings(dataSourceId))
+  const loaded = await loadMonthSheet(req)
+  return loaded.state === 'ok' ? { state: 'ok', data: loaded.data.bookings } : loaded
 }
 
 export function dataOf<T>(loaded: Loaded<T>): T | null {

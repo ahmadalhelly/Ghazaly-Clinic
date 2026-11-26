@@ -4,6 +4,7 @@ import * as migration_20261124_220354_google_backups from './20261124_220354_goo
 import * as migration_20261125_010000_admin_integrations from './20261125_010000_admin_integrations'
 import * as migration_20261126_033347_site_front from './20261126_033347_site_front'
 import * as migration_20261126_101312_booking_sheet_link from './20261126_101312_booking_sheet_link'
+import * as migration_20261126_152616_reel_import from './20261126_152616_reel_import'
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20261126_101312_booking_sheet_link.up,
     down: migration_20261126_101312_booking_sheet_link.down,
     name: '20261126_101312_booking_sheet_link',
+  },
+  {
+    up: migration_20261126_152616_reel_import.up,
+    down: migration_20261126_152616_reel_import.down,
+    name: '20261126_152616_reel_import',
   },
 ]

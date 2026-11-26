@@ -9,6 +9,7 @@ import { getBooking } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
 import type { BookingStage } from '../data/lead-stages'
+import { findMonth } from '../data/notion'
 import { requirePermission } from '../session'
 
 const input = z.object({
@@ -52,12 +53,12 @@ export async function moveLead(bookingId: string, stage: BookingStage): Promise<
   const parsed = moveInput.safeParse({ bookingId, stage })
   if (!parsed.success) return { ok: false, error: 'البيانات مش مظبوطة' }
 
-  const settings = await payload.findGlobal({ slug: 'booking-settings', depth: 0, overrideAccess: true })
-  if (!settings.bookingsDataSourceId) return { ok: false, error: 'حط رابط جدول الحجوزات في التكاملات الأول' }
   try {
-    const booking = await getBooking(parsed.data.bookingId, settings.bookingsDataSourceId)
+    const month = await findMonth(payload)
+    if (!month) return { ok: false, error: 'مش لاقي شيت حجوزات الشهر في نوشن' }
+    const booking = await getBooking(parsed.data.bookingId, month.dataSourceId)
     if (!booking) return { ok: false, error: 'الحجز ده مش في شيت الشهر الحالي' }
-    await updateBookingProgress(settings.bookingsDataSourceId, booking.notionPageId, progressFor(parsed.data.stage, booking))
+    await updateBookingProgress(month.dataSourceId, booking.notionPageId, progressFor(parsed.data.stage, booking))
   } catch (error) {
     payload.logger.warn({ msg: 'lead move failed', error: String(error) })
     return { ok: false, error: 'نوشن ما ردش. جرّب تاني بعد شوية.' }

@@ -1,5 +1,5 @@
 import type { BranchId, Weekday } from '@/domain/branch'
-import type { BookingSource, BookingStatus } from '@/domain/booking'
+import type { Attendance, BookingSource, BookingStatus, FollowUp, OperationOutcome, PaymentMethod } from '@/domain/booking'
 
 import type { Tone } from './ui/Status'
 
@@ -40,6 +40,38 @@ export const SOURCE_LABEL: Record<BookingSource, string> = {
   messenger: 'ماسنجر',
   website: 'الموقع',
   unknown: 'غير محدد',
+}
+
+export const ATTENDANCE_LABEL: Record<Attendance, string> = { attended: 'حضر', noShow: 'ماحضرش', postponed: 'أجّل', unknown: '' }
+
+export const OUTCOME_LABEL: Record<OperationOutcome, string> = {
+  done: 'اتعملت',
+  preparing: 'تحت التجهيز',
+  hesitant: 'متردد',
+  cancelled: 'اتلغت',
+  unknown: '',
+}
+
+export const FOLLOW_UP_LABEL: Record<FollowUp, string> = {
+  done: 'اتابع',
+  inProgress: 'جاري المتابعة',
+  no: 'لأ',
+  other: 'أخرى (في الملاحظات)',
+  unknown: '',
+}
+
+export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
+  awaitingTransfer: 'مستني التحويل',
+  cash: 'نقدي',
+  instapay: 'انستا باي',
+  vodafoneCash: 'فودافون كاش',
+  unknown: '',
+}
+
+const monthFormatter = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+export function formatMonth(key: string): string {
+  return /^\d{4}-\d{2}$/.test(key) ? monthFormatter.format(new Date(`${key}-15T12:00:00Z`)) : 'الشيت المحفوظ'
 }
 
 const dayFormatter = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })

@@ -62,6 +62,11 @@ export const Integrations: GlobalConfig = {
       ],
     },
     secretField('metaConversionsToken', 'Meta Conversions API · Access Token'),
+    secretField(
+      'metaPageToken',
+      'Facebook Page · Access Token',
+      'توكن الصفحة بصلاحيات pages_read_engagement و instagram_basic. بيسحب ريلز فيسبوك وإنستجرام المربوط بالصفحة.',
+    ),
     secretField('tiktokEventsToken', 'TikTok Events API · Access Token'),
     secretField('googleBusinessToken', 'Google Business Profile · Refresh Token'),
     secretField('paymobApiKey', 'Paymob · API Key', 'المرحلة التانية. ممكن تتحط دلوقتي وما تشتغلش غير لما الدفع يتفعل.'),

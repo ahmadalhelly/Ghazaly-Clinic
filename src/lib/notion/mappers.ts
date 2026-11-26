@@ -1,9 +1,21 @@
 import type { BranchId, BranchSchedule, Weekday } from '@/domain/branch'
-import type { Attendance, Booking, BookingSource, BookingStatus, ConsultationMode, OperationOutcome } from '@/domain/booking'
+import type { Attendance, Booking, BookingSource, BookingStatus, ConsultationMode, FollowUp, OperationOutcome, PaymentMethod } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
 import type { ProcedurePrice } from '@/domain/procedure'
+import { toCairoDate } from '@/lib/dates'
 
-import { readCheckbox, readDate, readNumber, readOption, readOptions, readText, type NotionPage } from './read-property'
+import {
+  readCheckbox,
+  readDate,
+  readFiles,
+  readMentionedDate,
+  readNumber,
+  readOption,
+  readOptions,
+  readPeople,
+  readText,
+  type NotionPage,
+} from './read-property'
 
 // Every Notion property name used by the site lives in this file. Noor (n8n) reads the same
 // databases, so names are matched exactly as the clinic typed them, typos included.
@@ -98,6 +110,20 @@ const SOURCE_BY_NAME: Record<string, BookingSource> = {
   الموقع: 'website',
 }
 
+const FOLLOW_UP_BY_NAME: Record<string, FollowUp> = {
+  '✅ نعم': 'done',
+  '✍️ جاري المتابعة': 'inProgress',
+  '❌ لا': 'no',
+  'أخرى - NOTES': 'other',
+}
+
+const PAYMENT_BY_NAME: Record<string, PaymentMethod> = {
+  '♾️ في انتظار التحويل': 'awaitingTransfer',
+  '💰 نقدي': 'cash',
+  '💳 انستا باي': 'instapay',
+  '🏧 فودافون كاش': 'vodafoneCash',
+}
+
 const MODE_BY_NAME: Record<string, ConsultationMode> = { 'في العيادة': 'clinic', أونلاين: 'online' }
 
 // The "Day" select mixes weekday and branch ("الأحد - طنطا"), and older rows have only the weekday.
@@ -111,7 +137,8 @@ export function branchFromDayLabel(label: string | null): BranchId | null {
 
 export function toBooking(page: NotionPage): Booking {
   const mode = MODE_BY_NAME[readOption(page, 'الفحص') ?? '']
-  const branch = branchFromDayLabel(readOption(page, 'Day')) ?? (mode === 'online' ? 'online' : null)
+  const dayLabel = readOption(page, 'Day')
+  const branch = branchFromDayLabel(dayLabel) ?? (mode === 'online' ? 'online' : null)
   return {
     notionPageId: page.id,
     name: readText(page, 'Name'),
@@ -126,6 +153,17 @@ export function toBooking(page: NotionPage): Booking {
     caseType: readOption(page, 'نوع الحالة'),
     notes: readText(page, 'NOTES'),
     createdAt: page.created_time,
+    dayLabel,
+    procedure: readOption(page, 'الإجراء'),
+    country: readOption(page, 'الدولة'),
+    followUp: FOLLOW_UP_BY_NAME[readOption(page, 'تمت المتابعة؟') ?? ''] ?? 'unknown',
+    payment: PAYMENT_BY_NAME[readOption(page, 'طريقة الدفع') ?? ''] ?? 'unknown',
+    transferAmount: readNumber(page, 'قيمة التحويل'),
+    transferProofs: readFiles(page, 'سكرين التحويل'),
+    registeredBy: readPeople(page, 'Registered By')[0] ?? null,
+    lastEditedBy: readPeople(page, 'Followed-up By')[0] ?? null,
+    lastEditedAt: page.last_edited_time ?? null,
+    notionUrl: page.url ?? null,
   }
 }
 
@@ -188,4 +226,11 @@ export function toProcedurePrice(page: NotionPage): ProcedurePrice | null {
     cairoPriceEgp: readNumber(page, 'Cairo Price (EGP)'),
     isActiveInBot: readCheckbox(page, 'مفعّل في البوت'),
   }
+}
+
+// Month rows are created by automation just before midnight Cairo time, and most have no Date set,
+// so the month comes from Date, then the date mentioned in the title, then the creation time in Cairo.
+export function monthKeyOf(page: NotionPage): string {
+  const day = readDate(page, 'Date')?.start ?? readMentionedDate(page, 'Name') ?? toCairoDate(new Date(page.created_time))
+  return day.slice(0, 7)
 }

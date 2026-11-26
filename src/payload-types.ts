@@ -59,149 +59,149 @@ export type SupportedTimezones =
   | 'Pacific/Guam'
   | 'Pacific/Noumea'
   | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+  | 'Pacific/Fiji'
 
 export interface Config {
   auth: {
-    users: UserAuthOperations;
-  };
-  blocks: {};
+    users: UserAuthOperations
+  }
+  blocks: {}
   collections: {
-    users: User;
-    roles: Role;
-    procedures: Procedure;
-    'procedure-categories': ProcedureCategory;
-    'case-studies': CaseStudy;
-    reels: Reel;
-    articles: Article;
-    faqs: Faq;
-    media: Media;
-    'booking-drafts': BookingDraft;
-    'backup-runs': BackupRun;
-    'payload-kv': PayloadKv;
-    'payload-jobs': PayloadJob;
-    'payload-locked-documents': PayloadLockedDocument;
-    'payload-preferences': PayloadPreference;
-    'payload-migrations': PayloadMigration;
-  };
-  collectionsJoins: {};
+    users: User
+    roles: Role
+    procedures: Procedure
+    'procedure-categories': ProcedureCategory
+    'case-studies': CaseStudy
+    reels: Reel
+    articles: Article
+    faqs: Faq
+    media: Media
+    'booking-drafts': BookingDraft
+    'backup-runs': BackupRun
+    'payload-kv': PayloadKv
+    'payload-jobs': PayloadJob
+    'payload-locked-documents': PayloadLockedDocument
+    'payload-preferences': PayloadPreference
+    'payload-migrations': PayloadMigration
+  }
+  collectionsJoins: {}
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    roles: RolesSelect<false> | RolesSelect<true>;
-    procedures: ProceduresSelect<false> | ProceduresSelect<true>;
-    'procedure-categories': ProcedureCategoriesSelect<false> | ProcedureCategoriesSelect<true>;
-    'case-studies': CaseStudiesSelect<false> | CaseStudiesSelect<true>;
-    reels: ReelsSelect<false> | ReelsSelect<true>;
-    articles: ArticlesSelect<false> | ArticlesSelect<true>;
-    faqs: FaqsSelect<false> | FaqsSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
-    'booking-drafts': BookingDraftsSelect<false> | BookingDraftsSelect<true>;
-    'backup-runs': BackupRunsSelect<false> | BackupRunsSelect<true>;
-    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
-    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
-    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
-    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
-  };
+    users: UsersSelect<false> | UsersSelect<true>
+    roles: RolesSelect<false> | RolesSelect<true>
+    procedures: ProceduresSelect<false> | ProceduresSelect<true>
+    'procedure-categories': ProcedureCategoriesSelect<false> | ProcedureCategoriesSelect<true>
+    'case-studies': CaseStudiesSelect<false> | CaseStudiesSelect<true>
+    reels: ReelsSelect<false> | ReelsSelect<true>
+    articles: ArticlesSelect<false> | ArticlesSelect<true>
+    faqs: FaqsSelect<false> | FaqsSelect<true>
+    media: MediaSelect<false> | MediaSelect<true>
+    'booking-drafts': BookingDraftsSelect<false> | BookingDraftsSelect<true>
+    'backup-runs': BackupRunsSelect<false> | BackupRunsSelect<true>
+    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>
+    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>
+    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>
+    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>
+  }
   db: {
-    defaultIDType: number;
-  };
-  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ar' | 'en') | ('ar' | 'en')[];
+    defaultIDType: number
+  }
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ar' | 'en') | ('ar' | 'en')[]
   globals: {
-    home: Home;
-    'site-settings': SiteSetting;
-    appearance: Appearance;
-    noor: Noor;
-    marketing: Marketing;
-    notifications: Notification;
-    'booking-settings': BookingSetting;
-    integrations: Integration;
-    'payload-jobs-stats': PayloadJobsStat;
-  };
+    home: Home
+    'site-settings': SiteSetting
+    appearance: Appearance
+    noor: Noor
+    marketing: Marketing
+    notifications: Notification
+    'booking-settings': BookingSetting
+    integrations: Integration
+    'payload-jobs-stats': PayloadJobsStat
+  }
   globalsSelect: {
-    home: HomeSelect<false> | HomeSelect<true>;
-    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
-    appearance: AppearanceSelect<false> | AppearanceSelect<true>;
-    noor: NoorSelect<false> | NoorSelect<true>;
-    marketing: MarketingSelect<false> | MarketingSelect<true>;
-    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
-    'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>;
-    integrations: IntegrationsSelect<false> | IntegrationsSelect<true>;
-    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
-  };
-  locale: 'ar' | 'en';
+    home: HomeSelect<false> | HomeSelect<true>
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>
+    appearance: AppearanceSelect<false> | AppearanceSelect<true>
+    noor: NoorSelect<false> | NoorSelect<true>
+    marketing: MarketingSelect<false> | MarketingSelect<true>
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>
+    'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>
+    integrations: IntegrationsSelect<false> | IntegrationsSelect<true>
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>
+  }
+  locale: 'ar' | 'en'
   widgets: {
-    collections: CollectionsWidget;
-  };
-  user: User;
+    collections: CollectionsWidget
+  }
+  user: User
   jobs: {
     tasks: {
-      recoverBookingDrafts: TaskRecoverBookingDrafts;
-      expireConsents: TaskExpireConsents;
-      schedulePublish: TaskSchedulePublish;
+      recoverBookingDrafts: TaskRecoverBookingDrafts
+      expireConsents: TaskExpireConsents
+      schedulePublish: TaskSchedulePublish
       inline: {
-        input: unknown;
-        output: unknown;
-      };
-    };
-    workflows: unknown;
-  };
+        input: unknown
+        output: unknown
+      }
+    }
+    workflows: unknown
+  }
 }
 export interface UserAuthOperations {
   forgotPassword: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   login: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   registerFirstUser: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   unlock: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: number;
-  name: string;
-  role?: (number | null) | Role;
-  isOwner?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
+  id: number
+  name: string
+  role?: (number | null) | Role
+  isOwner?: boolean | null
+  updatedAt: string
+  createdAt: string
+  email: string
+  resetPasswordToken?: string | null
+  resetPasswordExpiration?: string | null
+  salt?: string | null
+  hash?: string | null
+  resetPasswordRequestedAt?: string | null
+  loginAttempts?: number | null
+  lockUntil?: string | null
   sessions?:
     | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
+        id: string
+        createdAt?: string | null
+        expiresAt: string
       }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+    | null
+  password?: string | null
+  collection: 'users'
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "roles".
  */
 export interface Role {
-  id: number;
-  name: string;
-  description?: string | null;
+  id: number
+  name: string
+  description?: string | null
   /**
    * المالك عنده كل الصلاحيات دايماً، والأدوار دي للباقيين.
    */
@@ -221,66 +221,66 @@ export interface Role {
         | 'settings'
         | 'backups'
       )[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
+    | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "procedures".
  */
 export interface Procedure {
-  id: number;
-  _order?: string | null;
-  title: string;
+  id: number
+  _order?: string | null
+  title: string
   /**
    * بيظهر جنب اسم العملية، مثال: Vaser
    */
-  term?: string | null;
-  category: number | ProcedureCategory;
+  term?: string | null
+  category: number | ProcedureCategory
   /**
    * عشان سعر الكشف ونور يعرفوا العملية دي. لازم يطابق «Operation Name» بالظبط.
    */
-  notionPriceName?: string | null;
-  summary?: string | null;
-  image?: (number | null) | Media;
+  notionPriceName?: string | null
+  summary?: string | null
+  image?: (number | null) | Media
   body?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  duration?: string | null;
-  recovery?: string | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  duration?: string | null
+  recovery?: string | null
   faqs?:
     | {
-        question: string;
-        answer: string;
-        id?: string | null;
+        question: string
+        answer: string
+        id?: string | null
       }[]
-    | null;
+    | null
   /**
    * إنجليزي وشرطات بس، مثال: vaser-liposuction
    */
-  slug: string;
+  slug: string
   seo?: {
-    title?: string | null;
-    description?: string | null;
-    image?: (number | null) | Media;
-    noIndex?: boolean | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
+    title?: string | null
+    description?: string | null
+    image?: (number | null) | Media
+    noIndex?: boolean | null
+  }
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
 }
 /**
  * ترتيبهم هنا هو ترتيبهم في عجلة التخصصات. اسحب لتغيير الترتيب.
@@ -289,65 +289,65 @@ export interface Procedure {
  * via the `definition` "procedure-categories".
  */
 export interface ProcedureCategory {
-  id: number;
-  _order?: string | null;
-  name: string;
+  id: number
+  _order?: string | null
+  name: string
   /**
    * مثال: Vaser، Deep Plane
    */
-  term?: string | null;
-  image?: (number | null) | Media;
-  summary?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  term?: string | null
+  image?: (number | null) | Media
+  summary?: string | null
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-  id: number;
-  alt: string;
-  purpose?: ('site' | 'caseStudy' | 'consent') | null;
-  meetsImageryRules: boolean;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+  id: number
+  alt: string
+  purpose?: ('site' | 'caseStudy' | 'consent') | null
+  meetsImageryRules: boolean
+  updatedAt: string
+  createdAt: string
+  url?: string | null
+  thumbnailURL?: string | null
+  filename?: string | null
+  mimeType?: string | null
+  filesize?: number | null
+  width?: number | null
+  height?: number | null
+  focalX?: number | null
+  focalY?: number | null
   sizes?: {
     thumb?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      mimeType?: string | null
+      filesize?: number | null
+      filename?: string | null
+    }
     card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      mimeType?: string | null
+      filesize?: number | null
+      filename?: string | null
+    }
     hero?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      mimeType?: string | null
+      filesize?: number | null
+      filename?: string | null
+    }
+  }
 }
 /**
  * الحالة ما تتنشرش غير بموافقة سارية، وبتتشال من الموقع لوحدها يوم ما الموافقة تنتهي.
@@ -356,104 +356,104 @@ export interface Media {
  * via the `definition` "case-studies".
  */
 export interface CaseStudy {
-  id: number;
-  _order?: string | null;
+  id: number
+  _order?: string | null
   /**
    * للفريق بس، مثال: فيزر بطن · نوفمبر
    */
-  label: string;
-  procedure: number | Procedure;
-  branch?: ('tanta' | 'tagamoa') | null;
-  before: number | Media;
-  after: number | Media;
+  label: string
+  procedure: number | Procedure
+  branch?: ('tanta' | 'tagamoa') | null
+  before: number | Media
+  after: number | Media
   consent?: {
-    status?: ('pending' | 'granted' | 'revoked' | 'expired') | null;
-    patientPhone?: string | null;
-    grantedAt?: string | null;
-    expiresAt?: string | null;
-    signedForm?: (number | null) | Media;
-    token?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
+    status?: ('pending' | 'granted' | 'revoked' | 'expired') | null
+    patientPhone?: string | null
+    grantedAt?: string | null
+    expiresAt?: string | null
+    signedForm?: (number | null) | Media
+    token?: string | null
+  }
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reels".
  */
 export interface Reel {
-  id: number;
-  _order?: string | null;
-  title: string;
+  id: number
+  _order?: string | null
+  title: string
   /**
    * بيظهر في عجلة الاختيار على الموبايل، مثال: الفيزر
    */
-  shortTitle?: string | null;
-  source: 'upload' | 'instagram' | 'tiktok' | 'youtube';
-  video?: (number | null) | Media;
-  externalUrl?: string | null;
-  cover?: (number | null) | Media;
+  shortTitle?: string | null
+  source: 'upload' | 'facebook' | 'instagram' | 'tiktok' | 'youtube'
+  video?: (number | null) | Media
+  externalUrl?: string | null
+  cover?: (number | null) | Media
   /**
    * زرار «احجز» تحت الريل بيختار العملية دي تلقائياً
    */
-  procedure?: (number | null) | Procedure;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  procedure?: (number | null) | Procedure
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
  */
 export interface Article {
-  id: number;
-  title: string;
-  excerpt?: string | null;
-  cover?: (number | null) | Media;
+  id: number
+  title: string
+  excerpt?: string | null
+  cover?: (number | null) | Media
   body: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  procedure?: (number | null) | Procedure;
-  publishedAt?: string | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  }
+  procedure?: (number | null) | Procedure
+  publishedAt?: string | null
   /**
    * إنجليزي وشرطات بس، مثال: vaser-liposuction
    */
-  slug: string;
+  slug: string
   seo?: {
-    title?: string | null;
-    description?: string | null;
-    image?: (number | null) | Media;
-    noIndex?: boolean | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
+    title?: string | null
+    description?: string | null
+    image?: (number | null) | Media
+    noIndex?: boolean | null
+  }
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faqs".
  */
 export interface Faq {
-  id: number;
-  _order?: string | null;
-  question: string;
-  answer: string;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  id: number
+  _order?: string | null
+  question: string
+  answer: string
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
 }
 /**
  * ناس بدأوا الحجز وكتبوا رقمهم ومكملوش. نور بتكلمهم تلقائياً بعد الوقت المحدد في إعدادات الحجز.
@@ -462,20 +462,20 @@ export interface Faq {
  * via the `definition` "booking-drafts".
  */
 export interface BookingDraft {
-  id: number;
-  draftKey: string;
-  phone: string;
-  patientName?: string | null;
-  branch?: ('tanta' | 'tagamoa' | 'online') | null;
-  procedure?: string | null;
-  status?: ('open' | 'contacted' | 'booked' | 'dismissed') | null;
-  contactedAt?: string | null;
+  id: number
+  draftKey: string
+  phone: string
+  patientName?: string | null
+  branch?: ('tanta' | 'tagamoa' | 'online') | null
+  procedure?: string | null
+  status?: ('open' | 'contacted' | 'booked' | 'dismissed') | null
+  contactedAt?: string | null
   utm?: {
-    source?: string | null;
-    campaign?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
+    source?: string | null
+    campaign?: string | null
+  }
+  updatedAt: string
+  createdAt: string
 }
 /**
  * كل نسخة احتياطية اتعملت: اليومية من السيرفر، واللي اتاخدت يدوي على Drive.
@@ -484,792 +484,792 @@ export interface BookingDraft {
  * via the `definition` "backup-runs".
  */
 export interface BackupRun {
-  id: number;
-  kind: 'daily' | 'manual';
-  status: 'running' | 'succeeded' | 'failed';
-  startedAt: string;
-  finishedAt?: string | null;
-  destination?: string | null;
-  sizeBytes?: number | null;
-  requestedBy?: (number | null) | User;
-  error?: string | null;
-  updatedAt: string;
-  createdAt: string;
+  id: number
+  kind: 'daily' | 'manual'
+  status: 'running' | 'succeeded' | 'failed'
+  startedAt: string
+  finishedAt?: string | null
+  destination?: string | null
+  sizeBytes?: number | null
+  requestedBy?: (number | null) | User
+  error?: string | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: number;
-  key: string;
+  id: number
+  key: string
   data:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
+    | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs".
  */
 export interface PayloadJob {
-  id: number;
+  id: number
   /**
    * Input data provided to the job
    */
   input?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
+    | null
   taskStatus?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  completedAt?: string | null;
-  totalTried?: number | null;
+    | null
+  completedAt?: string | null
+  totalTried?: number | null
   /**
    * If hasError is true this job will not be retried
    */
-  hasError?: boolean | null;
+  hasError?: boolean | null
   /**
    * If hasError is true, this is the error that caused it
    */
   error?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
+    | null
   /**
    * Task execution log
    */
   log?:
     | {
-        executedAt: string;
-        completedAt: string;
-        taskSlug: 'inline' | 'recoverBookingDrafts' | 'expireConsents' | 'schedulePublish';
-        taskID: string;
+        executedAt: string
+        completedAt: string
+        taskSlug: 'inline' | 'recoverBookingDrafts' | 'expireConsents' | 'schedulePublish'
+        taskID: string
         input?:
           | {
-              [k: string]: unknown;
+              [k: string]: unknown
             }
           | unknown[]
           | string
           | number
           | boolean
-          | null;
+          | null
         output?:
           | {
-              [k: string]: unknown;
+              [k: string]: unknown
             }
           | unknown[]
           | string
           | number
           | boolean
-          | null;
-        state: 'failed' | 'succeeded';
+          | null
+        state: 'failed' | 'succeeded'
         error?:
           | {
-              [k: string]: unknown;
+              [k: string]: unknown
             }
           | unknown[]
           | string
           | number
           | boolean
-          | null;
-        id?: string | null;
+          | null
+        id?: string | null
       }[]
-    | null;
-  taskSlug?: ('inline' | 'recoverBookingDrafts' | 'expireConsents' | 'schedulePublish') | null;
-  queue?: string | null;
-  waitUntil?: string | null;
-  processing?: boolean | null;
+    | null
+  taskSlug?: ('inline' | 'recoverBookingDrafts' | 'expireConsents' | 'schedulePublish') | null
+  queue?: string | null
+  waitUntil?: string | null
+  processing?: boolean | null
   meta?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
+    | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: number;
+  id: number
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'users'
+        value: number | User
       } | null)
     | ({
-        relationTo: 'roles';
-        value: number | Role;
+        relationTo: 'roles'
+        value: number | Role
       } | null)
     | ({
-        relationTo: 'procedures';
-        value: number | Procedure;
+        relationTo: 'procedures'
+        value: number | Procedure
       } | null)
     | ({
-        relationTo: 'procedure-categories';
-        value: number | ProcedureCategory;
+        relationTo: 'procedure-categories'
+        value: number | ProcedureCategory
       } | null)
     | ({
-        relationTo: 'case-studies';
-        value: number | CaseStudy;
+        relationTo: 'case-studies'
+        value: number | CaseStudy
       } | null)
     | ({
-        relationTo: 'reels';
-        value: number | Reel;
+        relationTo: 'reels'
+        value: number | Reel
       } | null)
     | ({
-        relationTo: 'articles';
-        value: number | Article;
+        relationTo: 'articles'
+        value: number | Article
       } | null)
     | ({
-        relationTo: 'faqs';
-        value: number | Faq;
+        relationTo: 'faqs'
+        value: number | Faq
       } | null)
     | ({
-        relationTo: 'media';
-        value: number | Media;
+        relationTo: 'media'
+        value: number | Media
       } | null)
     | ({
-        relationTo: 'booking-drafts';
-        value: number | BookingDraft;
+        relationTo: 'booking-drafts'
+        value: number | BookingDraft
       } | null)
     | ({
-        relationTo: 'backup-runs';
-        value: number | BackupRun;
-      } | null);
-  globalSlug?: string | null;
+        relationTo: 'backup-runs'
+        value: number | BackupRun
+      } | null)
+  globalSlug?: string | null
   user: {
-    relationTo: 'users';
-    value: number | User;
-  };
-  updatedAt: string;
-  createdAt: string;
+    relationTo: 'users'
+    value: number | User
+  }
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: number;
+  id: number
   user: {
-    relationTo: 'users';
-    value: number | User;
-  };
-  key?: string | null;
+    relationTo: 'users'
+    value: number | User
+  }
+  key?: string | null
   value?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
+    | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: number;
-  name?: string | null;
-  batch?: number | null;
-  updatedAt: string;
-  createdAt: string;
+  id: number
+  name?: string | null
+  batch?: number | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  role?: T;
-  isOwner?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
+  name?: T
+  role?: T
+  isOwner?: T
+  updatedAt?: T
+  createdAt?: T
+  email?: T
+  resetPasswordToken?: T
+  resetPasswordExpiration?: T
+  salt?: T
+  hash?: T
+  resetPasswordRequestedAt?: T
+  loginAttempts?: T
+  lockUntil?: T
   sessions?:
     | T
     | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
+        id?: T
+        createdAt?: T
+        expiresAt?: T
+      }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "roles_select".
  */
 export interface RolesSelect<T extends boolean = true> {
-  name?: T;
-  description?: T;
-  permissions?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  name?: T
+  description?: T
+  permissions?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "procedures_select".
  */
 export interface ProceduresSelect<T extends boolean = true> {
-  _order?: T;
-  title?: T;
-  term?: T;
-  category?: T;
-  notionPriceName?: T;
-  summary?: T;
-  image?: T;
-  body?: T;
-  duration?: T;
-  recovery?: T;
+  _order?: T
+  title?: T
+  term?: T
+  category?: T
+  notionPriceName?: T
+  summary?: T
+  image?: T
+  body?: T
+  duration?: T
+  recovery?: T
   faqs?:
     | T
     | {
-        question?: T;
-        answer?: T;
-        id?: T;
-      };
-  slug?: T;
+        question?: T
+        answer?: T
+        id?: T
+      }
+  slug?: T
   seo?:
     | T
     | {
-        title?: T;
-        description?: T;
-        image?: T;
-        noIndex?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
+        title?: T
+        description?: T
+        image?: T
+        noIndex?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "procedure-categories_select".
  */
 export interface ProcedureCategoriesSelect<T extends boolean = true> {
-  _order?: T;
-  name?: T;
-  term?: T;
-  image?: T;
-  summary?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
+  _order?: T
+  name?: T
+  term?: T
+  image?: T
+  summary?: T
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "case-studies_select".
  */
 export interface CaseStudiesSelect<T extends boolean = true> {
-  _order?: T;
-  label?: T;
-  procedure?: T;
-  branch?: T;
-  before?: T;
-  after?: T;
+  _order?: T
+  label?: T
+  procedure?: T
+  branch?: T
+  before?: T
+  after?: T
   consent?:
     | T
     | {
-        status?: T;
-        patientPhone?: T;
-        grantedAt?: T;
-        expiresAt?: T;
-        signedForm?: T;
-        token?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
+        status?: T
+        patientPhone?: T
+        grantedAt?: T
+        expiresAt?: T
+        signedForm?: T
+        token?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reels_select".
  */
 export interface ReelsSelect<T extends boolean = true> {
-  _order?: T;
-  title?: T;
-  shortTitle?: T;
-  source?: T;
-  video?: T;
-  externalUrl?: T;
-  cover?: T;
-  procedure?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
+  _order?: T
+  title?: T
+  shortTitle?: T
+  source?: T
+  video?: T
+  externalUrl?: T
+  cover?: T
+  procedure?: T
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles_select".
  */
 export interface ArticlesSelect<T extends boolean = true> {
-  title?: T;
-  excerpt?: T;
-  cover?: T;
-  body?: T;
-  procedure?: T;
-  publishedAt?: T;
-  slug?: T;
+  title?: T
+  excerpt?: T
+  cover?: T
+  body?: T
+  procedure?: T
+  publishedAt?: T
+  slug?: T
   seo?:
     | T
     | {
-        title?: T;
-        description?: T;
-        image?: T;
-        noIndex?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
+        title?: T
+        description?: T
+        image?: T
+        noIndex?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faqs_select".
  */
 export interface FaqsSelect<T extends boolean = true> {
-  _order?: T;
-  question?: T;
-  answer?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
+  _order?: T
+  question?: T
+  answer?: T
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  purpose?: T;
-  meetsImageryRules?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
+  alt?: T
+  purpose?: T
+  meetsImageryRules?: T
+  updatedAt?: T
+  createdAt?: T
+  url?: T
+  thumbnailURL?: T
+  filename?: T
+  mimeType?: T
+  filesize?: T
+  width?: T
+  height?: T
+  focalX?: T
+  focalY?: T
   sizes?:
     | T
     | {
         thumb?:
           | T
           | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
+              url?: T
+              width?: T
+              height?: T
+              mimeType?: T
+              filesize?: T
+              filename?: T
+            }
         card?:
           | T
           | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
+              url?: T
+              width?: T
+              height?: T
+              mimeType?: T
+              filesize?: T
+              filename?: T
+            }
         hero?:
           | T
           | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-      };
+              url?: T
+              width?: T
+              height?: T
+              mimeType?: T
+              filesize?: T
+              filename?: T
+            }
+      }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "booking-drafts_select".
  */
 export interface BookingDraftsSelect<T extends boolean = true> {
-  draftKey?: T;
-  phone?: T;
-  patientName?: T;
-  branch?: T;
-  procedure?: T;
-  status?: T;
-  contactedAt?: T;
+  draftKey?: T
+  phone?: T
+  patientName?: T
+  branch?: T
+  procedure?: T
+  status?: T
+  contactedAt?: T
   utm?:
     | T
     | {
-        source?: T;
-        campaign?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
+        source?: T
+        campaign?: T
+      }
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "backup-runs_select".
  */
 export interface BackupRunsSelect<T extends boolean = true> {
-  kind?: T;
-  status?: T;
-  startedAt?: T;
-  finishedAt?: T;
-  destination?: T;
-  sizeBytes?: T;
-  requestedBy?: T;
-  error?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  kind?: T
+  status?: T
+  startedAt?: T
+  finishedAt?: T
+  destination?: T
+  sizeBytes?: T
+  requestedBy?: T
+  error?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
-  key?: T;
-  data?: T;
+  key?: T
+  data?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs_select".
  */
 export interface PayloadJobsSelect<T extends boolean = true> {
-  input?: T;
-  taskStatus?: T;
-  completedAt?: T;
-  totalTried?: T;
-  hasError?: T;
-  error?: T;
+  input?: T
+  taskStatus?: T
+  completedAt?: T
+  totalTried?: T
+  hasError?: T
+  error?: T
   log?:
     | T
     | {
-        executedAt?: T;
-        completedAt?: T;
-        taskSlug?: T;
-        taskID?: T;
-        input?: T;
-        output?: T;
-        state?: T;
-        error?: T;
-        id?: T;
-      };
-  taskSlug?: T;
-  queue?: T;
-  waitUntil?: T;
-  processing?: T;
-  meta?: T;
-  updatedAt?: T;
-  createdAt?: T;
+        executedAt?: T
+        completedAt?: T
+        taskSlug?: T
+        taskID?: T
+        input?: T
+        output?: T
+        state?: T
+        error?: T
+        id?: T
+      }
+  taskSlug?: T
+  queue?: T
+  waitUntil?: T
+  processing?: T
+  meta?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
-  document?: T;
-  globalSlug?: T;
-  user?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  document?: T
+  globalSlug?: T
+  user?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences_select".
  */
 export interface PayloadPreferencesSelect<T extends boolean = true> {
-  user?: T;
-  key?: T;
-  value?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  user?: T
+  key?: T
+  value?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations_select".
  */
 export interface PayloadMigrationsSelect<T extends boolean = true> {
-  name?: T;
-  batch?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  name?: T
+  batch?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
  */
 export interface Home {
-  id: number;
+  id: number
   hero: {
-    eyebrow?: string | null;
+    eyebrow?: string | null
     /**
      * بيظهر كلمة كلمة
      */
-    title: string;
-    text?: string | null;
-    primaryCta?: string | null;
-    secondaryCta?: string | null;
-    background?: (number | null) | Media;
-  };
+    title: string
+    text?: string | null
+    primaryCta?: string | null
+    secondaryCta?: string | null
+    background?: (number | null) | Media
+  }
   /**
    * أرقام حقيقية بس. اخفي أي رقم مش متأكد منه.
    */
   counters?:
     | {
-        value: number;
+        value: number
         /**
          * مثال: +
          */
-        suffix?: string | null;
-        label: string;
-        visible?: boolean | null;
-        id?: string | null;
+        suffix?: string | null
+        label: string
+        visible?: boolean | null
+        id?: string | null
       }[]
-    | null;
+    | null
   headings?: {
     specialties?: {
-      eyebrow?: string | null;
-      title?: string | null;
-      linkLabel?: string | null;
-    };
+      eyebrow?: string | null
+      title?: string | null
+      linkLabel?: string | null
+    }
     reels?: {
-      eyebrow?: string | null;
-      title?: string | null;
-      text?: string | null;
-    };
+      eyebrow?: string | null
+      title?: string | null
+      text?: string | null
+    }
     results?: {
-      eyebrow?: string | null;
-      title?: string | null;
-    };
+      eyebrow?: string | null
+      title?: string | null
+    }
     branches?: {
-      eyebrow?: string | null;
-      title?: string | null;
-    };
-  };
+      eyebrow?: string | null
+      title?: string | null
+    }
+  }
   doctor?: {
-    photo?: (number | null) | Media;
-    name?: string | null;
-    role?: string | null;
-    eyebrow?: string | null;
-    title?: string | null;
-    text?: string | null;
-    quote?: string | null;
+    photo?: (number | null) | Media
+    name?: string | null
+    role?: string | null
+    eyebrow?: string | null
+    title?: string | null
+    text?: string | null
+    quote?: string | null
     facts?:
       | {
-          label: string;
-          value: string;
-          id?: string | null;
+          label: string
+          value: string
+          id?: string | null
         }[]
-      | null;
-  };
+      | null
+  }
   vip?: {
-    enabled?: boolean | null;
-    title?: string | null;
-    text?: string | null;
-    ctaLabel?: string | null;
-    whatsappMessage?: string | null;
-  };
+    enabled?: boolean | null
+    title?: string | null
+    text?: string | null
+    ctaLabel?: string | null
+    whatsappMessage?: string | null
+  }
   /**
    * اسحب للترتيب، واقفل أي قسم مش عايزه يظهر.
    */
   sections?:
     | {
-        section: 'hero' | 'counters' | 'specialties' | 'reels' | 'results' | 'branches' | 'doctor' | 'faq';
-        visible?: boolean | null;
-        id?: string | null;
+        section: 'hero' | 'counters' | 'specialties' | 'reels' | 'results' | 'branches' | 'doctor' | 'faq'
+        visible?: boolean | null
+        id?: string | null
       }[]
-    | null;
+    | null
   dial?: {
-    sound?: boolean | null;
-    haptics?: boolean | null;
-  };
-  resultsGateText?: string | null;
-  footerQuestion?: string | null;
-  footerText?: string | null;
-  _status?: ('draft' | 'published') | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+    sound?: boolean | null
+    haptics?: boolean | null
+  }
+  resultsGateText?: string | null
+  footerQuestion?: string | null
+  footerText?: string | null
+  _status?: ('draft' | 'published') | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
-  id: number;
-  clinicName: string;
-  doctorTitle?: string | null;
-  slogan?: string | null;
-  whatsapp: string;
-  phone?: string | null;
-  responseHours?: string | null;
+  id: number
+  clinicName: string
+  doctorTitle?: string | null
+  slogan?: string | null
+  whatsapp: string
+  phone?: string | null
+  responseHours?: string | null
   tanta: {
-    name: string;
-    term?: string | null;
+    name: string
+    term?: string | null
     /**
      * بيظهر في الفوتر وفي شيت الحجز
      */
-    place?: string | null;
-    address?: string | null;
-    mapUrl?: string | null;
-    photo?: (number | null) | Media;
-  };
+    place?: string | null
+    address?: string | null
+    mapUrl?: string | null
+    photo?: (number | null) | Media
+  }
   tagamoa: {
-    name: string;
-    term?: string | null;
+    name: string
+    term?: string | null
     /**
      * بيظهر في الفوتر وفي شيت الحجز
      */
-    place?: string | null;
-    address?: string | null;
-    mapUrl?: string | null;
-    photo?: (number | null) | Media;
-  };
+    place?: string | null
+    address?: string | null
+    mapUrl?: string | null
+    photo?: (number | null) | Media
+  }
   online: {
-    name: string;
-    term?: string | null;
+    name: string
+    term?: string | null
     /**
      * بيظهر في الفوتر وفي شيت الحجز
      */
-    place?: string | null;
-    address?: string | null;
-    photo?: (number | null) | Media;
-  };
-  instagram?: string | null;
-  tiktok?: string | null;
-  youtube?: string | null;
-  facebook?: string | null;
+    place?: string | null
+    address?: string | null
+    photo?: (number | null) | Media
+  }
+  instagram?: string | null
+  tiktok?: string | null
+  youtube?: string | null
+  facebook?: string | null
   announcement?: {
-    enabled?: boolean | null;
-    text?: string | null;
-    link?: string | null;
-    startsAt?: string | null;
-    endsAt?: string | null;
-  };
+    enabled?: boolean | null
+    text?: string | null
+    link?: string | null
+    startsAt?: string | null
+    endsAt?: string | null
+  }
   maintenance?: {
     /**
      * الزوار بيشوفوا صفحة الصيانة. اللوحة ولينكات موافقة المرضى شغالين عادي، وأي حد من الفريق داخل على حسابه بيشوف الموقع الحقيقي.
      */
-    enabled?: boolean | null;
-    message?: string | null;
+    enabled?: boolean | null
+    message?: string | null
     /**
      * بيظهر للزوار، والصيانة بتقفل لوحدها بعد الميعاد ده.
      */
-    until?: string | null;
-    showWhatsapp?: boolean | null;
-  };
+    until?: string | null
+    showWhatsapp?: boolean | null
+  }
   privacyPolicy?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
   terms?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
   imageConsentPolicy?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "appearance".
  */
 export interface Appearance {
-  id: number;
-  defaultMode?: ('system' | 'light' | 'dark') | null;
-  showThemeToggle?: boolean | null;
-  motion?: boolean | null;
-  glassBlur?: number | null;
+  id: number
+  defaultMode?: ('system' | 'light' | 'dark') | null
+  showThemeToggle?: boolean | null
+  motion?: boolean | null
+  glassBlur?: number | null
   light?: {
-    background?: string | null;
-    text?: string | null;
-    accent?: string | null;
-  };
+    background?: string | null
+    text?: string | null
+    accent?: string | null
+  }
   dark?: {
-    background?: string | null;
-    text?: string | null;
-    accent?: string | null;
-  };
-  logoLight?: (number | null) | Media;
-  logoDark?: (number | null) | Media;
-  favicon?: (number | null) | Media;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+    background?: string | null
+    text?: string | null
+    accent?: string | null
+  }
+  logoLight?: (number | null) | Media
+  logoDark?: (number | null) | Media
+  favicon?: (number | null) | Media
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * نور على الموقع. معرفتها نفسها (الأسعار والمواعيد) جاية من Notion زي نور الواتساب.
@@ -1278,62 +1278,62 @@ export interface Appearance {
  * via the `definition` "noor".
  */
 export interface Noor {
-  id: number;
-  enabledOnSite?: boolean | null;
-  canBook?: boolean | null;
-  canQuotePrices?: boolean | null;
-  greeting?: string | null;
-  consentText?: string | null;
+  id: number
+  enabledOnSite?: boolean | null
+  canBook?: boolean | null
+  canQuotePrices?: boolean | null
+  greeting?: string | null
+  consentText?: string | null
   suggestedQuestions?:
     | {
-        question: string;
-        id?: string | null;
+        question: string
+        id?: string | null
       }[]
-    | null;
+    | null
   handoff?: {
-    onFinalPrice?: boolean | null;
-    onComplaint?: boolean | null;
-    onPostOpQuestion?: boolean | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+    onFinalPrice?: boolean | null
+    onComplaint?: boolean | null
+    onPostOpQuestion?: boolean | null
+  }
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "marketing".
  */
 export interface Marketing {
-  id: number;
-  metaPixelId?: string | null;
-  gtmId?: string | null;
-  ga4Id?: string | null;
-  tiktokPixelId?: string | null;
-  snapPixelId?: string | null;
-  events?: ('ViewContent' | 'InitiateCheckout' | 'Schedule' | 'Contact' | 'Lead')[] | null;
+  id: number
+  metaPixelId?: string | null
+  gtmId?: string | null
+  ga4Id?: string | null
+  tiktokPixelId?: string | null
+  snapPixelId?: string | null
+  events?: ('ViewContent' | 'InitiateCheckout' | 'Schedule' | 'Contact' | 'Lead')[] | null
   offers?:
     | {
-        title: string;
-        text?: string | null;
-        procedure?: (number | null) | Procedure;
-        startsAt: string;
-        endsAt: string;
-        enabled?: boolean | null;
-        id?: string | null;
+        title: string
+        text?: string | null
+        procedure?: (number | null) | Procedure
+        startsAt: string
+        endsAt: string
+        enabled?: boolean | null
+        id?: string | null
       }[]
-    | null;
+    | null
   popups?:
     | {
-        title: string;
-        text?: string | null;
-        trigger?: ('delay' | 'exit' | 'scroll') | null;
-        delaySeconds?: number | null;
-        pages?: string[] | null;
-        enabled?: boolean | null;
-        id?: string | null;
+        title: string
+        text?: string | null
+        trigger?: ('delay' | 'exit' | 'scroll') | null
+        delaySeconds?: number | null
+        pages?: string[] | null
+        enabled?: boolean | null
+        id?: string | null
       }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+    | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * رسائل واتساب للمرضى بتتبعت من رقم العيادة عن طريق n8n.
@@ -1342,69 +1342,69 @@ export interface Marketing {
  * via the `definition` "notifications".
  */
 export interface Notification {
-  id: number;
+  id: number
   whatsapp: {
     /**
      * الكلمات اللي بتتملى لوحدها: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}
      */
-    bookingConfirmed: string;
+    bookingConfirmed: string
     /**
      * الكلمات اللي بتتملى لوحدها: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}
      */
-    bookingRescheduled: string;
+    bookingRescheduled: string
     /**
      * الكلمات اللي بتتملى لوحدها: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}
      */
-    bookingCancelled: string;
+    bookingCancelled: string
     /**
      * الكلمات اللي بتتملى لوحدها: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}
      */
-    reminderDayBefore: string;
+    reminderDayBefore: string
     /**
      * الكلمات اللي بتتملى لوحدها: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}
      */
-    draftRecovery: string;
+    draftRecovery: string
     /**
      * الكلمات اللي بتتملى لوحدها: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}
      */
-    consentRequest: string;
+    consentRequest: string
     /**
      * الكلمات اللي بتتملى لوحدها: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}
      */
-    postOpDay7: string;
-  };
+    postOpDay7: string
+  }
   telegram?: {
-    newBooking?: boolean | null;
-    cancellation?: boolean | null;
-    decidedPatient?: boolean | null;
-    integrationDown?: boolean | null;
-    weeklyReport?: boolean | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+    newBooking?: boolean | null
+    cancellation?: boolean | null
+    decidedPatient?: boolean | null
+    integrationDown?: boolean | null
+    weeklyReport?: boolean | null
+  }
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "booking-settings".
  */
 export interface BookingSetting {
-  id: number;
+  id: number
   /**
-   * كل شهر بيتعمل «Month’s List» جديد. الصق رابط جدول الشهر الحالي أو الـ ID بتاعه.
+   * شيت الشهر بيتسحب لوحده من «Monthly Booking List». الرابط ده بيستخدم بس لو السحب التلقائي ما لقاش حاجة.
    */
-  bookingsDataSourceId?: string | null;
-  horizonDays?: number | null;
-  sameDayCutoffHours?: number | null;
+  bookingsDataSourceId?: string | null
+  horizonDays?: number | null
+  sameDayCutoffHours?: number | null
   recovery?: {
-    enabled?: boolean | null;
-    delayMinutes?: number | null;
-  };
+    enabled?: boolean | null
+    delayMinutes?: number | null
+  }
   consent?: {
-    validMonths?: number | null;
-    warnDaysBefore?: number | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+    validMonths?: number | null
+    warnDaysBefore?: number | null
+  }
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * مفاتيح المنصات. بتتحفظ متشفرة وما بتظهرش تاني بعد الحفظ.
@@ -1413,65 +1413,69 @@ export interface BookingSetting {
  * via the `definition` "integrations".
  */
 export interface Integration {
-  id: number;
+  id: number
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
    */
-  notionToken?: string | null;
-  n8nWebhookBase?: string | null;
+  notionToken?: string | null
+  n8nWebhookBase?: string | null
   /**
    * 16 حرف على الأقل، ونفس القيمة متسجلة في n8n.
    */
-  n8nWebhookSecret?: string | null;
-  googleClientId?: string | null;
+  n8nWebhookSecret?: string | null
+  googleClientId?: string | null
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
    */
-  googleClientSecret?: string | null;
+  googleClientSecret?: string | null
   /**
    * بيدخل بس اللي إيميله متسجل في المستخدمين. محدش بيتعمله حساب جديد من جوجل.
    */
-  googleSignInEnabled?: boolean | null;
+  googleSignInEnabled?: boolean | null
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
    */
-  metaConversionsToken?: string | null;
+  metaConversionsToken?: string | null
+  /**
+   * توكن الصفحة بصلاحيات pages_read_engagement و instagram_basic. بيسحب ريلز فيسبوك وإنستجرام المربوط بالصفحة.
+   */
+  metaPageToken?: string | null
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
    */
-  tiktokEventsToken?: string | null;
+  tiktokEventsToken?: string | null
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
    */
-  googleBusinessToken?: string | null;
+  googleBusinessToken?: string | null
   /**
    * المرحلة التانية. ممكن تتحط دلوقتي وما تشتغلش غير لما الدفع يتفعل.
    */
-  paymobApiKey?: string | null;
+  paymobApiKey?: string | null
   /**
    * عشان مسح الكاش بعد كل نشر.
    */
-  cloudflareApiToken?: string | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+  cloudflareApiToken?: string | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
-  id: number;
+  id: number
   stats?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+    | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1481,261 +1485,261 @@ export interface HomeSelect<T extends boolean = true> {
   hero?:
     | T
     | {
-        eyebrow?: T;
-        title?: T;
-        text?: T;
-        primaryCta?: T;
-        secondaryCta?: T;
-        background?: T;
-      };
+        eyebrow?: T
+        title?: T
+        text?: T
+        primaryCta?: T
+        secondaryCta?: T
+        background?: T
+      }
   counters?:
     | T
     | {
-        value?: T;
-        suffix?: T;
-        label?: T;
-        visible?: T;
-        id?: T;
-      };
+        value?: T
+        suffix?: T
+        label?: T
+        visible?: T
+        id?: T
+      }
   headings?:
     | T
     | {
         specialties?:
           | T
           | {
-              eyebrow?: T;
-              title?: T;
-              linkLabel?: T;
-            };
+              eyebrow?: T
+              title?: T
+              linkLabel?: T
+            }
         reels?:
           | T
           | {
-              eyebrow?: T;
-              title?: T;
-              text?: T;
-            };
+              eyebrow?: T
+              title?: T
+              text?: T
+            }
         results?:
           | T
           | {
-              eyebrow?: T;
-              title?: T;
-            };
+              eyebrow?: T
+              title?: T
+            }
         branches?:
           | T
           | {
-              eyebrow?: T;
-              title?: T;
-            };
-      };
+              eyebrow?: T
+              title?: T
+            }
+      }
   doctor?:
     | T
     | {
-        photo?: T;
-        name?: T;
-        role?: T;
-        eyebrow?: T;
-        title?: T;
-        text?: T;
-        quote?: T;
+        photo?: T
+        name?: T
+        role?: T
+        eyebrow?: T
+        title?: T
+        text?: T
+        quote?: T
         facts?:
           | T
           | {
-              label?: T;
-              value?: T;
-              id?: T;
-            };
-      };
+              label?: T
+              value?: T
+              id?: T
+            }
+      }
   vip?:
     | T
     | {
-        enabled?: T;
-        title?: T;
-        text?: T;
-        ctaLabel?: T;
-        whatsappMessage?: T;
-      };
+        enabled?: T
+        title?: T
+        text?: T
+        ctaLabel?: T
+        whatsappMessage?: T
+      }
   sections?:
     | T
     | {
-        section?: T;
-        visible?: T;
-        id?: T;
-      };
+        section?: T
+        visible?: T
+        id?: T
+      }
   dial?:
     | T
     | {
-        sound?: T;
-        haptics?: T;
-      };
-  resultsGateText?: T;
-  footerQuestion?: T;
-  footerText?: T;
-  _status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        sound?: T
+        haptics?: T
+      }
+  resultsGateText?: T
+  footerQuestion?: T
+  footerText?: T
+  _status?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
-  clinicName?: T;
-  doctorTitle?: T;
-  slogan?: T;
-  whatsapp?: T;
-  phone?: T;
-  responseHours?: T;
+  clinicName?: T
+  doctorTitle?: T
+  slogan?: T
+  whatsapp?: T
+  phone?: T
+  responseHours?: T
   tanta?:
     | T
     | {
-        name?: T;
-        term?: T;
-        place?: T;
-        address?: T;
-        mapUrl?: T;
-        photo?: T;
-      };
+        name?: T
+        term?: T
+        place?: T
+        address?: T
+        mapUrl?: T
+        photo?: T
+      }
   tagamoa?:
     | T
     | {
-        name?: T;
-        term?: T;
-        place?: T;
-        address?: T;
-        mapUrl?: T;
-        photo?: T;
-      };
+        name?: T
+        term?: T
+        place?: T
+        address?: T
+        mapUrl?: T
+        photo?: T
+      }
   online?:
     | T
     | {
-        name?: T;
-        term?: T;
-        place?: T;
-        address?: T;
-        photo?: T;
-      };
-  instagram?: T;
-  tiktok?: T;
-  youtube?: T;
-  facebook?: T;
+        name?: T
+        term?: T
+        place?: T
+        address?: T
+        photo?: T
+      }
+  instagram?: T
+  tiktok?: T
+  youtube?: T
+  facebook?: T
   announcement?:
     | T
     | {
-        enabled?: T;
-        text?: T;
-        link?: T;
-        startsAt?: T;
-        endsAt?: T;
-      };
+        enabled?: T
+        text?: T
+        link?: T
+        startsAt?: T
+        endsAt?: T
+      }
   maintenance?:
     | T
     | {
-        enabled?: T;
-        message?: T;
-        until?: T;
-        showWhatsapp?: T;
-      };
-  privacyPolicy?: T;
-  terms?: T;
-  imageConsentPolicy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        enabled?: T
+        message?: T
+        until?: T
+        showWhatsapp?: T
+      }
+  privacyPolicy?: T
+  terms?: T
+  imageConsentPolicy?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "appearance_select".
  */
 export interface AppearanceSelect<T extends boolean = true> {
-  defaultMode?: T;
-  showThemeToggle?: T;
-  motion?: T;
-  glassBlur?: T;
+  defaultMode?: T
+  showThemeToggle?: T
+  motion?: T
+  glassBlur?: T
   light?:
     | T
     | {
-        background?: T;
-        text?: T;
-        accent?: T;
-      };
+        background?: T
+        text?: T
+        accent?: T
+      }
   dark?:
     | T
     | {
-        background?: T;
-        text?: T;
-        accent?: T;
-      };
-  logoLight?: T;
-  logoDark?: T;
-  favicon?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        background?: T
+        text?: T
+        accent?: T
+      }
+  logoLight?: T
+  logoDark?: T
+  favicon?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "noor_select".
  */
 export interface NoorSelect<T extends boolean = true> {
-  enabledOnSite?: T;
-  canBook?: T;
-  canQuotePrices?: T;
-  greeting?: T;
-  consentText?: T;
+  enabledOnSite?: T
+  canBook?: T
+  canQuotePrices?: T
+  greeting?: T
+  consentText?: T
   suggestedQuestions?:
     | T
     | {
-        question?: T;
-        id?: T;
-      };
+        question?: T
+        id?: T
+      }
   handoff?:
     | T
     | {
-        onFinalPrice?: T;
-        onComplaint?: T;
-        onPostOpQuestion?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        onFinalPrice?: T
+        onComplaint?: T
+        onPostOpQuestion?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "marketing_select".
  */
 export interface MarketingSelect<T extends boolean = true> {
-  metaPixelId?: T;
-  gtmId?: T;
-  ga4Id?: T;
-  tiktokPixelId?: T;
-  snapPixelId?: T;
-  events?: T;
+  metaPixelId?: T
+  gtmId?: T
+  ga4Id?: T
+  tiktokPixelId?: T
+  snapPixelId?: T
+  events?: T
   offers?:
     | T
     | {
-        title?: T;
-        text?: T;
-        procedure?: T;
-        startsAt?: T;
-        endsAt?: T;
-        enabled?: T;
-        id?: T;
-      };
+        title?: T
+        text?: T
+        procedure?: T
+        startsAt?: T
+        endsAt?: T
+        enabled?: T
+        id?: T
+      }
   popups?:
     | T
     | {
-        title?: T;
-        text?: T;
-        trigger?: T;
-        delaySeconds?: T;
-        pages?: T;
-        enabled?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        title?: T
+        text?: T
+        trigger?: T
+        delaySeconds?: T
+        pages?: T
+        enabled?: T
+        id?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1745,80 +1749,81 @@ export interface NotificationsSelect<T extends boolean = true> {
   whatsapp?:
     | T
     | {
-        bookingConfirmed?: T;
-        bookingRescheduled?: T;
-        bookingCancelled?: T;
-        reminderDayBefore?: T;
-        draftRecovery?: T;
-        consentRequest?: T;
-        postOpDay7?: T;
-      };
+        bookingConfirmed?: T
+        bookingRescheduled?: T
+        bookingCancelled?: T
+        reminderDayBefore?: T
+        draftRecovery?: T
+        consentRequest?: T
+        postOpDay7?: T
+      }
   telegram?:
     | T
     | {
-        newBooking?: T;
-        cancellation?: T;
-        decidedPatient?: T;
-        integrationDown?: T;
-        weeklyReport?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        newBooking?: T
+        cancellation?: T
+        decidedPatient?: T
+        integrationDown?: T
+        weeklyReport?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "booking-settings_select".
  */
 export interface BookingSettingsSelect<T extends boolean = true> {
-  bookingsDataSourceId?: T;
-  horizonDays?: T;
-  sameDayCutoffHours?: T;
+  bookingsDataSourceId?: T
+  horizonDays?: T
+  sameDayCutoffHours?: T
   recovery?:
     | T
     | {
-        enabled?: T;
-        delayMinutes?: T;
-      };
+        enabled?: T
+        delayMinutes?: T
+      }
   consent?:
     | T
     | {
-        validMonths?: T;
-        warnDaysBefore?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        validMonths?: T
+        warnDaysBefore?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "integrations_select".
  */
 export interface IntegrationsSelect<T extends boolean = true> {
-  notionToken?: T;
-  n8nWebhookBase?: T;
-  n8nWebhookSecret?: T;
-  googleClientId?: T;
-  googleClientSecret?: T;
-  googleSignInEnabled?: T;
-  metaConversionsToken?: T;
-  tiktokEventsToken?: T;
-  googleBusinessToken?: T;
-  paymobApiKey?: T;
-  cloudflareApiToken?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+  notionToken?: T
+  n8nWebhookBase?: T
+  n8nWebhookSecret?: T
+  googleClientId?: T
+  googleClientSecret?: T
+  googleSignInEnabled?: T
+  metaConversionsToken?: T
+  metaPageToken?: T
+  tiktokEventsToken?: T
+  googleBusinessToken?: T
+  paymobApiKey?: T
+  cloudflareApiToken?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
-  stats?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+  stats?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1826,30 +1831,30 @@ export interface PayloadJobsStatsSelect<T extends boolean = true> {
  */
 export interface CollectionsWidget {
   data?: {
-    [k: string]: unknown;
-  };
-  width: 'full';
+    [k: string]: unknown
+  }
+  width: 'full'
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskRecoverBookingDrafts".
  */
 export interface TaskRecoverBookingDrafts {
-  input?: unknown;
+  input?: unknown
   output: {
-    contacted: number;
-  };
+    contacted: number
+  }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskExpireConsents".
  */
 export interface TaskExpireConsents {
-  input?: unknown;
+  input?: unknown
   output: {
-    expired: number;
-    expiringSoon: number;
-  };
+    expired: number
+    expiringSoon: number
+  }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1857,28 +1862,27 @@ export interface TaskExpireConsents {
  */
 export interface TaskSchedulePublish {
   input: {
-    type?: ('publish' | 'unpublish') | null;
-    locale?: string | null;
+    type?: ('publish' | 'unpublish') | null
+    locale?: string | null
     doc?: {
-      relationTo: 'articles';
-      value: number | Article;
-    } | null;
-    global?: string | null;
+      relationTo: 'articles'
+      value: number | Article
+    } | null
+    global?: string | null
     user?: {
-      relationTo: 'users';
-      value: number | User;
-    } | null;
-  };
-  output?: unknown;
+      relationTo: 'users'
+      value: number | User
+    } | null
+  }
+  output?: unknown
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
 export interface Auth {
-  [k: string]: unknown;
+  [k: string]: unknown
 }
-
 
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}

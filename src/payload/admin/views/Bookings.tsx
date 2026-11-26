@@ -7,10 +7,11 @@ import { addDays, isClosed, openDates, toCairoDate, weekdayOf } from '@/lib/date
 import { getClosures, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
+import { BookingDetails } from '../components/BookingDetails'
 import { BookingStatusSelect } from '../components/BookingStatusSelect'
 import { ManualBooking } from '../components/ManualBooking'
-import { dataOf, fromNotion, loadMonthBookings } from '../data/notion'
-import { BRANCH_LABEL, formatDay, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, WEEKDAY_LABEL } from '../labels'
+import { dataOf, fromNotion, loadMonthSheet } from '../data/notion'
+import { BRANCH_LABEL, formatDay, formatMonth, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, WEEKDAY_LABEL } from '../labels'
 import { Icon } from '../shell/Icon'
 import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
@@ -90,15 +91,21 @@ export async function BookingsView(props: AdminViewServerProps) {
 
   const admin = req.payload.config.routes.admin
   const today = toCairoDate(new Date())
-  const filter = FILTERS.find((item) => item.key === props.searchParams?.status) ?? null
-  const showPast = props.searchParams?.show === 'all'
+  const params = props.searchParams ?? {}
+  const filter = FILTERS.find((item) => item.key === params.status) ?? null
   const canSeePhones = can(req.user, 'patientData')
 
   const [loaded, calendar] = await Promise.all([
-    loadMonthBookings(req),
+    loadMonthSheet(req, typeof params.month === 'string' ? params.month : null),
     fromNotion('bookings calendar', async () => ({ schedules: await getSchedules(), closures: await getClosures() })),
   ])
-  const bookings = dataOf(loaded)
+  const sheet = dataOf(loaded)
+  const bookings = sheet?.bookings ?? null
+  const months = sheet?.months ?? []
+  const month = sheet?.month ?? null
+  const isLatest = !month || month.key === months[0]?.key
+  const showPast = !isLatest || params.show === 'all'
+  const selected = bookings?.find((booking) => booking.notionPageId === params.booking) ?? null
   const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
   const inRange = (bookings ?? []).filter((booking) => showPast || !booking.date || booking.date >= today)
   const visible = filter ? inRange.filter(filter.matches) : inRange
@@ -114,22 +121,42 @@ export async function BookingsView(props: AdminViewServerProps) {
     }
   })
 
-  const pageHref = (key: string | null, wholeMonth: boolean) => {
-    const params = new URLSearchParams()
-    if (key) params.set('status', key)
-    if (wholeMonth) params.set('show', 'all')
-    const query = params.toString()
-    return query ? `?${query}` : '?'
+  const pageHref = (change: { status?: string | null; whole?: boolean; month?: string | null; booking?: string | null }) => {
+    const query = new URLSearchParams()
+    const monthKey = change.month === undefined ? month?.key : change.month
+    if (monthKey && monthKey !== months[0]?.key) query.set('month', monthKey)
+    const status = change.status === undefined ? filter?.key : change.status
+    if (status) query.set('status', status)
+    if (change.whole ?? (isLatest && showPast)) query.set('show', 'all')
+    if (change.booking) query.set('booking', change.booking)
+    const text = query.toString()
+    return text ? `?${text}` : '?'
   }
-  const chipHref = (key: string | null) => pageHref(key, showPast)
+  const chipHref = (key: string | null) => pageHref({ status: key })
+  const exportHref = month ? `/api/exports/bookings?month=${encodeURIComponent(month.key)}` : '/api/exports/bookings'
 
   return (
     <AdminPage {...props}>
       <Intro
         title="الحجوزات"
         lead="كل حجز من الموقع أو نور أو التليفون في مكان واحد. تغيير الحالة بيتكتب في نوشن ويبعت رسالة واتساب للمريض حسب القالب."
-        source={loaded.state === 'ok' ? 'من نوشن مباشرة' : 'مستني ربط نوشن'}
+        source={loaded.state === 'ok' ? 'من نوشن مباشرة · آخر شهر بيتسحب لوحده' : 'مستني ربط نوشن'}
       />
+
+      {months.length > 1 && (
+        <nav className="gz-chips" aria-label="شهور الحجز">
+          {months.map((item) => (
+            <a
+              key={item.key}
+              className="gz-chip"
+              href={pageHref({ month: item.key, status: null, whole: false })}
+              aria-current={item.key === month?.key || undefined}
+            >
+              {formatMonth(item.key)}
+            </a>
+          ))}
+        </nav>
+      )}
 
       <div className="gz-actions">
         <ManualBooking
@@ -140,18 +167,16 @@ export async function BookingsView(props: AdminViewServerProps) {
           integrationsHref={`${admin}/integrations`}
         />
         {canSeePhones && (
-          <a
-            className="gz-btn gz-btn--ghost"
-            href={bookings ? '/api/exports/bookings' : `${admin}/integrations`}
-            download={bookings ? true : undefined}
-          >
+          <a className="gz-btn gz-btn--ghost" href={bookings ? exportHref : `${admin}/integrations`} download={bookings ? true : undefined}>
             <Icon name="download" />
             تصدير Excel
           </a>
         )}
-        <a className="gz-btn gz-btn--ghost" href={pageHref(filter?.key ?? null, !showPast)}>
-          {showPast ? 'الجاية بس' : 'كل الشهر'}
-        </a>
+        {isLatest && (
+          <a className="gz-btn gz-btn--ghost" href={pageHref({ whole: !showPast })}>
+            {showPast ? 'الجاية بس' : 'كل الشهر'}
+          </a>
+        )}
       </div>
 
       <nav className="gz-chips" aria-label="فلترة بالحالة">
@@ -165,7 +190,16 @@ export async function BookingsView(props: AdminViewServerProps) {
         ))}
       </nav>
 
-      <Card title="قائمة الحجوزات" sub={showPast ? 'شيت الشهر كله · غيّر الحالة من القائمة' : 'من النهارده ورايح · غيّر الحالة من القائمة'}>
+      {selected && (
+        <Card id="booking" title={<bdi>{selected.name || 'بدون اسم'}</bdi>} sub="كل خانات الحجز زي ما هي في نوشن">
+          <BookingDetails booking={selected} showPhone={canSeePhones} closeHref={pageHref({})} />
+        </Card>
+      )}
+
+      <Card
+        title={month ? `حجوزات ${formatMonth(month.key)}` : 'قائمة الحجوزات'}
+        sub={showPast ? 'الشهر كله · دوس على الاسم تشوف كل التفاصيل' : 'من النهارده ورايح · دوس على الاسم تشوف كل التفاصيل'}
+      >
         {!bookings ? (
           <Empty title="الحجوزات بتيجي من شيت الشهر في نوشن">
             <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
@@ -195,20 +229,27 @@ export async function BookingsView(props: AdminViewServerProps) {
                       <div className="gz-who">
                         <Avatar name={booking.name} />
                         <div>
-                          <b>
-                            <bdi>{booking.name || 'بدون اسم'}</bdi>
-                          </b>
+                          <a className="gz-who__link" href={`${pageHref({ booking: booking.notionPageId })}#booking`}>
+                            <b>
+                              <bdi>{booking.name || 'بدون اسم'}</bdi>
+                            </b>
+                          </a>
                           <small className="gz-ltr">{canSeePhones ? booking.phone : maskPhone(booking.phone)}</small>
                         </div>
                       </div>
                     </td>
                     <td>{booking.branch ? BRANCH_LABEL[booking.branch] : '—'}</td>
-                    <td>{booking.caseType ?? 'كشف'}</td>
+                    <td>{booking.caseType ?? booking.procedure ?? 'كشف'}</td>
                     <td>
                       <Tag>{SOURCE_LABEL[booking.source]}</Tag>
                     </td>
                     <td>
-                      <BookingStatusSelect bookingId={booking.notionPageId} status={booking.status} options={statusOptions} />
+                      <BookingStatusSelect
+                        bookingId={booking.notionPageId}
+                        month={month?.key ?? ''}
+                        status={booking.status}
+                        options={statusOptions}
+                      />
                     </td>
                   </tr>
                 ))}

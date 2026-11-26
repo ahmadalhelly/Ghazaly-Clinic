@@ -9,6 +9,7 @@ import { sendSiteEvent } from '@/features/booking/n8n-client'
 import { createBooking, updateBookingStatus } from '@/lib/notion/mutations'
 import { getBooking, getSchedules } from '@/lib/notion/queries'
 
+import { findMonth } from '../data/notion'
 import { BRANCH_LABEL, formatDay } from '../labels'
 import { requirePermission } from '../session'
 
@@ -21,6 +22,7 @@ const TEMPLATE_BY_STATUS: Partial<Record<BookingStatus, 'bookingConfirmed' | 'bo
 const input = z.object({
   bookingId: z.string().uuid(),
   status: z.enum(['new', 'confirmed', 'rescheduled', 'followUp', 'cancelled']),
+  month: z.string().max(16).optional(),
   notify: z.literal('on').optional(),
 })
 
@@ -36,13 +38,13 @@ async function composeMessage(template: string, booking: Pick<Booking, 'name' | 
 
 export async function changeBookingStatus(formData: FormData): Promise<void> {
   const { payload } = await requirePermission('bookings')
-  const { bookingId, status, notify } = input.parse(Object.fromEntries(formData))
+  const { bookingId, status, month: monthKey, notify } = input.parse(Object.fromEntries(formData))
 
-  const settings = await payload.findGlobal({ slug: 'booking-settings', overrideAccess: true })
-  const dataSourceId = settings.bookingsDataSourceId
-  if (!dataSourceId) throw new Error('حط رابط جدول الحجوزات في التكاملات الأول')
+  const month = await findMonth(payload, monthKey)
+  if (!month) throw new Error('مش لاقي شيت حجوزات الشهر في نوشن')
+  const dataSourceId = month.dataSourceId
   const booking = await getBooking(bookingId, dataSourceId)
-  if (!booking) throw new Error('الحجز ده مش في شيت الشهر الحالي')
+  if (!booking) throw new Error('الحجز ده مش في شيت الشهر ده')
 
   await updateBookingStatus(dataSourceId, bookingId, status)
 
@@ -90,11 +92,11 @@ export async function createManualBooking(_previous: ManualBookingState, formDat
   if (!parsed.success) return { ok: false, error: 'راجع الاسم ورقم الموبايل والميعاد' }
 
   const { notify, procedure, ...booking } = parsed.data
-  const settings = await payload.findGlobal({ slug: 'booking-settings', overrideAccess: true })
-  if (!settings.bookingsDataSourceId) return { ok: false, error: 'حدد جدول حجوزات الشهر في إعدادات الحجز الأول' }
+  const month = await findMonth(payload)
+  if (!month) return { ok: false, error: 'مش لاقي شيت حجوزات الشهر في نوشن' }
 
   const status = notify ? 'confirmed' : 'new'
-  const bookingId = await createBooking(settings.bookingsDataSourceId, {
+  const bookingId = await createBooking(month.dataSourceId, {
     ...booking,
     phone: booking.phone.replace(/\s+/g, ''),
     status,
