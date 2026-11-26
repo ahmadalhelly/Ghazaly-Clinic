@@ -20,7 +20,20 @@ import { Intro } from '../ui/Intro'
 import { Empty, Pill, type Tone } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 
-const PARAM_KEYS = ['error', 'pull', 'imported', 'published', 'unpublished', 'refreshed', 'reel', 'preview', 'platform', 'from', 'to', 'find'] as const
+const PARAM_KEYS = [
+  'error',
+  'pull',
+  'imported',
+  'published',
+  'unpublished',
+  'refreshed',
+  'reel',
+  'preview',
+  'platform',
+  'from',
+  'to',
+  'find',
+] as const
 
 const TABS = [
   { id: 'hero', label: 'الواجهة' },
@@ -292,8 +305,8 @@ async function PageReels({ req, admin, params }: Pick<Context, 'req' | 'admin' |
           </div>
           <label className="gz-toggle-row">
             <span>
-              <b>نزّل الفيديو والغلاف على الموقع</b>
-              <small>أكّد إن الفيديوهات والأغلفة من العيادة ومفيهاش جسم مكشوف ولا شعر ستات مكشوف</small>
+              <b>خد الغلاف من المنصة</b>
+              <small>أكّد إن الأغلفة من العيادة ومفيهاش جسم مكشوف ولا شعر ستات مكشوف · الفيديو بيشتغل من فيسبوك ومش بيتحفظ عندنا</small>
             </span>
             <input type="checkbox" name="mediaConfirmed" defaultChecked className="gz-check" />
           </label>
@@ -321,8 +334,7 @@ function reelNotice(params: Params): string | null {
   if (imported !== null) return imported > 0 ? `اتضاف ${imported} ريل كمسودة. علّم عليهم وانشرهم مرة واحدة.` : 'الريلز دي كانت موجودة قبل كده.'
   if (published !== null) return `اتنشر ${published} ريل على الموقع.`
   const refreshed = count(params.refreshed)
-  if (refreshed !== null)
-    return refreshed > 0 ? `اتنزّل الفيديو والغلاف لـ ${refreshed} ريل.` : 'مالقيتش الريلز دي على الصفحة أو كانت متنزّلة قبل كده.'
+  if (refreshed !== null) return refreshed > 0 ? `${refreshed} ريل بقوا بيشتغلوا على الموقع من فيسبوك.` : 'مالقيتش الريلز دي على الصفحة.'
   if (unpublished !== null) return `${unpublished} ريل رجعوا مسودة ومش ظاهرين على الموقع.`
   return null
 }
@@ -373,8 +385,8 @@ async function Reels({ req, admin, params }: Context) {
                 رجّعه مسودة
               </button>
               <button type="submit" formAction={pullReelMedia} className="gz-btn gz-btn--ghost gz-btn--sm">
-                <Icon name="download" />
-                نزّل الفيديو والغلاف
+                <Icon name="play" />
+                شغّله على الموقع
               </button>
             </div>
             <div className="gz-item-list">
@@ -428,8 +440,8 @@ async function Reels({ req, admin, params }: Context) {
           </label>
           <label className="gz-toggle-row">
             <span>
-              <b>نزّل الفيديو والغلاف على الموقع</b>
-              <small>المحتوى من العيادة ومفيهوش جسم مكشوف ولا شعر ستات مكشوف · فيسبوك وإنستجرام بس</small>
+              <b>خد الغلاف من المنصة</b>
+              <small>الغلاف من العيادة ومفيهوش جسم مكشوف ولا شعر ستات مكشوف</small>
             </span>
             <input type="checkbox" name="mediaConfirmed" defaultChecked className="gz-check" />
           </label>

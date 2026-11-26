@@ -1,13 +1,12 @@
 const MEDIA_HOSTS = ['fbcdn.net', 'cdninstagram.com', 'ytimg.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com']
 const MAX_REDIRECTS = 3
-const TIMEOUT_MS = 60_000
+const TIMEOUT_MS = 15_000
 
 export type RemoteFile = { data: Buffer; mimetype: string }
 
 type Kind = { types: ReadonlySet<string>; maxBytes: number }
 
 export const IMAGE: Kind = { types: new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']), maxBytes: 8 * 1024 * 1024 }
-export const VIDEO: Kind = { types: new Set(['video/mp4']), maxBytes: 100 * 1024 * 1024 }
 
 // Files come from platform CDNs only, so a crafted link can never make the server fetch an internal address.
 export function isAllowedMediaUrl(raw: string): boolean {

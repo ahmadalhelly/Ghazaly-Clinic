@@ -62,7 +62,6 @@ describe('filterReels', () => {
     caption,
     permalink: `https://example.com/${key}`,
     thumbnail: null,
-    videoUrl: null,
     publishedAt,
   })
   const reels = [

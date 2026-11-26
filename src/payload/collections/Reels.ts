@@ -50,6 +50,17 @@ export const Reels: CollectionConfig = {
       validate: (value: string | null | undefined, { siblingData }: { siblingData: { source?: string } }) =>
         siblingData.source === 'upload' || (typeof value === 'string' && /^https:\/\//.test(value)) || 'حط رابط يبدأ بـ https://',
     },
+    {
+      name: 'platformId',
+      label: 'رقم الفيديو على المنصة',
+      type: 'text',
+      admin: {
+        readOnly: true,
+        condition: (_, sibling) => sibling.source === 'facebook' || sibling.source === 'instagram',
+        description: 'بيتملى لوحده لما الريل يتسحب من الصفحة، والفيديو بيشتغل على الموقع من فيسبوك مباشرة',
+      },
+      validate: (value: string | null | undefined) => !value || /^\d{1,30}$/.test(value) || 'رقم مش صحيح',
+    },
     { name: 'cover', label: 'الغلاف', type: 'upload', relationTo: 'media' },
     {
       name: 'placements',

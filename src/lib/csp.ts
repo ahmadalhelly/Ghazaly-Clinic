@@ -7,7 +7,7 @@ export function contentSecurityPolicy(nonce: string, production: boolean): strin
     `script-src ${script.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
-    "media-src 'self' blob:",
+    "media-src 'self' blob: https://*.fbcdn.net https://*.cdninstagram.com",
     "font-src 'self'",
     `connect-src 'self'${production ? '' : ' ws:'}`,
     "object-src 'none'",

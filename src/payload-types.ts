@@ -393,6 +393,10 @@ export interface Reel {
   source: 'upload' | 'facebook' | 'instagram' | 'tiktok' | 'youtube'
   video?: (number | null) | Media
   externalUrl?: string | null
+  /**
+   * بيتملى لوحده لما الريل يتسحب من الصفحة، والفيديو بيشتغل على الموقع من فيسبوك مباشرة
+   */
+  platformId?: string | null
   cover?: (number | null) | Media
   /**
    * «جوه التخصص» محتاج الريل يكون مربوط بعملية
@@ -833,6 +837,7 @@ export interface ReelsSelect<T extends boolean = true> {
   source?: T
   video?: T
   externalUrl?: T
+  platformId?: T
   cover?: T
   placements?: T
   procedure?: T
