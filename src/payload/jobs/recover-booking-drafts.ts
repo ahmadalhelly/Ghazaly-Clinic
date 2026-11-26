@@ -35,6 +35,7 @@ export const recoverBookingDrafts: TaskConfig<{ input: object; output: Output }>
         'الفرع': draft.branch ? BRANCH_NAMES[draft.branch] : '',
       })
       const sent = await sendSiteEvent(
+        payload,
         { name: 'bookingDraft.recover', draftId: String(draft.id), phone: draft.phone, patientName: draft.patientName ?? '', message },
         `draft-${draft.draftKey}`,
       )

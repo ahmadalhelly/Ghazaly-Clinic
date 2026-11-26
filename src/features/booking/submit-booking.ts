@@ -2,7 +2,7 @@
 
 import config from '@payload-config'
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
 
 import { logger } from '@/lib/logger'
 import { createRateLimiter } from '@/lib/rate-limit'
@@ -29,7 +29,9 @@ export async function submitBooking(input: BookingInput): Promise<BookingResult>
   const date = branch?.openDates.find((entry) => entry.iso === booking.date)
   if (!branch || !date) return { ok: false, reason: 'date' }
 
+  const payload = await getPayload({ config })
   const sent = await sendSiteEvent(
+    payload,
     {
       name: 'booking.requested',
       branch: branch.id,
@@ -47,13 +49,12 @@ export async function submitBooking(input: BookingInput): Promise<BookingResult>
   )
   if (!sent) return { ok: false, reason: 'send' }
 
-  await closeDraft(booking.requestId)
+  await closeDraft(payload, booking.requestId)
   return { ok: true }
 }
 
-async function closeDraft(draftKey: string): Promise<void> {
+async function closeDraft(payload: Payload, draftKey: string): Promise<void> {
   try {
-    const payload = await getPayload({ config })
     await payload.update({
       collection: 'booking-drafts',
       where: { draftKey: { equals: draftKey }, status: { equals: 'open' } },

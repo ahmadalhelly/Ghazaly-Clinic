@@ -1,0 +1,121 @@
+'use client'
+
+import { useActionState, useEffect, useState } from 'react'
+
+import { createManualBooking, type ManualBookingState } from '../actions/bookings'
+import { Icon } from '../shell/Icon'
+
+type Branch = { id: 'tanta' | 'tagamoa' | 'online'; label: string; dates: { value: string; label: string }[] }
+
+type Props = { branches: Branch[]; sources: { value: string; label: string }[]; openOnLoad?: boolean }
+
+export function ManualBooking({ branches, sources, openOnLoad = false }: Props) {
+  const [open, setOpen] = useState(openOnLoad)
+  const [branchId, setBranchId] = useState(branches[0]?.id)
+  const [state, action, pending] = useActionState<ManualBookingState, FormData>(createManualBooking, null)
+  const branch = branches.find((item) => item.id === branchId)
+
+  useEffect(() => {
+    if (state?.ok) setOpen(false)
+  }, [state])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  return (
+    <>
+      <button type="button" className="gz-btn gz-btn--book" onClick={() => setOpen(true)}>
+        <Icon name="plus" />
+        حجز يدوي
+      </button>
+      {state?.ok && !open && (
+        <div className="gz-toast gz-glass" role="status">
+          <Icon name="check" />
+          <span>الحجز اتسجل في نوشن</span>
+        </div>
+      )}
+      {open && (
+        <div className="gz-sheet-wrap" onClick={(event) => event.target === event.currentTarget && setOpen(false)}>
+          <form className="gz-sheet" action={action} role="dialog" aria-modal="true" aria-labelledby="manual-booking-title">
+            <div className="gz-sheet-head">
+              <h3 id="manual-booking-title">حجز يدوي</h3>
+              <button type="button" className="gz-icon-btn" aria-label="اقفل" onClick={() => setOpen(false)}>
+                <Icon name="x" />
+              </button>
+            </div>
+            <div className="gz-fields">
+              <label className="gz-field">
+                <span>الاسم</span>
+                <input name="name" required minLength={2} maxLength={80} autoComplete="off" />
+              </label>
+              <label className="gz-field">
+                <span>الموبايل</span>
+                <input name="phone" required dir="ltr" inputMode="tel" pattern="\+?[0-9 ]{8,18}" autoComplete="off" />
+              </label>
+            </div>
+            <input type="hidden" name="branch" value={branchId} />
+            <div className="gz-seg" role="group" aria-label="الفرع">
+              {branches.map((item) => (
+                <button key={item.id} type="button" aria-pressed={item.id === branchId} onClick={() => setBranchId(item.id)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <label className="gz-field">
+              <span>اليوم</span>
+              <select name="date" required key={branchId}>
+                {branch?.dates.length ? (
+                  branch.dates.map((date) => (
+                    <option key={date.value} value={date.value}>
+                      {date.label}
+                    </option>
+                  ))
+                ) : (
+                  <option value="">مفيش أيام متاحة في الفرع ده</option>
+                )}
+              </select>
+            </label>
+            <div className="gz-fields">
+              <label className="gz-field">
+                <span>العملية أو سبب الكشف</span>
+                <input name="procedure" maxLength={120} />
+              </label>
+              <label className="gz-field">
+                <span>جه منين</span>
+                <select name="source" defaultValue="callCenter">
+                  {sources.map((source) => (
+                    <option key={source.value} value={source.value}>
+                      {source.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="gz-toggle-row">
+              <span>
+                <b>أكّد الحجز وابعت واتساب للمريض</b>
+                <small>بيتبعت قالب «تأكيد الحجز»</small>
+              </span>
+              <input type="checkbox" name="notify" defaultChecked className="gz-check" />
+            </label>
+            {state?.error && (
+              <p className="gz-alert" data-tone="danger" role="alert">
+                <Icon name="alert" />
+                <span>
+                  <b>{state.error}</b>
+                </span>
+              </p>
+            )}
+            <button type="submit" className="gz-btn gz-btn--book" disabled={pending || !branch?.dates.length}>
+              {pending ? 'بيتسجل…' : 'سجّل الحجز'}
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  )
+}

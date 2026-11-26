@@ -105,6 +105,41 @@ export function toBooking(page: NotionPage): Booking {
   }
 }
 
+export type NewBooking = {
+  name: string
+  phone: string
+  branch: BranchId
+  date: string
+  source: BookingSource
+  status: Extract<BookingStatus, 'new' | 'confirmed'>
+  notes: string
+}
+
+// Only the combined "weekday - branch" labels the clinic already uses are written; anything else stays empty.
+const DAY_LABEL: Partial<Record<`${BranchId}:${Weekday}`, string>> = {
+  'tanta:sun': 'الأحد - طنطا',
+  'tanta:wed': 'الأربعاء - طنطا',
+  'tagamoa:tue': 'الثلاثاء - التجمع',
+}
+
+const SOURCE_NAME = Object.fromEntries(Object.entries(SOURCE_BY_NAME).map(([name, source]) => [source, name])) as Partial<Record<BookingSource, string>>
+
+export function fromNewBooking(booking: NewBooking, weekday: Weekday) {
+  const day = booking.branch === 'online' ? 'أونلاين' : DAY_LABEL[`${booking.branch}:${weekday}`]
+  const source = SOURCE_NAME[booking.source]
+  const text = (content: string) => ({ rich_text: content ? [{ text: { content } }] : [] })
+  return {
+    Name: { title: [{ text: { content: booking.name } }] },
+    Phone: text(booking.phone),
+    'الفحص': { select: { name: booking.branch === 'online' ? 'أونلاين' : 'في العيادة' } },
+    'تاريخ الفحص': { date: { start: booking.date } },
+    'حالة الحجز': { select: { name: STATUS_NAME[booking.status] } },
+    NOTES: text(booking.notes),
+    ...(day && { Day: { select: { name: day } } }),
+    ...(source && { Platform: { select: { name: source } } }),
+  }
+}
+
 export function fromBookingStatus(status: BookingStatus) {
   return { 'حالة الحجز': { select: { name: STATUS_NAME[status] } } }
 }

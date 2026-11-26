@@ -15,7 +15,11 @@ export async function GoogleSignIn({ searchParams }: ServerProps) {
 
   return (
     <div className="gz-google">
-      {error && <p className="gz-notice" role="alert">{error}</p>}
+      {error && (
+        <p className="gz-notice" role="alert">
+          {error}
+        </p>
+      )}
       <a className="gz-button" data-variant="ghost" href="/api/google/sign-in">
         الدخول بحساب جوجل
       </a>

@@ -13085,6 +13085,24 @@
           "primaryKey": true,
           "notNull": true
         },
+        "notion_token": {
+          "name": "notion_token",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "n8n_webhook_base": {
+          "name": "n8n_webhook_base",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "n8n_webhook_secret": {
+          "name": "n8n_webhook_secret",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "google_client_id": {
           "name": "google_client_id",
           "type": "varchar",
@@ -13615,6 +13633,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "20760f44-1663-4493-98cd-c91cb996f664",
+  "id": "fde97ae0-5eb4-4ca5-b3d6-14507a6f6180",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

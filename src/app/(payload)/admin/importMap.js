@@ -29,8 +29,20 @@ import { HeaderActions as HeaderActions_5ecdb749316d49710a85a4bb3668c8b7 } from 
 import { GoogleSignIn as GoogleSignIn_0bf3a5d64f58293608d129218139df94 } from '@/payload/admin/components/GoogleSignIn'
 import { Overview as Overview_873f7a5b5fff85b29542dccf78c954ac } from '@/payload/admin/views/Overview'
 import { BookingsView as BookingsView_dd1c74daa19e04987138df70ede0d9e9 } from '@/payload/admin/views/Bookings'
+import { LeadsView as LeadsView_cee9e04526f6fdd3b659ac3e3a712938 } from '@/payload/admin/views/Leads'
+import { NoorView as NoorView_93ac5042c92524e9b29db3ec697762f1 } from '@/payload/admin/views/Noor'
+import { ContentView as ContentView_764e5afd778e66b001874c5d8e5f0e02 } from '@/payload/admin/views/Content'
 import { ScheduleView as ScheduleView_69cec15017b8ec4ba74a5996bafb2b6e } from '@/payload/admin/views/Schedule'
+import { AppearanceView as AppearanceView_b22cfb905b31efc3dde6750c2f228986 } from '@/payload/admin/views/Appearance'
+import { SeoView as SeoView_6b847e9273abd8c38e6188081686c4a5 } from '@/payload/admin/views/Seo'
+import { MarketingView as MarketingView_5a91a2f179f260ae229b7063f908331d } from '@/payload/admin/views/Marketing'
+import { ReportsView as ReportsView_e9fbceef26fee366f23e6a19320f56e4 } from '@/payload/admin/views/Reports'
+import { IntegrationsView as IntegrationsView_7c6ec97aa20f81e6f7b09db6219f84be } from '@/payload/admin/views/Integrations'
+import { NotificationsView as NotificationsView_7706781e169c3fa159f50ab849313d44 } from '@/payload/admin/views/Notifications'
+import { TeamView as TeamView_8addb5517f4dc7f46f59258dc3820ae7 } from '@/payload/admin/views/Team'
+import { SettingsView as SettingsView_852ced37ca5e282d8fefe39471058efe } from '@/payload/admin/views/Settings'
 import { BackupsView as BackupsView_b7fece4763455ad141377e0ff971eccf } from '@/payload/admin/views/Backups'
+import { SearchView as SearchView_310669df53645c271a2b23b414fb7262 } from '@/payload/admin/views/Search'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -66,7 +78,19 @@ export const importMap = {
   "@/payload/admin/components/GoogleSignIn#GoogleSignIn": GoogleSignIn_0bf3a5d64f58293608d129218139df94,
   "@/payload/admin/views/Overview#Overview": Overview_873f7a5b5fff85b29542dccf78c954ac,
   "@/payload/admin/views/Bookings#BookingsView": BookingsView_dd1c74daa19e04987138df70ede0d9e9,
+  "@/payload/admin/views/Leads#LeadsView": LeadsView_cee9e04526f6fdd3b659ac3e3a712938,
+  "@/payload/admin/views/Noor#NoorView": NoorView_93ac5042c92524e9b29db3ec697762f1,
+  "@/payload/admin/views/Content#ContentView": ContentView_764e5afd778e66b001874c5d8e5f0e02,
   "@/payload/admin/views/Schedule#ScheduleView": ScheduleView_69cec15017b8ec4ba74a5996bafb2b6e,
+  "@/payload/admin/views/Appearance#AppearanceView": AppearanceView_b22cfb905b31efc3dde6750c2f228986,
+  "@/payload/admin/views/Seo#SeoView": SeoView_6b847e9273abd8c38e6188081686c4a5,
+  "@/payload/admin/views/Marketing#MarketingView": MarketingView_5a91a2f179f260ae229b7063f908331d,
+  "@/payload/admin/views/Reports#ReportsView": ReportsView_e9fbceef26fee366f23e6a19320f56e4,
+  "@/payload/admin/views/Integrations#IntegrationsView": IntegrationsView_7c6ec97aa20f81e6f7b09db6219f84be,
+  "@/payload/admin/views/Notifications#NotificationsView": NotificationsView_7706781e169c3fa159f50ab849313d44,
+  "@/payload/admin/views/Team#TeamView": TeamView_8addb5517f4dc7f46f59258dc3820ae7,
+  "@/payload/admin/views/Settings#SettingsView": SettingsView_852ced37ca5e282d8fefe39471058efe,
   "@/payload/admin/views/Backups#BackupsView": BackupsView_b7fece4763455ad141377e0ff971eccf,
+  "@/payload/admin/views/Search#SearchView": SearchView_310669df53645c271a2b23b414fb7262,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

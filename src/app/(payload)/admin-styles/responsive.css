@@ -1,0 +1,207 @@
+@media (min-width: 1025px) {
+  html {
+    --gz-rail-offset: var(--nav-width);
+  }
+}
+
+@media (max-width: 1180px) {
+  .gz-kpis {
+    grid-template-columns: repeat(5, minmax(180px, 1fr));
+    margin-inline: calc(var(--gutter-h) * -1);
+    padding-inline: var(--gutter-h);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .gz-kpis::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gz-kpi {
+    scroll-snap-align: start;
+  }
+
+  .gz-grid > .gz-span-8,
+  .gz-grid > .gz-span-7,
+  .gz-grid > .gz-span-6,
+  .gz-grid > .gz-span-5,
+  .gz-grid > .gz-span-4 {
+    grid-column: span 12;
+  }
+
+  .gz-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gz-phone {
+    display: none;
+  }
+
+  .gz-branch-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .app-header {
+    --app-header-height: 60px;
+  }
+
+  .gz-topbar {
+    gap: 8px;
+  }
+
+  .gz-topbar__site,
+  .gz-search,
+  .gz-crumb small {
+    display: none;
+  }
+
+  .gz-crumb {
+    margin-inline-end: auto;
+  }
+
+  .gz-crumb__logo {
+    display: inline-flex;
+  }
+
+  .gz-crumb b {
+    font-size: 16px;
+  }
+
+  .gz-page {
+    gap: 16px;
+    padding-block: 16px calc(110px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .gz-grid {
+    gap: 16px;
+  }
+
+  .gz-kpis {
+    grid-template-columns: repeat(5, minmax(160px, 1fr));
+  }
+
+  .gz-lead__move {
+    display: flex;
+  }
+
+  .gz-board {
+    grid-auto-columns: minmax(250px, 82%);
+  }
+
+  .gz-publish {
+    inset-inline: 16px;
+    inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .template-default .collection-list,
+  .template-default .collection-edit,
+  .template-default .global-edit,
+  .template-default .account,
+  .template-default__wrap {
+    padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .doc-controls,
+  .collection-edit .doc-controls {
+    inset-block-end: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .gz-card {
+    padding: 16px;
+  }
+
+  .gz-table-wrap {
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  .gz-table thead {
+    display: none;
+  }
+
+  .gz-table,
+  .gz-table tbody,
+  .gz-table tr,
+  .gz-table td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .gz-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 0;
+    border-block-end: 1px solid var(--gz-line2);
+  }
+
+  .gz-table tr:last-child {
+    border-block-end: 0;
+  }
+
+  .gz-table td {
+    inline-size: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .gz-table td[data-label]::before {
+    content: attr(data-label) ' · ';
+    color: var(--gz-muted);
+    font-size: 11px;
+  }
+
+  .gz-table td:first-child {
+    inline-size: 100%;
+  }
+
+  .gz-table tbody tr:hover {
+    background: none;
+  }
+
+  .gz-bar {
+    grid-template-columns: 92px minmax(0, 1fr) 48px;
+  }
+
+  .gz-intro h1 {
+    font-size: 22px;
+  }
+
+  .gz-desktop-only {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* The floating tab bar shows wherever the rail turns into a drawer; nothing may sit under it. */
+@media (max-width: 1024px) {
+  .gz-page {
+    padding-block-end: calc(110px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .template-default .collection-list,
+  .template-default .collection-edit,
+  .template-default .global-edit,
+  .template-default .account,
+  .template-default__wrap {
+    padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .gz-publish {
+    inset-inline: 16px;
+    inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}

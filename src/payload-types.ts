@@ -1407,13 +1407,22 @@ export interface BookingSetting {
   createdAt?: string | null;
 }
 /**
- * مفاتيح المنصات. بتتحفظ متشفرة وما بتظهرش تاني بعد الحفظ. مفاتيح السيرفر الأساسية (Notion وقاعدة البيانات) في ملف البيئة على السيرفر.
+ * مفاتيح المنصات. بتتحفظ متشفرة وما بتظهرش تاني بعد الحفظ.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "integrations".
  */
 export interface Integration {
   id: number;
+  /**
+   * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
+   */
+  notionToken?: string | null;
+  n8nWebhookBase?: string | null;
+  /**
+   * 16 حرف على الأقل، ونفس القيمة متسجلة في n8n.
+   */
+  n8nWebhookSecret?: string | null;
   googleClientId?: string | null;
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
@@ -1786,6 +1795,9 @@ export interface BookingSettingsSelect<T extends boolean = true> {
  * via the `definition` "integrations_select".
  */
 export interface IntegrationsSelect<T extends boolean = true> {
+  notionToken?: T;
+  n8nWebhookBase?: T;
+  n8nWebhookSecret?: T;
   googleClientId?: T;
   googleClientSecret?: T;
   googleSignInEnabled?: T;
