@@ -9007,6 +9007,13 @@
           "notNull": true,
           "default": "'+201044378856'"
         },
+        "phone": {
+          "name": "phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'+201030575262'"
+        },
         "tanta_term": {
           "name": "tanta_term",
           "type": "varchar",
@@ -9446,6 +9453,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'+201044378856'"
+        },
+        "version_phone": {
+          "name": "version_phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'+201030575262'"
         },
         "version_tanta_term": {
           "name": "version_tanta_term",
@@ -13601,6 +13615,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "9c69a146-0470-4262-999a-e03b7b5d566f",
+  "id": "20760f44-1663-4493-98cd-c91cb996f664",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

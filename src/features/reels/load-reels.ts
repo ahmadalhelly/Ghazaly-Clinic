@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import type { Picture } from '@/domain/media'
-import { DOCTOR_PHOTOS } from '@/lib/doctor-photos'
+import { DOCTOR_PHOTOS } from '@/lib/clinic-images'
 import { toPicture } from '@/lib/media'
 import type { Media, Procedure, ProcedureCategory } from '@/payload-types'
 
@@ -20,7 +20,9 @@ export type Reel = {
 }
 
 // Until a cover is uploaded, each reel borrows a crop of the doctor's portraits, as in the design.
-const POSTERS: { picture: Picture; focus: string; zoom?: number }[] = [
+type Poster = { picture: Picture; focus: string; zoom?: number }
+
+const POSTERS: Poster[] = [
   { picture: DOCTOR_PHOTOS.office, focus: '28% 0', zoom: 1.3 },
   { picture: DOCTOR_PHOTOS.banner, focus: '86% 50%' },
   { picture: DOCTOR_PHOTOS.casual, focus: '50% 20%' },
@@ -48,7 +50,7 @@ export async function loadReels(): Promise<Reel[]> {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({ collection: 'reels', sort: '_order', depth: 2, limit: 24, pagination: false, overrideAccess: false })
   return docs.map((reel, index) => {
-    const fallback = POSTERS[index % POSTERS.length] ?? { picture: DOCTOR_PHOTOS.banner, focus: '50% 50%' }
+    const fallback: Poster = POSTERS[index % POSTERS.length] ?? { picture: DOCTOR_PHOTOS.banner, focus: '50% 50%' }
     const hasCover = typeof reel.cover === 'object' && reel.cover !== null
     const specialty = category(reel.procedure)?.name ?? ''
     return {

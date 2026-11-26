@@ -3,7 +3,7 @@ import importPlugin from 'eslint-plugin-import'
 import tseslint from 'typescript-eslint'
 
 const layer = (target, from, message) => ({ target, from, message })
-const FEATURES = ['backup', 'booking', 'consent', 'google-account', 'maintenance']
+const FEATURES = ['backup', 'booking', 'branches', 'consent', 'doctor', 'google-account', 'hero', 'maintenance', 'noor', 'reels', 'results', 'specialties']
 
 export default tseslint.config(
   { ignores: ['.next/', 'node_modules/', 'prototype/', 'admin-prototype/', 'src/payload-types.ts', 'src/payload/migrations/', 'src/app/(payload)/admin/importMap.js', 'next-env.d.ts'] },

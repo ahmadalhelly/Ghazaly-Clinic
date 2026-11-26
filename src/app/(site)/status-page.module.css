@@ -1,0 +1,40 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-block-size: 100svh;
+  padding: 32px var(--gutter);
+  text-align: center;
+}
+
+.page h1 {
+  font-size: clamp(32px, 5vw, 56px);
+}
+
+.page p {
+  color: var(--color-muted);
+  font-size: 16px;
+}
+
+.code {
+  color: var(--color-ink-soft);
+  font-size: clamp(48px, 8vw, 96px);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-btn);
+  color: var(--color-on-btn);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}

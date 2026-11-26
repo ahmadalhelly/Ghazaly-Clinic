@@ -1,7 +1,7 @@
 import * as migration_20261123_231830_initial from './20261123_231830_initial';
 import * as migration_20261124_085133_maintenance_schedule from './20261124_085133_maintenance_schedule';
 import * as migration_20261124_220354_google_backups from './20261124_220354_google_backups';
-import * as migration_20261125_012652_site_front from './20261125_012652_site_front';
+import * as migration_20261126_031526_site_front from './20261126_031526_site_front';
 
 export const migrations = [
   {
@@ -20,8 +20,8 @@ export const migrations = [
     name: '20261124_220354_google_backups',
   },
   {
-    up: migration_20261125_012652_site_front.up,
-    down: migration_20261125_012652_site_front.down,
-    name: '20261125_012652_site_front'
+    up: migration_20261126_031526_site_front.up,
+    down: migration_20261126_031526_site_front.down,
+    name: '20261126_031526_site_front'
   },
 ];

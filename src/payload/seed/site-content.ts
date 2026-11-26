@@ -114,7 +114,6 @@ const HOME = {
     eyebrow: 'عن الدكتور',
     title: 'نتيجة تشبهك، ولا تشبه حد غيرك.',
     text: 'د. محمد الغزالي، مدرس واستشاري جراحات التجميل بكلية الطب. بيستقبل مرضاه في طنطا والتجمع الخامس، والعمليات بتتعمل في مستشفى ابن سينا بطنطا ومستشفى شفا بالتجمع الخامس.',
-    quote: '[ مساحة لكلمة د. محمد بنفسه عن فلسفته في النتائج الطبيعية، تتكتب بصوته قبل الإطلاق. ]',
     facts: [
       { label: 'العيادات', value: 'طنطا · التجمع الخامس' },
       { label: 'المستشفيات', value: 'ابن سينا · شفا' },
@@ -128,7 +127,7 @@ const HOME = {
     ctaLabel: 'استشارة مجانية بالصور',
     whatsappMessage: 'Hello, I am interested in the VIP package',
   },
-  sections: ['hero', 'counters', 'specialties', 'reels', 'results', 'doctor', 'branches', 'faq'].map((section) => ({
+  sections: (['hero', 'counters', 'specialties', 'reels', 'results', 'doctor', 'branches', 'faq'] as const).map((section) => ({
     section,
     visible: section !== 'faq',
   })),
@@ -164,8 +163,8 @@ const BRANCHES = {
 const NOOR = {
   greeting: 'أهلاً بيك، أنا نور. أقدر أساعدك تختار العملية المناسبة، أو أقولك المواعيد، أو أحجزلك كشف. تحب نبدأ بإيه؟',
   consentText: [
-    'نور بترد بالذكاء الاصطناعي، وردودها مش تشخيص طبي. التشخيص بيكون في الكشف مع الدكتور.',
-    'المحادثة بيشوفها فريق العيادة عشان يتابع معاك، ومش بتتشارك مع أي حد بره العيادة.',
+    'نور بترد من بيانات العيادة (المواعيد والفروع وسعر الكشف)، وردودها مش تشخيص طبي. التشخيص بيكون في الكشف مع الدكتور.',
+    'المحادثة بتفضل على جهازك ومش بتتبعت لحد. لو حابب تكمّل مع فريق العيادة، نور هتحولك لواتساب.',
     'متبعتش صور في الشات. لو محتاج استشارة بالصور، نور هتحولك لواتساب العيادة.',
   ].join('\n'),
   suggestedQuestions: ['إيه العملية المناسبة ليا؟', 'المواعيد والفروع', 'سعر الكشف', 'احجز كشف'].map((question) => ({ question })),
@@ -221,9 +220,20 @@ export async function seedSiteContent(payload: Payload, req: PayloadRequest): Pr
   const procedures = await seedSpecialties(payload, req)
   await seedReels(payload, req, procedures)
 
+  // The home page may already hold text typed in the dashboard: only the empty parts are filled.
   const home = await payload.findGlobal({ slug: 'home', req, overrideAccess: true, depth: 0 })
-  if (!home.hero?.title) {
-    await payload.updateGlobal({ slug: 'home', data: { ...HOME, _status: 'published' }, req, overrideAccess: true })
+  const missing = {
+    ...(!home.hero?.title && { hero: HOME.hero }),
+    ...(!home.counters?.length && { counters: HOME.counters }),
+    ...(!home.headings?.specialties?.title && { headings: HOME.headings }),
+    ...(!home.doctor?.name && { doctor: HOME.doctor }),
+    ...(!home.vip?.title && { vip: HOME.vip }),
+    ...(!home.sections?.length && { sections: HOME.sections }),
+    ...(!home.resultsGateText && { resultsGateText: HOME.resultsGateText }),
+    ...(!home.footerText && { footerText: HOME.footerText }),
+  }
+  if (Object.keys(missing).length > 0) {
+    await payload.updateGlobal({ slug: 'home', data: { ...missing, _status: 'published' }, req, overrideAccess: true })
   }
 
   const settings = await payload.findGlobal({ slug: 'site-settings', req, overrideAccess: true, depth: 0 })

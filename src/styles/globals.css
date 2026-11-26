@@ -151,3 +151,8 @@ textarea {
   animation-delay: 0s !important;
   transition-duration: 0.01ms !important;
 }
+
+.site {
+  min-block-size: 100vh;
+  overflow-x: clip;
+}

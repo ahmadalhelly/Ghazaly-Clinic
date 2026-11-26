@@ -85,6 +85,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_home_v_locales" ADD COLUMN "version_vip_text" varchar;
   ALTER TABLE "_home_v_locales" ADD COLUMN "version_vip_cta_label" varchar;
   ALTER TABLE "_home_v_locales" ADD COLUMN "version_footer_text" varchar;
+  ALTER TABLE "site_settings" ADD COLUMN "phone" varchar DEFAULT '+201030575262';
   ALTER TABLE "site_settings" ADD COLUMN "tanta_term" varchar;
   ALTER TABLE "site_settings" ADD COLUMN "tanta_map_url" varchar;
   ALTER TABLE "site_settings" ADD COLUMN "tanta_photo_id" integer;
@@ -93,15 +94,16 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "site_settings" ADD COLUMN "tagamoa_photo_id" integer;
   ALTER TABLE "site_settings" ADD COLUMN "online_term" varchar;
   ALTER TABLE "site_settings" ADD COLUMN "online_photo_id" integer;
-  ALTER TABLE "site_settings_locales" ADD COLUMN "tanta_name" varchar NOT NULL;
+  ALTER TABLE "site_settings_locales" ADD COLUMN "tanta_name" varchar DEFAULT '' NOT NULL;
   ALTER TABLE "site_settings_locales" ADD COLUMN "tanta_place" varchar;
   ALTER TABLE "site_settings_locales" ADD COLUMN "tanta_address" varchar;
-  ALTER TABLE "site_settings_locales" ADD COLUMN "tagamoa_name" varchar NOT NULL;
+  ALTER TABLE "site_settings_locales" ADD COLUMN "tagamoa_name" varchar DEFAULT '' NOT NULL;
   ALTER TABLE "site_settings_locales" ADD COLUMN "tagamoa_place" varchar;
   ALTER TABLE "site_settings_locales" ADD COLUMN "tagamoa_address" varchar;
-  ALTER TABLE "site_settings_locales" ADD COLUMN "online_name" varchar NOT NULL;
+  ALTER TABLE "site_settings_locales" ADD COLUMN "online_name" varchar DEFAULT '' NOT NULL;
   ALTER TABLE "site_settings_locales" ADD COLUMN "online_place" varchar;
   ALTER TABLE "site_settings_locales" ADD COLUMN "online_address" varchar;
+  ALTER TABLE "_site_settings_v" ADD COLUMN "version_phone" varchar DEFAULT '+201030575262';
   ALTER TABLE "_site_settings_v" ADD COLUMN "version_tanta_term" varchar;
   ALTER TABLE "_site_settings_v" ADD COLUMN "version_tanta_map_url" varchar;
   ALTER TABLE "_site_settings_v" ADD COLUMN "version_tanta_photo_id" integer;
@@ -110,13 +112,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_site_settings_v" ADD COLUMN "version_tagamoa_photo_id" integer;
   ALTER TABLE "_site_settings_v" ADD COLUMN "version_online_term" varchar;
   ALTER TABLE "_site_settings_v" ADD COLUMN "version_online_photo_id" integer;
-  ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_tanta_name" varchar NOT NULL;
+  ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_tanta_name" varchar DEFAULT '' NOT NULL;
   ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_tanta_place" varchar;
   ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_tanta_address" varchar;
-  ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_tagamoa_name" varchar NOT NULL;
+  ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_tagamoa_name" varchar DEFAULT '' NOT NULL;
   ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_tagamoa_place" varchar;
   ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_tagamoa_address" varchar;
-  ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_online_name" varchar NOT NULL;
+  ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_online_name" varchar DEFAULT '' NOT NULL;
   ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_online_place" varchar;
   ALTER TABLE "_site_settings_v_locales" ADD COLUMN "version_online_address" varchar;
   ALTER TABLE "home_doctor_facts" ADD CONSTRAINT "home_doctor_facts_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."home"("id") ON DELETE cascade ON UPDATE no action;
@@ -147,6 +149,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_site_settings_v_version_tanta_version_tanta_photo_idx" ON "_site_settings_v" USING btree ("version_tanta_photo_id");
   CREATE INDEX "_site_settings_v_version_tagamoa_version_tagamoa_photo_idx" ON "_site_settings_v" USING btree ("version_tagamoa_photo_id");
   CREATE INDEX "_site_settings_v_version_online_version_online_photo_idx" ON "_site_settings_v" USING btree ("version_online_photo_id");`)
+
   await seedSiteContent(payload, req)
 }
 
@@ -236,6 +239,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   ALTER TABLE "_home_v_locales" DROP COLUMN "version_vip_text";
   ALTER TABLE "_home_v_locales" DROP COLUMN "version_vip_cta_label";
   ALTER TABLE "_home_v_locales" DROP COLUMN "version_footer_text";
+  ALTER TABLE "site_settings" DROP COLUMN "phone";
   ALTER TABLE "site_settings" DROP COLUMN "tanta_term";
   ALTER TABLE "site_settings" DROP COLUMN "tanta_map_url";
   ALTER TABLE "site_settings" DROP COLUMN "tanta_photo_id";
@@ -253,6 +257,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   ALTER TABLE "site_settings_locales" DROP COLUMN "online_name";
   ALTER TABLE "site_settings_locales" DROP COLUMN "online_place";
   ALTER TABLE "site_settings_locales" DROP COLUMN "online_address";
+  ALTER TABLE "_site_settings_v" DROP COLUMN "version_phone";
   ALTER TABLE "_site_settings_v" DROP COLUMN "version_tanta_term";
   ALTER TABLE "_site_settings_v" DROP COLUMN "version_tanta_map_url";
   ALTER TABLE "_site_settings_v" DROP COLUMN "version_tanta_photo_id";

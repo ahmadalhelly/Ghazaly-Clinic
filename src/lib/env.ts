@@ -33,3 +33,5 @@ export function getEnv(): Env {
 export function childProcessEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   return { NODE_ENV: process.env.NODE_ENV, PATH: process.env.PATH, ...extra }
 }
+
+export const isProduction = (): boolean => process.env.NODE_ENV === 'production'

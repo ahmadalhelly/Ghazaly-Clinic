@@ -1140,6 +1140,7 @@ export interface SiteSetting {
   doctorTitle?: string | null;
   slogan?: string | null;
   whatsapp: string;
+  phone?: string | null;
   responseHours?: string | null;
   tanta: {
     name: string;
@@ -1574,6 +1575,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   doctorTitle?: T;
   slogan?: T;
   whatsapp?: T;
+  phone?: T;
   responseHours?: T;
   tanta?:
     | T

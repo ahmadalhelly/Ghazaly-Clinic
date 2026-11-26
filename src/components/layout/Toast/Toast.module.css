@@ -1,0 +1,30 @@
+.toast {
+  position: fixed;
+  inset-block-end: calc(104px + env(safe-area-inset-bottom, 0px));
+  inset-inline-start: 50%;
+  z-index: 60;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 40px);
+  padding: 12px 18px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(50%, 8px);
+  transition:
+    opacity var(--slow) var(--ease),
+    transform var(--slow) var(--ease);
+}
+
+.toast[data-on] {
+  opacity: 1;
+  transform: translate(50%, 0);
+}
+
+@media (min-width: 721px) {
+  .toast {
+    inset-block-end: 32px;
+  }
+}

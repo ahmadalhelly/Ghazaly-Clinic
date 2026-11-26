@@ -103,7 +103,7 @@ export function RailDial({ rail, labels, label, showSound, layoutKey, className 
       buttons().forEach((button, k) => {
         if (button.parentElement) button.parentElement.hidden = all[k]?.hidden ?? true
       })
-      const k = keep && all[index] && !all[index].hidden ? index : all.findIndex((card) => !card.hidden)
+      const k = keep && all[index]?.hidden === false ? index : all.findIndex((card) => !card.hidden)
       pad()
       if (k < 0 || !listEl.clientWidth) return
       instance.measure()
