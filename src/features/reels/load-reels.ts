@@ -2,12 +2,15 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import type { Picture } from '@/domain/media'
+import type { ReelPlacement } from '@/domain/reel'
 import { DOCTOR_PHOTOS } from '@/lib/clinic-images'
 import { sitePath, toPicture } from '@/lib/media'
 import { PLATFORM_NAME, type ReelPlatform } from '@/lib/social/platforms'
 import type { Procedure, ProcedureCategory, Reel as ReelDoc } from '@/payload-types'
 
-export type ReelVideo = { kind: 'file'; src: string; type: string } | { kind: 'link'; href: string; platform: string } | null
+type PlatformLink = { href: string; platform: string }
+
+export type ReelVideo = { kind: 'file'; src: string; type: string; fallback?: PlatformLink } | ({ kind: 'link' } & PlatformLink) | null
 
 export type Reel = {
   id: number
@@ -21,8 +24,6 @@ export type Reel = {
   specialtyId: number | null
   placements: ReelPlacement[]
 }
-
-export type ReelPlacement = 'videos' | 'specialty'
 
 // Until a cover is uploaded, each reel borrows a crop of the doctor's portraits, as in the design.
 type Poster = { picture: Picture; focus: string; zoom?: number }
@@ -45,8 +46,9 @@ type VideoFields = Pick<ReelDoc, 'id' | 'source' | 'video' | 'externalUrl' | 'pl
 
 // Facebook and Instagram reels stream from Meta through a redirect that always carries a fresh link.
 function video({ id, source, video: file, externalUrl, platformId }: VideoFields): ReelVideo {
-  if ((source === 'facebook' || source === 'instagram') && platformId) {
-    return { kind: 'file', src: `/api/public/reels/${id}/video`, type: 'video/mp4' }
+  if ((source === 'facebook' || source === 'instagram') && (platformId || externalUrl)) {
+    const fallback = externalUrl?.startsWith('https://') ? { href: externalUrl, platform: PLATFORM_NAME[source] } : undefined
+    return { kind: 'file', src: `/api/public/reels/${id}/video`, type: 'video/mp4', fallback }
   }
   if (source === 'upload') {
     if (!file || typeof file === 'number' || !file.url || !file.mimeType?.startsWith('video/')) return null

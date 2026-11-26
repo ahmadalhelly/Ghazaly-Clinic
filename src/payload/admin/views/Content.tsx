@@ -2,6 +2,7 @@ import type { AdminViewServerProps, PayloadRequest } from 'payload'
 import { cache, type ReactNode } from 'react'
 
 import { filterReels, importedLinks, loadPageReels, titleFromCaption, type ReelFilter } from '@/features/reels/import-reels'
+import { REEL_PLACEMENT_LABEL, REEL_PLACEMENTS, type ReelPlacement } from '@/domain/reel'
 import { toCairoDate } from '@/lib/dates'
 import { PLATFORM_NAME } from '@/lib/social/platforms'
 import type { Home, Media, Reel, SiteSetting } from '@/payload-types'
@@ -186,6 +187,7 @@ async function Specialties({ req, admin, home }: Context) {
 const REEL_ERROR: Record<string, string> = {
   link: 'الرابط لازم يكون من فيسبوك أو إنستجرام أو تيك توك أو يوتيوب',
   pick: 'اختار ريل واحد على الأقل (لحد 20 مرة واحدة)',
+  place: 'اختار قسم واحد على الأقل تنشر فيه',
   meta: 'فيسبوك ما ردش. جرّب تاني أو راجع توكن الصفحة في التكاملات.',
 }
 
@@ -320,10 +322,9 @@ async function PageReels({ req, admin, params }: Pick<Context, 'req' | 'admin' |
   )
 }
 
-const PLACEMENT_LABEL: Record<string, string> = { videos: 'قسم الفيديوهات', specialty: 'جوه التخصص' }
-
 function placementLabel(placements: Reel['placements']): string {
-  return (placements?.length ? placements : ['videos']).map((value) => PLACEMENT_LABEL[value] ?? value).join(' + ')
+  const shown: ReelPlacement[] = placements?.length ? placements : ['videos']
+  return shown.map((value) => REEL_PLACEMENT_LABEL[value]).join(' + ')
 }
 
 function reelNotice(params: Params): string | null {
@@ -369,14 +370,15 @@ async function Reels({ req, admin, params }: Context) {
           <form action={setReelsStatus} className="gz-fields gz-fields--stack">
             <div className="gz-bulk-bar">
               <SelectAll name="id" label={drafts > 0 ? `علّم على الكل · ${drafts} مسودة` : 'علّم على الكل'} />
-              <label className="gz-bulk-bar__place">
-                <span>انشره في</span>
-                <select name="placement" defaultValue="videos">
-                  <option value="videos">قسم الفيديوهات</option>
-                  <option value="specialty">جوه التخصص بتاعه</option>
-                  <option value="both">الاتنين</option>
-                </select>
-              </label>
+              <fieldset className="gz-bulk-bar__place">
+                <legend>انشره في</legend>
+                {REEL_PLACEMENTS.map((placement) => (
+                  <label key={placement} className="gz-chip">
+                    <input type="checkbox" name="placement" value={placement} defaultChecked={placement === 'videos'} />
+                    {REEL_PLACEMENT_LABEL[placement]}
+                  </label>
+                ))}
+              </fieldset>
               <button type="submit" name="intent" value="publish" className="gz-btn gz-btn--book gz-btn--sm">
                 <Icon name="check" />
                 انشر المختار

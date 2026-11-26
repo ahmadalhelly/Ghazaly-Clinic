@@ -137,7 +137,7 @@ export async function draftFromLink(payload: Payload, link: string, platform: Re
   return match ? { ...draftOf(match), mediaConfirmed } : base
 }
 
-function sameLink(a: string, b: string): boolean {
+export function sameLink(a: string, b: string): boolean {
   const path = (raw: string) => {
     try {
       return new URL(raw).pathname.replace(/\/+$/, '')

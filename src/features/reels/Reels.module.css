@@ -215,9 +215,9 @@ a.stripItem::after {
 
 .stripPlay {
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  inset: 0;
   z-index: 2;
+  margin: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -227,5 +227,4 @@ a.stripItem::after {
   border-radius: 50%;
   background: var(--color-photo-chip);
   backdrop-filter: blur(10px);
-  transform: translate(-50%, -50%);
 }

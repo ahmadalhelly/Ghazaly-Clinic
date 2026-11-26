@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Eyebrow, Section, sectionStyles } from '@/components/layout/Section/Section'
 import { LinkLine } from '@/components/ui/LinkLine/LinkLine'
 import { Photo } from '@/components/ui/Photo/Photo'
@@ -15,9 +17,10 @@ type Props = {
   quote: string
   facts: { label: string; value: string }[]
   slogan: string
+  videos?: ReactNode
 }
 
-export function DoctorSection({ photo, name, role, eyebrow, title, text, quote, facts, slogan }: Props) {
+export function DoctorSection({ photo, name, role, eyebrow, title, text, quote, facts, slogan, videos }: Props) {
   return (
     <Section id="doctor" className={styles.section}>
       <div className={styles.grid}>
@@ -46,6 +49,7 @@ export function DoctorSection({ photo, name, role, eyebrow, title, text, quote, 
               ))}
             </dl>
           )}
+          {videos}
           <LinkLine href="#doctor" data-toast="soon" label="السيرة الكاملة" className={styles.more} />
         </div>
       </div>
