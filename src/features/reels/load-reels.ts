@@ -5,7 +5,7 @@ import type { Picture } from '@/domain/media'
 import { DOCTOR_PHOTOS } from '@/lib/clinic-images'
 import { sitePath, toPicture } from '@/lib/media'
 import { PLATFORM_NAME, type ReelPlatform } from '@/lib/social/platforms'
-import type { Media, Procedure, ProcedureCategory } from '@/payload-types'
+import type { Procedure, ProcedureCategory, Reel as ReelDoc } from '@/payload-types'
 
 export type ReelVideo = { kind: 'file'; src: string; type: string } | { kind: 'link'; href: string; platform: string } | null
 
@@ -41,7 +41,13 @@ function category(procedure: number | Procedure | null | undefined): ProcedureCa
   return typeof procedure.category === 'object' ? procedure.category : null
 }
 
-function video(source: string, file: number | Media | null | undefined, externalUrl: string | null | undefined): ReelVideo {
+type VideoFields = Pick<ReelDoc, 'id' | 'source' | 'video' | 'externalUrl' | 'platformId'>
+
+// Facebook and Instagram reels stream from Meta through a redirect that always carries a fresh link.
+function video({ id, source, video: file, externalUrl, platformId }: VideoFields): ReelVideo {
+  if ((source === 'facebook' || source === 'instagram') && platformId) {
+    return { kind: 'file', src: `/api/public/reels/${id}/video`, type: 'video/mp4' }
+  }
   if (source === 'upload') {
     if (!file || typeof file === 'number' || !file.url || !file.mimeType?.startsWith('video/')) return null
     return { kind: 'file', src: sitePath(file.url), type: file.mimeType }
@@ -64,7 +70,7 @@ export async function loadReels(): Promise<Reel[]> {
       specialty,
       poster: toPicture(reel.cover, { ...fallback.picture, focus: fallback.focus }),
       zoom: hasCover ? undefined : fallback.zoom,
-      video: video(reel.source, reel.video, reel.externalUrl),
+      video: video(reel),
       specialtyId: category(reel.procedure)?.id ?? null,
       placements: reel.placements?.length ? reel.placements : ['videos'],
     }

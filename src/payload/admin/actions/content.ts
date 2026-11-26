@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
-import { createReelDraft, draftFromLink, importedLinks, loadPageReels, refreshReelMedia } from '@/features/reels/import-reels'
+import { createReelDraft, draftFromLink, draftOf, importedLinks, loadPageReels, refreshReelMedia } from '@/features/reels/import-reels'
 import { platformOf } from '@/lib/social/platforms'
 
 import { requirePermission } from '../session'
@@ -50,14 +50,7 @@ export async function importPageReels(formData: FormData): Promise<void> {
   let added = 0
   for (const reel of chosen) {
     if (existing.has(reel.permalink)) continue
-    await createReelDraft(payload, user, {
-      platform: reel.platform,
-      link: reel.permalink,
-      caption: reel.caption,
-      thumbnail: reel.thumbnail,
-      videoUrl: reel.videoUrl,
-      mediaConfirmed: parsed.data.mediaConfirmed === 'on',
-    })
+    await createReelDraft(payload, user, { ...draftOf(reel), mediaConfirmed: parsed.data.mediaConfirmed === 'on' })
     added += 1
   }
   redirect(`${admin}/content?tab=reels&imported=${added}`)
