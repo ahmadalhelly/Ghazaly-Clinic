@@ -198,9 +198,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at 50% 50%, var(--color-glow), transparent 70%),
-    var(--color-tile);
+  background: radial-gradient(circle at 50% 50%, var(--color-glow), transparent 70%), var(--color-tile);
 }
 
 .onlineIcon {

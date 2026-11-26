@@ -14,9 +14,21 @@ export function socialLinks(handles: Handles): Social[] {
   const facebook = handles.facebook?.trim()
   const links: (Social | null)[] = [
     facebook && /^https:\/\/(www\.)?facebook\.com\/[\w.-]+\/?$/.test(facebook) ? { key: 'facebook', label: 'فيسبوك', href: facebook } : null,
-    withHref('instagram', 'إنستجرام', fromHandle(handles.instagram, (h) => `https://www.instagram.com/${h}`)),
-    withHref('tiktok', 'تيك توك', fromHandle(handles.tiktok, (h) => `https://www.tiktok.com/@${h}`)),
-    withHref('youtube', 'يوتيوب', fromHandle(handles.youtube, (h) => `https://www.youtube.com/@${h}`)),
+    withHref(
+      'instagram',
+      'إنستجرام',
+      fromHandle(handles.instagram, (h) => `https://www.instagram.com/${h}`),
+    ),
+    withHref(
+      'tiktok',
+      'تيك توك',
+      fromHandle(handles.tiktok, (h) => `https://www.tiktok.com/@${h}`),
+    ),
+    withHref(
+      'youtube',
+      'يوتيوب',
+      fromHandle(handles.youtube, (h) => `https://www.youtube.com/@${h}`),
+    ),
   ]
   return links.filter((link): link is Social => link !== null)
 }

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterReels, titleFromCaption } from '@/features/reels/import-reels'
+import { titleFromCaption } from '@/features/reels/import-reels'
+import { matchesReelFilter, type ReelFilter } from '@/features/reels/reel-filter'
+import { shortReelTitle } from '@/domain/reel'
+import { toCairoDate } from '@/lib/dates'
 import type { SocialReel } from '@/lib/social/meta'
 import { platformOf } from '@/lib/social/platforms'
 import { isAllowedMediaUrl } from '@/lib/social/remote-file'
@@ -55,7 +58,9 @@ describe('titleFromCaption', () => {
   })
 })
 
-describe('filterReels', () => {
+describe('matchesReelFilter', () => {
+  const filterReels = (items: SocialReel[], filter: ReelFilter) =>
+    items.filter((item) => matchesReelFilter({ platform: item.platform, day: toCairoDate(new Date(item.publishedAt)), text: item.caption }, filter))
   const reel = (key: string, platform: SocialReel['platform'], publishedAt: string, caption: string): SocialReel => ({
     key,
     platform,
@@ -63,6 +68,7 @@ describe('filterReels', () => {
     permalink: `https://example.com/${key}`,
     thumbnail: null,
     publishedAt,
+    views: null,
   })
   const reels = [
     reel('a', 'facebook', '2026-11-20T10:00:00Z', 'نحت البطن'),
@@ -74,5 +80,15 @@ describe('filterReels', () => {
     expect(filterReels(reels, { platform: 'instagram' }).map((item) => item.key)).toEqual(['b', 'c'])
     expect(filterReels(reels, { from: '2026-11-01' }).map((item) => item.key)).toEqual(['a', 'b'])
     expect(filterReels(reels, { query: 'نحت', to: '2026-10-31' }).map((item) => item.key)).toEqual(['c'])
+  })
+})
+
+describe('shortReelTitle', () => {
+  it('keeps short titles and cuts long ones at a word', () => {
+    expect(shortReelTitle('شفط الدهون بالفيزر')).toBe('شفط الدهون بالفيزر')
+    expect(shortReelTitle('٩ لتر من الدهون.. وأول جملة قالتها حالتنا')).toBe('٩ لتر من الدهون')
+    const cut = shortReelTitle('وراء كل نتيجة حكاية وحكاية النهارده مع حالة الليبيديما')
+    expect(cut.endsWith('…')).toBe(true)
+    expect(cut.length).toBeLessThanOrEqual(24)
   })
 })

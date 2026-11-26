@@ -23,7 +23,18 @@ export function databaseDump(databaseUrl: string): BackupSource {
   const url = new URL(databaseUrl)
   return run(
     'pg_dump',
-    ['--format=custom', '--no-owner', '--host', url.hostname, '--port', url.port || '5432', '--username', decodeURIComponent(url.username), '--dbname', url.pathname.slice(1)],
+    [
+      '--format=custom',
+      '--no-owner',
+      '--host',
+      url.hostname,
+      '--port',
+      url.port || '5432',
+      '--username',
+      decodeURIComponent(url.username),
+      '--dbname',
+      url.pathname.slice(1),
+    ],
     childProcessEnv({ PGPASSWORD: decodeURIComponent(url.password), PGCONNECT_TIMEOUT: '10' }),
   )
 }

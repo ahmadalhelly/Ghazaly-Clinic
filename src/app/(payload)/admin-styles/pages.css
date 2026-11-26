@@ -797,6 +797,17 @@
   margin-block-end: 14px;
 }
 
+.gz-reel-filter__count {
+  align-self: center;
+  color: var(--gz-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.gz-reel-pick__item[hidden] {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .gz-reel-filter {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

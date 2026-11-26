@@ -1,0 +1,40 @@
+.button {
+  position: fixed;
+  inset-inline-end: max(16px, env(safe-area-inset-left, 0px));
+  inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  z-index: 29;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 50%;
+  color: var(--color-ink);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity var(--slow) var(--ease),
+    transform var(--slow) var(--ease);
+}
+
+.button[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (min-width: 721px) {
+  .button {
+    inset-block-end: 28px;
+    inline-size: 52px;
+    block-size: 52px;
+  }
+}

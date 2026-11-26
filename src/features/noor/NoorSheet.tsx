@@ -122,9 +122,18 @@ export function NoorSheet({ greeting, consent, questions, knowledge, whatsapp }:
               <div key={message.id} className={`${styles.message} ${message.from === 'me' ? styles.mine : styles.hers}`}>
                 {message.text}
                 {message.action?.kind === 'book' && (
-                  <Button variant="book" small label={message.action.label} className={styles.action} data-book="" data-book-procedure={message.action.procedure} />
+                  <Button
+                    variant="book"
+                    small
+                    label={message.action.label}
+                    className={styles.action}
+                    data-book=""
+                    data-book-procedure={message.action.procedure}
+                  />
                 )}
-                {message.action?.kind === 'whatsapp' && <Button variant="glass" small label={message.action.label} className={styles.action} href={whatsappLink} />}
+                {message.action?.kind === 'whatsapp' && (
+                  <Button variant="glass" small label={message.action.label} className={styles.action} href={whatsappLink} />
+                )}
               </div>
             ))}
             {typing && (
@@ -154,7 +163,15 @@ export function NoorSheet({ greeting, consent, questions, knowledge, whatsapp }:
               ask(question)
             }}
           >
-            <input ref={input} value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" maxLength={300} placeholder="اكتب سؤالك…" aria-label="رسالتك" />
+            <input
+              ref={input}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              autoComplete="off"
+              maxLength={300}
+              placeholder="اكتب سؤالك…"
+              aria-label="رسالتك"
+            />
             <IconButton icon="arrow" label="إرسال" type="submit" className={styles.send} />
           </form>
         </div>

@@ -28,11 +28,7 @@ async function uploadEncrypted(accessToken: string, folderId: string, name: stri
     encrypted.destroy(error instanceof Error ? error : new Error(String(error)))
     throw error
   })
-  const [size] = await Promise.all([
-    upload,
-    pipeline(source.stream, createEncryptStream(key), encrypted),
-    source.finished,
-  ])
+  const [size] = await Promise.all([upload, pipeline(source.stream, createEncryptStream(key), encrypted), source.finished])
   return size
 }
 

@@ -70,7 +70,6 @@ export function ResultsSection({ heading, gateText, results, showSound, videos }
             </figure>
           ))}
         </div>
-        {agreed && videos}
         {agreed && (
           <RailDial
             rail={rail}
@@ -80,6 +79,7 @@ export function ResultsSection({ heading, gateText, results, showSound, videos }
             layoutKey={filter}
           />
         )}
+        {agreed && videos && <div className={styles.videos}>{videos}</div>}
         {!agreed && (
           <div className={styles.gate}>
             <div className={`glass-strong ${styles.gateCard}`}>

@@ -21,7 +21,7 @@ export function SiteHeader({ brand, logos, links, showThemeToggle, showNoor }: P
     <header className={styles.head}>
       <div className="wrap">
         <nav className={`glass ${styles.nav}`} aria-label="القائمة الرئيسية">
-          <a className={styles.brand} href="#top" aria-label={`${brand}، الصفحة الرئيسية`}>
+          <a className={styles.brand} href="/" aria-label={`${brand}، الصفحة الرئيسية`}>
             <Image className="only-light" src={logos.light.src} alt="" width={logos.light.width} height={logos.light.height} priority />
             <Image className="only-dark" src={logos.dark.src} alt="" width={logos.dark.width} height={logos.dark.height} priority />
             <span className={styles.name}>
@@ -42,7 +42,14 @@ export function SiteHeader({ brand, logos, links, showThemeToggle, showNoor }: P
               EN
             </a>
             {showNoor && (
-              <Button variant="glass" small label="ابدأ رحلتك" className={styles.journey} icon={<span className={styles.dot} aria-hidden="true" />} data-noor="" />
+              <Button
+                variant="glass"
+                small
+                label="ابدأ رحلتك"
+                className={styles.journey}
+                icon={<span className={styles.dot} aria-hidden="true" />}
+                data-noor=""
+              />
             )}
             <Button variant="book" small label="احجز استشارتك" className={styles.book} data-book="" />
           </div>

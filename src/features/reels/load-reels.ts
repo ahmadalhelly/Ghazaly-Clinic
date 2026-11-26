@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import type { Picture } from '@/domain/media'
-import type { ReelPlacement } from '@/domain/reel'
+import { shortReelTitle, type ReelPlacement } from '@/domain/reel'
 import { DOCTOR_PHOTOS } from '@/lib/clinic-images'
 import { sitePath, toPicture } from '@/lib/media'
 import { PLATFORM_NAME, type ReelPlatform } from '@/lib/social/platforms'
@@ -67,7 +67,7 @@ export async function loadReels(): Promise<Reel[]> {
     return {
       id: reel.id,
       title: reel.title,
-      short: reel.shortTitle || reel.title,
+      short: reel.shortTitle || shortReelTitle(reel.title),
       tag: specialty || 'الكشف',
       specialty,
       poster: toPicture(reel.cover, { ...fallback.picture, focus: fallback.focus }),

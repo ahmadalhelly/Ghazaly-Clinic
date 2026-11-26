@@ -1,12 +1,17 @@
 import type { Payload, PayloadRequest } from 'payload'
 
-import { toCairoDate } from '@/lib/dates'
+import { shortReelTitle } from '@/domain/reel'
 import { listPageReels, MetaRejectedError, type SocialReel } from '@/lib/social/meta'
 import { previewOf } from '@/lib/social/oembed'
 import { PLATFORM_NAME, type ReelPlatform } from '@/lib/social/platforms'
 import { fetchRemoteFile, IMAGE } from '@/lib/social/remote-file'
 
 const TITLE_LENGTH = 60
+const PAGE_REELS_TTL_MS = 3 * 60_000
+const PAGE_REELS_KEY = Symbol.for('ghazaly.meta.pageReels')
+
+type PageReelsCache = { at: number; token: string; reels: SocialReel[] }
+const scope = globalThis as typeof globalThis & { [PAGE_REELS_KEY]?: PageReelsCache }
 
 export type PageReels = { state: 'ok'; reels: SocialReel[] } | { state: 'missing' | 'rejected' | 'unreachable' }
 
@@ -28,8 +33,12 @@ export async function pageToken(payload: Payload): Promise<string | null> {
 export async function loadPageReels(payload: Payload): Promise<PageReels> {
   const token = await pageToken(payload)
   if (!token) return { state: 'missing' }
+  const cached = scope[PAGE_REELS_KEY]
+  if (cached && cached.token === token && Date.now() - cached.at < PAGE_REELS_TTL_MS) return { state: 'ok', reels: cached.reels }
   try {
-    return { state: 'ok', reels: await listPageReels(token) }
+    const reels = await listPageReels(token)
+    scope[PAGE_REELS_KEY] = { at: Date.now(), token, reels }
+    return { state: 'ok', reels }
   } catch (error) {
     if (error instanceof MetaRejectedError) return { state: 'rejected' }
     payload.logger.warn({ msg: 'page reels fetch failed', error: String(error) })
@@ -80,7 +89,15 @@ export async function createReelDraft(payload: Payload, user: PayloadRequest['us
   const cover = await coverOf(payload, user, draft, title)
   const reel = await payload.create({
     collection: 'reels',
-    data: { title, source: draft.platform, platformId: draft.platformId, externalUrl: draft.link, cover, _status: 'draft' },
+    data: {
+      title,
+      shortTitle: shortReelTitle(title),
+      source: draft.platform,
+      platformId: draft.platformId,
+      externalUrl: draft.link,
+      cover,
+      _status: 'draft',
+    },
     draft: true,
     locale: 'ar',
     overrideAccess: false,
@@ -161,17 +178,4 @@ export async function importedLinks(payload: Payload, links: string[]): Promise<
     overrideAccess: true,
   })
   return new Set(docs.flatMap((doc) => doc.externalUrl ?? []))
-}
-
-export type ReelFilter = { platform?: SocialReel['platform']; from?: string; to?: string; query?: string }
-
-export function filterReels(reels: SocialReel[], filter: ReelFilter): SocialReel[] {
-  const query = filter.query?.trim().toLowerCase()
-  return reels.filter((reel) => {
-    const day = toCairoDate(new Date(reel.publishedAt))
-    if (filter.platform && reel.platform !== filter.platform) return false
-    if (filter.from && day < filter.from) return false
-    if (filter.to && day > filter.to) return false
-    return !query || reel.caption.toLowerCase().includes(query)
-  })
 }
