@@ -30,7 +30,7 @@ function FocusedReel({ reel }: { reel: PreviewReel }) {
           <span className="gz-btn gz-btn--book gz-btn--sm">احجز</span>
         </div>
       </div>
-      {reel.draft && <small>لسه مسودة · مش ظاهر على الموقع</small>}
+      {reel.draft && <small>مسودة · غير ظاهرة على الموقع</small>}
     </div>
   )
 }

@@ -56,7 +56,7 @@ export async function SearchView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="البحث" lead={parsed.success ? `نتايج «${parsed.data}»` : 'اكتب حرفين على الأقل في البحث اللي فوق.'} />
+      <Intro title="البحث" lead={parsed.success ? `نتائج «${parsed.data}»` : 'اكتب حرفين على الأقل في خانة البحث.'} />
       {parsed.success && !found && <p className="gz-muted">مفيش نتايج. جرّب كلمة تانية أو جزء من رقم الموبايل.</p>}
       <div className="gz-grid">
         {sources.map((source, index) =>

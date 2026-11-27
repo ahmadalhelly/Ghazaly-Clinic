@@ -17,7 +17,7 @@ function branch(name: string, label: string, withMap: boolean): Field {
           { name: 'term', label: 'الاسم باللاتيني فوق الصورة', type: 'text' },
         ],
       },
-      { name: 'place', label: 'سطر قصير تحت الاسم', type: 'text', localized: true, admin: { description: 'بيظهر في الفوتر وفي شيت الحجز' } },
+      { name: 'place', label: 'سطر قصير تحت الاسم', type: 'text', localized: true, admin: { description: 'يظهر في تذييل الموقع ونافذة الحجز' } },
       { name: 'address', label: 'العنوان كامل', type: 'textarea', localized: true },
       ...(withMap ? [{ name: 'mapUrl', label: 'رابط جوجل ماب', type: 'text' as const, validate: httpsUrl }] : []),
       { name: 'photo', label: 'الصورة (4:5)', type: 'upload', relationTo: 'media' },
@@ -50,7 +50,7 @@ export const SiteSettings: GlobalConfig = {
         },
         {
           label: 'الفروع',
-          description: 'المواعيد وسعر الكشف بيتقروا من Notion. هنا بيانات العرض بس.',
+          description: 'تُقرأ المواعيد وسعر الكشف من Notion، وهنا بيانات العرض فقط.',
           fields: [branch('tanta', 'طنطا', true), branch('tagamoa', 'التجمع الخامس', true), branch('online', 'أونلاين', false)],
         },
         {
@@ -97,7 +97,7 @@ export const SiteSettings: GlobalConfig = {
                   label: 'شغّل وضع الصيانة',
                   type: 'checkbox',
                   defaultValue: false,
-                  admin: { description: 'الزوار بيشوفوا صفحة الصيانة. اللوحة ولينكات موافقة المرضى شغالين عادي، وأي حد من الفريق داخل على حسابه بيشوف الموقع الحقيقي.' },
+                  admin: { description: 'يرى الزوار صفحة الصيانة، بينما تعمل لوحة التحكم وروابط موافقة المرضى بشكل طبيعي، ويرى أعضاء الفريق المسجلون الموقع كما هو.' },
                 },
                 {
                   name: 'message',
@@ -112,7 +112,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'date',
                   admin: {
                     date: { pickerAppearance: 'dayAndTime', timeFormat: 'h:mm a' },
-                    description: 'بيظهر للزوار، والصيانة بتقفل لوحدها بعد الميعاد ده.',
+                    description: 'يظهر للزوار، ويتوقف وضع الصيانة تلقائيًا بعد هذا الموعد.',
                   },
                 },
                 { name: 'showWhatsapp', label: 'اظهر زرار واتساب للحجز', type: 'checkbox', defaultValue: true },

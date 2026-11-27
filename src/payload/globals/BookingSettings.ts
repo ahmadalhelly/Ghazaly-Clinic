@@ -23,7 +23,7 @@ export const BookingSettings: GlobalConfig = {
       label: 'جدول حجوزات احتياطي في Notion',
       type: 'text',
       admin: {
-        description: 'شيت الشهر بيتسحب لوحده من «Monthly Booking List». الرابط ده بيستخدم بس لو السحب التلقائي ما لقاش حاجة.',
+        description: 'يُستورد جدول الشهر تلقائيًا من «Monthly Booking List»، ويُستخدم هذا الرابط فقط إذا لم يجد الاستيراد التلقائي الجدول.',
       },
       hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? (notionIdIn(value) ?? value.trim()) : value)] },
       validate: (value: string | null | undefined) => !value || notionIdIn(value) === value || 'الصق رابط الجدول من نوشن أو الـ ID بتاعه',

@@ -14,13 +14,13 @@ export const SiteSections: CollectionConfig = {
     useAsTitle: 'name',
     group: 'المحتوى',
     defaultColumns: ['name', 'anchor', '_status'],
-    description: 'قسم تعمله مرة وتحطه في الرئيسية أو في أي صفحة.',
+    description: 'قسم يُنشأ مرة واحدة ويُعرض في الصفحة الرئيسية أو في أي صفحة أخرى.',
   },
   access: contentAccess,
   versions: { drafts: true, maxPerDoc: 20 },
   hooks: { beforeChange: [requirePublishPermission] },
   fields: [
-    { name: 'name', label: 'اسم داخلي', type: 'text', required: true, admin: { description: 'للفريق بس' } },
+    { name: 'name', label: 'اسم داخلي', type: 'text', required: true, admin: { description: 'اسم داخلي للفريق' } },
     {
       type: 'row',
       fields: [
@@ -33,7 +33,7 @@ export const SiteSections: CollectionConfig = {
       label: 'مكانه في الرئيسية',
       type: 'select',
       options: [...SECTION_ANCHORS],
-      admin: { description: 'سيبه فاضي لو القسم للصفحات بس', isClearable: true },
+      admin: { description: 'اتركه فارغًا إذا كان القسم مخصصًا للصفحات فقط', isClearable: true },
     },
     { name: 'blocks', label: 'المحتوى', type: 'blocks', required: true, minRows: 1, maxRows: 8, blocks: SECTION_BLOCKS },
   ],

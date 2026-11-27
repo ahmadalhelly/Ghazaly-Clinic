@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from 'react'
 
 import type { GlobalChange } from '../actions/globals'
+import { Titled } from '../ui/Help'
 import { useStage } from './EditScope'
 
 type Target = { slug: GlobalChange['slug']; path: string }
@@ -39,7 +40,11 @@ export function EditField({ label, value, hint, kind = 'text', dir, placeholder,
 
   return (
     <label className="gz-field" htmlFor={id}>
-      {label && <span>{label}</span>}
+      {label && (
+        <span>
+          <Titled help={hint}>{label}</Titled>
+        </span>
+      )}
       {kind === 'area' ? (
         <textarea
           id={id}
@@ -65,7 +70,6 @@ export function EditField({ label, value, hint, kind = 'text', dir, placeholder,
           onChange={(event) => onChange(event.target.value)}
         />
       )}
-      {hint && <small>{hint}</small>}
     </label>
   )
 }
@@ -79,14 +83,15 @@ export function EditSwitch({ checked, label, disabled, ...target }: SwitchProps)
   )
 }
 
-type ToggleProps = SwitchProps & { sub?: ReactNode }
+type ToggleProps = SwitchProps & { help?: ReactNode }
 
-export function EditToggle({ sub, ...props }: ToggleProps) {
+export function EditToggle({ help, ...props }: ToggleProps) {
   return (
     <div className="gz-toggle-row">
       <div>
-        <b>{props.label}</b>
-        {sub && <small>{sub}</small>}
+        <b>
+          <Titled help={help}>{props.label}</Titled>
+        </b>
       </div>
       <EditSwitch {...props} />
     </div>

@@ -36,7 +36,7 @@ export async function ReportsView(props: AdminViewServerProps) {
     <AdminPage {...props}>
       <Intro
         title="التقارير"
-        lead="إيه اللي بيجيب حجوزات فعلاً. الأرقام من شيت الشهر في نوشن، والتقرير الأسبوعي بيتبعت على تليجرام."
+        help="مصادر الحجوزات الفعلية. الأرقام من جدول الشهر في Notion، ويُرسل التقرير الأسبوعي على تليجرام."
         source={loaded.state === 'ok' ? 'من نوشن مباشرة' : 'مستني ربط نوشن'}
       />
       <nav className="gz-chips" aria-label="الفترة">
@@ -47,10 +47,10 @@ export async function ReportsView(props: AdminViewServerProps) {
         ))}
       </nav>
       <div className="gz-grid">
-        <Card title="مصادر الحجوزات" sub={recent ? `${recent.length} حجز في الفترة دي` : undefined} span={6}>
+        <Card title="مصادر الحجوزات" meta={recent ? `${recent.length} حجز في الفترة دي` : undefined} span={6}>
           <Bars rows={sourceShares(recent ?? [])} suffix="%" />
         </Card>
-        <Card title="أداء الفروع" sub="حجوزات · نسبة الحضور" span={6}>
+        <Card title="أداء الفروع" meta="الحجوزات ونسبة الحضور" span={6}>
           {!bookings ? (
             <Empty title="محتاج ربط نوشن">
               <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
@@ -76,7 +76,7 @@ export async function ReportsView(props: AdminViewServerProps) {
             </div>
           )}
         </Card>
-        <Card title="الريلز اللي بتجيب حجوزات" sub="مترتبة بالحجز لكل 1000 مشاهدة">
+        <Card title="الريلز اللي بتجيب حجوزات" help="مرتبة حسب عدد الحجوزات لكل 1000 مشاهدة.">
           <Empty title="المشاهدات بتيجي من Instagram وTikTok وYouTube">
             الترتيب ده هيشتغل لما نربط حسابات السوشيال في المرحلة التانية. الحجوزات اللي جاية من ريل معيّن بتتسجل من دلوقتي برابط الحملة.
           </Empty>

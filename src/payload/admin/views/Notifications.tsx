@@ -18,11 +18,11 @@ const TEMPLATES = [
 ] as const
 
 const ROUTES = [
-  { name: 'newBooking', label: 'حجز جديد', sub: 'جروب الاستقبال' },
-  { name: 'cancellation', label: 'إلغاء أو تأجيل', sub: 'جروب الاستقبال' },
-  { name: 'decidedPatient', label: 'عميل قرر يعمل العملية', sub: 'المدير' },
-  { name: 'integrationDown', label: 'تكامل وقف', sub: 'المدير' },
-  { name: 'weeklyReport', label: 'التقرير الأسبوعي', sub: 'المدير والدكتور · الأحد الصبح' },
+  { name: 'newBooking', label: 'حجز جديد', sub: 'مجموعة الاستقبال' },
+  { name: 'cancellation', label: 'إلغاء أو تأجيل', sub: 'مجموعة الاستقبال' },
+  { name: 'decidedPatient', label: 'عميل قرر إجراء العملية', sub: 'المدير' },
+  { name: 'integrationDown', label: 'توقف أحد التكاملات', sub: 'المدير' },
+  { name: 'weeklyReport', label: 'التقرير الأسبوعي', sub: 'المدير والدكتور، صباح كل أحد' },
 ] as const
 
 export async function NotificationsView(props: AdminViewServerProps) {
@@ -35,11 +35,11 @@ export async function NotificationsView(props: AdminViewServerProps) {
     <AdminPage {...props}>
       <Intro
         title="الإشعارات والرسائل"
-        lead="قوالب واتساب للمرضى وإشعارات تليجرام للفريق. الكلمات بين { } بتتملى تلقائياً: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}"
+        help="قوالب رسائل واتساب للمرضى وإشعارات تليجرام للفريق. تُستبدل الكلمات بين { } تلقائيًا: {الاسم} {اليوم} {الساعة} {الفرع} {الخريطة} {الرابط}"
       />
       <EditScope>
         <div className="gz-grid">
-          <Card title="قوالب واتساب" sub="بتتبعت من رقم العيادة عن طريق n8n" span={7}>
+          <Card title="قوالب واتساب" help="تُرسل من رقم العيادة عبر n8n." span={7}>
             <div className="gz-fields gz-fields--stack">
               {TEMPLATES.map((template) => (
                 <EditField
@@ -53,14 +53,14 @@ export async function NotificationsView(props: AdminViewServerProps) {
               ))}
             </div>
           </Card>
-          <Card title="تليجرام للفريق" sub="مين يستلم إيه" span={5}>
+          <Card title="تليجرام للفريق" help="حدد الإشعارات التي تصل إلى كل مجموعة." span={5}>
             {ROUTES.map((route) => (
               <EditToggle
                 key={route.name}
                 slug="notifications"
                 path={`telegram.${route.name}`}
                 label={route.label}
-                sub={route.sub}
+                help={`يُرسل إلى: ${route.sub}`}
                 checked={settings.telegram?.[route.name]}
               />
             ))}

@@ -51,8 +51,8 @@ export async function SeoView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="السيو واللغات" lead="العنوان والوصف وصورة المشاركة لكل صفحة، بالعربي والإنجليزي. اللي ناقصه حاجة باين لونه." />
-      <Card title="الصفحات" sub="العمليات والمقالات">
+      <Intro title="السيو واللغات" help="عنوان كل صفحة ووصفها وصورة المشاركة باللغتين. يتغير لون الحالة عند نقص أي بيانات." />
+      <Card title="الصفحات" meta="العمليات والمقالات">
         {rows.length === 0 ? (
           <Empty title="لسه مفيش عمليات أو مقالات" />
         ) : (
@@ -94,7 +94,7 @@ export async function SeoView(props: AdminViewServerProps) {
         )}
       </Card>
       <div className="gz-grid">
-        <Card title="إعادة التوجيه" sub="للروابط القديمة" span={6}>
+        <Card title="إعادة التوجيه" help="تحويل الروابط القديمة إلى صفحاتها الجديدة." span={6}>
           <Empty title="بتتضاف مع إطلاق واجهة الموقع">أي رابط قديم من الموقع الحالي هيتحول للصفحة الجديدة بتاعته بـ 301.</Empty>
         </Card>
         <Card title="بيانات جوجل" span={6}>

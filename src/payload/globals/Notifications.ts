@@ -24,7 +24,7 @@ const route = (name: string, label: string) => ({
 export const Notifications: GlobalConfig = {
   slug: 'notifications',
   label: 'الرسائل والإشعارات',
-  admin: { group: 'الإعدادات', description: 'رسائل واتساب للمرضى بتتبعت من رقم العيادة عن طريق n8n.' },
+  admin: { group: 'الإعدادات', description: 'تُرسل رسائل واتساب للمرضى من رقم العيادة عبر n8n.' },
   access: { read: allow('notifications'), update: allow('notifications') },
   versions: { max: 50 },
   fields: [

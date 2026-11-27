@@ -42,7 +42,7 @@ export const Home: GlobalConfig = {
           name: 'hero',
           fields: [
             { name: 'eyebrow', label: 'السطر الصغير فوق العنوان', type: 'text', localized: true },
-            { name: 'title', label: 'العنوان', type: 'text', required: true, localized: true, admin: { description: 'بيظهر كلمة كلمة' } },
+            { name: 'title', label: 'العنوان', type: 'text', required: true, localized: true, admin: { description: 'يظهر كلمةً كلمة' } },
             { name: 'text', label: 'النص', type: 'textarea', localized: true },
             {
               type: 'row',
@@ -62,13 +62,13 @@ export const Home: GlobalConfig = {
               label: 'العدادات',
               type: 'array',
               maxRows: 6,
-              admin: { description: 'أرقام حقيقية بس. اخفي أي رقم مش متأكد منه.' },
+              admin: { description: 'استخدم أرقامًا موثقة فقط، وأخفِ أي رقم غير مؤكد.' },
               fields: [
                 {
                   type: 'row',
                   fields: [
                     { name: 'value', label: 'الرقم', type: 'number', required: true, min: 0 },
-                    { name: 'suffix', label: 'اللاحقة', type: 'text', admin: { description: 'مثال: +' } },
+                    { name: 'suffix', label: 'اللاحقة', type: 'text', admin: { description: 'مثل: +' } },
                     { name: 'label', label: 'العنوان', type: 'text', required: true, localized: true },
                     { name: 'visible', label: 'ظاهر', type: 'checkbox', defaultValue: true },
                   ],
@@ -122,7 +122,7 @@ export const Home: GlobalConfig = {
               name: 'sections',
               label: 'الأقسام',
               type: 'array',
-              admin: { description: 'اسحب للترتيب، واقفل أي قسم مش عايزه يظهر.' },
+              admin: { description: 'اسحب لتغيير الترتيب، وأوقف أي قسم لإخفائه.' },
               fields: [
                 {
                   type: 'row',

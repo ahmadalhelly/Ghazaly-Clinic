@@ -163,7 +163,7 @@ function DraftProfile({ draft }: { draft: BookingDraft }) {
       <div className="gz-list-row">
         <span className="gz-grow">
           <b>كلّمه على واتساب</b>
-          <small>الرد بيروح من رقمك مش من نور</small>
+          <small>يُرسل الرد من رقمك وليس من نور</small>
         </span>
         <a className="gz-btn gz-btn--ghost gz-btn--sm" href={whatsappLink(draft.phone)} target="_blank" rel="noopener noreferrer">
           <Icon name="chat" />
@@ -247,7 +247,7 @@ export async function LeadsView(props: AdminViewServerProps) {
     <AdminPage {...props}>
       <Intro
         title="العملاء"
-        lead="كل عميل من أول رسالة لحد المتابعة بعد العملية. اسحب الكارت بين المراحل، وعلى الموبايل استخدم الأسهم."
+        help="رحلة كل عميل من أول تواصل حتى المتابعة بعد العملية. اسحب البطاقة بين المراحل، أو استخدم الأسهم على الهاتف."
         source={loaded?.state === 'ok' ? 'من الموقع ونوشن' : 'من الموقع بس لحد ما نوشن يتربط'}
       />
 
@@ -266,7 +266,7 @@ export async function LeadsView(props: AdminViewServerProps) {
 
       <EditScope>
         <div className="gz-grid">
-          <Card id="profile" title="ملف العميل" sub={selected ? `${selected.name} · ${selected.source}` : 'اختار عميل من اللوحة'} span={7}>
+          <Card id="profile" title="ملف العميل" meta={selected ? `${selected.name} · ${selected.source}` : 'اختار عميل من اللوحة'} span={7}>
             {selectedBooking ? (
               <BookingProfile booking={selectedBooking} />
             ) : selectedDraft ? (
@@ -276,7 +276,7 @@ export async function LeadsView(props: AdminViewServerProps) {
             )}
           </Card>
 
-          <Card title="عملاء مستنيين رد" sub="أقدم من ساعة ومحدش كلمهم" span={5}>
+          <Card title="عملاء مستنيين رد" help="عملاء مرّ على تواصلهم أكثر من ساعة دون رد." span={5}>
             {waiting.length === 0 ? (
               <Empty title="مفيش حد مستني دلوقتي" />
             ) : (
@@ -302,12 +302,12 @@ export async function LeadsView(props: AdminViewServerProps) {
             )}
           </Card>
 
-          <Card title="استرجاع اللي ماكملش" sub="نور بتبعتله رسالة واتساب لوحدها" span={12}>
+          <Card title="استرجاع اللي ماكملش" help="ترسل نور رسالة واتساب تلقائية لاستكمال الحجز." span={12}>
             <EditToggle
               slug="booking-settings"
               path="recovery.enabled"
               label="كلّم اللي بدأ الحجز وماكملش"
-              sub="بقالب «حجز ماكملش» من الإشعارات والرسائل"
+              help="تُرسل بقالب «حجز غير مكتمل» من صفحة الإشعارات والرسائل."
               checked={bookingSettings.recovery?.enabled}
               disabled={!can(req.user, 'schedule')}
             />

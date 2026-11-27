@@ -9,7 +9,7 @@ export const BookingDrafts: CollectionConfig = {
     useAsTitle: 'phone',
     group: 'الحجوزات',
     defaultColumns: ['patientName', 'phone', 'branch', 'status', 'createdAt'],
-    description: 'ناس بدأوا الحجز وكتبوا رقمهم ومكملوش. نور بتكلمهم تلقائياً بعد الوقت المحدد في إعدادات الحجز.',
+    description: 'زوار بدأوا الحجز وأدخلوا أرقامهم دون إكماله. تتواصل نور معهم تلقائيًا بعد المدة المحددة في إعدادات الحجز.',
   },
   // Rows are created only by /api/public/booking-drafts with overrideAccess, never from the admin.
   access: { read: allow('patientData'), create: () => false, update: allow('bookings'), delete: allow('patientData') },

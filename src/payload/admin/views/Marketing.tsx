@@ -11,6 +11,7 @@ import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
 import { Empty, Pill } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
+import { Titled } from '../ui/Help'
 
 const PIXELS = [
   { path: 'metaPixelId', label: 'Meta Pixel', example: '1234567890123456' },
@@ -63,10 +64,10 @@ export async function MarketingView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="التسويق والحملات" lead="أكواد التتبع، روابط الحملات، العروض والنوافذ. كل حجز بيتسجل معاه الحملة اللي جابته." />
+      <Intro title="التسويق والحملات" help="أكواد التتبع وروابط الحملات والعروض. يُسجَّل مع كل حجز اسم الحملة التي جاء منها." />
       <EditScope>
         <div className="gz-grid">
-          <Card title="أكواد التتبع" sub="الصق الـ ID بس · من غير ما تلمس الكود" span={6}>
+          <Card title="أكواد التتبع" help="أدخل رقم التعريف (ID) فقط، ويُضاف الكود إلى الموقع تلقائيًا." span={6}>
             <div className="gz-item-list">
               {PIXELS.map((pixel) => (
                 <div key={pixel.path} className="gz-item">
@@ -87,11 +88,11 @@ export async function MarketingView(props: AdminViewServerProps) {
             </div>
           </Card>
 
-          <Card title="الأحداث اللي بتتبعت" sub="للبكسل ومن السيرفر (CAPI)" span={6}>
+          <Card title="الأحداث اللي بتتبعت" help="الأحداث التي تُرسل إلى البكسل من المتصفح ومن الخادم (CAPI)." span={6}>
             <EditMultiToggle slug="marketing" path="events" value={marketing.events} options={EVENTS} />
           </Card>
 
-          <Card title="مولّد روابط الحملات" sub="UTM · الرابط بيتسجل مع كل حجز" span={7}>
+          <Card title="مولّد روابط الحملات" help="أنشئ روابط بمعاملات UTM، ويُسجَّل مصدر الرابط مع كل حجز." span={7}>
             <UtmBuilder siteUrl={getEnv().SITE_URL} pages={pages} />
           </Card>
 
@@ -124,8 +125,9 @@ export async function MarketingView(props: AdminViewServerProps) {
             />
             <div className="gz-toggle-row">
               <span>
-                <b>اختبار A/B لنص زرار الحجز</b>
-                <small>«احجز كشف» ضد «اعرف أقرب ميعاد»</small>
+                <Titled help="مقارنة أداء «احجز كشف» مع «اعرف أقرب موعد».">
+                  <b>اختبار A/B لنص زر الحجز</b>
+                </Titled>
               </span>
               <Pill tone="info">المرحلة 2</Pill>
             </div>

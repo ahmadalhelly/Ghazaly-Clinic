@@ -15,13 +15,13 @@ export const Procedures: CollectionConfig = {
   hooks: { beforeChange: [requirePublishPermission] },
   fields: [
     { name: 'title', label: 'اسم العملية', type: 'text', required: true, localized: true },
-    { name: 'term', label: 'اسم التقنية باللاتيني', type: 'text', admin: { description: 'بيظهر جنب اسم العملية، مثال: Vaser' } },
+    { name: 'term', label: 'اسم التقنية باللاتيني', type: 'text', admin: { description: 'يظهر بجانب اسم العملية، مثل: Vaser' } },
     { name: 'category', label: 'التخصص', type: 'relationship', relationTo: 'procedure-categories', required: true },
     {
       name: 'notionPriceName',
       label: 'اسمها في جدول الأسعار في Notion',
       type: 'text',
-      admin: { description: 'عشان سعر الكشف ونور يعرفوا العملية دي. لازم يطابق «Operation Name» بالظبط.' },
+      admin: { description: 'يربط العملية بسعر الكشف وبمعرفة نور، ويجب أن يطابق «Operation Name» في Notion تمامًا.' },
     },
     { name: 'summary', label: 'وصف قصير', type: 'textarea', localized: true },
     { name: 'image', label: 'الصورة', type: 'upload', relationTo: 'media' },

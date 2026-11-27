@@ -139,7 +139,7 @@ export async function BookingsView(props: AdminViewServerProps) {
     <AdminPage {...props}>
       <Intro
         title="الحجوزات"
-        lead="كل حجز من الموقع أو نور أو التليفون في مكان واحد. تغيير الحالة بيتكتب في نوشن ويبعت رسالة واتساب للمريض حسب القالب."
+        help="جميع الحجوزات من الموقع ونور والهاتف في مكان واحد. تغيير الحالة يُحفظ في Notion ويرسل للمريض رسالة واتساب وفق القالب المحدد."
         source={loaded.state === 'ok' ? 'من نوشن مباشرة · آخر شهر بيتسحب لوحده' : 'مستني ربط نوشن'}
       />
 
@@ -191,14 +191,15 @@ export async function BookingsView(props: AdminViewServerProps) {
       </nav>
 
       {selected && (
-        <Card id="booking" title={<bdi>{selected.name || 'بدون اسم'}</bdi>} sub="كل خانات الحجز زي ما هي في نوشن">
+        <Card id="booking" title={<bdi>{selected.name || 'بدون اسم'}</bdi>} help="جميع بيانات الحجز كما هي في Notion.">
           <BookingDetails booking={selected} showPhone={canSeePhones} closeHref={pageHref({})} />
         </Card>
       )}
 
       <Card
         title={month ? `حجوزات ${formatMonth(month.key)}` : 'قائمة الحجوزات'}
-        sub={showPast ? 'الشهر كله · دوس على الاسم تشوف كل التفاصيل' : 'من النهارده ورايح · دوس على الاسم تشوف كل التفاصيل'}
+        meta={showPast ? 'الشهر كاملًا' : 'من اليوم فصاعدًا'}
+          help="اضغط على اسم المريض لعرض تفاصيل الحجز كاملة."
       >
         {!bookings ? (
           <Empty title="الحجوزات بتيجي من شيت الشهر في نوشن">
@@ -259,7 +260,7 @@ export async function BookingsView(props: AdminViewServerProps) {
         )}
       </Card>
 
-      <Card className="gz-desktop-only" title="تقويم الأسبوع" sub="الأيام المشرّطة مفيهاش مواعيد · الأحمر مقفول">
+      <Card className="gz-desktop-only" title="تقويم الأسبوع" help="الأيام المخططة لا تتوفر فيها مواعيد، والأيام الحمراء مغلقة.">
         <WeekCalendar bookings={bookings ?? []} schedules={schedules} closures={closures} today={today} />
       </Card>
     </AdminPage>

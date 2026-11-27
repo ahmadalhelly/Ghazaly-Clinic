@@ -21,7 +21,7 @@ export const Reels: CollectionConfig = {
       type: 'text',
       localized: true,
       maxLength: 24,
-      admin: { description: 'بيظهر في عجلة الاختيار على الموبايل، مثال: الفيزر' },
+      admin: { description: 'يظهر في عجلة الاختيار على الهاتف، مثل: الفيزر' },
     },
     {
       name: 'source',
@@ -59,7 +59,7 @@ export const Reels: CollectionConfig = {
       admin: {
         readOnly: true,
         condition: (_, sibling) => sibling.source === 'facebook' || sibling.source === 'instagram',
-        description: 'بيتملى لوحده لما الريل يتسحب من الصفحة، والفيديو بيشتغل على الموقع من فيسبوك مباشرة',
+        description: 'يُملأ تلقائيًا عند استيراد الريل من الصفحة، ويُعرض الفيديو على الموقع من فيسبوك مباشرة',
       },
       validate: (value: string | null | undefined) => !value || /^\d{1,30}$/.test(value) || 'رقم مش صحيح',
     },
@@ -71,14 +71,14 @@ export const Reels: CollectionConfig = {
       hasMany: true,
       defaultValue: ['videos'],
       options: REEL_PLACEMENTS.map((value) => ({ value, label: REEL_PLACEMENT_LABEL[value] })),
-      admin: { description: '«قسم العمليات» بيعرض الريل جوه تفاصيل التخصص بتاعه، فمحتاج يكون مربوط بعملية' },
+      admin: { description: 'يعرض «قسم العمليات» الريل داخل تفاصيل تخصصه، لذا يجب ربطه بعملية' },
     },
     {
       name: 'procedure',
       label: 'العملية المرتبطة',
       type: 'relationship',
       relationTo: 'procedures',
-      admin: { description: 'زرار «احجز» تحت الريل بيختار العملية دي تلقائياً' },
+      admin: { description: 'يختار زر «احجز» أسفل الريل هذه العملية تلقائيًا' },
     },
   ],
 }

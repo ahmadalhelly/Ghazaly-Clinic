@@ -207,7 +207,7 @@ export interface Role {
   name: string;
   description?: string | null;
   /**
-   * المالك عنده كل الصلاحيات دايماً، والأدوار دي للباقيين.
+   * يملك المالك جميع الصلاحيات دائمًا، وهذه الأدوار لبقية الفريق.
    */
   permissions?:
     | (
@@ -238,12 +238,12 @@ export interface Procedure {
   _order?: string | null;
   title: string;
   /**
-   * بيظهر جنب اسم العملية، مثال: Vaser
+   * يظهر بجانب اسم العملية، مثل: Vaser
    */
   term?: string | null;
   category: number | ProcedureCategory;
   /**
-   * عشان سعر الكشف ونور يعرفوا العملية دي. لازم يطابق «Operation Name» بالظبط.
+   * يربط العملية بسعر الكشف وبمعرفة نور، ويجب أن يطابق «Operation Name» في Notion تمامًا.
    */
   notionPriceName?: string | null;
   summary?: string | null;
@@ -273,7 +273,7 @@ export interface Procedure {
       }[]
     | null;
   /**
-   * إنجليزي وشرطات بس، مثال: vaser-liposuction
+   * حروف إنجليزية وشرطات فقط، مثل: vaser-liposuction
    */
   slug: string;
   seo?: {
@@ -287,7 +287,7 @@ export interface Procedure {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * ترتيبهم هنا هو ترتيبهم في عجلة التخصصات. اسحب لتغيير الترتيب.
+ * هذا الترتيب هو ترتيب عجلة التخصصات على الموقع. اسحب لتغييره.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "procedure-categories".
@@ -297,7 +297,7 @@ export interface ProcedureCategory {
   _order?: string | null;
   name: string;
   /**
-   * مثال: Vaser، Deep Plane
+   * مثل: Vaser، Deep Plane
    */
   term?: string | null;
   image?: (number | null) | Media;
@@ -354,7 +354,7 @@ export interface Media {
   };
 }
 /**
- * الحالة ما تتنشرش غير بموافقة سارية، وبتتشال من الموقع لوحدها يوم ما الموافقة تنتهي.
+ * لا تُنشر الحالة إلا بموافقة سارية من المريض، وتُحذف من الموقع تلقائيًا عند انتهاء الموافقة.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "case-studies".
@@ -363,7 +363,7 @@ export interface CaseStudy {
   id: number;
   _order?: string | null;
   /**
-   * للفريق بس، مثال: فيزر بطن · نوفمبر
+   * اسم داخلي للفريق، مثل: فيزر البطن · نوفمبر
    */
   label: string;
   procedure: number | Procedure;
@@ -391,23 +391,23 @@ export interface Reel {
   _order?: string | null;
   title: string;
   /**
-   * بيظهر في عجلة الاختيار على الموبايل، مثال: الفيزر
+   * يظهر في عجلة الاختيار على الهاتف، مثل: الفيزر
    */
   shortTitle?: string | null;
   source: 'upload' | 'facebook' | 'instagram' | 'tiktok' | 'youtube';
   video?: (number | null) | Media;
   externalUrl?: string | null;
   /**
-   * بيتملى لوحده لما الريل يتسحب من الصفحة، والفيديو بيشتغل على الموقع من فيسبوك مباشرة
+   * يُملأ تلقائيًا عند استيراد الريل من الصفحة، ويُعرض الفيديو على الموقع من فيسبوك مباشرة
    */
   platformId?: string | null;
   cover?: (number | null) | Media;
   /**
-   * «قسم العمليات» بيعرض الريل جوه تفاصيل التخصص بتاعه، فمحتاج يكون مربوط بعملية
+   * يعرض «قسم العمليات» الريل داخل تفاصيل تخصصه، لذا يجب ربطه بعملية
    */
   placements?: ('videos' | 'specialty' | 'results' | 'doctor')[] | null;
   /**
-   * زرار «احجز» تحت الريل بيختار العملية دي تلقائياً
+   * يختار زر «احجز» أسفل الريل هذه العملية تلقائيًا
    */
   procedure?: (number | null) | Procedure;
   updatedAt: string;
@@ -415,7 +415,7 @@ export interface Reel {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * قسم تعمله مرة وتحطه في الرئيسية أو في أي صفحة.
+ * قسم يُنشأ مرة واحدة ويُعرض في الصفحة الرئيسية أو في أي صفحة أخرى.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-sections".
@@ -424,19 +424,19 @@ export interface SiteSection {
   id: number;
   _order?: string | null;
   /**
-   * للفريق بس
+   * اسم داخلي للفريق
    */
   name: string;
   eyebrow?: string | null;
   title?: string | null;
   /**
-   * سيبه فاضي لو القسم للصفحات بس
+   * اتركه فارغًا إذا كان القسم مخصصًا للصفحات فقط
    */
   anchor?: ('hero' | 'specialties' | 'reels' | 'results' | 'doctor' | 'branches') | null;
   blocks: (
     | {
         /**
-         * لو قفلتها الكروت بتتسحب بالعرض من غير عجلة
+         * عند إيقافها تُعرض البطاقات بالتمرير الأفقي دون عجلة
          */
         dial?: boolean | null;
         cards?:
@@ -448,7 +448,7 @@ export interface SiteSection {
                 kind?: ('none' | 'book' | 'whatsapp' | 'link') | null;
                 label?: string | null;
                 /**
-                 * صفحة في الموقع زي /offers أو لينك يبدأ بـ https://
+                 * صفحة داخل الموقع مثل /offers، أو رابط يبدأ بـ https://
                  */
                 href?: string | null;
               };
@@ -465,7 +465,7 @@ export interface SiteSection {
           kind?: ('none' | 'book' | 'whatsapp' | 'link') | null;
           label?: string | null;
           /**
-           * صفحة في الموقع زي /offers أو لينك يبدأ بـ https://
+           * صفحة داخل الموقع مثل /offers، أو رابط يبدأ بـ https://
            */
           href?: string | null;
         };
@@ -481,7 +481,7 @@ export interface SiteSection {
           kind?: ('none' | 'book' | 'whatsapp' | 'link') | null;
           label?: string | null;
           /**
-           * صفحة في الموقع زي /offers أو لينك يبدأ بـ https://
+           * صفحة داخل الموقع مثل /offers، أو رابط يبدأ بـ https://
            */
           href?: string | null;
         };
@@ -503,12 +503,12 @@ export interface Page {
   _order?: string | null;
   title: string;
   /**
-   * حروف إنجليزي صغيرة وأرقام وشرطة، مثال: offers ← ghazalyclinics.com/offers
+   * حروف إنجليزية صغيرة وأرقام وشرطات، مثل offers ليصبح الرابط ghazalyclinics.com/offers
    */
   slug: string;
   description?: string | null;
   /**
-   * اسحب للترتيب
+   * اسحب لتغيير الترتيب
    */
   sections: (number | SiteSection)[];
   inFooter?: boolean | null;
@@ -543,7 +543,7 @@ export interface Article {
   procedure?: (number | null) | Procedure;
   publishedAt?: string | null;
   /**
-   * إنجليزي وشرطات بس، مثال: vaser-liposuction
+   * حروف إنجليزية وشرطات فقط، مثل: vaser-liposuction
    */
   slug: string;
   seo?: {
@@ -570,7 +570,7 @@ export interface Faq {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * ناس بدأوا الحجز وكتبوا رقمهم ومكملوش. نور بتكلمهم تلقائياً بعد الوقت المحدد في إعدادات الحجز.
+ * زوار بدأوا الحجز وأدخلوا أرقامهم دون إكماله. تتواصل نور معهم تلقائيًا بعد المدة المحددة في إعدادات الحجز.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "booking-drafts".
@@ -592,7 +592,7 @@ export interface BookingDraft {
   createdAt: string;
 }
 /**
- * كل نسخة احتياطية اتعملت: اليومية من السيرفر، واللي اتاخدت يدوي على Drive.
+ * سجل النسخ الاحتياطية: النسخ اليومية على الخادم والنسخ اليدوية على Google Drive.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "backup-runs".
@@ -1252,7 +1252,7 @@ export interface Home {
   hero: {
     eyebrow?: string | null;
     /**
-     * بيظهر كلمة كلمة
+     * يظهر كلمةً كلمة
      */
     title: string;
     text?: string | null;
@@ -1261,13 +1261,13 @@ export interface Home {
     background?: (number | null) | Media;
   };
   /**
-   * أرقام حقيقية بس. اخفي أي رقم مش متأكد منه.
+   * استخدم أرقامًا موثقة فقط، وأخفِ أي رقم غير مؤكد.
    */
   counters?:
     | {
         value: number;
         /**
-         * مثال: +
+         * مثل: +
          */
         suffix?: string | null;
         label: string;
@@ -1319,7 +1319,7 @@ export interface Home {
     whatsappMessage?: string | null;
   };
   /**
-   * اسحب للترتيب، واقفل أي قسم مش عايزه يظهر.
+   * اسحب لتغيير الترتيب، وأوقف أي قسم لإخفائه.
    */
   sections?:
     | {
@@ -1355,7 +1355,7 @@ export interface SiteSetting {
     name: string;
     term?: string | null;
     /**
-     * بيظهر في الفوتر وفي شيت الحجز
+     * يظهر في تذييل الموقع ونافذة الحجز
      */
     place?: string | null;
     address?: string | null;
@@ -1366,7 +1366,7 @@ export interface SiteSetting {
     name: string;
     term?: string | null;
     /**
-     * بيظهر في الفوتر وفي شيت الحجز
+     * يظهر في تذييل الموقع ونافذة الحجز
      */
     place?: string | null;
     address?: string | null;
@@ -1377,7 +1377,7 @@ export interface SiteSetting {
     name: string;
     term?: string | null;
     /**
-     * بيظهر في الفوتر وفي شيت الحجز
+     * يظهر في تذييل الموقع ونافذة الحجز
      */
     place?: string | null;
     address?: string | null;
@@ -1396,12 +1396,12 @@ export interface SiteSetting {
   };
   maintenance?: {
     /**
-     * الزوار بيشوفوا صفحة الصيانة. اللوحة ولينكات موافقة المرضى شغالين عادي، وأي حد من الفريق داخل على حسابه بيشوف الموقع الحقيقي.
+     * يرى الزوار صفحة الصيانة، بينما تعمل لوحة التحكم وروابط موافقة المرضى بشكل طبيعي، ويرى أعضاء الفريق المسجلون الموقع كما هو.
      */
     enabled?: boolean | null;
     message?: string | null;
     /**
-     * بيظهر للزوار، والصيانة بتقفل لوحدها بعد الميعاد ده.
+     * يظهر للزوار، ويتوقف وضع الصيانة تلقائيًا بعد هذا الموعد.
      */
     until?: string | null;
     showWhatsapp?: boolean | null;
@@ -1481,7 +1481,7 @@ export interface Appearance {
   createdAt?: string | null;
 }
 /**
- * نور على الموقع. معرفتها نفسها (الأسعار والمواعيد) جاية من Notion زي نور الواتساب.
+ * نور على الموقع. تعتمد على المعرفة نفسها من Notion (الأسعار والمواعيد) مثل نور على واتساب.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "noor".
@@ -1545,7 +1545,7 @@ export interface Marketing {
   createdAt?: string | null;
 }
 /**
- * رسائل واتساب للمرضى بتتبعت من رقم العيادة عن طريق n8n.
+ * تُرسل رسائل واتساب للمرضى من رقم العيادة عبر n8n.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notifications".
@@ -1599,7 +1599,7 @@ export interface Notification {
 export interface BookingSetting {
   id: number;
   /**
-   * شيت الشهر بيتسحب لوحده من «Monthly Booking List». الرابط ده بيستخدم بس لو السحب التلقائي ما لقاش حاجة.
+   * يُستورد جدول الشهر تلقائيًا من «Monthly Booking List»، ويُستخدم هذا الرابط فقط إذا لم يجد الاستيراد التلقائي الجدول.
    */
   bookingsDataSourceId?: string | null;
   horizonDays?: number | null;
@@ -1616,7 +1616,7 @@ export interface BookingSetting {
   createdAt?: string | null;
 }
 /**
- * مفاتيح المنصات. بتتحفظ متشفرة وما بتظهرش تاني بعد الحفظ.
+ * مفاتيح المنصات. تُحفظ مشفرة ولا تُعرض بعد الحفظ.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "integrations".
@@ -1638,7 +1638,7 @@ export interface Integration {
    */
   googleClientSecret?: string | null;
   /**
-   * بيدخل بس اللي إيميله متسجل في المستخدمين. محدش بيتعمله حساب جديد من جوجل.
+   * يُسمح بالدخول للبريد المسجل في المستخدمين فقط، ولا تُنشأ حسابات جديدة عبر Google.
    */
   googleSignInEnabled?: boolean | null;
   /**

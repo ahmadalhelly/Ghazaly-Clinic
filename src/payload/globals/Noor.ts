@@ -5,7 +5,7 @@ import { allow } from '../access/permissions'
 export const Noor: GlobalConfig = {
   slug: 'noor',
   label: 'نور',
-  admin: { group: 'الإعدادات', description: 'نور على الموقع. معرفتها نفسها (الأسعار والمواعيد) جاية من Notion زي نور الواتساب.' },
+  admin: { group: 'الإعدادات', description: 'نور على الموقع. تعتمد على المعرفة نفسها من Notion (الأسعار والمواعيد) مثل نور على واتساب.' },
   access: { read: () => true, update: allow('noor') },
   versions: { max: 30 },
   fields: [
