@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { dirname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -39,6 +39,24 @@ try {
     maskableIconUrl: `${origin}/maskable-512.png`,
   })
   await new TwaGenerator().createTwaProject(target, manifest, new ConsoleLog('android'))
+  await keepBrowserHelper()
 } finally {
   server.close()
+}
+
+// The template minifies without keep rules, so R8 renames the helper's activities and the app
+// crashes on launch when it enables one by class name.
+async function keepBrowserHelper() {
+  const gradle = join(target, 'app', 'build.gradle')
+  const source = await readFile(gradle, 'utf8')
+  const patched = source.replace(
+    'minifyEnabled true',
+    "minifyEnabled true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'",
+  )
+  if (patched === source) throw new Error('build.gradle no longer has minifyEnabled true')
+  await writeFile(gradle, patched)
+  await writeFile(
+    join(target, 'app', 'proguard-rules.pro'),
+    ['-keep class com.google.androidbrowserhelper.** { *; }', '-keep class androidx.browser.** { *; }', ''].join('\n'),
+  )
 }

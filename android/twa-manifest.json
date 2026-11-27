@@ -16,7 +16,6 @@
   "minSdkVersion": 24,
   "splashScreenFadeOutDuration": 300,
   "enableNotifications": false,
-  "enableSiteSettingsShortcut": false,
   "fallbackType": "customtabs",
   "generatorApp": "ghazaly",
   "signingKey": { "path": "release.keystore", "alias": "ghazaly" }
