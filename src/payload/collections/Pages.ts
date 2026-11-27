@@ -22,7 +22,7 @@ export const Pages: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
-      admin: { description: 'حروف إنجليزي صغيرة وأرقام وشرطة، مثال: offers ← ghazalyclinics.com/offers' },
+      admin: { description: 'حروف إنجليزية صغيرة وأرقام وشرطات، مثل offers ليصبح الرابط ghazalyclinics.com/offers' },
       validate: (value: string | null | undefined) => {
         if (!value || value.length > 60 || !PAGE_SLUG.test(value)) return 'حروف إنجليزي صغيرة وأرقام وشرطة بس'
         return !RESERVED_SLUGS.has(value) || 'الرابط ده محجوز للموقع، اختار غيره'
@@ -36,7 +36,7 @@ export const Pages: CollectionConfig = {
       relationTo: 'site-sections',
       hasMany: true,
       required: true,
-      admin: { description: 'اسحب للترتيب' },
+      admin: { description: 'اسحب لتغيير الترتيب' },
     },
     { name: 'inFooter', label: 'لينك في الفوتر', type: 'checkbox', defaultValue: false },
   ],

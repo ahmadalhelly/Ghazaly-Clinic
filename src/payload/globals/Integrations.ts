@@ -12,7 +12,7 @@ export const Integrations: GlobalConfig = {
   label: 'التكاملات',
   admin: {
     group: 'الإعدادات',
-    description: 'مفاتيح المنصات. بتتحفظ متشفرة وما بتظهرش تاني بعد الحفظ.',
+    description: 'مفاتيح المنصات. تُحفظ مشفرة ولا تُعرض بعد الحفظ.',
   },
   access: { read: allow('integrations'), update: allow('integrations') },
   hooks: { afterChange: [() => forgetNotionToken()] },
@@ -30,7 +30,7 @@ export const Integrations: GlobalConfig = {
       type: 'collapsible',
       label: 'n8n · نور (واتساب وتليجرام)',
       admin: {
-        description: 'رابط الـ Webhook اللي بيستقبل أحداث الموقع (الحجز، استرجاع العملاء، الموافقات) وكلمة السر اللي n8n بيتأكد منها.',
+        description: 'رابط الـ Webhook الذي يستقبل أحداث الموقع (الحجز، واسترجاع العملاء، والموافقات) وكلمة السر التي يتحقق منها n8n.',
       },
       fields: [
         {
@@ -57,7 +57,7 @@ export const Integrations: GlobalConfig = {
           label: 'اسمح للفريق يدخل بحساب جوجل',
           type: 'checkbox',
           defaultValue: false,
-          admin: { description: 'بيدخل بس اللي إيميله متسجل في المستخدمين. محدش بيتعمله حساب جديد من جوجل.' },
+          admin: { description: 'يُسمح بالدخول للبريد المسجل في المستخدمين فقط، ولا تُنشأ حسابات جديدة عبر Google.' },
         },
       ],
     },

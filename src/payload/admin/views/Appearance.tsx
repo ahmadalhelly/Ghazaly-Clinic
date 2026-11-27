@@ -62,10 +62,10 @@ export async function AppearanceView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="المظهر والهوية" lead="الألوان والخطوط والزجاج. ترتيب أقسام الرئيسية اتنقل لـ «المحتوى ← أقسام وصفحات». أي لون بتختاره بيتفحص تباينه في الوضعين قبل ما يتحفظ." />
+      <Intro title="المظهر والهوية" help="الألوان والخطوط وشدة الزجاج. يُفحص تباين كل لون في الوضعين قبل الحفظ. ترتيب أقسام الرئيسية موجود في «المحتوى ← أقسام وصفحات»." />
       <EditScope>
         <div className="gz-grid">
-          <Card title="الألوان" sub="لكل لون قيمة للفاتح وقيمة للغامق · اكتب اللون بالشكل ده: #D4B88C" span={7}>
+          <Card title="الألوان" help="لكل لون قيمة للوضع الفاتح وأخرى للوضع الداكن، بصيغة HEX مثل #D4B88C." span={7}>
             <p className="gz-muted">الوضع الفاتح</p>
             <PaletteFields group="light" palette={appearance.light} />
             <p className="gz-muted">الوضع الغامق</p>
@@ -85,7 +85,7 @@ export async function AppearanceView(props: AdminViewServerProps) {
               slug="appearance"
               path="showThemeToggle"
               label="زرار القمر والشمس"
-              sub="الزائر يبدّل بنفسه"
+              help="يتيح للزائر التبديل بين الوضع الفاتح والداكن."
               checked={appearance.showThemeToggle}
             />
             <EditRange slug="appearance" path="glassBlur" label="شدة الزجاج (Blur)" value={appearance.glassBlur} min={8} max={32} unit="px" />
@@ -93,7 +93,7 @@ export async function AppearanceView(props: AdminViewServerProps) {
               slug="appearance"
               path="motion"
               label="الحركات"
-              sub="بتقف تلقائياً لو الزائر مفعّل تقليل الحركة"
+              help="تتوقف تلقائيًا إذا فعّل الزائر خيار تقليل الحركة في جهازه."
               checked={appearance.motion}
             />
           </Card>
@@ -103,14 +103,14 @@ export async function AppearanceView(props: AdminViewServerProps) {
               <div className="gz-list-row">
                 <span className="gz-grow">
                   <b>Alexandria</b>
-                  <small>العربي · أوزان 200 لـ 500</small>
+                  <small>الخط العربي · الأوزان من 200 إلى 500</small>
                 </span>
                 <Tag>أساسي</Tag>
               </div>
               <div className="gz-list-row">
                 <span className="gz-grow">
                   <b className="gz-serif">Be Natural, Be True</b>
-                  <small>Bodoni Moda Italic · للشعار بس</small>
+                  <small>Bodoni Moda Italic · للشعار فقط</small>
                 </span>
                 <Tag>مميز</Tag>
               </div>
@@ -120,7 +120,7 @@ export async function AppearanceView(props: AdminViewServerProps) {
                 </span>
                 <span className="gz-grow">
                   <b>اللوجو</b>
-                  <small>نسخة بيضا للغامق وسودا للفاتح</small>
+                  <small>نسخة بيضاء للوضع الداكن وسوداء للفاتح</small>
                 </span>
                 <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/globals/appearance`}>
                   غيّر
@@ -132,7 +132,7 @@ export async function AppearanceView(props: AdminViewServerProps) {
                 slug="site-settings"
                 path="announcement.enabled"
                 label="شريط إعلان فوق الصفحة"
-                sub="لعرض أو إجازة · النص والتواريخ من الإعدادات العامة"
+                help="شريط أعلى الموقع للعروض أو الإجازات. يُضبط النص والتواريخ من الإعدادات العامة."
                 checked={site.announcement?.enabled}
               />
             )}

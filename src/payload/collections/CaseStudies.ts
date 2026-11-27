@@ -35,7 +35,7 @@ export const CaseStudies: CollectionConfig = {
     useAsTitle: 'label',
     group: 'المحتوى',
     defaultColumns: ['label', 'procedure', 'branch', 'consent.status', '_status'],
-    description: 'الحالة ما تتنشرش غير بموافقة سارية، وبتتشال من الموقع لوحدها يوم ما الموافقة تنتهي.',
+    description: 'لا تُنشر الحالة إلا بموافقة سارية من المريض، وتُحذف من الموقع تلقائيًا عند انتهاء الموافقة.',
   },
   access: contentAccess,
   versions: { drafts: true, maxPerDoc: 20 },
@@ -44,7 +44,7 @@ export const CaseStudies: CollectionConfig = {
     afterChange: [requestPatientConsent],
   },
   fields: [
-    { name: 'label', label: 'اسم داخلي', type: 'text', required: true, admin: { description: 'للفريق بس، مثال: فيزر بطن · نوفمبر' } },
+    { name: 'label', label: 'اسم داخلي', type: 'text', required: true, admin: { description: 'اسم داخلي للفريق، مثل: فيزر البطن · نوفمبر' } },
     { name: 'procedure', label: 'العملية', type: 'relationship', relationTo: 'procedures', required: true },
     {
       name: 'branch',

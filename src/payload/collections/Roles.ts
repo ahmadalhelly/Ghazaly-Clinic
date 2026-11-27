@@ -18,7 +18,7 @@ export const Roles: CollectionConfig = {
       type: 'select',
       hasMany: true,
       options: PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] })),
-      admin: { description: 'المالك عنده كل الصلاحيات دايماً، والأدوار دي للباقيين.' },
+      admin: { description: 'يملك المالك جميع الصلاحيات دائمًا، وهذه الأدوار لبقية الفريق.' },
     },
   ],
 }

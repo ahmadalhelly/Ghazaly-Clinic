@@ -8,7 +8,7 @@ export function slugField(source = 'title'): TextField {
     required: true,
     unique: true,
     index: true,
-    admin: { position: 'sidebar', description: 'إنجليزي وشرطات بس، مثال: vaser-liposuction' },
+    admin: { position: 'sidebar', description: 'حروف إنجليزية وشرطات فقط، مثل: vaser-liposuction' },
     validate: (value: string | null | undefined) =>
       (typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) || 'حروف إنجليزي صغيرة وأرقام وشرطات بس',
     hooks: {

@@ -26,6 +26,7 @@ import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
 import { Empty, Pill, type Tone } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
+import { Titled } from '../ui/Help'
 
 const PARAM_KEYS = [
   'error',
@@ -92,10 +93,10 @@ function PublishState({ status }: { status?: 'draft' | 'published' | null }) {
 
 async function Hero({ home, admin }: Context) {
   return (
-    <Card title="الواجهة" sub="أول حاجة الزائر بيشوفها">
+    <Card title="الواجهة" help="أول ما يراه الزائر عند فتح الموقع.">
       <div className="gz-fields">
         <EditField slug="home" path="hero.eyebrow" label="السطر الصغير فوق العنوان" value={home.hero?.eyebrow} />
-        <EditField slug="home" path="hero.title" label="العنوان" value={home.hero?.title} hint="بيظهر كلمة كلمة بتأثير الـ blur" />
+        <EditField slug="home" path="hero.title" label="العنوان" value={home.hero?.title} hint="يظهر كلمةً كلمة بتأثير ضبابي." />
       </div>
       <div className="gz-fields">
         <EditField slug="home" path="hero.text" kind="area" label="النص" value={home.hero?.text} />
@@ -108,7 +109,7 @@ async function Hero({ home, admin }: Context) {
         <Thumb media={home.hero?.background} icon="image" />
         <span className="gz-grow">
           <b>صورة الخلفية</b>
-          <small>صور العيادة الحقيقية بس · بتتفحص قبل الرفع</small>
+          <small>صور العيادة الفعلية فقط، وتُراجع قبل الرفع</small>
         </span>
         <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/globals/home`}>
           غيّر الصورة
@@ -120,7 +121,7 @@ async function Hero({ home, admin }: Context) {
 
 async function Counters({ home }: Context) {
   return (
-    <Card title="العدادات" sub="أرقام حقيقية بس. الرقم اللي مش متأكد منه اخفيه">
+    <Card title="العدادات" help="استخدم أرقامًا موثقة فقط، وأخفِ أي رقم غير مؤكد.">
       <EditList
         slug="home"
         path="counters"
@@ -151,7 +152,7 @@ async function Specialties({ req, admin, home }: Context) {
     <>
       <Card
         title="عجلة التخصصات"
-        sub="الترتيب هنا هو ترتيب العجلة · العمليات نفسها جوه كل تخصص"
+        help="هذا الترتيب هو ترتيب العجلة على الموقع، وتُدار العمليات من داخل كل تخصص."
         action={<NewButton href={`${admin}/collections/procedure-categories/create`} label="تخصص جديد" />}
       >
         {docs.length === 0 ? (
@@ -185,7 +186,7 @@ async function Specialties({ req, admin, home }: Context) {
         </div>
       </Card>
       <Card title="إحساس العجلة">
-        <EditToggle slug="home" path="dial.sound" label="صوت التكة" sub="بيشتغل بعد أول لمسة من الزائر" checked={home.dial?.sound} />
+        <EditToggle slug="home" path="dial.sound" label="صوت التكة" help="يعمل بعد أول تفاعل من الزائر مع الصفحة." checked={home.dial?.sound} />
         <EditToggle slug="home" path="dial.haptics" label="الاهتزاز على الموبايل" checked={home.dial?.haptics} />
       </Card>
     </>
@@ -299,8 +300,9 @@ async function PageReels({ req, admin, params }: Pick<Context, 'req' | 'admin' |
       </div>
       <label className="gz-toggle-row">
         <span>
-          <b>خد الغلاف من المنصة</b>
-          <small>أكّد إن الأغلفة من العيادة ومفيهاش جسم مكشوف ولا شعر ستات مكشوف · الفيديو بيشتغل من فيسبوك ومش بيتحفظ عندنا</small>
+          <Titled help="بالتأكيد تقرّ بأن الأغلفة من العيادة وتلتزم بمعايير الصور: لا أجساد مكشوفة ولا شعر نساء مكشوف. يُعرض الفيديو من فيسبوك مباشرة ولا يُحفظ على الخادم.">
+            <b>استخدام الغلاف من المنصة</b>
+          </Titled>
         </span>
         <input type="checkbox" name="mediaConfirmed" defaultChecked className="gz-check" />
       </label>
@@ -353,7 +355,7 @@ async function Reels({ req, admin, params }: Context) {
       )}
       <Card
         title="الريلز"
-        sub="فيديو 9:16 · الزرار تحت كل ريل بيحجز العملية المرتبطة · دوس «معاينة» تشوفه على الموبايل"
+        help="فيديوهات بمقاس 9:16. زر الحجز أسفل كل ريل يحجز العملية المرتبطة به، و«معاينة» تعرضه كما يظهر على الهاتف."
         action={<NewButton href={`${admin}/collections/reels/create`} label="ريل جديد" />}
       >
         {docs.length === 0 ? (
@@ -413,7 +415,7 @@ async function Reels({ req, admin, params }: Context) {
       </Card>
       <Card
         title="اسحب من صفحة فيسبوك وإنستجرام"
-        sub="كل ريلز الصفحة بغلافها · اختار اللي يتنشر"
+        help="جميع ريلز الصفحة بأغلفتها. اختر ما تريد إضافته إلى الموقع."
         action={
           params.pull ? undefined : (
             <a className="gz-btn gz-btn--ghost gz-btn--sm" href="?tab=reels&pull=1">
@@ -432,14 +434,16 @@ async function Reels({ req, admin, params }: Context) {
       <Card title="ضيف ريل برابط">
         <form action={addReelFromLink} className="gz-fields gz-fields--stack">
           <label className="gz-field">
-            <span>الصق رابط فيسبوك أو إنستجرام أو تيك توك أو يوتيوب</span>
+            <span>
+              <Titled help="يُنشأ ريل كمسودة بالعنوان والغلاف من المنصة، ثم تحدد العملية المرتبطة به.">رابط من فيسبوك أو إنستجرام أو تيك توك أو يوتيوب</Titled>
+            </span>
             <input name="url" type="url" dir="ltr" required placeholder="https://www.facebook.com/reel/…" />
-            <small>بيتعمل ريل مسودة بالعنوان والغلاف من المنصة، وتكمّل العملية المرتبطة</small>
           </label>
           <label className="gz-toggle-row">
             <span>
-              <b>خد الغلاف من المنصة</b>
-              <small>الغلاف من العيادة ومفيهوش جسم مكشوف ولا شعر ستات مكشوف</small>
+              <Titled help="بالتأكيد تقرّ بأن الغلاف من العيادة ويلتزم بمعايير الصور: لا أجساد مكشوفة ولا شعر نساء مكشوف.">
+                <b>استخدام الغلاف من المنصة</b>
+              </Titled>
             </span>
             <input type="checkbox" name="mediaConfirmed" defaultChecked className="gz-check" />
           </label>
@@ -466,7 +470,7 @@ async function Results({ req, admin, home, today }: Context) {
     <>
       <Card
         title="قبل وبعد"
-        sub="الصورة ما تتنشرش من غير موافقة سارية، وبتتشال لوحدها لما الموافقة تنتهي"
+        help="لا تُنشر أي صورة دون موافقة سارية من المريض، وتُحذف تلقائيًا عند انتهاء الموافقة."
         action={<NewButton href={`${admin}/collections/case-studies/create`} label="حالة جديدة" />}
       >
         {docs.length === 0 ? (
@@ -502,19 +506,21 @@ async function Results({ req, admin, home, today }: Context) {
           ابعت لينك موافقة للمريض
         </a>
       </div>
-      <Card title="بوابة الموافقة على الموقع" sub="الكلام اللي بيظهر قبل ما الزائر يشوف الصور">
+      <Card title="بوابة الموافقة على الموقع" help="النص الذي يظهر للزائر قبل عرض الصور.">
         <EditField slug="home" path="resultsGateText" kind="area" label="نص البوابة" value={home.resultsGateText} />
         <div className="gz-toggle-row">
           <span>
-            <b>تغبيش تلقائي لحد ما الزائر يوافق</b>
-            <small>ثابت على الموقع ومينفعش يتقفل</small>
+            <Titled help="إعداد ثابت لا يمكن إيقافه.">
+              <b>تمويه الصور حتى موافقة الزائر</b>
+            </Titled>
           </span>
           <Pill tone="ok">دايماً شغال</Pill>
         </div>
         <div className="gz-toggle-row">
           <span>
-            <b>مسح بيانات المكان من الصور</b>
-            <small>أي صورة بتترفع بتتنضف من الـ GPS وبيانات الكاميرا</small>
+            <Titled help="تُحذف بيانات الموقع الجغرافي والكاميرا من كل صورة عند رفعها.">
+              <b>حذف بيانات الموقع من الصور</b>
+            </Titled>
           </span>
           <Pill tone="ok">دايماً شغال</Pill>
         </div>
@@ -566,7 +572,7 @@ async function Footer({ home, site }: Context) {
         <EditField slug="site-settings" path="facebook" label="فيسبوك" value={site.facebook} dir="ltr" />
       </div>
       <div className="gz-fields">
-        <EditField slug="site-settings" path="slogan" label="الشعار" value={site.slogan} hint="بيظهر بخط Bodoni مائل" dir="ltr" />
+        <EditField slug="site-settings" path="slogan" label="الشعار" value={site.slogan} hint="يظهر بخط Bodoni المائل." dir="ltr" />
       </div>
     </Card>
   )
@@ -575,7 +581,7 @@ async function Footer({ home, site }: Context) {
 async function Articles({ req, admin }: Context) {
   const { docs } = await req.payload.find({ collection: 'articles', sort: '-updatedAt', limit: 30, depth: 0, draft: true, req })
   return (
-    <Card title="المقالات" sub="مسودة · مجدولة · منشورة" action={<NewButton href={`${admin}/collections/articles/create`} label="مقال جديد" />}>
+    <Card title="المقالات" meta="مسودة · مجدولة · منشورة" action={<NewButton href={`${admin}/collections/articles/create`} label="مقال جديد" />}>
       {docs.length === 0 ? (
         <Empty title="لسه مفيش مقالات" />
       ) : (
@@ -608,7 +614,7 @@ async function Sections({ req, admin, home }: Context) {
   ])
   return (
     <>
-      <Card title="ترتيب أقسام الرئيسية" sub="اسحب للترتيب · اقفل أي قسم مش عايزه يظهر · الأقسام الجديدة بتظهر بعد القسم اللي تختاره ليها">
+      <Card title="ترتيب أقسام الرئيسية" help="اسحب لتغيير الترتيب، وأوقف أي قسم لإخفائه. تظهر الأقسام المضافة بعد القسم المحدد لكل منها.">
         <EditList
           slug="home"
           path="sections"
@@ -621,7 +627,7 @@ async function Sections({ req, admin, home }: Context) {
       </Card>
       <Card
         title="الأقسام"
-        sub="عجلة كروت · نص · صورة ونص. القسم يظهر في الرئيسية في المكان اللي تختاره، أو تحطه في صفحة"
+        help="أنواع الأقسام: عجلة بطاقات، نص، صورة ونص. يمكن عرض القسم في الصفحة الرئيسية في الموضع الذي تحدده، أو إضافته إلى صفحة."
         action={<NewButton href={`${admin}/collections/site-sections/create`} label="قسم جديد" />}
       >
         {sections.docs.length === 0 ? (
@@ -648,7 +654,7 @@ async function Sections({ req, admin, home }: Context) {
           </a>
         </div>
       </Card>
-      <Card title="الصفحات" sub="كل صفحة ليها لينك خاص وبتتعمل من الأقسام" action={<NewButton href={`${admin}/collections/pages/create`} label="صفحة جديدة" />}>
+      <Card title="الصفحات" help="لكل صفحة رابط مستقل، وتتكوّن من الأقسام التي تختارها." action={<NewButton href={`${admin}/collections/pages/create`} label="صفحة جديدة" />}>
         {pages.docs.length === 0 ? (
           <Empty title="لسه مفيش صفحات" />
         ) : (
@@ -717,17 +723,17 @@ async function findReel(req: PayloadRequest, id: string): Promise<PreviewReel | 
 
 const USES_HOME: ReadonlySet<TabId> = new Set(['hero', 'counters', 'specialties', 'results', 'doctor', 'footer', 'sections'])
 
-type Layout = { title: string; lead: string; tabs: boolean }
+type Layout = { title: string; help: string; tabs: boolean }
 
 const CONTENT_LAYOUT: Layout = {
   title: 'محتوى الموقع',
-  lead: 'كل نص وصورة على الموقع. تعديلات الصفحة الرئيسية بتتحفظ مسودة وبتظهر في المعاينة جنبك قبل ما تنشر.',
+  help: 'جميع نصوص الموقع وصوره. تُحفظ تعديلات الصفحة الرئيسية كمسودة وتظهر في المعاينة قبل النشر.',
   tabs: true,
 }
 
 const REELS_LAYOUT: Layout = {
   title: 'الريلز',
-  lead: 'اسحب ريلز فيسبوك وإنستجرام، اختار هتظهر فين على الموقع، وانشر.',
+  help: 'استيراد ريلز فيسبوك وإنستجرام، وتحديد أماكن ظهورها على الموقع، ثم نشرها.',
   tabs: false,
 }
 
@@ -754,7 +760,7 @@ async function ContentPage(props: AdminViewServerProps, tab: TabId, layout: Layo
 
   return (
     <AdminPage {...props}>
-      <Intro title={layout.title} lead={layout.lead} />
+      <Intro title={layout.title} help={layout.help} />
       {layout.tabs && (
         <nav className="gz-tabs" aria-label="أقسام المحتوى">
           {TABS.map((item) => (

@@ -36,7 +36,7 @@ export function AdminPage({ initPageResult, params, searchParams, children }: Ad
 export function Denied({ title, ...props }: AdminViewServerProps & { title: string }) {
   return (
     <AdminPage {...props}>
-      <Intro title={title} lead="الصفحة دي محتاجة صلاحية مش متاحة لحسابك. كلّم صاحب الحساب الأساسي لو محتاجها." />
+      <Intro title={title} lead="هذه الصفحة تتطلب صلاحية غير متاحة لحسابك. تواصل مع مالك الحساب إذا احتجت إليها." />
     </AdminPage>
   )
 }

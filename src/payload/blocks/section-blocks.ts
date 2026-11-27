@@ -22,7 +22,7 @@ const action: Field = {
           name: 'href',
           label: 'اللينك',
           type: 'text',
-          admin: { condition: (_, sibling) => sibling?.kind === 'link', description: 'صفحة في الموقع زي /offers أو لينك يبدأ بـ https://' },
+          admin: { condition: (_, sibling) => sibling?.kind === 'link', description: 'صفحة داخل الموقع مثل /offers، أو رابط يبدأ بـ https://' },
           validate: (value: string | null | undefined, { siblingData }: { siblingData: { kind?: string } }) =>
             siblingData.kind !== 'link' || (typeof value === 'string' && isSafeHref(value)) || 'اكتب لينك صحيح',
         },
@@ -75,7 +75,7 @@ const WheelBlock: Block = {
       label: 'عجلة تحت الكروت على الموبايل',
       type: 'checkbox',
       defaultValue: true,
-      admin: { description: 'لو قفلتها الكروت بتتسحب بالعرض من غير عجلة' },
+      admin: { description: 'عند إيقافها تُعرض البطاقات بالتمرير الأفقي دون عجلة' },
     },
     {
       name: 'cards',

@@ -45,7 +45,7 @@ export async function BackupsView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="النسخ الاحتياطي" lead="السيرفر بياخد نسخة مشفرة كل ليلة. ومن هنا تقدر تاخد نسخة إضافية على أي حساب Drive وقت ما تحب." />
+      <Intro title="النسخ الاحتياطي" help="يأخذ الخادم نسخة مشفرة كل ليلة، ويمكنك من هنا حفظ نسخة إضافية على أي حساب Google Drive في أي وقت." />
       {notice && (
         <p className="gz-notice" role="status">
           {notice}

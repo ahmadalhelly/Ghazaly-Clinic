@@ -13,6 +13,7 @@ import { EditField, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
 import { formatMonth } from '../labels'
 import { BrandMark } from '../ui/BrandMark'
+import { Titled } from '../ui/Help'
 import type { BrandName } from '../ui/brand-marks'
 import { Intro } from '../ui/Intro'
 import { Pill, type Tone } from '../ui/Status'
@@ -64,12 +65,13 @@ function IntegrationCard({ logo, name, group, state, text, detail, action, child
       <div className="gz-int-top">
         <Logo logo={logo} name={name} />
         <div>
-          <b>{name}</b>
+          <b>
+            <Titled help={text}>{name}</Titled>
+          </b>
           <small>{group}</small>
         </div>
         <Pill tone={tone}>{label}</Pill>
       </div>
-      <p>{text}</p>
       {children && (
         <details open={open}>
           <summary>{state === 'off' ? 'اربط' : 'المفاتيح'}</summary>
@@ -102,7 +104,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="التكاملات" lead="كل منصة مربوطة ليها كارت. المفاتيح بتتحط مرة واحدة ومتشفرة على السيرفر، وما بتظهرش تاني." />
+      <Intro title="التكاملات" help="لكل منصة مرتبطة بطاقة خاصة. تُدخل المفاتيح مرة واحدة وتُحفظ مشفرة على الخادم ولا تُعرض بعد ذلك." />
       <EditScope>
         <div className="gz-int-grid">
           <IntegrationCard
@@ -111,8 +113,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             group="بيانات العيادة"
             state={status.notion}
             open={status.notion === 'off'}
-            text="المواعيد والإجازات والأسعار والفروع والحجوزات. اللوحة بتقرا وبتكتب فيه مباشرة."
-            detail={status.notion === 'ok' ? 'التوكن متحفظ متشفر' : 'من notion.so/profile/integrations'}
+            text="المواعيد والإجازات والأسعار والفروع والحجوزات. تقرأ اللوحة منه وتكتب فيه مباشرة."
+            detail={status.notion === 'ok' ? 'التوكن محفوظ ومشفر' : 'من notion.so/profile/integrations'}
             action={<ConnectionTest service="notion" />}
           >
             <EditField
@@ -123,12 +125,12 @@ export async function IntegrationsView(props: AdminViewServerProps) {
               value={integrations.notionToken}
               dir="ltr"
               placeholder="ntn_…"
-              hint="اعمل Internal Integration وانسخ الـ Secret. بعدها افتح المواعيد والإجازات والأسعار و«Booking List Sheets» واختار Connections وضيفها."
+              hint="أنشئ Internal Integration وانسخ الـ Secret، ثم افتح صفحات المواعيد والإجازات والأسعار و«Booking List Sheets» واختر Connections وأضفه."
             />
             <p className="gz-int-note">
               {latestMonth
-                ? `شيت الحجز: ${formatMonth(latestMonth.key)} · بيتسحب لوحده كل شهر من «Monthly Booking List» ومعاه هيستوري ${monthCount} شهر`
-                : 'شيت الحجز بيتسحب لوحده كل شهر من «Monthly Booking List» أول ما الـ Integration يتضاف على «Booking List Sheets».'}
+                ? `جدول الحجز الحالي: ${formatMonth(latestMonth.key)} · يُستورد تلقائيًا كل شهر من «Monthly Booking List» مع سجل ${monthCount} شهر`
+                : 'يُستورد جدول الحجز تلقائيًا كل شهر من «Monthly Booking List» بعد إضافة الـ Integration إلى «Booking List Sheets».'}
             </p>
           </IntegrationCard>
 
@@ -138,8 +140,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             group="الأتمتة"
             state={status.n8n}
             open={status.n8n === 'off'}
-            text="استقبال الحجز، تأكيد واتساب، إشعار تليجرام، واسترجاع اللي ماكملش."
-            detail="بيستقبل كل أحداث الموقع على Webhook واحد"
+            text="استقبال الحجوزات، وتأكيدها على واتساب، وإشعارات تليجرام، واسترجاع الحجوزات غير المكتملة."
+            detail="يستقبل جميع أحداث الموقع عبر Webhook واحد"
             action={<ConnectionTest service="n8n" />}
           >
             <EditField
@@ -157,7 +159,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
               label="كلمة سر الـ Webhook"
               value={integrations.n8nWebhookSecret}
               dir="ltr"
-              hint="16 حرف على الأقل، ونفس القيمة في n8n."
+              hint="16 حرفًا على الأقل، وبنفس القيمة المحفوظة في n8n."
             />
           </IntegrationCard>
 
@@ -166,8 +168,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="WhatsApp"
             group="الرسائل"
             state={viaN8n}
-            text="تأكيد الحجز، تذكير قبلها بيوم، ومتابعة ما بعد العملية."
-            detail="Evolution API عن طريق n8n"
+            text="تأكيد الحجز، والتذكير قبل الموعد بيوم، والمتابعة بعد العملية."
+            detail="Evolution API عبر n8n"
             action={
               <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/notifications`}>
                 القوالب
@@ -180,8 +182,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Telegram"
             group="الرسائل"
             state={viaN8n}
-            text="حجز جديد، إلغاء، عميل مهم، تكامل واقف، والتقرير الأسبوعي."
-            detail="جروب الفريق عن طريق n8n"
+            text="الحجوزات الجديدة، والإلغاء، والعملاء المهمون، وتوقف التكاملات، والتقرير الأسبوعي."
+            detail="مجموعة الفريق عبر n8n"
             action={
               <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/notifications`}>
                 مين يستلم إيه
@@ -194,7 +196,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="حساب جوجل"
             group="الدخول والنسخ الاحتياطي"
             state={status.google}
-            text="دخول الفريق بحساب جوجل، ونسخة احتياطية على Drive."
+            text="دخول الفريق بحساب Google، والنسخ الاحتياطي على Google Drive."
             detail={<span className="gz-ltr">{redirectUri}</span>}
           >
             <EditField slug="integrations" path="googleClientId" label="Client ID" value={integrations.googleClientId} dir="ltr" />
@@ -219,8 +221,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Google Analytics 4"
             group="التحليلات"
             state={status.ga4}
-            text="الزيارات والأحداث، وأرقامها بتظهر في الرئيسية والتقارير."
-            detail={marketing.ga4Id || marketing.gtmId || 'الـ ID من التسويق والحملات'}
+            text="الزيارات والأحداث، وتظهر أرقامها في الرئيسية والتقارير."
+            detail={marketing.ga4Id || marketing.gtmId || 'يُضاف الـ ID من صفحة التسويق والحملات'}
             action={
               <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/marketing`}>
                 {status.ga4 === 'ok' ? 'عدّل' : 'اربط'}
@@ -233,13 +235,13 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Meta Pixel + CAPI"
             group="الإعلانات"
             state={status.meta}
-            text="تتبع الحجز من المتصفح ومن السيرفر عشان الحملات تتحسن على الحجز الفعلي."
+            text="تتبع الحجوزات من المتصفح ومن الخادم، لتحسين أداء الحملات بناءً على الحجوزات الفعلية."
             detail={
               status.meta === 'warn'
                 ? marketing.metaPixelId
-                  ? 'البكسل شغال · CAPI محتاج توكن'
-                  : 'التوكن موجود · البكسل ناقص'
-                : 'البكسل من التسويق والتوكن هنا'
+                  ? 'البكسل يعمل · CAPI يحتاج توكن'
+                  : 'التوكن موجود · رقم البكسل غير مضاف'
+                : 'رقم البكسل من صفحة التسويق، والتوكن هنا'
             }
             action={<ConnectionTest service="meta" />}
           >
@@ -258,8 +260,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="TikTok Pixel"
             group="الإعلانات"
             state={status.tiktok}
-            text="تتبع حملات تيك توك بنفس أحداث الموقع."
-            detail="البكسل من التسويق والتوكن هنا"
+            text="تتبع حملات تيك توك بأحداث الموقع نفسها."
+            detail="رقم البكسل من صفحة التسويق، والتوكن هنا"
           >
             <EditField
               slug="integrations"
@@ -276,7 +278,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Google Business"
             group="السمعة"
             state={status.googleBusiness}
-            text="التقييمات وعرضها على الموقع، ومزامنة مواعيد الفروع."
+            text="عرض التقييمات على الموقع، ومزامنة مواعيد عمل الفروع."
             detail="Refresh Token"
           >
             <EditField
@@ -294,8 +296,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Paymob"
             group="الدفع"
             state={status.paymob === 'ok' ? 'ok' : 'later'}
-            text="دفع الكشف أو العربون، والمعاملات والاسترداد من اللوحة."
-            detail="ممكن يتحط دلوقتي ويشتغل مع تفعيل الدفع"
+            text="دفع رسوم الكشف أو العربون، وإدارة المعاملات والاسترداد من اللوحة."
+            detail="يمكن إضافته الآن، ويعمل عند تفعيل الدفع"
             action={<ConnectionTest service="paymob" />}
           >
             <EditField slug="integrations" path="paymobApiKey" kind="secret" label="API Key" value={integrations.paymobApiKey} dir="ltr" />
@@ -306,8 +308,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Cloudflare"
             group="الاستضافة"
             state={status.cloudflare}
-            text="مسح الكاش بعد كل نشر، ووضع الحماية وقت الهجمات."
-            detail="API Token بصلاحية Purge Cache بس"
+            text="مسح الذاكرة المؤقتة بعد كل نشر، وتفعيل وضع الحماية عند الهجمات."
+            detail="API Token بصلاحية Purge Cache فقط"
             action={<ConnectionTest service="cloudflare" />}
           >
             <EditField
@@ -325,7 +327,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Meta Ads · Lead Ads"
             group="الإعلانات"
             state="later"
-            text="أرقام الحملات وتكلفة الحجز، وفورم الإعلان يدخل العملاء مباشرة."
+            text="نتائج الحملات وتكلفة الحجز، وإضافة عملاء نماذج الإعلانات مباشرة."
             detail="بعد إطلاق الموقع"
           />
           <IntegrationCard
@@ -333,8 +335,8 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Facebook · Instagram"
             group="السوشيال"
             state={integrations.metaPageToken ? 'ok' : 'off'}
-            text="سحب ريلز الصفحة وإنستجرام المربوط بيها بغلافها، وتختار منها اللي يتنشر على الموقع."
-            detail={integrations.metaPageToken ? 'التوكن متحفظ متشفر' : 'من Meta Business Suite · Page access token'}
+            text="استيراد ريلز الصفحة وحساب إنستجرام المرتبط بها مع أغلفتها، واختيار ما يُنشر على الموقع."
+            detail={integrations.metaPageToken ? 'التوكن محفوظ ومشفر' : 'من Meta Business Suite · Page access token'}
             action={<ConnectionTest service="social" />}
           >
             <EditField
@@ -344,16 +346,16 @@ export async function IntegrationsView(props: AdminViewServerProps) {
               label="Page Access Token"
               value={integrations.metaPageToken}
               dir="ltr"
-              hint="توكن طويل المدة للصفحة بصلاحيات pages_read_engagement و instagram_basic."
+              hint="توكن صفحة طويل المدة بصلاحيات pages_read_engagement و instagram_basic، ولعرض المشاهدات: read_insights و instagram_manage_insights."
             />
           </IntegrationCard>
-          <IntegrationCard logo="youtube" name="YouTube" group="السوشيال" state="later" text="سحب الشورتس لقسم الريلز." detail="بعد إطلاق الموقع" />
+          <IntegrationCard logo="youtube" name="YouTube" group="السوشيال" state="later" text="استيراد فيديوهات Shorts إلى قسم الريلز." detail="بعد إطلاق الموقع" />
           <IntegrationCard
             logo="googlesearchconsole"
             name="Search Console"
             group="السيو"
             state="later"
-            text="كلمات البحث اللي بتجيب زيارات، والصفحات اللي فيها مشاكل."
+            text="كلمات البحث التي تجلب الزيارات، والصفحات التي بها مشكلات."
             detail="بعد إطلاق الموقع"
           />
           <IntegrationCard
@@ -361,7 +363,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             name="Claude"
             group="الكتابة"
             state="later"
-            text="مساعد كتابة: وصف عملية، كابشن، ترجمة، وملخص محادثة."
+            text="مساعد كتابة لوصف العمليات والتعليقات والترجمة وتلخيص المحادثات."
             detail="بعد إطلاق الموقع"
           />
         </div>

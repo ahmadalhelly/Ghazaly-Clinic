@@ -19,17 +19,17 @@ export async function NoorView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="نور" lead="المساعدة الذكية على الموقع وواتساب. نفس المعرفة ونفس المواعيد من نوشن، فاللي تغيره هنا يوصل للاتنين." />
+      <Intro title="نور" help="المساعدة الذكية على الموقع وواتساب. تعتمد على المعرفة والمواعيد نفسها من Notion، فأي تعديل هنا يصل إلى القناتين." />
       <EditScope>
         <div className="gz-grid">
           <Card title="الإعدادات" span={6}>
-            <EditToggle slug={slug} path="enabledOnSite" label="نور على الموقع" sub="زرار «عندك سؤال؟» في كل الصفحات" checked={noor.enabledOnSite} />
-            <EditToggle slug={slug} path="canBook" label="نور تحجز مباشرة" sub="تعرض أقرب ميعاد وتسجل الحجز" checked={noor.canBook} />
+            <EditToggle slug={slug} path="enabledOnSite" label="نور على الموقع" help="زر «عندك سؤال؟» في جميع صفحات الموقع." checked={noor.enabledOnSite} />
+            <EditToggle slug={slug} path="canBook" label="نور تحجز مباشرة" help="تعرض أقرب موعد متاح وتسجّل الحجز مباشرة." checked={noor.canBook} />
             <EditToggle
               slug={slug}
               path="canQuotePrices"
               label="نور تقول أسعار تقريبية"
-              sub="متفق إن الأسعار ما تتقالش قبل الكشف"
+              help="لا تُذكر الأسعار قبل الكشف، وفق سياسة العيادة."
               checked={noor.canQuotePrices}
             />
             <div className="gz-fields">
@@ -38,7 +38,7 @@ export async function NoorView(props: AdminViewServerProps) {
             </div>
           </Card>
 
-          <Card title="آخر محادثة" sub="من الموقع وواتساب" span={6}>
+          <Card title="آخر محادثة" meta="من الموقع وواتساب" span={6}>
             <Empty title="المحادثات بتتسجل في n8n">
               سجل محادثات نور هيظهر هنا لما نوصّله باللوحة في المرحلة التانية.
               <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
@@ -58,7 +58,7 @@ export async function NoorView(props: AdminViewServerProps) {
             </div>
           </Card>
 
-          <Card title="الأسئلة المقترحة للزائر" sub="بتظهر كأزرار فوق خانة الكتابة · اسحب للترتيب" span={6}>
+          <Card title="الأسئلة المقترحة للزائر" help="تظهر أزرارًا فوق خانة الكتابة. اسحب لتغيير الترتيب." span={6}>
             <EditList
               slug={slug}
               path="suggestedQuestions"
@@ -69,14 +69,14 @@ export async function NoorView(props: AdminViewServerProps) {
             />
           </Card>
 
-          <Card title="تحويل لموظف" sub="نور بتسيب المحادثة للاستقبال لما" span={6}>
+          <Card title="تحويل لموظف" help="الحالات التي تحوّل فيها نور المحادثة إلى فريق الاستقبال." span={6}>
             <EditToggle slug={slug} path="handoff.onFinalPrice" label="المريض يطلب سعر نهائي" checked={noor.handoff?.onFinalPrice} />
             <EditToggle slug={slug} path="handoff.onComplaint" label="شكوى أو كلمة زعل" checked={noor.handoff?.onComplaint} />
             <EditToggle
               slug={slug}
               path="handoff.onPostOpQuestion"
               label="سؤال طبي بعد العملية"
-              sub="بيتبعت للدكتور على تليجرام"
+              help="يُرسل إلى الطبيب على تليجرام."
               checked={noor.handoff?.onPostOpQuestion}
             />
           </Card>

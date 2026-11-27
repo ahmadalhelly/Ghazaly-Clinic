@@ -17,6 +17,7 @@ import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
 import { Empty, Pill } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
+import { Titled } from '../ui/Help'
 
 const WEEKDAYS = (Object.keys(WEEKDAY_LABEL) as Weekday[]).map((id) => ({ id, label: WEEKDAY_LABEL[id] }))
 const BRANCH_ORDER: BranchId[] = ['tanta', 'tagamoa', 'online']
@@ -49,7 +50,7 @@ export async function ScheduleView(props: AdminViewServerProps) {
     <AdminPage {...props}>
       <Intro
         title="الفروع والمواعيد"
-        lead="المواعيد والإجازات بتتكتب في نوشن مباشرة. نور على واتساب والموقع بيشوفوا التغيير في نفس اللحظة."
+        help="تُحفظ المواعيد والإجازات في Notion مباشرة، ويظهر أي تعديل فورًا على الموقع وفي ردود نور على واتساب."
         source={loaded.state === 'ok' ? 'من نوشن مباشرة' : 'مستني ربط نوشن'}
       />
 
@@ -84,7 +85,7 @@ export async function ScheduleView(props: AdminViewServerProps) {
           <Card
             id="closures"
             title="الإجازات والأيام المقفولة"
-            sub="بتختفي من الحجز تلقائياً"
+            help="الأيام المغلقة لا تظهر للحجز على الموقع."
             span={7}
             action={
               data && (
@@ -150,8 +151,9 @@ export async function ScheduleView(props: AdminViewServerProps) {
             </div>
             <div className="gz-toggle-row">
               <span>
-                <b>قائمة انتظار لما اليوم يتملى</b>
-                <small>لو حد ألغى، أول واحد في القائمة يوصله عرض على واتساب</small>
+                <Titled help="عند إلغاء حجز في يوم مكتمل، يُرسل عرض الموعد على واتساب لأول اسم في قائمة الانتظار.">
+                  <b>قائمة انتظار للأيام المكتملة</b>
+                </Titled>
               </span>
               <Pill tone="info">المرحلة 2</Pill>
             </div>

@@ -21,11 +21,11 @@ function scopeOf(role: Role | null, owner: boolean): string {
 }
 
 const SECURITY = [
-  { label: 'قفل الحساب بعد 5 محاولات غلط', sub: 'لمدة ربع ساعة' },
-  { label: 'خروج تلقائي بعد 8 ساعات', sub: 'لازم يدخل تاني' },
-  { label: 'الكوكيز Strict و Secure', sub: 'محدش يقدر يستخدم الجلسة من موقع تاني' },
-  { label: 'المفاتيح متشفرة على السيرفر', sub: 'ما بتظهرش لأي حد بعد الحفظ' },
-  { label: 'تسجيل أي تصدير لبيانات المرضى', sub: 'مين صدّر وإمتى' },
+  { label: 'قفل الحساب بعد 5 محاولات دخول خاطئة', sub: 'لمدة 15 دقيقة' },
+  { label: 'تسجيل خروج تلقائي بعد 8 ساعات', sub: 'يتطلب تسجيل الدخول من جديد' },
+  { label: 'الكوكيز Strict و Secure', sub: 'لا يمكن استخدام الجلسة من موقع آخر' },
+  { label: 'المفاتيح متشفرة على السيرفر', sub: 'لا تُعرض لأي مستخدم بعد حفظها' },
+  { label: 'تسجيل أي تصدير لبيانات المرضى', sub: 'اسم المستخدم ووقت التصدير' },
 ]
 
 export async function TeamView(props: AdminViewServerProps) {
@@ -41,7 +41,7 @@ export async function TeamView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="الفريق والصلاحيات" lead="كل دور شايف اللي محتاجه بس. التسويق مثلاً بيشوف أرقام الحملات من غير أرقام تليفونات المرضى." />
+      <Intro title="الفريق والصلاحيات" help="لكل دور صلاحيات محددة لا يرى خارجها. فريق التسويق مثلًا يطّلع على نتائج الحملات دون أرقام هواتف المرضى." />
       <Card
         title="المستخدمين"
         action={
@@ -94,7 +94,7 @@ export async function TeamView(props: AdminViewServerProps) {
       <div className="gz-grid">
         <Card
           title="الأدوار"
-          sub="كل دور بصلاحياته"
+          help="الأدوار المتاحة وعدد الصلاحيات في كل دور."
           span={7}
           action={
             <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/collections/roles/create`}>
@@ -119,7 +119,7 @@ export async function TeamView(props: AdminViewServerProps) {
             </div>
           )}
         </Card>
-        <Card title="الأمان" sub="شغال على كل الحسابات" span={5}>
+        <Card title="الأمان" help="إعدادات حماية مفعّلة على جميع الحسابات." span={5}>
           <div className="gz-list">
             {SECURITY.map((item) => (
               <div key={item.label} className="gz-list-row">
@@ -132,7 +132,7 @@ export async function TeamView(props: AdminViewServerProps) {
             ))}
           </div>
         </Card>
-        <Card title="سجل التعديلات" sub="أي تعديل يرجع بضغطة" span={12}>
+        <Card title="سجل التعديلات" help="كل تعديل محفوظ بنسخته، ويمكن استرجاع أي نسخة سابقة." span={12}>
           {versions.length === 0 ? (
             <Empty title="لسه مفيش تعديلات محفوظة" />
           ) : (

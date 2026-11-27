@@ -25,7 +25,7 @@ export async function SettingsView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="الإعدادات العامة" lead="بيانات العيادة والصفحات القانونية والصيانة والنسخ الاحتياطي." />
+      <Intro title="الإعدادات العامة" help="بيانات العيادة والصفحات القانونية ووضع الصيانة والنسخ الاحتياطي." />
       <EditScope>
         <div className="gz-grid">
           <Card title="بيانات العيادة" span={7}>
@@ -40,7 +40,7 @@ export async function SettingsView(props: AdminViewServerProps) {
               slug="site-settings"
               path="maintenance.enabled"
               label="وضع الصيانة"
-              sub="الزائر يشوف رسالة وزرار واتساب بس"
+              help="عند التفعيل يرى الزائر رسالة الصيانة وزر واتساب فقط."
               checked={site.maintenance?.enabled}
             />
             <div className="gz-fields">
@@ -61,7 +61,7 @@ export async function SettingsView(props: AdminViewServerProps) {
             </div>
           </Card>
           {backups && (
-            <Card title="النسخ الاحتياطي" sub="كل ليلة على السيرفر، ووقت ما تحب على Drive" span={5}>
+            <Card title="النسخ الاحتياطي" help="نسخة تلقائية كل ليلة على الخادم، ونسخة إضافية على Google Drive عند الطلب." span={5}>
               <div className="gz-list">
                 <div className="gz-list-row">
                   <span className="gz-grow">

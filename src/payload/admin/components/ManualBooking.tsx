@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from 'react'
 
 import { createManualBooking, type ManualBookingState } from '../actions/bookings'
 import { Icon } from '../shell/Icon'
+import { Titled } from '../ui/Help'
 
 type Branch = { id: 'tanta' | 'tagamoa' | 'online'; label: string; dates: { value: string; label: string }[] }
 
@@ -114,8 +115,9 @@ export function ManualBooking({ branches, sources, openOnLoad = false, connected
             </div>
             <label className="gz-toggle-row">
               <span>
-                <b>أكّد الحجز وابعت واتساب للمريض</b>
-                <small>بيتبعت قالب «تأكيد الحجز»</small>
+                <Titled help="تُرسل رسالة بقالب «تأكيد الحجز».">
+                  <b>تأكيد الحجز وإرسال رسالة واتساب للمريض</b>
+                </Titled>
               </span>
               <input type="checkbox" name="notify" defaultChecked className="gz-check" />
             </label>

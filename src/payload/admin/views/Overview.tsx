@@ -232,7 +232,7 @@ export async function Overview(props: AdminViewServerProps) {
                 <Icon name="check" />
                 <span>
                   <b>كل حاجة تمام</b>
-                  <small>مفيش حاجة مستنياك دلوقتي.</small>
+                  <small>لا توجد مهام معلّقة الآن.</small>
                 </span>
               </p>
             ) : (
@@ -251,7 +251,7 @@ export async function Overview(props: AdminViewServerProps) {
 
         <Card
           title="المواعيد الجاية"
-          sub={notionNote}
+          meta={notionNote}
           span={7}
           action={
             canBookings && (
@@ -291,7 +291,7 @@ export async function Overview(props: AdminViewServerProps) {
         </Card>
 
 
-        <FoldCard title="من الزيارة للحضور" sub="آخر 30 يوم · كل الفروع" span={6}>
+        <FoldCard title="من الزيارة للحضور" meta="آخر 30 يومًا · كل الفروع" span={6}>
           <Bars
             rows={[
               { label: 'زيارات الموقع', value: null, display: '—' },
@@ -303,7 +303,7 @@ export async function Overview(props: AdminViewServerProps) {
           />
         </FoldCard>
 
-        <FoldCard title="الحجوزات جاية منين" sub="آخر 30 يوم" span={6}>
+        <FoldCard title="الحجوزات جاية منين" meta="آخر 30 يومًا" span={6}>
           <Bars rows={sourceShares(recent ?? [])} suffix="%" />
         </FoldCard>
       </div>

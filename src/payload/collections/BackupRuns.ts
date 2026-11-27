@@ -9,7 +9,7 @@ export const BackupRuns: CollectionConfig = {
     group: 'الإعدادات',
     useAsTitle: 'startedAt',
     defaultColumns: ['kind', 'status', 'startedAt', 'destination', 'sizeBytes'],
-    description: 'كل نسخة احتياطية اتعملت: اليومية من السيرفر، واللي اتاخدت يدوي على Drive.',
+    description: 'سجل النسخ الاحتياطية: النسخ اليومية على الخادم والنسخ اليدوية على Google Drive.',
   },
   // Written only by the server (manual backups and the daily cron report), never edited by hand.
   access: { read: allow('backups'), create: () => false, update: () => false, delete: () => false },
