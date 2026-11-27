@@ -65,3 +65,35 @@ jobs:
           name: ghazaly-app-1.0.${{ github.run_number }}
           path: ghazaly.apk
           retention-days: 30
+
+  launch:
+    needs: apk
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghazaly-app-1.0.${{ github.run_number }}
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          cores: 2
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          disable-animations: true
+          script: |
+            adb install -r ghazaly.apk
+            adb logcat -c
+            adb shell monkey -p com.ghazalyclinics.app -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb logcat -d > logcat.txt || true
+            grep -E 'AndroidRuntime|ghazaly' logcat.txt | head -80 || true
+            ! grep -q 'FATAL EXCEPTION' logcat.txt
