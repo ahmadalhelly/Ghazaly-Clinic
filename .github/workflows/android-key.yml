@@ -1,0 +1,31 @@
+name: android-key
+
+# Run once. The signing key must never change, or installed apps stop accepting updates.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Create signing key
+        run: |
+          umask 077
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          keytool -genkeypair -keystore release.keystore -storetype PKCS12 -alias ghazaly \
+            -keyalg RSA -keysize 4096 -validity 10000 -storepass "$password" -keypass "$password" \
+            -dname "CN=Ghazaly Clinics, O=Ghazaly Clinics, C=EG"
+          mkdir key
+          base64 -w0 release.keystore > key/ANDROID_KEYSTORE.txt
+          printf '%s' "$password" > key/ANDROID_KEYSTORE_PASSWORD.txt
+          fingerprint="$(keytool -list -v -keystore release.keystore -storepass "$password" -alias ghazaly | sed -n 's/^.*SHA256: //p')"
+          echo "ANDROID_CERT_SHA256=$fingerprint" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-signing-key
+          path: key/
+          retention-days: 1

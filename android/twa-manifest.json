@@ -1,0 +1,22 @@
+{
+  "packageId": "com.ghazalyclinics.app",
+  "host": "ghazalyclinics.com",
+  "name": "عيادات د. محمد الغزالي",
+  "launcherName": "الغزالي",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0B0B0C",
+  "themeColorDark": "#0B0B0C",
+  "navigationColor": "#0B0B0C",
+  "navigationColorDark": "#0B0B0C",
+  "navigationDividerColor": "#0B0B0C",
+  "navigationDividerColorDark": "#0B0B0C",
+  "backgroundColor": "#0B0B0C",
+  "startUrl": "/",
+  "splashScreenFadeOutDuration": 300,
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": false,
+  "fallbackType": "customtabs",
+  "generatorApp": "ghazaly",
+  "signingKey": { "path": "release.keystore", "alias": "ghazaly" }
+}
