@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { Button } from '@/components/ui/Button/Button'
 import type { Picture } from '@/domain/media'
 
+import { BrandLink } from './BrandLink'
 import styles from './SiteHeader.module.css'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -21,14 +22,14 @@ export function SiteHeader({ brand, logos, links, showThemeToggle, showNoor }: P
     <header className={styles.head}>
       <div className="wrap">
         <nav className={`glass ${styles.nav}`} aria-label="القائمة الرئيسية">
-          <a className={styles.brand} href="/" aria-label={`${brand}، الصفحة الرئيسية`}>
+          <BrandLink className={styles.brand} label={`${brand}، الصفحة الرئيسية`}>
             <Image className="only-light" src={logos.light.src} alt="" width={logos.light.width} height={logos.light.height} priority />
             <Image className="only-dark" src={logos.dark.src} alt="" width={logos.dark.width} height={logos.dark.height} priority />
             <span className={styles.name}>
               <b>{brand}</b>
               <small className="ltr">PLASTIC SURGEON</small>
             </span>
-          </a>
+          </BrandLink>
           <div className={styles.links}>
             {links.map((link) => (
               <a key={link.href} href={link.href}>

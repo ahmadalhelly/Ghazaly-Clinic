@@ -11,3 +11,5 @@ node_modules/
 coverage/
 next-env.d.ts
 AGENTS.md
+android/build/
+*.keystore

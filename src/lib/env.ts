@@ -13,6 +13,13 @@ const schema = z.object({
   N8N_WEBHOOK_SECRET: z.string().min(16).optional().catch(undefined),
   // Sent by deploy/backup.sh to record the nightly backup. Unset means the report endpoint is off.
   BACKUP_REPORT_SECRET: z.string().min(32).optional(),
+  // SHA-256 of the key that signs the Android app, comma separated when the key is rotated.
+  ANDROID_CERT_SHA256: z
+    .string()
+    .optional()
+    .transform((value) => value?.split(',').map((entry) => entry.trim().toUpperCase()).filter(Boolean))
+    .pipe(z.array(z.string().regex(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)).min(1).optional())
+    .catch(undefined),
 })
 
 export type Env = z.infer<typeof schema>

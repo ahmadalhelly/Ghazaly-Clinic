@@ -9,6 +9,8 @@ export function contentSecurityPolicy(nonce: string, production: boolean): strin
     "img-src 'self' data: blob:",
     "media-src 'self' blob: https://*.fbcdn.net https://*.cdninstagram.com",
     "font-src 'self'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
     `connect-src 'self'${production ? '' : ' ws:'}`,
     "object-src 'none'",
     "base-uri 'self'",

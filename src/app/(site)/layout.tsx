@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
 
 import { isTheme, THEME_COOKIE } from '@/components/layout/SiteHeader/theme'
+import { ServiceWorker } from '@/features/app-shell/ServiceWorker'
 import { getAppearance } from '@/payload/content'
 
 import '@/styles/tokens.css'
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   title: { default: 'عيادات د. محمد الغزالي لجراحات التجميل', template: '%s · عيادات د. محمد الغزالي' },
   description: 'جراحات تجميل الوجه والجسم والثدي مع د. محمد الغزالي، مدرس واستشاري جراحات التجميل بكلية الطب. عيادات في طنطا والتجمع الخامس وكشف أونلاين.',
   icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'الغزالي', statusBarStyle: 'black-translucent' },
 }
 
 export const viewport: Viewport = {
@@ -43,6 +45,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <body>
         {overrides && <style>{overrides}</style>}
         {children}
+        <ServiceWorker />
       </body>
     </html>
   )

@@ -3,10 +3,10 @@ import importPlugin from 'eslint-plugin-import'
 import tseslint from 'typescript-eslint'
 
 const layer = (target, from, message) => ({ target, from, message })
-const FEATURES = ['backup', 'booking', 'branches', 'consent', 'doctor', 'google-account', 'hero', 'maintenance', 'noor', 'reels', 'results', 'specialties']
+const FEATURES = ['app-shell', 'backup', 'booking', 'branches', 'consent', 'doctor', 'google-account', 'hero', 'maintenance', 'noor', 'reels', 'results', 'specialties']
 
 export default tseslint.config(
-  { ignores: ['.next/', 'node_modules/', 'prototype/', 'admin-prototype/', 'src/payload-types.ts', 'src/payload/migrations/', 'src/app/(payload)/admin/importMap.js', 'next-env.d.ts'] },
+  { ignores: ['.next/', 'node_modules/', 'prototype/', 'admin-prototype/', 'src/payload-types.ts', 'src/payload/migrations/', 'src/app/(payload)/admin/importMap.js', 'next-env.d.ts', 'android/build/'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
@@ -32,9 +32,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'android/*.mjs'],
     languageOptions: { globals: { process: 'readonly', Buffer: 'readonly' } },
     rules: { 'no-restricted-properties': 'off' },
+  },
+  {
+    files: ['public/sw.js'],
+    languageOptions: { globals: { self: 'readonly', caches: 'readonly', fetch: 'readonly', URL: 'readonly' } },
   },
   {
     files: ['src/lib/env.ts'],

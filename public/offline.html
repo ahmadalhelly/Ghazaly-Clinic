@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0c">
+<title>مفيش إنترنت · عيادات د. محمد الغزالي</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0c;
+    --ink: #f3efe8;
+    --muted: #a39a8e;
+    --line: rgb(255 255 255 / 0.12);
+    --glass: rgb(255 255 255 / 0.06);
+    --accent: #d4b88c;
+    --on-accent: #1a140c;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #f4f1ec;
+      --ink: #141210;
+      --muted: #625a50;
+      --line: rgb(20 18 16 / 0.12);
+      --glass: rgb(255 255 255 / 0.55);
+      --accent: #7a5a36;
+      --on-accent: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-block-size: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: radial-gradient(60% 40% at 50% 0%, rgb(212 184 140 / 0.18), transparent 70%), var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    text-align: center;
+  }
+  main {
+    inline-size: min(100%, 380px);
+    padding: 36px 24px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+  }
+  img { block-size: 56px; inline-size: auto; }
+  .on-light { display: none; }
+  @media (prefers-color-scheme: light) {
+    .on-dark { display: none; }
+    .on-light { display: inline; }
+  }
+  h1 { margin: 20px 0 8px; font-size: 1.3rem; font-weight: 500; }
+  p { margin: 0 0 24px; color: var(--muted); line-height: 1.8; }
+  a {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<main>
+  <img class="on-dark" src="/images/logo-white.webp" alt="عيادات د. محمد الغزالي">
+  <img class="on-light" src="/images/logo-black.webp" alt="عيادات د. محمد الغزالي">
+  <h1>الإنترنت فاصل</h1>
+  <p>اتأكد من الاتصال وجرّب تاني. لو محتاج تحجز، كلّمنا على واتساب أول ما النت يرجع.</p>
+  <a href="/">جرّب تاني</a>
+</main>
+</body>
+</html>
