@@ -3,7 +3,7 @@ import type { AdminViewServerProps } from 'payload'
 import type { BranchId } from '@/domain/branch'
 import { addDays, toCairoDate } from '@/lib/dates'
 
-import { can } from '../../access/permissions'
+import { canAny } from '../../access/permissions'
 import { attendanceRate, createdBetween, sourceShares } from '../data/metrics'
 import { dataOf, loadMonthBookings } from '../data/notion'
 import { BRANCH_LABEL } from '../labels'
@@ -22,7 +22,7 @@ const BRANCHES: BranchId[] = ['tanta', 'tagamoa', 'online']
 
 export async function ReportsView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
-  if (!can(req.user, 'bookings')) return <Denied {...props} title="التقارير" />
+  if (!canAny(req.user, ['bookings', 'finance'])) return <Denied {...props} title="التقارير" />
 
   const admin = req.payload.config.routes.admin
   const today = toCairoDate(new Date())

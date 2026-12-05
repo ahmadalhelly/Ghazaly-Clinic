@@ -20,6 +20,15 @@ export function can(user: PayloadRequest['user'], permission: Permission): boole
   return typeof staff.role === 'object' && staff.role !== null && (staff.role.permissions ?? []).includes(permission)
 }
 
+export function canAny(user: PayloadRequest['user'], permissions: readonly Permission[]): boolean {
+  return permissions.some((permission) => can(user, permission))
+}
+
+// A reports-only account (the doctor) has nothing to do on the operations overview, so it starts on the budget.
+export function isReportsOnly(user: PayloadRequest['user']): boolean {
+  return can(user, 'finance') && !can(user, 'bookings')
+}
+
 export const isStaff: Access = ({ req }) => asStaff(req.user) !== null
 
 export const isOwner: Access = ({ req }) => asStaff(req.user)?.isOwner === true

@@ -1,5 +1,6 @@
 import type { BranchId, Weekday } from '@/domain/branch'
 import type { Attendance, BookingSource, BookingStatus, FollowUp, OperationOutcome, PaymentMethod } from '@/domain/booking'
+import type { ExpenseCategory } from '@/domain/finance'
 
 import type { Tone } from './ui/Status'
 
@@ -91,4 +92,17 @@ export function formatDateTime(instant: string): string {
 
 export function formatDay(isoDate: string): string {
   return dayFormatter.format(new Date(`${isoDate}T12:00:00Z`))
+}
+
+export const EXPENSE_LABEL: Record<ExpenseCategory, string> = {
+  facebookAds: 'إعلانات فيسبوك',
+  instagramAds: 'إعلانات إنستجرام',
+  tiktokAds: 'إعلانات تيك توك',
+  moderation: 'رواتب المودريشن',
+  videoEditing: 'المونتاج',
+  commission: 'العمولات',
+  bonus: 'المكافآت',
+  automation: 'أنظمة الذكاء الاصطناعي',
+  operations: 'تكاليف التشغيل',
+  other: 'أخرى',
 }

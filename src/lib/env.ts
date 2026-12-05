@@ -9,6 +9,8 @@ const schema = z.object({
   NOTION_CLOSURES_DATA_SOURCE_ID: z.string().uuid(),
   NOTION_PRICES_DATA_SOURCE_ID: z.string().uuid(),
   NOTION_BOOKING_MONTHS_DATA_SOURCE_ID: z.string().uuid().default('2def0339-5721-81cd-a4cd-000bba10dff4'),
+  NOTION_EXPENSES_DATA_SOURCE_ID: z.string().uuid().default('2def0339-5721-815a-91df-000ba30d9bf3'),
+  NOTION_FUNDING_DATA_SOURCE_ID: z.string().uuid().default('2def0339-5721-816e-b9e2-000b1a2eafb4'),
   N8N_WEBHOOK_BASE: z.string().url().optional().catch(undefined),
   N8N_WEBHOOK_SECRET: z.string().min(16).optional().catch(undefined),
   // Sent by deploy/backup.sh to record the nightly backup. Unset means the report endpoint is off.

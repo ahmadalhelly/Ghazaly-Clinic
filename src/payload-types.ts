@@ -224,6 +224,7 @@ export interface Role {
         | 'team'
         | 'settings'
         | 'backups'
+        | 'finance'
       )[]
     | null;
   updatedAt: string;

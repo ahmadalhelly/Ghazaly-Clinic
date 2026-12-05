@@ -1,6 +1,7 @@
 import type { BranchId, BranchSchedule, Weekday } from '@/domain/branch'
 import type { Attendance, Booking, BookingSource, BookingStatus, ConsultationMode, FollowUp, OperationOutcome, PaymentMethod } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
+import type { Expense, ExpenseCategory, Funding, Money } from '@/domain/finance'
 import type { ProcedurePrice } from '@/domain/procedure'
 import { toCairoDate } from '@/lib/dates'
 
@@ -233,4 +234,53 @@ export function toProcedurePrice(page: NotionPage): ProcedurePrice | null {
 export function monthKeyOf(page: NotionPage): string {
   const day = readDate(page, 'Date')?.start ?? readMentionedDate(page, 'Name') ?? toCairoDate(new Date(page.created_time))
   return day.slice(0, 7)
+}
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+// The finance sheets label each row with a month name only; the year comes from the row's date.
+// A December salary paid in early January still belongs to December of the previous year.
+function accountingMonth(page: NotionPage, dateProperty: string): string {
+  const day = readDate(page, dateProperty)?.start ?? toCairoDate(new Date(page.created_time))
+  const year = Number(day.slice(0, 4))
+  const dated = Number(day.slice(5, 7))
+  const labelled = MONTH_NAMES.indexOf(readOption(page, 'Month') ?? '') + 1
+  if (!labelled) return day.slice(0, 7)
+  const shift = labelled - dated > 6 ? -1 : dated - labelled > 6 ? 1 : 0
+  return `${year + shift}-${String(labelled).padStart(2, '0')}`
+}
+
+function readMoney(page: NotionPage): Money {
+  return { egp: readNumber(page, 'Value 🇪🇬') ?? 0, usd: readNumber(page, 'Value 🇺🇸') ?? 0 }
+}
+
+const CATEGORY_BY_NAME: Record<string, ExpenseCategory> = {
+  Facebook: 'facebookAds',
+  Instagram: 'instagramAds',
+  Tiktok: 'tiktokAds',
+  'Moderation Salary': 'moderation',
+  'Video Editing': 'videoEditing',
+  Commission: 'commission',
+  Bonus: 'bonus',
+  'Ai Automation System': 'automation',
+  'Operation Cost': 'operations',
+}
+
+export function toExpense(page: NotionPage): Expense {
+  return {
+    notionPageId: page.id,
+    month: accountingMonth(page, 'Payment Date'),
+    category: CATEGORY_BY_NAME[readOption(page, 'Platform') ?? ''] ?? 'other',
+    amount: readMoney(page),
+    isPaid: readOption(page, 'Status') === 'Paid ✅',
+  }
+}
+
+export function toFunding(page: NotionPage): Funding {
+  return {
+    notionPageId: page.id,
+    month: accountingMonth(page, 'Transfer date'),
+    amount: readMoney(page),
+    isCarriedOver: readOption(page, 'Balance? 🧾') === 'رصيد مرحل',
+  }
 }

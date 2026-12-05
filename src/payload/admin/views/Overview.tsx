@@ -1,9 +1,10 @@
+import { redirect } from 'next/navigation'
 import type { AdminViewServerProps, PayloadRequest } from 'payload'
 
 import type { Booking } from '@/domain/booking'
 import { addDays, CLINIC_TIME_ZONE, toCairoDate } from '@/lib/dates'
 
-import { can } from '../../access/permissions'
+import { can, isReportsOnly } from '../../access/permissions'
 import { loadBackupStatus, type BackupStatus } from '../backup-status'
 import { loadIntegrationStatus, type IntegrationStatus } from '../data/integrations'
 import { attendanceRate, changeText, createdBetween, dailyCounts, sourceShares, weekOverWeek } from '../data/metrics'
@@ -105,6 +106,7 @@ export async function Overview(props: AdminViewServerProps) {
   const { req } = props.initPageResult
   const user = req.user
   const admin = req.payload.config.routes.admin
+  if (isReportsOnly(user)) redirect(`${admin}/budget`)
   const now = new Date()
   const today = toCairoDate(now)
   const windowStart = addDays(today, -(WINDOW_DAYS - 1))
