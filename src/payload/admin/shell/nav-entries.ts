@@ -2,7 +2,7 @@ import type { Permission } from '@/domain/permission'
 
 import type { IconName } from './Icon'
 
-export type Target = { view: string; permission?: Permission } | { collection: string } | { global: string }
+export type Target = { view: string; permission?: Permission; ownerOnly?: boolean } | { collection: string } | { global: string }
 
 export type Entry = Target & { label: string; related?: Target[] }
 
@@ -67,7 +67,7 @@ export const HUBS: Hub[] = [
   {
     label: 'النظام',
     short: 'النظام',
-    hint: 'التكاملات · الإشعارات · الفريق · الإعدادات',
+    hint: 'التكاملات · الإشعارات · الفريق · الإعدادات · التحديث',
     icon: 'gear',
     entries: [
       { view: '/integrations', permission: 'integrations', label: 'التكاملات', related: [{ global: 'integrations' }] },
@@ -75,6 +75,7 @@ export const HUBS: Hub[] = [
       { view: '/team', permission: 'team', label: 'الفريق والصلاحيات', related: [{ collection: 'users' }, { collection: 'roles' }] },
       { view: '/settings', permission: 'settings', label: 'الإعدادات العامة', related: [{ global: 'site-settings' }] },
       { view: '/backups', permission: 'backups', label: 'النسخ الاحتياطي' },
+      { view: '/updates', ownerOnly: true, label: 'تحديث الموقع' },
     ],
   },
 ]

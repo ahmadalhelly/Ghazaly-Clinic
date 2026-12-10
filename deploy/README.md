@@ -44,6 +44,22 @@ ls ~/sites/
 
 ## التحديث والرجوع
 
+من اللوحة: **النظام ← تحديث الموقع** (للمالك بس). `update.sh` بيسأل اللوحة كل دقيقة، ولو المالك طلب نسخة بيسحبها ويشغلها، ولو ما اشتغلتش سليمة بيرجع للي قبلها لوحده.
+
+الإعداد مرة واحدة:
+
+```sh
+cd ~/sites/ghazaly-web
+echo "DEPLOY_AGENT_SECRET=$(openssl rand -hex 32)" >> .env
+docker compose up -d web
+crontab -e
+# * * * * * ~/sites/ghazaly-web/update.sh >> ~/sites/ghazaly-web/update.log 2>&1
+```
+
+وفي اللوحة حط توكن GitHub من نوع Fine-grained، على المستودع ده بس، بصلاحية Actions: Read-only.
+
+يدوي من السيرفر:
+
 ```sh
 cd ~/sites/ghazaly-web
 sed -i 's/^APP_TAG=.*/APP_TAG=<sha>/' .env

@@ -13,7 +13,9 @@ import { Articles } from './collections/Articles'
 import { BackupRuns } from './collections/BackupRuns'
 import { BookingDrafts } from './collections/BookingDrafts'
 import { CaseStudies } from './collections/CaseStudies'
+import { Deployments } from './collections/Deployments'
 import { Faqs } from './collections/Faqs'
+import { Invites } from './collections/Invites'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { ProcedureCategories } from './collections/ProcedureCategories'
@@ -30,6 +32,7 @@ import { Marketing } from './globals/Marketing'
 import { Noor } from './globals/Noor'
 import { Notifications } from './globals/Notifications'
 import { SiteSettings } from './globals/SiteSettings'
+import { SiteUpdate } from './globals/SiteUpdate'
 import { expireConsents } from './jobs/expire-consents'
 import { recoverBookingDrafts } from './jobs/recover-booking-drafts'
 import { migrations } from './migrations'
@@ -92,13 +95,14 @@ export default buildConfig({
         team: { Component: view('Team', 'TeamView'), path: '/team', meta: { title: 'الفريق والصلاحيات' } },
         settings: { Component: view('Settings', 'SettingsView'), path: '/settings', meta: { title: 'الإعدادات العامة' } },
         backups: { Component: view('Backups', 'BackupsView'), path: '/backups', meta: { title: 'النسخ الاحتياطي' } },
+        updates: { Component: view('Updates', 'UpdatesView'), path: '/updates', meta: { title: 'تحديث الموقع' } },
         search: { Component: view('Search', 'SearchView'), path: '/search', meta: { title: 'البحث' } },
       },
     },
   },
 
-  collections: [Users, Roles, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns],
-  globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations],
+  collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments],
+  globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate],
 
   // Loaded lazily so the Payload CLI, which runs this file outside Next's bundler, never touches the Notion SDK.
   onInit: async (payload) => {

@@ -13,6 +13,10 @@ const schema = z.object({
   N8N_WEBHOOK_SECRET: z.string().min(16).optional().catch(undefined),
   // Sent by deploy/backup.sh to record the nightly backup. Unset means the report endpoint is off.
   BACKUP_REPORT_SECRET: z.string().min(32).optional(),
+  // Baked into the image at build time; tells the update page which commit is running.
+  APP_VERSION: z.string().regex(/^[0-9a-f]{40}$/).optional().catch(undefined),
+  // Shared with deploy/update.sh on the host, which pulls the version the owner picked. Unset means updates from the dashboard are off.
+  DEPLOY_AGENT_SECRET: z.string().min(32).optional().catch(undefined),
   // SHA-256 of the key that signs the Android app, comma separated when the key is rotated.
   ANDROID_CERT_SHA256: z
     .string()

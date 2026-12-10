@@ -3,8 +3,10 @@ import type { AdminViewServerProps } from 'payload'
 import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import type { Role } from '@/payload-types'
 
-import { can } from '../../access/permissions'
+import { can, canGrant } from '../../access/permissions'
 import { restoreGlobalVersion } from '../actions/globals'
+import { InvitesCard } from '../components/InvitesCard'
+import { loadInvites } from '../data/invites'
 import { loadRecentVersions } from '../data/versions'
 import { formatDateTime } from '../labels'
 import { Icon } from '../shell/Icon'
@@ -14,7 +16,7 @@ import { Avatar, Empty, Pill } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 
 function scopeOf(role: Role | null, owner: boolean): string {
-  if (owner) return 'كل حاجة، والتكاملات، والمستخدمين'
+  if (owner) return 'كل الصلاحيات، وتحديث الموقع، وإدارة الملاك'
   const granted = (role?.permissions ?? []).filter((permission) => PERMISSIONS.includes(permission))
   if (granted.length === 0) return 'مفيش صلاحيات لسه'
   return granted.map((permission) => PERMISSION_LABELS[permission]).join('، ')
@@ -33,11 +35,13 @@ export async function TeamView(props: AdminViewServerProps) {
   if (!can(req.user, 'team')) return <Denied {...props} title="الفريق والصلاحيات" />
 
   const admin = req.payload.config.routes.admin
-  const [users, roles, versions] = await Promise.all([
+  const [users, roles, versions, invites] = await Promise.all([
     req.payload.find({ collection: 'users', limit: 100, depth: 1, overrideAccess: false, user: req.user, req }),
     req.payload.find({ collection: 'roles', limit: 50, depth: 0, overrideAccess: false, user: req.user, req }),
     loadRecentVersions(req),
+    loadInvites(req),
   ])
+  const grantable = roles.docs.filter((role) => canGrant(req.user, role.permissions ?? []))
 
   return (
     <AdminPage {...props}>
@@ -91,6 +95,7 @@ export async function TeamView(props: AdminViewServerProps) {
           </table>
         </div>
       </Card>
+      <InvitesCard invites={invites} roles={grantable} notice={typeof props.searchParams?.invite === 'string' ? props.searchParams.invite : undefined} />
       <div className="gz-grid">
         <Card
           title="الأدوار"

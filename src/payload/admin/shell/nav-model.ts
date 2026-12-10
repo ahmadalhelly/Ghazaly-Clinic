@@ -1,6 +1,6 @@
 import type { PayloadRequest, SanitizedPermissions } from 'payload'
 
-import { can } from '../../access/permissions'
+import { can, isOwnerUser } from '../../access/permissions'
 import type { IconName } from './Icon'
 import { HUBS, pathOf, type Target } from './nav-entries'
 
@@ -10,7 +10,10 @@ export type NavLink = { href: string; label: string; short: string; hint: string
 export type Access = { adminRoute: string; permissions: SanitizedPermissions; user: PayloadRequest['user'] }
 
 export function canOpen(target: Target, { permissions, user }: Access): boolean {
-  if ('view' in target) return !target.permission || can(user, target.permission)
+  if ('view' in target) {
+    if (target.ownerOnly) return isOwnerUser(user)
+    return !target.permission || can(user, target.permission)
+  }
   if ('collection' in target) return Boolean(permissions.collections?.[target.collection]?.read)
   return Boolean(permissions.globals?.[target.global]?.read)
 }

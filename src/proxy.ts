@@ -7,8 +7,8 @@ import { isMaintenanceActive } from '@/features/maintenance/maintenance-state'
 import { contentSecurityPolicy, createNonce } from '@/lib/csp'
 import { isProduction } from '@/lib/env'
 
-// These pages stay reachable during maintenance: the notice itself, and consent links sent to patients.
-const ALWAYS_OPEN = /^\/(maintenance|consent)(\/|$)/
+// These pages stay reachable during maintenance: the notice itself, consent links sent to patients, and team invites.
+const ALWAYS_OPEN = /^\/(maintenance|consent|join)(\/|$)/
 
 async function isStaff(request: NextRequest): Promise<boolean> {
   if (!request.cookies.has('payload-token')) return false

@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     roles: Role;
+    invites: Invite;
     procedures: Procedure;
     'procedure-categories': ProcedureCategory;
     'case-studies': CaseStudy;
@@ -80,6 +81,7 @@ export interface Config {
     media: Media;
     'booking-drafts': BookingDraft;
     'backup-runs': BackupRun;
+    deployments: Deployment;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -90,6 +92,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
+    invites: InvitesSelect<false> | InvitesSelect<true>;
     procedures: ProceduresSelect<false> | ProceduresSelect<true>;
     'procedure-categories': ProcedureCategoriesSelect<false> | ProcedureCategoriesSelect<true>;
     'case-studies': CaseStudiesSelect<false> | CaseStudiesSelect<true>;
@@ -101,6 +104,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'booking-drafts': BookingDraftsSelect<false> | BookingDraftsSelect<true>;
     'backup-runs': BackupRunsSelect<false> | BackupRunsSelect<true>;
+    deployments: DeploymentsSelect<false> | DeploymentsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -120,6 +124,7 @@ export interface Config {
     notifications: Notification;
     'booking-settings': BookingSetting;
     integrations: Integration;
+    'site-update': SiteUpdate;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -131,6 +136,7 @@ export interface Config {
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>;
     integrations: IntegrationsSelect<false> | IntegrationsSelect<true>;
+    'site-update': SiteUpdateSelect<false> | SiteUpdateSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'ar' | 'en';
@@ -177,7 +183,11 @@ export interface User {
   id: number;
   name: string;
   role?: (number | null) | Role;
+  /**
+   * المالك بس اللي يقدر يدي الصلاحية دي أو يشيلها، وآخر مالك محمي.
+   */
   isOwner?: boolean | null;
+  invite?: (number | null) | Invite;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -226,6 +236,30 @@ export interface Role {
         | 'backups'
       )[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invites".
+ */
+export interface Invite {
+  id: number;
+  label: string;
+  role?: (number | null) | Role;
+  /**
+   * فاضي = من غير حد.
+   */
+  maxUses?: number | null;
+  /**
+   * فاضي = مالهاش تاريخ انتهاء.
+   */
+  expiresAt?: string | null;
+  active?: boolean | null;
+  uses?: number | null;
+  createdBy?: (number | null) | User;
+  tokenHash?: string | null;
+  sealedToken?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -612,6 +646,24 @@ export interface BackupRun {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "deployments".
+ */
+export interface Deployment {
+  id: number;
+  kind: 'update' | 'rollback';
+  status: 'pending' | 'running' | 'succeeded' | 'failed';
+  tag: string;
+  fromTag?: string | null;
+  title?: string | null;
+  requestedBy?: (number | null) | User;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -744,6 +796,10 @@ export interface PayloadLockedDocument {
         value: number | Role;
       } | null)
     | ({
+        relationTo: 'invites';
+        value: number | Invite;
+      } | null)
+    | ({
         relationTo: 'procedures';
         value: number | Procedure;
       } | null)
@@ -786,6 +842,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'backup-runs';
         value: number | BackupRun;
+      } | null)
+    | ({
+        relationTo: 'deployments';
+        value: number | Deployment;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -837,6 +897,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
   isOwner?: T;
+  invite?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -863,6 +924,23 @@ export interface RolesSelect<T extends boolean = true> {
   name?: T;
   description?: T;
   permissions?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invites_select".
+ */
+export interface InvitesSelect<T extends boolean = true> {
+  label?: T;
+  role?: T;
+  maxUses?: T;
+  expiresAt?: T;
+  active?: T;
+  uses?: T;
+  createdBy?: T;
+  tokenHash?: T;
+  sealedToken?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1167,6 +1245,23 @@ export interface BackupRunsSelect<T extends boolean = true> {
   destination?: T;
   sizeBytes?: T;
   requestedBy?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "deployments_select".
+ */
+export interface DeploymentsSelect<T extends boolean = true> {
+  kind?: T;
+  status?: T;
+  tag?: T;
+  fromTag?: T;
+  title?: T;
+  requestedBy?: T;
+  startedAt?: T;
+  finishedAt?: T;
   error?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1670,6 +1765,19 @@ export interface Integration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-update".
+ */
+export interface SiteUpdate {
+  id: number;
+  /**
+   * توكن للمستودع ده بس، بصلاحية Actions: Read-only. بيشوف النسخ الجاهزة، ومايقدرش يغيّر أي حاجة.
+   */
+  githubToken?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -2020,6 +2128,16 @@ export interface IntegrationsSelect<T extends boolean = true> {
   googleBusinessToken?: T;
   paymobApiKey?: T;
   cloudflareApiToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-update_select".
+ */
+export interface SiteUpdateSelect<T extends boolean = true> {
+  githubToken?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

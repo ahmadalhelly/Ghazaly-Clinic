@@ -43,6 +43,7 @@ import { NotificationsView as NotificationsView_7706781e169c3fa159f50ab849313d44
 import { TeamView as TeamView_8addb5517f4dc7f46f59258dc3820ae7 } from '@/payload/admin/views/Team'
 import { SettingsView as SettingsView_852ced37ca5e282d8fefe39471058efe } from '@/payload/admin/views/Settings'
 import { BackupsView as BackupsView_b7fece4763455ad141377e0ff971eccf } from '@/payload/admin/views/Backups'
+import { UpdatesView as UpdatesView_198defd7c7ab1d773d17ee3a5ed7a2ee } from '@/payload/admin/views/Updates'
 import { SearchView as SearchView_310669df53645c271a2b23b414fb7262 } from '@/payload/admin/views/Search'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -93,6 +94,7 @@ export const importMap = {
   "@/payload/admin/views/Team#TeamView": TeamView_8addb5517f4dc7f46f59258dc3820ae7,
   "@/payload/admin/views/Settings#SettingsView": SettingsView_852ced37ca5e282d8fefe39471058efe,
   "@/payload/admin/views/Backups#BackupsView": BackupsView_b7fece4763455ad141377e0ff971eccf,
+  "@/payload/admin/views/Updates#UpdatesView": UpdatesView_198defd7c7ab1d773d17ee3a5ed7a2ee,
   "@/payload/admin/views/Search#SearchView": SearchView_310669df53645c271a2b23b414fb7262,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
