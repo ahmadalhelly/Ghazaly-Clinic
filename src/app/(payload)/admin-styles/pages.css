@@ -955,3 +955,7 @@
   flex-wrap: wrap;
   border-radius: var(--gz-r-sm);
 }
+
+.gz-update-status {
+  margin: 0 0 16px;
+}

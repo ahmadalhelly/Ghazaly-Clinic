@@ -16,6 +16,7 @@ export type SiteUpdateState = {
   agentSeenAt: Date | null
   open: Deployment | null
   history: Deployment[]
+  builds: ImageBuild[]
 }
 
 // Builds come newest first, so "newer" and "older" are just positions around the running version.
@@ -44,5 +45,6 @@ export async function loadSiteUpdate(payload: Payload): Promise<SiteUpdateState>
     agentSeenAt: lastAgentContact(),
     open,
     history: history.docs,
+    builds,
   }
 }
