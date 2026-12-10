@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { takeBackupKey } from '@/features/backup/pending-backups'
 import { runDriveBackup } from '@/features/backup/run-drive-backup'
 import { loadGoogleSettings } from '@/features/google-account/google-client'
+import { recordLoginEvent } from '@/features/login-events/record-login-event'
 import { getEnv } from '@/lib/env'
 import { DRIVE_FILE_SCOPE, exchangeCode } from '@/lib/google/oauth'
 import { OAUTH_STATE_COOKIE, openState, sameState } from '@/lib/google/oauth-state'
@@ -42,6 +43,7 @@ export async function GET(request: Request): Promise<Response> {
     if (state.purpose === 'signIn') {
       if (!settings.signInEnabled) return continueTo('/admin/login?google=off')
       const session = await startSessionFor(payload, identity.email)
+      await recordLoginEvent(payload, request.headers, { outcome: session ? 'succeeded' : 'googleUnknown', email: identity.email, method: 'google' })
       if (!session) {
         logger.warn('google sign-in refused for unknown account')
         return continueTo('/admin/login?google=unknown')

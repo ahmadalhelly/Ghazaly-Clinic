@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { allow } from '../access/permissions'
+import { notifyTeam } from '../alerts/notify-team'
 
 export const BackupRuns: CollectionConfig = {
   slug: 'backup-runs',
@@ -14,6 +15,19 @@ export const BackupRuns: CollectionConfig = {
   // Written only by the server (manual backups and the daily cron report), never edited by hand.
   access: { read: allow('backups'), create: () => false, update: () => false, delete: () => false },
   defaultSort: '-startedAt',
+  hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        if (doc.status === previousDoc?.status || doc.status === 'running') return doc
+        const succeeded = doc.status === 'succeeded'
+        await notifyTeam(req.payload, succeeded ? 'backupSucceeded' : 'backupFailed', {
+          title: succeeded ? 'النسخة الاحتياطية خلصت' : 'النسخة الاحتياطية فشلت',
+          link: '/admin/backups',
+        })
+        return doc
+      },
+    ],
+  },
   fields: [
     {
       name: 'kind',

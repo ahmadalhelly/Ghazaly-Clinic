@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { ALERT_EVENT_LABELS, ALERT_EVENTS } from '@/domain/alert'
 import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 
 import { isOwner, isStaff } from '../access/permissions'
@@ -19,6 +20,14 @@ export const Roles: CollectionConfig = {
       hasMany: true,
       options: PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] })),
       admin: { description: 'يملك المالك جميع الصلاحيات دائمًا، وهذه الأدوار لبقية الفريق.' },
+    },
+    {
+      name: 'alertEvents',
+      label: 'تنبيهات الجرس',
+      type: 'select',
+      hasMany: true,
+      options: ALERT_EVENTS.map((value) => ({ value, label: ALERT_EVENT_LABELS[value] })),
+      admin: { description: 'فاضي = كل التنبيهات اللي تخص الصلاحيات اللي فوق.' },
     },
   ],
 }

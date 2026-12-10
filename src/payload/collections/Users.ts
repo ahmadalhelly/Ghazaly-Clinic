@@ -1,8 +1,11 @@
-import type { CollectionConfig, FieldAccess } from 'payload'
+import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
 
 import { getEnv } from '@/lib/env'
 
 import { allow, can, isOwner } from '../access/permissions'
+import { guardTeamChanges, keepLastOwner } from '../hooks/guard-team-changes'
+
+const nobody: FieldAccess = () => false
 
 const ownerOnly: FieldAccess = ({ req }) => Boolean((req.user as { isOwner?: boolean } | null)?.isOwner)
 
@@ -15,6 +18,16 @@ const ownerOrFirstAccount: FieldAccess = async (args) => {
 
 // Team managers assign roles to others, never to themselves, so nobody can widen their own access.
 const assignRole: FieldAccess = ({ req, id }) => can(req.user, 'team') && (id === undefined || req.user?.id !== id)
+
+// Team managers edit the rest of the team, never an owner; everyone edits their own account.
+const updateUsers: Access = ({ req, id }) => {
+  const user = req.user as { id: number; isOwner?: boolean | null } | null
+  if (!user) return false
+  if (user.isOwner || (id !== undefined && user.id === id)) return true
+  if (!can(req.user, 'team')) return false
+  const editable: Where = { or: [{ id: { equals: user.id } }, { isOwner: { equals: false } }, { isOwner: { exists: false } }] }
+  return editable
+}
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -31,11 +44,13 @@ export const Users: CollectionConfig = {
   access: {
     read: ({ req }) => (req.user ? (allow('team')({ req }) ? true : { id: { equals: req.user.id } }) : false),
     create: allow('team'),
-    update: ({ req, id }) => allow('team')({ req }) || req.user?.id === id,
+    update: updateUsers,
     delete: isOwner,
   },
   hooks: {
+    beforeDelete: [keepLastOwner],
     beforeChange: [
+      guardTeamChanges,
       async ({ data, operation, req }) => {
         if (operation !== 'create') return data
         // The first account on a fresh install becomes the owner, so the clinic can never lock itself out.
@@ -60,7 +75,30 @@ export const Users: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       access: { create: ownerOrFirstAccount, update: ownerOnly },
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', description: 'المالك بس اللي يقدر يدي الصلاحية دي أو يشيلها، وآخر مالك محمي.' },
+    },
+    {
+      // Written only by the two-step sign-in pages with overrideAccess; never readable through the API.
+      name: 'twoFactor',
+      type: 'group',
+      access: { read: nobody, create: nobody, update: nobody },
+      admin: { hidden: true },
+      fields: [
+        { name: 'secret', type: 'text' },
+        { name: 'pendingSecret', type: 'text' },
+        { name: 'enabledAt', type: 'date' },
+        { name: 'lastStep', type: 'number' },
+        { name: 'recoveryCodes', type: 'json' },
+        { name: 'verifiedSessions', type: 'json' },
+      ],
+    },
+    {
+      name: 'invite',
+      label: 'اتعمل من دعوة',
+      type: 'relationship',
+      relationTo: 'invites',
+      access: { create: () => false, update: () => false },
+      admin: { position: 'sidebar', readOnly: true },
     },
   ],
 }

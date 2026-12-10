@@ -20,9 +20,24 @@ export function can(user: PayloadRequest['user'], permission: Permission): boole
   return typeof staff.role === 'object' && staff.role !== null && (staff.role.permissions ?? []).includes(permission)
 }
 
+export function grantedPermissions(user: PayloadRequest['user']): Permission[] {
+  const staff = asStaff(user)
+  if (!staff || typeof staff.role !== 'object' || staff.role === null) return []
+  return staff.role.permissions ?? []
+}
+
+// Nobody hands out access they don't hold themselves; the owner holds everything.
+export function canGrant(user: PayloadRequest['user'], permissions: readonly Permission[]): boolean {
+  if (asStaff(user)?.isOwner) return true
+  const own = new Set(grantedPermissions(user))
+  return permissions.every((permission) => own.has(permission))
+}
+
 export const isStaff: Access = ({ req }) => asStaff(req.user) !== null
 
-export const isOwner: Access = ({ req }) => asStaff(req.user)?.isOwner === true
+export const isOwnerUser = (user: PayloadRequest['user']): boolean => asStaff(user)?.isOwner === true
+
+export const isOwner: Access = ({ req }) => isOwnerUser(req.user)
 
 export function allow(permission: Permission): Access {
   return ({ req }) => can(req.user, permission)

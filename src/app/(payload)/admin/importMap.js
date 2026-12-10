@@ -43,6 +43,11 @@ import { NotificationsView as NotificationsView_7706781e169c3fa159f50ab849313d44
 import { TeamView as TeamView_8addb5517f4dc7f46f59258dc3820ae7 } from '@/payload/admin/views/Team'
 import { SettingsView as SettingsView_852ced37ca5e282d8fefe39471058efe } from '@/payload/admin/views/Settings'
 import { BackupsView as BackupsView_b7fece4763455ad141377e0ff971eccf } from '@/payload/admin/views/Backups'
+import { ActivityView as ActivityView_29f8636ca4fd5a013293786f0cac99a8 } from '@/payload/admin/views/Activity'
+import { UpdatesView as UpdatesView_198defd7c7ab1d773d17ee3a5ed7a2ee } from '@/payload/admin/views/Updates'
+import { WatermarkView as WatermarkView_8808f1a5914de56597e8d1035bd9e410 } from '@/payload/admin/views/Watermark'
+import { WritingView as WritingView_7caa23920515172197fb01eae0854003 } from '@/payload/admin/views/Writing'
+import { StatsView as StatsView_eeb6577543d5c10d9f949e53576e438c } from '@/payload/admin/views/Stats'
 import { SearchView as SearchView_310669df53645c271a2b23b414fb7262 } from '@/payload/admin/views/Search'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -93,6 +98,11 @@ export const importMap = {
   "@/payload/admin/views/Team#TeamView": TeamView_8addb5517f4dc7f46f59258dc3820ae7,
   "@/payload/admin/views/Settings#SettingsView": SettingsView_852ced37ca5e282d8fefe39471058efe,
   "@/payload/admin/views/Backups#BackupsView": BackupsView_b7fece4763455ad141377e0ff971eccf,
+  "@/payload/admin/views/Activity#ActivityView": ActivityView_29f8636ca4fd5a013293786f0cac99a8,
+  "@/payload/admin/views/Updates#UpdatesView": UpdatesView_198defd7c7ab1d773d17ee3a5ed7a2ee,
+  "@/payload/admin/views/Watermark#WatermarkView": WatermarkView_8808f1a5914de56597e8d1035bd9e410,
+  "@/payload/admin/views/Writing#WritingView": WritingView_7caa23920515172197fb01eae0854003,
+  "@/payload/admin/views/Stats#StatsView": StatsView_eeb6577543d5c10d9f949e53576e438c,
   "@/payload/admin/views/Search#SearchView": SearchView_310669df53645c271a2b23b414fb7262,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

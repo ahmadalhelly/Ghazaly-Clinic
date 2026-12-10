@@ -3,8 +3,14 @@ import type { AdminViewServerProps } from 'payload'
 import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import type { Role } from '@/payload-types'
 
-import { can } from '../../access/permissions'
+import { isTwoFactorOn, isTwoFactorRequired } from '@/features/two-factor/two-factor-service'
+
+import { can, canGrant, isOwnerUser } from '../../access/permissions'
 import { restoreGlobalVersion } from '../actions/globals'
+import { resetMemberTwoFactor, setTwoFactorRequired } from '../actions/security'
+import { ConfirmButton } from '../components/ConfirmButton'
+import { InvitesCard } from '../components/InvitesCard'
+import { loadInvites } from '../data/invites'
 import { loadRecentVersions } from '../data/versions'
 import { formatDateTime } from '../labels'
 import { Icon } from '../shell/Icon'
@@ -14,13 +20,14 @@ import { Avatar, Empty, Pill } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 
 function scopeOf(role: Role | null, owner: boolean): string {
-  if (owner) return 'كل حاجة، والتكاملات، والمستخدمين'
+  if (owner) return 'كل الصلاحيات، وتحديث الموقع، وإدارة الملاك'
   const granted = (role?.permissions ?? []).filter((permission) => PERMISSIONS.includes(permission))
   if (granted.length === 0) return 'مفيش صلاحيات لسه'
   return granted.map((permission) => PERMISSION_LABELS[permission]).join('، ')
 }
 
 const SECURITY = [
+  { label: 'تسجيل كل محاولة دخول', sub: 'الجهاز والمتصفح والـ IP، في سجل النشاط' },
   { label: 'قفل الحساب بعد 5 محاولات دخول خاطئة', sub: 'لمدة 15 دقيقة' },
   { label: 'تسجيل خروج تلقائي بعد 8 ساعات', sub: 'يتطلب تسجيل الدخول من جديد' },
   { label: 'الكوكيز Strict و Secure', sub: 'لا يمكن استخدام الجلسة من موقع آخر' },
@@ -33,11 +40,22 @@ export async function TeamView(props: AdminViewServerProps) {
   if (!can(req.user, 'team')) return <Denied {...props} title="الفريق والصلاحيات" />
 
   const admin = req.payload.config.routes.admin
-  const [users, roles, versions] = await Promise.all([
+  const [users, roles, versions, invites] = await Promise.all([
     req.payload.find({ collection: 'users', limit: 100, depth: 1, overrideAccess: false, user: req.user, req }),
     req.payload.find({ collection: 'roles', limit: 50, depth: 0, overrideAccess: false, user: req.user, req }),
     loadRecentVersions(req),
+    loadInvites(req),
   ])
+  const grantable = roles.docs.filter((role) => canGrant(req.user, role.permissions ?? []))
+  const owner = isOwnerUser(req.user)
+  const [twoFactorRequired, twoFactorOn] = await Promise.all([
+    isTwoFactorRequired(req.payload),
+    Promise.all(users.docs.map((member) => isTwoFactorOn(req.payload, member.id))),
+  ])
+  const canReset = (member: (typeof users.docs)[number]) => {
+    const role = typeof member.role === 'object' ? member.role : null
+    return owner || (!member.isOwner && canGrant(req.user, role?.permissions ?? []))
+  }
 
   return (
     <AdminPage {...props}>
@@ -58,11 +76,12 @@ export async function TeamView(props: AdminViewServerProps) {
                 <th>الاسم</th>
                 <th>الدور</th>
                 <th>يقدر يعمل</th>
+                <th>التحقق بخطوتين</th>
                 <th />
               </tr>
             </thead>
             <tbody>
-              {users.docs.map((member) => {
+              {users.docs.map((member, index) => {
                 const role = typeof member.role === 'object' ? member.role : null
                 return (
                   <tr key={member.id}>
@@ -80,6 +99,23 @@ export async function TeamView(props: AdminViewServerProps) {
                     </td>
                     <td>{scopeOf(role, Boolean(member.isOwner))}</td>
                     <td>
+                      {twoFactorOn[index] ? (
+                        <div className="gz-who">
+                          <Pill tone="ok">مفعّل</Pill>
+                          {canReset(member) && (
+                            <form action={resetMemberTwoFactor}>
+                              <input type="hidden" name="id" value={member.id} />
+                              <ConfirmButton className="gz-btn gz-btn--ghost gz-btn--sm" confirmLabel="متأكد؟">
+                                ابدأ من جديد
+                              </ConfirmButton>
+                            </form>
+                          )}
+                        </div>
+                      ) : (
+                        <Pill tone={twoFactorRequired ? 'warn' : 'neutral'}>{twoFactorRequired ? 'هيفعّله أول دخول' : 'مش مفعّل'}</Pill>
+                      )}
+                    </td>
+                    <td>
                       <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/collections/users/${member.id}`}>
                         عدّل
                       </a>
@@ -91,6 +127,7 @@ export async function TeamView(props: AdminViewServerProps) {
           </table>
         </div>
       </Card>
+      <InvitesCard invites={invites} roles={grantable} notice={typeof props.searchParams?.invite === 'string' ? props.searchParams.invite : undefined} />
       <div className="gz-grid">
         <Card
           title="الأدوار"
@@ -121,6 +158,29 @@ export async function TeamView(props: AdminViewServerProps) {
         </Card>
         <Card title="الأمان" help="إعدادات حماية مفعّلة على جميع الحسابات." span={5}>
           <div className="gz-list">
+            <div className="gz-list-row">
+              <span className="gz-grow">
+                <b>التحقق بخطوتين لكل الفريق</b>
+                <small>كود من تطبيق على الموبايل بعد كلمة السر، ومعاه أكواد طوارئ</small>
+              </span>
+              {owner ? (
+                <form action={setTwoFactorRequired}>
+                  {!twoFactorRequired && <input type="hidden" name="required" value="on" />}
+                  <ConfirmButton className="gz-btn gz-btn--ghost gz-btn--sm" confirmLabel="متأكد؟">
+                    {twoFactorRequired ? 'خليه اختياري' : 'خليه إلزامي'}
+                  </ConfirmButton>
+                </form>
+              ) : null}
+              <Pill tone={twoFactorRequired ? 'ok' : 'warn'}>{twoFactorRequired ? 'إلزامي' : 'اختياري'}</Pill>
+            </div>
+            {!twoFactorRequired && req.user && !(await isTwoFactorOn(req.payload, req.user.id)) && (
+              <a className="gz-list-row" href={`/two-factor?setup=1&next=${encodeURIComponent(`${admin}/team`)}`}>
+                <span className="gz-grow">
+                  <b>فعّله لحسابك</b>
+                  <small>دقيقة واحدة من الموبايل</small>
+                </span>
+              </a>
+            )}
             {SECURITY.map((item) => (
               <div key={item.label} className="gz-list-row">
                 <span className="gz-grow">
@@ -132,7 +192,16 @@ export async function TeamView(props: AdminViewServerProps) {
             ))}
           </div>
         </Card>
-        <Card title="سجل التعديلات" help="كل تعديل محفوظ بنسخته، ويمكن استرجاع أي نسخة سابقة." span={12}>
+        <Card
+          title="نسخ الإعدادات"
+          help="كل تعديل في الإعدادات محفوظ بنسخته، ويمكن استرجاع أي نسخة سابقة."
+          span={12}
+          action={
+            <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/activity`}>
+              سجل النشاط كامل
+            </a>
+          }
+        >
           {versions.length === 0 ? (
             <Empty title="لسه مفيش تعديلات محفوظة" />
           ) : (

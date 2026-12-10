@@ -16,6 +16,7 @@ export type IntegrationStatus = {
   googleBusiness: Connection
   paymob: Connection
   cloudflare: Connection
+  claude: Connection
 }
 
 const filled = (value: unknown) => typeof value === 'string' && value.trim() !== ''
@@ -40,5 +41,6 @@ export async function loadIntegrationStatus(req: PayloadRequest): Promise<Integr
     googleBusiness: filled(integrations.googleBusinessToken) ? 'ok' : 'off',
     paymob: filled(integrations.paymobApiKey) ? 'ok' : 'off',
     cloudflare: filled(integrations.cloudflareApiToken) ? 'ok' : 'off',
+    claude: filled(integrations.anthropicApiKey) ? 'ok' : 'off',
   }
 }

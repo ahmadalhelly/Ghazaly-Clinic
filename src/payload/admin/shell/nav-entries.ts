@@ -2,7 +2,7 @@ import type { Permission } from '@/domain/permission'
 
 import type { IconName } from './Icon'
 
-export type Target = { view: string; permission?: Permission } | { collection: string } | { global: string }
+export type Target = { view: string; permission?: Permission; ownerOnly?: boolean } | { collection: string } | { global: string }
 
 export type Entry = Target & { label: string; related?: Target[] }
 
@@ -37,13 +37,15 @@ export const HUBS: Hub[] = [
   {
     label: 'الموقع',
     short: 'الموقع',
-    hint: 'المحتوى · المواعيد · المظهر · السيو',
+    hint: 'المحتوى · المواعيد · المظهر · السيو · الكتابة',
     icon: 'layers',
     entries: [
       { view: '/content', permission: 'content', label: 'المحتوى', related: CONTENT_SCREENS },
       { view: '/schedule', permission: 'schedule', label: 'الفروع والمواعيد', related: [{ global: 'booking-settings' }] },
       { view: '/appearance', permission: 'appearance', label: 'المظهر', related: [{ global: 'appearance' }] },
+      { view: '/watermark', permission: 'appearance', label: 'العلامة المائية', related: [{ global: 'watermark' }] },
       { view: '/seo', permission: 'content', label: 'السيو واللغات' },
+      { view: '/writing', permission: 'content', label: 'مساعد الكتابة' },
     ],
   },
   {
@@ -56,9 +58,10 @@ export const HUBS: Hub[] = [
   {
     label: 'النمو',
     short: 'النمو',
-    hint: 'التسويق · التقارير · نور',
+    hint: 'الزيارات · التسويق · التقارير · نور',
     icon: 'chart',
     entries: [
+      { view: '/stats', permission: 'marketing', label: 'زيارات الموقع' },
       { view: '/marketing', permission: 'marketing', label: 'التسويق والحملات', related: [{ global: 'marketing' }] },
       { view: '/reports', permission: 'bookings', label: 'التقارير' },
       { view: '/noor', permission: 'noor', label: 'نور', related: [{ global: 'noor' }] },
@@ -67,14 +70,16 @@ export const HUBS: Hub[] = [
   {
     label: 'النظام',
     short: 'النظام',
-    hint: 'التكاملات · الإشعارات · الفريق · الإعدادات',
+    hint: 'التكاملات · الإشعارات · الفريق · الإعدادات · التحديث',
     icon: 'gear',
     entries: [
       { view: '/integrations', permission: 'integrations', label: 'التكاملات', related: [{ global: 'integrations' }] },
       { view: '/notifications', permission: 'notifications', label: 'الإشعارات والرسائل', related: [{ global: 'notifications' }] },
       { view: '/team', permission: 'team', label: 'الفريق والصلاحيات', related: [{ collection: 'users' }, { collection: 'roles' }] },
+      { view: '/activity', permission: 'team', label: 'سجل النشاط' },
       { view: '/settings', permission: 'settings', label: 'الإعدادات العامة', related: [{ global: 'site-settings' }] },
       { view: '/backups', permission: 'backups', label: 'النسخ الاحتياطي' },
+      { view: '/updates', ownerOnly: true, label: 'تحديث الموقع' },
     ],
   },
 ]

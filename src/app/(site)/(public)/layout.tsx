@@ -9,6 +9,7 @@ import { DialFeedback } from '@/components/ui/Dial/DialFeedback'
 import { BookingProvider } from '@/features/booking/BookingProvider'
 import { loadFooterPages } from '@/features/custom-sections/load-sections'
 import { NoorSheet } from '@/features/noor/NoorSheet'
+import { VisitTracker } from '@/features/visits/VisitTracker'
 
 import { loadChrome } from './load-chrome'
 
@@ -87,6 +88,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         />
       )}
       <ToastHost />
+      <VisitTracker />
       <DialFeedback sound={home.dial?.sound !== false} haptics={home.dial?.haptics !== false} />
     </BookingProvider>
   )

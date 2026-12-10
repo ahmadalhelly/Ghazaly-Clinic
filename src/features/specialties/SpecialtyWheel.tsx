@@ -11,6 +11,7 @@ import { IconButton } from '@/components/ui/IconButton/IconButton'
 import { Photo } from '@/components/ui/Photo/Photo'
 import { SoundToggle } from '@/components/ui/SoundToggle/SoundToggle'
 import type { Specialty } from '@/domain/procedure'
+import { sendVisit } from '@/lib/visit-beacon'
 
 import { ProcedureSheet } from './ProcedureSheet'
 import styles from './Specialties.module.css'
@@ -24,6 +25,10 @@ type Props = { specialties: Specialty[]; whatsapp: string; showSound: boolean; e
 export function SpecialtyWheel({ specialties, whatsapp, showSound, extras }: Props) {
   const [active, setActive] = useState(0)
   const [details, setDetails] = useState<Specialty | null>(null)
+  const showDetails = (specialty: Specialty) => {
+    setDetails(specialty)
+    sendVisit({ kind: 'specialty', specialty: specialty.id })
+  }
   const list = useRef<HTMLDivElement>(null)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const dial = useRef<Dial | null>(null)
@@ -131,7 +136,7 @@ export function SpecialtyWheel({ specialties, whatsapp, showSound, extras }: Pro
               <p>{specialty.summary}</p>
               <div className={styles.actions}>
                 <Button variant="book" small label="احجز كشف" data-book="" data-book-procedure={specialty.name} />
-                <Button variant="glass" small label="تفاصيل العمليات" icon={<Icon name="arrow" size={16} />} onClick={() => setDetails(specialty)} />
+                <Button variant="glass" small label="تفاصيل العمليات" icon={<Icon name="arrow" size={16} />} onClick={() => showDetails(specialty)} />
               </div>
             </div>
           </div>
