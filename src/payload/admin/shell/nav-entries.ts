@@ -37,13 +37,15 @@ export const HUBS: Hub[] = [
   {
     label: 'الموقع',
     short: 'الموقع',
-    hint: 'المحتوى · المواعيد · المظهر · السيو',
+    hint: 'المحتوى · المواعيد · المظهر · السيو · الكتابة',
     icon: 'layers',
     entries: [
       { view: '/content', permission: 'content', label: 'المحتوى', related: CONTENT_SCREENS },
       { view: '/schedule', permission: 'schedule', label: 'الفروع والمواعيد', related: [{ global: 'booking-settings' }] },
       { view: '/appearance', permission: 'appearance', label: 'المظهر', related: [{ global: 'appearance' }] },
+      { view: '/watermark', permission: 'appearance', label: 'العلامة المائية', related: [{ global: 'watermark' }] },
       { view: '/seo', permission: 'content', label: 'السيو واللغات' },
+      { view: '/writing', permission: 'content', label: 'مساعد الكتابة' },
     ],
   },
   {
@@ -56,9 +58,10 @@ export const HUBS: Hub[] = [
   {
     label: 'النمو',
     short: 'النمو',
-    hint: 'التسويق · التقارير · نور',
+    hint: 'الزيارات · التسويق · التقارير · نور',
     icon: 'chart',
     entries: [
+      { view: '/stats', permission: 'marketing', label: 'زيارات الموقع' },
       { view: '/marketing', permission: 'marketing', label: 'التسويق والحملات', related: [{ global: 'marketing' }] },
       { view: '/reports', permission: 'bookings', label: 'التقارير' },
       { view: '/noor', permission: 'noor', label: 'نور', related: [{ global: 'noor' }] },

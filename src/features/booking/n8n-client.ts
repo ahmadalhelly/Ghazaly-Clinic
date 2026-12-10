@@ -18,6 +18,8 @@ export type SiteEvent =
       procedure: string
       utmSource: string
       utmCampaign: string
+      trafficChannel: string
+      landingPage: string
     }
   | { name: 'booking.statusChanged'; bookingId: string; status: string; phone: string; patientName: string; template: string }
   | { name: 'bookingDraft.recover'; draftId: string; phone: string; patientName: string; message: string }

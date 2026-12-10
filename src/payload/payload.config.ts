@@ -27,6 +27,7 @@ import { Reels } from './collections/Reels'
 import { Roles } from './collections/Roles'
 import { SiteSections } from './collections/SiteSections'
 import { Users } from './collections/Users'
+import { Visits } from './collections/Visits'
 import { Appearance } from './globals/Appearance'
 import { BookingSettings } from './globals/BookingSettings'
 import { Home } from './globals/Home'
@@ -35,6 +36,7 @@ import { Marketing } from './globals/Marketing'
 import { Noor } from './globals/Noor'
 import { Notifications } from './globals/Notifications'
 import { Security } from './globals/Security'
+import { Watermark } from './globals/Watermark'
 import { SiteSettings } from './globals/SiteSettings'
 import { SiteUpdate } from './globals/SiteUpdate'
 import { expireConsents } from './jobs/expire-consents'
@@ -46,8 +48,8 @@ import { migrations } from './migrations'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnv()
 const tracked = withAuditTrail({
-  collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts],
-  globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security],
+  collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits],
+  globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark],
 })
 const view = (file: string, name: string) => `@/payload/admin/views/${file}#${name}`
 
@@ -107,6 +109,9 @@ export default buildConfig({
         backups: { Component: view('Backups', 'BackupsView'), path: '/backups', meta: { title: 'النسخ الاحتياطي' } },
         activity: { Component: view('Activity', 'ActivityView'), path: '/activity', meta: { title: 'سجل النشاط' } },
         updates: { Component: view('Updates', 'UpdatesView'), path: '/updates', meta: { title: 'تحديث الموقع' } },
+        watermark: { Component: view('Watermark', 'WatermarkView'), path: '/watermark', meta: { title: 'العلامة المائية' } },
+        writing: { Component: view('Writing', 'WritingView'), path: '/writing', meta: { title: 'مساعد الكتابة' } },
+        stats: { Component: view('Stats', 'StatsView'), path: '/stats', meta: { title: 'زيارات الموقع' } },
         search: { Component: view('Search', 'SearchView'), path: '/search', meta: { title: 'البحث' } },
       },
     },

@@ -85,6 +85,7 @@ export interface Config {
     'login-events': LoginEvent;
     'audit-entries': AuditEntry;
     alerts: Alert;
+    visits: Visit;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -111,6 +112,7 @@ export interface Config {
     'login-events': LoginEventsSelect<false> | LoginEventsSelect<true>;
     'audit-entries': AuditEntriesSelect<false> | AuditEntriesSelect<true>;
     alerts: AlertsSelect<false> | AlertsSelect<true>;
+    visits: VisitsSelect<false> | VisitsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -132,6 +134,7 @@ export interface Config {
     integrations: Integration;
     'site-update': SiteUpdate;
     security: Security;
+    watermark: Watermark;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -145,6 +148,7 @@ export interface Config {
     integrations: IntegrationsSelect<false> | IntegrationsSelect<true>;
     'site-update': SiteUpdateSelect<false> | SiteUpdateSelect<true>;
     security: SecuritySelect<false> | SecuritySelect<true>;
+    watermark: WatermarkSelect<false> | WatermarkSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'ar' | 'en';
@@ -389,6 +393,10 @@ export interface Media {
   id: number;
   alt: string;
   purpose?: ('site' | 'caseStudy' | 'consent') | null;
+  /**
+   * للوجوهات والأيقونات والصور اللي مش محتاجة لوجو العيادة.
+   */
+  noWatermark?: boolean | null;
   meetsImageryRules: boolean;
   updatedAt: string;
   createdAt: string;
@@ -770,6 +778,35 @@ export interface Alert {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visits".
+ */
+export interface Visit {
+  id: number;
+  kind: 'page' | 'specialty' | 'bookingOpen' | 'booking';
+  path: string;
+  specialty?: (number | null) | ProcedureCategory;
+  visitor: string;
+  channel?:
+    | (
+        | 'googleAds'
+        | 'metaAds'
+        | 'tiktokAds'
+        | 'organicSearch'
+        | 'social'
+        | 'whatsapp'
+        | 'email'
+        | 'referral'
+        | 'direct'
+      )
+    | null;
+  source?: string | null;
+  campaign?: string | null;
+  device: 'mobile' | 'tablet' | 'desktop';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -964,6 +1001,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'alerts';
         value: number | Alert;
+      } | null)
+    | ({
+        relationTo: 'visits';
+        value: number | Visit;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1294,6 +1335,7 @@ export interface FaqsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   purpose?: T;
+  noWatermark?: T;
   meetsImageryRules?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1437,6 +1479,22 @@ export interface AlertsSelect<T extends boolean = true> {
   title?: T;
   link?: T;
   readAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visits_select".
+ */
+export interface VisitsSelect<T extends boolean = true> {
+  kind?: T;
+  path?: T;
+  specialty?: T;
+  visitor?: T;
+  channel?: T;
+  source?: T;
+  campaign?: T;
+  device?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1934,6 +1992,15 @@ export interface Integration {
    * عشان مسح الكاش بعد كل نشر.
    */
   cloudflareApiToken?: string | null;
+  /**
+   * من platform.claude.com، صفحة API Keys. المفتاح بيبدأ بـ sk-ant-.
+   */
+  anthropicApiKey?: string | null;
+  writingModel?: ('opus' | 'sonnet' | 'haiku') | null;
+  /**
+   * ملاحظات بتتبعت مع كل طلب، زي الكلمات اللي بتفضلوها أو اللي ما تتقالش.
+   */
+  writingStyle?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1957,6 +2024,24 @@ export interface SiteUpdate {
 export interface Security {
   id: number;
   twoFactorRequired?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * لوجو العيادة على صور الموقع وصور قبل وبعد وقت الرفع. ملفات الموافقة ما بتتلمسش.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watermark".
+ */
+export interface Watermark {
+  id: number;
+  enabled?: boolean | null;
+  tone?: ('auto' | 'light' | 'dark') | null;
+  position?: ('bottomLeft' | 'bottomRight' | 'topLeft' | 'topRight' | 'center' | 'tiled') | null;
+  sizePercent?: number | null;
+  opacityPercent?: number | null;
+  marginPercent?: number | null;
+  minWidth?: number | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2312,6 +2397,9 @@ export interface IntegrationsSelect<T extends boolean = true> {
   googleBusinessToken?: T;
   paymobApiKey?: T;
   cloudflareApiToken?: T;
+  anthropicApiKey?: T;
+  writingModel?: T;
+  writingStyle?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2332,6 +2420,22 @@ export interface SiteUpdateSelect<T extends boolean = true> {
  */
 export interface SecuritySelect<T extends boolean = true> {
   twoFactorRequired?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watermark_select".
+ */
+export interface WatermarkSelect<T extends boolean = true> {
+  enabled?: T;
+  tone?: T;
+  position?: T;
+  sizePercent?: T;
+  opacityPercent?: T;
+  marginPercent?: T;
+  minWidth?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

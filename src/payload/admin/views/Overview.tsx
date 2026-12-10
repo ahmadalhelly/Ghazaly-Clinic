@@ -1,6 +1,7 @@
 import type { AdminViewServerProps, PayloadRequest } from 'payload'
 
 import type { Booking } from '@/domain/booking'
+import { loadVisitStats } from '@/features/visits/visit-stats'
 import { addDays, CLINIC_TIME_ZONE, toCairoDate } from '@/lib/dates'
 
 import { can } from '../../access/permissions'
@@ -110,13 +111,14 @@ export async function Overview(props: AdminViewServerProps) {
   const windowStart = addDays(today, -(WINDOW_DAYS - 1))
   const canBookings = can(user, 'bookings')
 
-  const [site, loaded, drafts, expiring, backups, status] = await Promise.all([
+  const [site, loaded, drafts, expiring, backups, status, visits] = await Promise.all([
     req.payload.findGlobal({ slug: 'site-settings', depth: 0, req }),
     canBookings ? loadMonthBookings(req) : null,
     can(user, 'patientData') ? countDrafts(req, windowStart) : null,
     can(user, 'content') ? countExpiringConsents(req, today) : null,
     can(user, 'backups') ? loadBackupStatus(req) : null,
     can(user, 'integrations') ? loadIntegrationStatus(req) : null,
+    can(user, 'marketing') ? loadVisitStats(req.payload, SERIES_DAYS) : null,
   ])
 
   const bookings = loaded ? dataOf(loaded) : null
@@ -211,10 +213,11 @@ export async function Overview(props: AdminViewServerProps) {
           href={drafts ? `${admin}/leads` : undefined}
         />
         <Kpi
-          label="زيارات الموقع"
-          value={null}
-          note={status?.ga4 === 'ok' ? 'بتتجمع من Google Analytics' : 'محتاج ربط Google Analytics'}
-          href={integrationsHref}
+          label="زوار الموقع"
+          value={visits ? visits.visitors.toLocaleString('en-US') : null}
+          note={visits ? `آخر ${SERIES_DAYS} يوم · ${visits.liveNow} دلوقتي` : 'محتاج صلاحية التسويق'}
+          series={visits ? Array.from({ length: SERIES_DAYS }, (_, index) => visits.daily.find((row) => row.day === addDays(today, index - SERIES_DAYS + 1))?.visitors ?? 0) : null}
+          href={visits ? `${admin}/stats` : undefined}
         />
         <Kpi label="تكلفة الحجز من الإعلانات" value={null} note="Meta Ads · المرحلة 2" href={integrationsHref} />
         <Kpi

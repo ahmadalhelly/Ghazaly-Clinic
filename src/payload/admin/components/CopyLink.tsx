@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-export function CopyLink({ link }: { link: string }) {
+export function CopyLink({ link, label = 'انسخ الرابط' }: { link: string; label?: string }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     await navigator.clipboard.writeText(link)
@@ -11,7 +11,7 @@ export function CopyLink({ link }: { link: string }) {
   }
   return (
     <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={copy}>
-      {copied ? 'اتنسخ' : 'انسخ الرابط'}
+      {copied ? 'اتنسخ' : label}
     </button>
   )
 }

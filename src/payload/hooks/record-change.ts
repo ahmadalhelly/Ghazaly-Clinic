@@ -11,7 +11,7 @@ import { logger } from '@/lib/logger'
 
 type Entry = { operation: 'create' | 'update' | 'publish' | 'delete'; target: string; targetLabel: string; docId?: string; docTitle?: string; fields?: string[] }
 
-const UNTRACKED = new Set(['audit-entries', 'login-events', 'alerts', 'backup-runs', 'deployments', 'booking-drafts'])
+const UNTRACKED = new Set(['audit-entries', 'login-events', 'alerts', 'backup-runs', 'deployments', 'booking-drafts', 'visits'])
 
 const BOOKKEEPING = new Set(['id', 'updatedAt', 'createdAt', '_status', 'sessions', 'twoFactor', 'hash', 'salt', 'loginAttempts', 'lockUntil', 'tokenHash', 'sealedToken'])
 

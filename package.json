@@ -18,6 +18,7 @@
     "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
     "@notionhq/client": "5.31.1",
     "@payloadcms/db-postgres": "3.94.1",
     "@payloadcms/next": "3.94.1",

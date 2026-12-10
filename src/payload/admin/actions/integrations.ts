@@ -3,6 +3,7 @@
 import { z } from 'zod'
 
 import { pingWebhook } from '@/features/booking/n8n-client'
+import { checkClaudeKey } from '@/features/writing-assistant/assistant'
 import { checkCloudflareToken, checkMetaPixel, checkPaymobKey, type CheckOutcome } from '@/lib/integrations/checks'
 import { checkNotion } from '@/lib/notion/health'
 import { forgetBookingMonths, listBookingMonths } from '@/lib/notion/months'
@@ -14,7 +15,7 @@ import { requirePermission } from '../session'
 
 export type ConnectionTest = { ok: boolean; detail: string }
 
-const SERVICES = ['notion', 'n8n', 'cloudflare', 'paymob', 'meta', 'social'] as const
+const SERVICES = ['notion', 'n8n', 'cloudflare', 'paymob', 'meta', 'social', 'claude'] as const
 export type TestableService = (typeof SERVICES)[number]
 
 const NOTION_PROBLEM = {
@@ -29,6 +30,7 @@ const NAME: Record<Exclude<TestableService, 'notion' | 'social'>, string> = {
   cloudflare: 'Cloudflare',
   paymob: 'Paymob',
   meta: 'Meta',
+  claude: 'Claude',
 }
 
 function fromOutcome(service: keyof typeof NAME, outcome: CheckOutcome | 'missing'): ConnectionTest {
@@ -87,6 +89,10 @@ export async function testConnection(service: TestableService): Promise<Connecti
     case 'paymob': {
       const { paymobApiKey } = await payload.findGlobal({ slug: 'integrations', ...reveal })
       return fromOutcome('paymob', paymobApiKey ? await checkPaymobKey(paymobApiKey) : 'missing')
+    }
+    case 'claude': {
+      const { anthropicApiKey, writingModel } = await payload.findGlobal({ slug: 'integrations', ...reveal })
+      return fromOutcome('claude', anthropicApiKey ? await checkClaudeKey(anthropicApiKey, writingModel ?? 'opus') : 'missing')
     }
     case 'meta': {
       const [{ metaConversionsToken }, { metaPixelId }] = await Promise.all([

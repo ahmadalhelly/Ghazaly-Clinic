@@ -1,6 +1,7 @@
 import type { AdminViewServerProps } from 'payload'
 import type { ReactNode } from 'react'
 
+import { WRITING_MODEL_LABEL, WRITING_MODELS } from '@/domain/writing'
 import { getEnv } from '@/lib/env'
 import { GOOGLE_CALLBACK_PATH } from '@/lib/google/oauth'
 import { listBookingMonths } from '@/lib/notion/months'
@@ -9,7 +10,7 @@ import { can } from '../../access/permissions'
 import { ConnectionTest } from '../components/ConnectionTest'
 import { loadIntegrationStatus, type Connection } from '../data/integrations'
 import { dataOf, fromNotion } from '../data/notion'
-import { EditField, EditToggle } from '../edit/fields'
+import { EditField, EditSegment, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
 import { formatMonth } from '../labels'
 import { BrandMark } from '../ui/BrandMark'
@@ -362,10 +363,30 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             logo="claude"
             name="Claude"
             group="الكتابة"
-            state="later"
-            text="مساعد كتابة لوصف العمليات والتعليقات والترجمة وتلخيص المحادثات."
-            detail="بعد إطلاق الموقع"
-          />
+            state={status.claude}
+            open={status.claude === 'off'}
+            text="مساعد كتابة لصياغة المحتوى وترجمته وكتابة عنوان ووصف جوجل، من صفحة «مساعد الكتابة»."
+            detail={status.claude === 'ok' ? 'المفتاح محفوظ ومشفر' : 'من platform.claude.com · API Keys'}
+            action={<ConnectionTest service="claude" />}
+          >
+            <EditField slug="integrations" path="anthropicApiKey" kind="secret" label="API Key" value={integrations.anthropicApiKey} dir="ltr" placeholder="sk-ant-…" />
+            <EditSegment
+              slug="integrations"
+              path="writingModel"
+              label="الموديل"
+              value={integrations.writingModel}
+              options={WRITING_MODELS.map((value) => ({ value, label: WRITING_MODEL_LABEL[value] }))}
+            />
+            <EditField
+              slug="integrations"
+              path="writingStyle"
+              kind="area"
+              label="أسلوب العيادة في الكتابة"
+              value={integrations.writingStyle}
+              maxLength={1500}
+              hint="ملاحظات بتتبعت مع كل طلب، زي الكلمات اللي بتفضلوها أو اللي ما تتقالش."
+            />
+          </IntegrationCard>
         </div>
       </EditScope>
     </AdminPage>
