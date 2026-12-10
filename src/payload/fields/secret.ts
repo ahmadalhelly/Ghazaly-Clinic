@@ -6,7 +6,7 @@ export const SECRET_MASK = '••••••••'
 
 // API keys typed into the dashboard are stored encrypted and never sent back to the browser.
 // Server code that needs the plain value reads the global with `context: { revealSecrets: true }`.
-// Only used on top-level fields of the integrations global, which keeps the raw lookup below simple.
+// Only used on top-level fields of globals, which keeps the raw lookup below simple.
 export function secretField(name: string, label: string, description?: string): TextField {
   return {
     name,

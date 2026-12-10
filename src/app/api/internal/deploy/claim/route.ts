@@ -1,0 +1,17 @@
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+import { claimNextDeployment } from '@/features/site-update/deploy-queue'
+import { getEnv } from '@/lib/env'
+import { matchesSecret } from '@/lib/shared-secret'
+
+// deploy/update.sh asks here every minute. The answer is plain "<id> <sha>" so the script needs no JSON parser.
+export async function POST(request: Request): Promise<Response> {
+  const secret = getEnv().DEPLOY_AGENT_SECRET
+  if (!secret) return new Response(null, { status: 404 })
+  if (!matchesSecret(request.headers.get('x-deploy-secret'), secret)) return new Response(null, { status: 401 })
+
+  const next = await claimNextDeployment(await getPayload({ config }))
+  if (!next) return new Response(null, { status: 204 })
+  return new Response(`${next.id} ${next.tag}\n`, { status: 200, headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' } })
+}

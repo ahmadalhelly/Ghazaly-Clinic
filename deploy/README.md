@@ -44,6 +44,22 @@ ls ~/sites/
 
 ## التحديث والرجوع
 
+من اللوحة: **النظام ← تحديث الموقع** (للمالك بس). `update.sh` بيسأل اللوحة كل دقيقة، ولو المالك طلب نسخة بيسحبها ويشغلها، ولو ما اشتغلتش سليمة بيرجع للي قبلها لوحده.
+
+الإعداد مرة واحدة:
+
+```sh
+cd ~/sites/ghazaly-web
+echo "DEPLOY_AGENT_SECRET=$(openssl rand -hex 32)" >> .env
+docker compose up -d web
+crontab -e
+# * * * * * ~/sites/ghazaly-web/update.sh >> ~/sites/ghazaly-web/update.log 2>&1
+```
+
+وفي اللوحة حط توكن GitHub من نوع Fine-grained، على المستودع ده بس، بصلاحية Actions: Read-only.
+
+يدوي من السيرفر:
+
 ```sh
 cd ~/sites/ghazaly-web
 sed -i 's/^APP_TAG=.*/APP_TAG=<sha>/' .env
@@ -99,6 +115,17 @@ gpg --decrypt --passphrase-file ~/.config/ghazaly/backup-passphrase backups/db-<
   | docker compose exec -T db pg_restore -U postgres -d ghazaly --clean --if-exists --no-owner --role=ghazaly_app
 rclone copy ghazaly-media:current "$(docker volume inspect ghazaly_media --format '{{ .Mountpoint }}')"
 ```
+
+## لو المالك ضيّع موبايل التحقق بخطوتين وأكواد الطوارئ
+
+أي حد تاني معاه صلاحية الفريق يقدر يدوس «ابدأ من جديد» جنب اسمه في «الفريق والصلاحيات». لو مفيش، من السيرفر:
+
+```sh
+cd ~/sites/ghazaly-web
+docker compose exec -T db psql -U postgres -d ghazaly -c "update users set two_factor_secret = null, two_factor_enabled_at = null where email = 'EMAIL'"
+```
+
+وأول ما يدخل هيفعّله من جديد.
 
 ## يوم الإطلاق
 

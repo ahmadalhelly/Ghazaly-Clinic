@@ -1,0 +1,128 @@
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+
+import type { Payload } from 'payload'
+import QRCode from 'qrcode'
+
+import { decrypt, encrypt } from '@/lib/secrets'
+import { newTotpSecret, otpauthUri, verifyTotp } from '@/lib/totp'
+import type { User } from '@/payload-types'
+
+const ISSUER = 'لوحة الغزالي'
+const RECOVERY_CODES = 8
+const POLICY_TTL_MS = 60_000
+
+export type SessionGate = 'open' | 'challenge' | 'enroll'
+
+type TwoFactor = NonNullable<User['twoFactor']>
+
+type Staff = { id: number; email: string; _sid?: string; twoFactor?: TwoFactor | null }
+
+const hashCode = (code: string) => createHash('sha256').update(code.replace(/[\s-]/g, '').toLowerCase()).digest('hex')
+
+const asStrings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : [])
+
+let policy: { required: boolean; readAt: number } | null = null
+
+export async function isTwoFactorRequired(payload: Payload): Promise<boolean> {
+  if (policy && Date.now() - policy.readAt < POLICY_TTL_MS) return policy.required
+  const { twoFactorRequired } = await payload.findGlobal({ slug: 'security', depth: 0, overrideAccess: true })
+  policy = { required: twoFactorRequired !== false, readAt: Date.now() }
+  return policy.required
+}
+
+export const forgetTwoFactorPolicy = (): void => {
+  policy = null
+}
+
+async function readTwoFactor(payload: Payload, userId: number): Promise<TwoFactor> {
+  const user = await payload.findByID({ collection: 'users', id: userId, depth: 0, overrideAccess: true, showHiddenFields: true })
+  return user.twoFactor ?? {}
+}
+
+async function writeTwoFactor(payload: Payload, userId: number, next: TwoFactor): Promise<void> {
+  await payload.update({ collection: 'users', id: userId, data: { twoFactor: next }, overrideAccess: true, context: { skipAudit: true } })
+}
+
+// Checked on every admin request: a valid password session is not enough until this session passed the second step.
+export async function gateFor(payload: Payload, user: Staff): Promise<SessionGate> {
+  const state = await readTwoFactor(payload, user.id)
+  if (state.enabledAt && state.secret) {
+    return user._sid && asStrings(state.verifiedSessions).includes(user._sid) ? 'open' : 'challenge'
+  }
+  return (await isTwoFactorRequired(payload)) ? 'enroll' : 'open'
+}
+
+export async function isTwoFactorOn(payload: Payload, userId: number): Promise<boolean> {
+  const state = await readTwoFactor(payload, userId)
+  return Boolean(state.enabledAt && state.secret)
+}
+
+export async function beginEnrollment(payload: Payload, user: Staff): Promise<{ secret: string; qrSvg: string }> {
+  let state = await readTwoFactor(payload, user.id)
+  if (!state.pendingSecret) {
+    await writeTwoFactor(payload, user.id, { ...state, pendingSecret: encrypt(newTotpSecret(), payload.secret) })
+    // Two tabs opening the page together each write a secret; showing what was stored keeps both on the winner.
+    state = await readTwoFactor(payload, user.id)
+  }
+  if (!state.pendingSecret) throw new Error('could not start two-factor enrollment')
+  const secret = decrypt(state.pendingSecret, payload.secret)
+  const qrSvg = await QRCode.toString(otpauthUri(secret, user.email, ISSUER), { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
+  return { secret, qrSvg }
+}
+
+function liveSessions(user: Pick<User, 'sessions'>, extra: string | undefined, verified: unknown): string[] {
+  const alive = new Set((user.sessions ?? []).map((session) => session.id))
+  return [...asStrings(verified).filter((sid) => alive.has(sid)), ...(extra ? [extra] : [])]
+}
+
+export async function confirmEnrollment(payload: Payload, user: Staff, code: string): Promise<string[] | null> {
+  const full = await payload.findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true, showHiddenFields: true })
+  const state = full.twoFactor ?? {}
+  if (!state.pendingSecret) return null
+  const secret = decrypt(state.pendingSecret, payload.secret)
+  const step = verifyTotp(secret, code)
+  if (step === null) return null
+
+  const codes = Array.from({ length: RECOVERY_CODES }, () => randomBytes(5).toString('hex').replace(/(.{5})/, '$1-'))
+  await writeTwoFactor(payload, user.id, {
+    secret: encrypt(secret, payload.secret),
+    pendingSecret: null,
+    enabledAt: new Date().toISOString(),
+    lastStep: step,
+    recoveryCodes: codes.map(hashCode),
+    verifiedSessions: liveSessions(full, user._sid, state.verifiedSessions),
+  })
+  return codes
+}
+
+function matchRecovery(hashes: string[], code: string): number {
+  const given = Buffer.from(hashCode(code))
+  return hashes.findIndex((hash) => timingSafeEqual(Buffer.from(hash), given))
+}
+
+export type ChallengeResult = { ok: true; usedRecovery: boolean; recoveryLeft: number } | { ok: false }
+
+export async function passChallenge(payload: Payload, user: Staff, code: string): Promise<ChallengeResult> {
+  const full = await payload.findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true, showHiddenFields: true })
+  const state = full.twoFactor ?? {}
+  if (!state.secret || !user._sid) return { ok: false }
+
+  const recovery = asStrings(state.recoveryCodes)
+  const step = verifyTotp(decrypt(state.secret, payload.secret), code.trim())
+  const replayed = step !== null && typeof state.lastStep === 'number' && step <= state.lastStep
+  const recoveryAt = step === null ? matchRecovery(recovery, code) : -1
+  if ((step === null || replayed) && recoveryAt < 0) return { ok: false }
+
+  const remaining = recoveryAt >= 0 ? recovery.filter((_, index) => index !== recoveryAt) : recovery
+  await writeTwoFactor(payload, user.id, {
+    ...state,
+    lastStep: step !== null && !replayed ? step : state.lastStep,
+    recoveryCodes: remaining,
+    verifiedSessions: liveSessions(full, user._sid, state.verifiedSessions),
+  })
+  return { ok: true, usedRecovery: recoveryAt >= 0, recoveryLeft: remaining.length }
+}
+
+export async function resetTwoFactor(payload: Payload, userId: number): Promise<void> {
+  await writeTwoFactor(payload, userId, { secret: null, pendingSecret: null, enabledAt: null, lastStep: null, recoveryCodes: [], verifiedSessions: [] })
+}

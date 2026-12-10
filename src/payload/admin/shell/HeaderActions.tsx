@@ -3,6 +3,7 @@
 import { useConfig, useLocale, useTheme } from '@payloadcms/ui'
 import { usePathname, useSearchParams } from 'next/navigation'
 
+import { Bell } from './Bell'
 import { Logo } from './Brand'
 import { Icon } from './Icon'
 import { locate } from './nav-entries'
@@ -59,9 +60,7 @@ export function HeaderActions() {
         <input name="q" defaultValue={params.get('q') ?? ''} placeholder="دوّر على عميل، حجز، عملية…" aria-label="بحث" minLength={2} maxLength={80} />
       </form>
       {editing && <ContentLocale />}
-      <a className="gz-icon-btn" href={`${admin}#alerts`} aria-label="التنبيهات" title="التنبيهات">
-        <Icon name="bell" />
-      </a>
+      <Bell />
       <button type="button" className="gz-icon-btn" onClick={() => setTheme(next)} aria-label={themeLabel} title={themeLabel}>
         <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
       </button>

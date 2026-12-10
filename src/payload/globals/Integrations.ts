@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
+import { WRITING_MODEL_LABEL, WRITING_MODELS } from '@/domain/writing'
 import { GOOGLE_CALLBACK_PATH } from '@/lib/google/oauth'
 import { getEnv } from '@/lib/env'
 
@@ -71,5 +72,26 @@ export const Integrations: GlobalConfig = {
     secretField('googleBusinessToken', 'Google Business Profile · Refresh Token'),
     secretField('paymobApiKey', 'Paymob · API Key', 'المرحلة التانية. ممكن تتحط دلوقتي وما تشتغلش غير لما الدفع يتفعل.'),
     secretField('cloudflareApiToken', 'Cloudflare · API Token', 'عشان مسح الكاش بعد كل نشر.'),
+    {
+      type: 'collapsible',
+      label: 'Claude · مساعد الكتابة',
+      fields: [
+        secretField('anthropicApiKey', 'Claude API Key', 'من platform.claude.com، صفحة API Keys. المفتاح بيبدأ بـ sk-ant-.'),
+        {
+          name: 'writingModel',
+          label: 'الموديل',
+          type: 'select',
+          defaultValue: 'opus',
+          options: WRITING_MODELS.map((value) => ({ value, label: WRITING_MODEL_LABEL[value] })),
+        },
+        {
+          name: 'writingStyle',
+          label: 'أسلوب العيادة في الكتابة',
+          type: 'textarea',
+          maxLength: 1500,
+          admin: { description: 'ملاحظات بتتبعت مع كل طلب، زي الكلمات اللي بتفضلوها أو اللي ما تتقالش.' },
+        },
+      ],
+    },
   ],
 }

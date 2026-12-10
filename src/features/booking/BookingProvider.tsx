@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import type { Branch, BranchId } from '@/domain/branch'
+import { sendVisit } from '@/lib/visit-beacon'
 
 import { BookingSheet } from './BookingSheet'
 
@@ -40,6 +41,7 @@ export function BookingProvider({ branches, procedures, whatsapp, children }: Pr
     if (options.procedure !== undefined) setProcedure(options.procedure)
     setSession((value) => value + 1)
     setOpen(true)
+    sendVisit({ kind: 'bookingOpen' })
   }, [])
 
   useEffect(() => {

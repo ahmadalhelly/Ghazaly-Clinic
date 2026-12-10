@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { allow, can } from '../access/permissions'
+import { dropCleanCopy, keepCleanCopy, stampUpload } from '../hooks/watermark-upload'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -10,6 +11,7 @@ export const Media: CollectionConfig = {
     // Signed consent forms are patient records: only people with patient-data access can open them.
     read: ({ req }) => (can(req.user, 'patientData') ? true : { purpose: { not_equals: 'consent' } }),
     create: allow('content'), update: allow('content'), delete: allow('publish') },
+  hooks: { beforeOperation: [stampUpload], afterChange: [keepCleanCopy], afterDelete: [dropCleanCopy] },
   upload: {
     // No SVG: it can carry script and would be served from the dashboard's origin.
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'video/mp4', 'video/webm', 'application/pdf'],
@@ -34,6 +36,13 @@ export const Media: CollectionConfig = {
         { value: 'caseStudy', label: 'قبل وبعد' },
         { value: 'consent', label: 'ملف موافقة مريض' },
       ],
+    },
+    {
+      name: 'noWatermark',
+      label: 'من غير علامة مائية',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { description: 'للوجوهات والأيقونات والصور اللي مش محتاجة لوجو العيادة.' },
     },
     {
       name: 'meetsImageryRules',
