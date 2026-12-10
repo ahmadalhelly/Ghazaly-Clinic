@@ -82,6 +82,9 @@ export interface Config {
     'booking-drafts': BookingDraft;
     'backup-runs': BackupRun;
     deployments: Deployment;
+    'login-events': LoginEvent;
+    'audit-entries': AuditEntry;
+    alerts: Alert;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -105,6 +108,9 @@ export interface Config {
     'booking-drafts': BookingDraftsSelect<false> | BookingDraftsSelect<true>;
     'backup-runs': BackupRunsSelect<false> | BackupRunsSelect<true>;
     deployments: DeploymentsSelect<false> | DeploymentsSelect<true>;
+    'login-events': LoginEventsSelect<false> | LoginEventsSelect<true>;
+    'audit-entries': AuditEntriesSelect<false> | AuditEntriesSelect<true>;
+    alerts: AlertsSelect<false> | AlertsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -125,6 +131,7 @@ export interface Config {
     'booking-settings': BookingSetting;
     integrations: Integration;
     'site-update': SiteUpdate;
+    security: Security;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -137,6 +144,7 @@ export interface Config {
     'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>;
     integrations: IntegrationsSelect<false> | IntegrationsSelect<true>;
     'site-update': SiteUpdateSelect<false> | SiteUpdateSelect<true>;
+    security: SecuritySelect<false> | SecuritySelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'ar' | 'en';
@@ -148,6 +156,7 @@ export interface Config {
     tasks: {
       recoverBookingDrafts: TaskRecoverBookingDrafts;
       expireConsents: TaskExpireConsents;
+      pruneLogs: TaskPruneLogs;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -187,6 +196,30 @@ export interface User {
    * المالك بس اللي يقدر يدي الصلاحية دي أو يشيلها، وآخر مالك محمي.
    */
   isOwner?: boolean | null;
+  twoFactor?: {
+    secret?: string | null;
+    pendingSecret?: string | null;
+    enabledAt?: string | null;
+    lastStep?: number | null;
+    recoveryCodes?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    verifiedSessions?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   invite?: (number | null) | Invite;
   updatedAt: string;
   createdAt: string;
@@ -234,6 +267,14 @@ export interface Role {
         | 'team'
         | 'settings'
         | 'backups'
+      )[]
+    | null;
+  /**
+   * فاضي = كل التنبيهات اللي تخص الصلاحيات اللي فوق.
+   */
+  alertEvents?:
+    | (
+        'bookingRequested' | 'inviteJoined' | 'backupSucceeded' | 'backupFailed' | 'maintenanceChanged' | 'siteUpdated'
       )[]
     | null;
   updatedAt: string;
@@ -664,6 +705,71 @@ export interface Deployment {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "login-events".
+ */
+export interface LoginEvent {
+  id: number;
+  outcome:
+    | 'succeeded'
+    | 'wrongPassword'
+    | 'unknownEmail'
+    | 'locked'
+    | 'wrongCode'
+    | 'secondStepPassed'
+    | 'twoFactorEnabled'
+    | 'googleUnknown';
+  email?: string | null;
+  user?: (number | null) | User;
+  method: 'password' | 'google' | 'twoFactor';
+  ip?: string | null;
+  device?: ('desktop' | 'mobile' | 'tablet' | 'bot') | null;
+  browser?: string | null;
+  os?: string | null;
+  userAgent?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-entries".
+ */
+export interface AuditEntry {
+  id: number;
+  user?: (number | null) | User;
+  operation: 'create' | 'update' | 'publish' | 'delete';
+  target: string;
+  targetLabel?: string | null;
+  docId?: string | null;
+  docTitle?: string | null;
+  fields?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "alerts".
+ */
+export interface Alert {
+  id: number;
+  recipient: number | User;
+  event:
+    'bookingRequested' | 'inviteJoined' | 'backupSucceeded' | 'backupFailed' | 'maintenanceChanged' | 'siteUpdated';
+  title: string;
+  link?: string | null;
+  readAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -731,7 +837,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'recoverBookingDrafts' | 'expireConsents' | 'schedulePublish';
+        taskSlug: 'inline' | 'recoverBookingDrafts' | 'expireConsents' | 'pruneLogs' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -764,7 +870,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'recoverBookingDrafts' | 'expireConsents' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'recoverBookingDrafts' | 'expireConsents' | 'pruneLogs' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -846,6 +952,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'deployments';
         value: number | Deployment;
+      } | null)
+    | ({
+        relationTo: 'login-events';
+        value: number | LoginEvent;
+      } | null)
+    | ({
+        relationTo: 'audit-entries';
+        value: number | AuditEntry;
+      } | null)
+    | ({
+        relationTo: 'alerts';
+        value: number | Alert;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -897,6 +1015,16 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
   isOwner?: T;
+  twoFactor?:
+    | T
+    | {
+        secret?: T;
+        pendingSecret?: T;
+        enabledAt?: T;
+        lastStep?: T;
+        recoveryCodes?: T;
+        verifiedSessions?: T;
+      };
   invite?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -924,6 +1052,7 @@ export interface RolesSelect<T extends boolean = true> {
   name?: T;
   description?: T;
   permissions?: T;
+  alertEvents?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1263,6 +1392,51 @@ export interface DeploymentsSelect<T extends boolean = true> {
   startedAt?: T;
   finishedAt?: T;
   error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "login-events_select".
+ */
+export interface LoginEventsSelect<T extends boolean = true> {
+  outcome?: T;
+  email?: T;
+  user?: T;
+  method?: T;
+  ip?: T;
+  device?: T;
+  browser?: T;
+  os?: T;
+  userAgent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-entries_select".
+ */
+export interface AuditEntriesSelect<T extends boolean = true> {
+  user?: T;
+  operation?: T;
+  target?: T;
+  targetLabel?: T;
+  docId?: T;
+  docTitle?: T;
+  fields?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "alerts_select".
+ */
+export interface AlertsSelect<T extends boolean = true> {
+  recipient?: T;
+  event?: T;
+  title?: T;
+  link?: T;
+  readAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1778,6 +1952,16 @@ export interface SiteUpdate {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "security".
+ */
+export interface Security {
+  id: number;
+  twoFactorRequired?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -2144,6 +2328,16 @@ export interface SiteUpdateSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "security_select".
+ */
+export interface SecuritySelect<T extends boolean = true> {
+  twoFactorRequired?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
@@ -2181,6 +2375,16 @@ export interface TaskExpireConsents {
   output: {
     expired: number;
     expiringSoon: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPruneLogs".
+ */
+export interface TaskPruneLogs {
+  input?: unknown;
+  output: {
+    removed: number;
   };
 }
 /**

@@ -116,6 +116,17 @@ gpg --decrypt --passphrase-file ~/.config/ghazaly/backup-passphrase backups/db-<
 rclone copy ghazaly-media:current "$(docker volume inspect ghazaly_media --format '{{ .Mountpoint }}')"
 ```
 
+## لو المالك ضيّع موبايل التحقق بخطوتين وأكواد الطوارئ
+
+أي حد تاني معاه صلاحية الفريق يقدر يدوس «ابدأ من جديد» جنب اسمه في «الفريق والصلاحيات». لو مفيش، من السيرفر:
+
+```sh
+cd ~/sites/ghazaly-web
+docker compose exec -T db psql -U postgres -d ghazaly -c "update users set two_factor_secret = null, two_factor_enabled_at = null where email = 'EMAIL'"
+```
+
+وأول ما يدخل هيفعّله من جديد.
+
 ## يوم الإطلاق
 
 - اقفل وضع الصيانة من لوحة التحكم.

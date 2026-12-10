@@ -7,6 +7,7 @@ import { getPayload, type Payload } from 'payload'
 import { logger } from '@/lib/logger'
 import { createRateLimiter } from '@/lib/rate-limit'
 import { clientIp } from '@/lib/request'
+import { notifyTeam } from '@/payload/alerts/notify-team'
 
 import { bookingSchema, type BookingInput, type BookingResult } from './booking-schema'
 import { loadBranches } from './load-branches'
@@ -50,6 +51,7 @@ export async function submitBooking(input: BookingInput): Promise<BookingResult>
   if (!sent) return { ok: false, reason: 'send' }
 
   await closeDraft(payload, booking.requestId)
+  await notifyTeam(payload, 'bookingRequested', { title: `حجز جديد من الموقع · ${branch.name}`, link: '/admin/bookings' })
   return { ok: true }
 }
 

@@ -1,6 +1,7 @@
 import type { Field, GlobalConfig } from 'payload'
 
 import { allow } from '../access/permissions'
+import { notifyTeam } from '../alerts/notify-team'
 
 const httpsUrl = (value: string | null | undefined) => !value || /^https:\/\/\S+$/.test(value) || 'حط رابط يبدأ بـ https://'
 
@@ -33,6 +34,17 @@ export const SiteSettings: GlobalConfig = {
   admin: { group: 'الإعدادات' },
   access: { read: () => true, update: allow('settings') },
   versions: { max: 30 },
+  hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        const enabled = Boolean(doc.maintenance?.enabled)
+        if (enabled !== Boolean(previousDoc?.maintenance?.enabled)) {
+          await notifyTeam(req.payload, 'maintenanceChanged', { title: enabled ? 'وضع الصيانة اتشغّل' : 'وضع الصيانة اتقفل', link: '/admin/settings' })
+        }
+        return doc
+      },
+    ],
+  },
   fields: [
     {
       type: 'tabs',

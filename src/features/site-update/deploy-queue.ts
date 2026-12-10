@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { listImageBuilds, type BuildsResult } from '@/lib/github/image-builds'
+import { notifyTeam } from '@/payload/alerts/notify-team'
 
 let agentSeenAt: Date | null = null
 
@@ -60,5 +61,6 @@ export async function finishDeployment(payload: Payload, id: number, outcome: { 
     data: { status: outcome.ok ? 'succeeded' : 'failed', finishedAt: new Date().toISOString(), error: outcome.error },
     overrideAccess: true,
   })
+  await notifyTeam(payload, 'siteUpdated', { title: outcome.ok ? 'الموقع اتحدّث' : 'تحديث الموقع فشل', link: '/admin/updates' })
   return true
 }

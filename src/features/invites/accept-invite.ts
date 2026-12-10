@@ -3,6 +3,8 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import { getPayload, type Payload } from 'payload'
 import { z } from 'zod'
 
+import { notifyTeam } from '@/payload/alerts/notify-team'
+
 import { hashInviteToken, inviteToken } from './invite-token'
 
 export type OpenInvite = { id: number; label: string; roleName: string }
@@ -83,5 +85,6 @@ export async function acceptInvite(token: string, account: NewAccount): Promise<
     await releaseSeat(payload, invite.id)
     throw error
   }
+  await notifyTeam(payload, 'inviteJoined', { title: `${account.name} عمل حساب من دعوة «${invite.label}»`, link: '/admin/team' })
   return { ok: true }
 }

@@ -5,6 +5,8 @@ import { getEnv } from '@/lib/env'
 import { allow, can, isOwner } from '../access/permissions'
 import { guardTeamChanges, keepLastOwner } from '../hooks/guard-team-changes'
 
+const nobody: FieldAccess = () => false
+
 const ownerOnly: FieldAccess = ({ req }) => Boolean((req.user as { isOwner?: boolean } | null)?.isOwner)
 
 // The first account is created signed out, so it has to be allowed to carry the owner flag the hook below sets.
@@ -74,6 +76,21 @@ export const Users: CollectionConfig = {
       defaultValue: false,
       access: { create: ownerOrFirstAccount, update: ownerOnly },
       admin: { position: 'sidebar', description: 'المالك بس اللي يقدر يدي الصلاحية دي أو يشيلها، وآخر مالك محمي.' },
+    },
+    {
+      // Written only by the two-step sign-in pages with overrideAccess; never readable through the API.
+      name: 'twoFactor',
+      type: 'group',
+      access: { read: nobody, create: nobody, update: nobody },
+      admin: { hidden: true },
+      fields: [
+        { name: 'secret', type: 'text' },
+        { name: 'pendingSecret', type: 'text' },
+        { name: 'enabledAt', type: 'date' },
+        { name: 'lastStep', type: 'number' },
+        { name: 'recoveryCodes', type: 'json' },
+        { name: 'verifiedSessions', type: 'json' },
+      ],
     },
     {
       name: 'invite',
