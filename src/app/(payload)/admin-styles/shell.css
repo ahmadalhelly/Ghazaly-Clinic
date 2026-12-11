@@ -526,6 +526,10 @@
 }
 
 @media (max-width: 1024px) {
+  .template-default__wrap {
+    grid-column: -2 / -1;
+  }
+
   .template-default .gz-rail {
     position: fixed;
     inset-block: 0;
