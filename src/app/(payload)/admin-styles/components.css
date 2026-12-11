@@ -359,6 +359,21 @@
   border-radius: var(--gz-pill);
 }
 
+.gz-seg--scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gz-seg--scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.gz-seg--scroll button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .gz-seg a,
 .gz-seg button {
   display: inline-flex;

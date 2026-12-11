@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { BranchSchedule } from '@/domain/branch'
 import type { Closure } from '@/domain/closure'
-import { addDays, isClosed, openDates, toCairoDate, weekAround, weekdayOf } from '@/lib/dates'
+import { addDays, clinicWeek, isClosed, openDates, toCairoDate, weekAround, weekdayOf } from '@/lib/dates'
 
 const closure = (overrides: Partial<Closure>): Closure => ({
   notionPageId: 'c',
@@ -47,5 +47,10 @@ describe('openDates', () => {
     expect(weekAround('2026-12-11')).toEqual({ from: '2026-12-05', to: '2026-12-11' })
     expect(weekAround('2026-12-12')).toEqual({ from: '2026-12-12', to: '2026-12-18' })
     expect(weekAround('2026-12-01')).toEqual({ from: '2026-11-28', to: '2026-12-04' })
+  })
+
+  it('moves to the coming week on a Friday', () => {
+    expect(clinicWeek('2026-12-11')).toEqual({ from: '2026-12-12', to: '2026-12-18' })
+    expect(clinicWeek('2026-12-10')).toEqual({ from: '2026-12-05', to: '2026-12-11' })
   })
 })

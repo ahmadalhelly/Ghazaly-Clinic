@@ -27,11 +27,15 @@ type Props = {
   fields: FilterField[]
   quick: Quick[]
   monthTitle: string
-  week: { from: string; to: string; label: string } | null
-  initial: { whole: boolean; quick: string | null; rules: FilterRule[]; match: FilterMatch; search: string }
+  monthIds: string[]
+  periods: BookingPeriod[]
+  initial: { period: PeriodKey; quick: string | null; rules: FilterRule[]; match: FilterMatch; search: string }
 }
 
-type Address = { whole: boolean; search: string; quick: string | null; rules: FilterRule[]; match: FilterMatch }
+export type PeriodKey = 'prev' | 'week' | 'next' | 'month'
+export type BookingPeriod = { key: Exclude<PeriodKey, 'month'>; button: string; title: string; meta: string; from: string; to: string }
+
+type Address = { period: PeriodKey; search: string; quick: string | null; rules: FilterRule[]; match: FilterMatch }
 
 function quickMatch(key: string, booking: Booking): boolean {
   if (key === 'attended') return booking.attendance === 'attended'
@@ -40,14 +44,14 @@ function quickMatch(key: string, booking: Booking): boolean {
 }
 
 // The address bar keeps the filter so a refresh or a shared link shows the same list, without reloading the page.
-function syncAddress({ whole, search, quick, rules, match }: Address) {
+function syncAddress({ period, search, quick, rules, match }: Address) {
   const url = new URL(window.location.href)
   url.searchParams.delete('show')
   url.searchParams.delete('q')
   url.searchParams.delete('status')
   url.searchParams.delete('f')
   url.searchParams.delete('match')
-  if (whole) url.searchParams.set('show', 'all')
+  if (period !== 'week') url.searchParams.set('show', period === 'month' ? 'all' : period)
   if (search.trim()) url.searchParams.set('q', search.trim())
   if (quick) url.searchParams.set('status', quick)
   for (const rule of rules) url.searchParams.append('f', encodeRule(rule))
@@ -112,8 +116,10 @@ function RuleRow({ rule, fields, onChange, onRemove }: { rule: FilterRule; field
   )
 }
 
-export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle, week, initial }: Props) {
-  const [whole, setWhole] = useState(initial.whole || !week)
+export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle, monthIds, periods, initial }: Props) {
+  const [periodKey, setPeriodKey] = useState<PeriodKey>(periods.length > 0 ? initial.period : 'month')
+  const period = periods.find((item) => item.key === periodKey) ?? null
+  const inMonth = useMemo(() => new Set(monthIds), [monthIds])
   const [chip, setChip] = useState(initial.quick)
   const [rules, setRules] = useState<FilterRule[]>(initial.rules)
   const [match, setMatch] = useState<FilterMatch>(initial.match)
@@ -126,13 +132,17 @@ export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle
       applyRules(bookings, ready, match).filter(
         (booking) =>
           matchesClient(search, booking.name, booking.phone) &&
-          (whole || !week || !booking.date || (booking.date >= week.from && booking.date <= week.to)),
+          (period
+            ? booking.date
+              ? booking.date >= period.from && booking.date <= period.to
+              : period.key === 'week' && inMonth.has(booking.notionPageId)
+            : inMonth.has(booking.notionPageId)),
       ),
-    [bookings, ready, match, search, whole, week],
+    [bookings, ready, match, search, period, inMonth],
   )
   const visible = chip ? filtered.filter((booking) => quickMatch(chip, booking)) : filtered
 
-  useEffect(() => syncAddress({ whole: whole && Boolean(week), search, quick: chip, rules: ready, match }), [whole, week, search, chip, ready, match])
+  useEffect(() => syncAddress({ period: periods.length > 0 ? periodKey : 'week', search, quick: chip, rules: ready, match }), [periods, periodKey, search, chip, ready, match])
 
   const addRule = () => {
     const first = fields[0]
@@ -146,16 +156,18 @@ export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle
       <header className="gz-card-head gz-card-head--start">
         <div>
           <h2>
-            <Titled help="اضغط على اسم المريض لعرض تفاصيل الحجز كاملة.">{whole || !week ? monthTitle : 'حجوزات الأسبوع الحالي'}</Titled>
+            <Titled help="اضغط على اسم المريض لعرض تفاصيل الحجز كاملة.">{period?.title ?? monthTitle}</Titled>
           </h2>
-          <p>{whole || !week ? 'الشهر كاملًا' : week.label}</p>
+          <p>{period?.meta ?? 'الشهر كاملًا'}</p>
         </div>
-        {week && (
-          <div className="gz-seg" role="group" aria-label="الفترة">
-            <button type="button" aria-pressed={!whole} onClick={() => setWhole(false)}>
-              الأسبوع الحالي
-            </button>
-            <button type="button" aria-pressed={whole} onClick={() => setWhole(true)}>
+        {periods.length > 0 && (
+          <div className="gz-seg gz-seg--scroll" role="group" aria-label="الفترة">
+            {periods.map((item) => (
+              <button key={item.key} type="button" aria-pressed={periodKey === item.key} onClick={() => setPeriodKey(item.key)}>
+                {item.button}
+              </button>
+            ))}
+            <button type="button" aria-pressed={periodKey === 'month'} onClick={() => setPeriodKey('month')}>
               كل الشهر
             </button>
           </div>

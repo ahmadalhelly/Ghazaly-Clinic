@@ -526,8 +526,13 @@
 }
 
 @media (max-width: 1024px) {
+  .template-default,
+  .template-default--nav-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .template-default__wrap {
-    grid-column: -2 / -1;
+    grid-column: 1 / -1;
   }
 
   .template-default .gz-rail {
