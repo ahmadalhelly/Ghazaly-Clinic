@@ -1,4 +1,4 @@
-import type { Payload, PayloadRequest } from 'payload'
+import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
 
 // First content of the public site, from the approved Obsidian Glass v2 design.
 // It only fills what is still empty, so anything the clinic already edited in the dashboard stays.
@@ -245,4 +245,12 @@ export async function seedSiteContent(payload: Payload, req: PayloadRequest): Pr
   if (!noor.greeting) {
     await payload.updateGlobal({ slug: 'noor', data: NOOR, req, overrideAccess: true })
   }
+}
+
+// Runs on start rather than in a migration, so it always writes through the current schema.
+// A database with no team yet holds nothing the clinic typed, so it is the only one ever filled.
+export async function seedFreshInstall(payload: Payload): Promise<void> {
+  const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true })
+  if (totalDocs > 0) return
+  await seedSiteContent(payload, await createLocalReq({}, payload))
 }

@@ -4,9 +4,10 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 import { forgetTwoFactorPolicy, resetTwoFactor } from '@/features/two-factor/two-factor-service'
+import type { User } from '@/payload-types'
 
 import { canGrant, isOwnerUser } from '../../access/permissions'
-import { requireOwner, requirePermission } from '../session'
+import { currentSession, requireOwner, requirePermission } from '../session'
 
 const member = z.object({ id: z.coerce.number().int().positive() })
 
@@ -27,5 +28,16 @@ export async function setTwoFactorRequired(formData: FormData): Promise<void> {
   const required = formData.get('required') === 'on'
   await payload.updateGlobal({ slug: 'security', data: { twoFactorRequired: required }, overrideAccess: false, user })
   forgetTwoFactorPolicy()
+  revalidatePath(`${payload.config.routes.admin}/team`)
+}
+
+// For a lost or shared device: every session but this one has to sign in again.
+export async function signOutOtherDevices(): Promise<void> {
+  const { payload, user } = await currentSession()
+  if (!user) return
+  const sid = (user as { _sid?: string })._sid
+  const stored = await payload.db.findOne<User>({ collection: 'users', where: { id: { equals: user.id } } })
+  const kept = (stored?.sessions ?? []).filter((session) => session.id === sid)
+  await payload.db.updateOne({ collection: 'users', id: user.id, data: { sessions: kept }, returning: false })
   revalidatePath(`${payload.config.routes.admin}/team`)
 }

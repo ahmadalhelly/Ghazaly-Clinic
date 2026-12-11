@@ -3,11 +3,15 @@ import { getPayload } from 'payload'
 
 import { bookingDraftSchema } from '@/features/booking/booking-draft-schema'
 import { getEnv } from '@/lib/env'
-import { isSameOrigin } from '@/lib/request'
+import { createRateLimiter } from '@/lib/rate-limit'
+import { clientIp, isSameOrigin } from '@/lib/request'
+
+const rateLimit = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 })
 
 // Called by the booking sheet once the booking is submitted, so Noor never chases a patient who already booked.
 export async function DELETE(request: Request, { params }: { params: Promise<{ draftKey: string }> }): Promise<Response> {
   if (!isSameOrigin(request.headers, getEnv().SITE_URL)) return new Response(null, { status: 403 })
+  if (!rateLimit(clientIp(request.headers))) return new Response(null, { status: 429 })
   const draftKey = bookingDraftSchema.shape.draftKey.safeParse((await params).draftKey)
   if (!draftKey.success) return new Response(null, { status: 422 })
 

@@ -27,8 +27,10 @@ describe('request guards', () => {
     expect(isSameOrigin(new Headers(), 'https://ghazaly.clinic')).toBe(false)
   })
 
-  it('reads the first forwarded address', () => {
-    expect(clientIp(new Headers({ 'x-forwarded-for': '41.1.1.1, 10.0.0.1' }))).toBe('41.1.1.1')
+  it('reads the address Traefik added, not the ones the visitor sent', () => {
+    expect(clientIp(new Headers({ 'x-forwarded-for': '1.2.3.4, 41.1.1.1' }))).toBe('41.1.1.1')
+    expect(clientIp(new Headers({ 'x-forwarded-for': '41.1.1.1' }))).toBe('41.1.1.1')
+    expect(clientIp(new Headers())).toBe('unknown')
   })
 })
 

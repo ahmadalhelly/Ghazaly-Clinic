@@ -53,6 +53,10 @@
       "sharp",
       "esbuild",
       "unrs-resolver"
-    ]
+    ],
+    "overrides": {
+      "dompurify": ">=3.5.0",
+      "happy-dom": ">=21.0.4"
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 import QRCode from 'qrcode'
 
 import { decrypt, encrypt } from '@/lib/secrets'
@@ -10,6 +10,8 @@ import type { User } from '@/payload-types'
 const ISSUER = 'لوحة الغزالي'
 const RECOVERY_CODES = 8
 const POLICY_TTL_MS = 60_000
+const WRONG_CODES_BEFORE_LOCK = 10
+const LOCK_MS = 15 * 60 * 1000
 
 export type SessionGate = 'open' | 'challenge' | 'enroll'
 
@@ -50,6 +52,13 @@ export async function gateFor(payload: Payload, user: Staff): Promise<SessionGat
     return user._sid && asStrings(state.verifiedSessions).includes(user._sid) ? 'open' : 'challenge'
   }
   return (await isTwoFactorRequired(payload)) ? 'enroll' : 'open'
+}
+
+// For routes outside Payload's access rules: a session counts as staff only once it passed the second step.
+export async function verifiedStaff(payload: Payload, headers: Headers): Promise<PayloadRequest['user']> {
+  const { user } = await payload.auth({ headers })
+  if (!user || user.collection !== 'users') return null
+  return (await gateFor(payload, user)) === 'open' ? user : null
 }
 
 export async function isTwoFactorOn(payload: Payload, userId: number): Promise<boolean> {
@@ -100,29 +109,55 @@ function matchRecovery(hashes: string[], code: string): number {
   return hashes.findIndex((hash) => timingSafeEqual(Buffer.from(hash), given))
 }
 
-export type ChallengeResult = { ok: true; usedRecovery: boolean; recoveryLeft: number } | { ok: false }
+export type ChallengeResult = { ok: true; usedRecovery: boolean; recoveryLeft: number } | { ok: false; locked: boolean }
 
-export async function passChallenge(payload: Payload, user: Staff, code: string): Promise<ChallengeResult> {
+const isLocked = (state: TwoFactor, now: number) => Boolean(state.lockedUntil && new Date(state.lockedUntil).getTime() > now)
+
+// Kept on the account rather than in memory, so neither a restart nor a new address resets the count.
+async function countWrongCode(payload: Payload, userId: number, state: TwoFactor, now: number): Promise<ChallengeResult> {
+  const wrong = (state.wrongCodes ?? 0) + 1
+  const locks = wrong >= WRONG_CODES_BEFORE_LOCK
+  await writeTwoFactor(payload, userId, {
+    ...state,
+    wrongCodes: locks ? 0 : wrong,
+    lockedUntil: locks ? new Date(now + LOCK_MS).toISOString() : state.lockedUntil,
+  })
+  return { ok: false, locked: locks }
+}
+
+export async function passChallenge(payload: Payload, user: Staff, code: string, now = Date.now()): Promise<ChallengeResult> {
   const full = await payload.findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true, showHiddenFields: true })
   const state = full.twoFactor ?? {}
-  if (!state.secret || !user._sid) return { ok: false }
+  if (!state.secret || !user._sid) return { ok: false, locked: false }
+  if (isLocked(state, now)) return { ok: false, locked: true }
 
   const recovery = asStrings(state.recoveryCodes)
-  const step = verifyTotp(decrypt(state.secret, payload.secret), code.trim())
+  const step = verifyTotp(decrypt(state.secret, payload.secret), code.trim(), now)
   const replayed = step !== null && typeof state.lastStep === 'number' && step <= state.lastStep
   const recoveryAt = step === null ? matchRecovery(recovery, code) : -1
-  if ((step === null || replayed) && recoveryAt < 0) return { ok: false }
+  if ((step === null || replayed) && recoveryAt < 0) return countWrongCode(payload, user.id, state, now)
 
   const remaining = recoveryAt >= 0 ? recovery.filter((_, index) => index !== recoveryAt) : recovery
   await writeTwoFactor(payload, user.id, {
     ...state,
     lastStep: step !== null && !replayed ? step : state.lastStep,
     recoveryCodes: remaining,
+    wrongCodes: 0,
+    lockedUntil: null,
     verifiedSessions: liveSessions(full, user._sid, state.verifiedSessions),
   })
   return { ok: true, usedRecovery: recoveryAt >= 0, recoveryLeft: remaining.length }
 }
 
 export async function resetTwoFactor(payload: Payload, userId: number): Promise<void> {
-  await writeTwoFactor(payload, userId, { secret: null, pendingSecret: null, enabledAt: null, lastStep: null, recoveryCodes: [], verifiedSessions: [] })
+  await writeTwoFactor(payload, userId, {
+    secret: null,
+    pendingSecret: null,
+    enabledAt: null,
+    lastStep: null,
+    recoveryCodes: [],
+    verifiedSessions: [],
+    wrongCodes: 0,
+    lockedUntil: null,
+  })
 }

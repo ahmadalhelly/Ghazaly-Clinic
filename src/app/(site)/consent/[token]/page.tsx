@@ -40,8 +40,8 @@ export default async function ConsentPage({ params, searchParams }: Props) {
         {request.procedureTitle && ` في صفحة ${request.procedureTitle}`}. الصور بتتنشر من غير اسمك أو أي بيانات تعرّف بيك.
       </p>
       <div className={styles.photos}>
-        {request.beforeUrl && <img src={request.beforeUrl} alt="قبل" />}
-        {request.afterUrl && <img src={request.afterUrl} alt="بعد" />}
+        {request.photos.before && <img src={`/consent/${token}/photo/before`} alt="قبل" />}
+        {request.photos.after && <img src={`/consent/${token}/photo/after`} alt="بعد" />}
       </div>
       <form action={submitConsent} className={styles.actions}>
         <input type="hidden" name="token" value={token} />

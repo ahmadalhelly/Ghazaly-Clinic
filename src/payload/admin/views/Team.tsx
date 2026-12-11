@@ -9,7 +9,7 @@ import { isTwoFactorOn, isTwoFactorRequired } from '@/features/two-factor/two-fa
 import { can, canGrant, effectivePermissions, isOwnerUser } from '../../access/permissions'
 import { restoreGlobalVersion } from '../actions/globals'
 import { addPresetRoles } from '../actions/roles'
-import { resetMemberTwoFactor, setTwoFactorRequired } from '../actions/security'
+import { resetMemberTwoFactor, setTwoFactorRequired, signOutOtherDevices } from '../actions/security'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { InvitesCard } from '../components/InvitesCard'
 import { loadInvites } from '../data/invites'
@@ -30,8 +30,8 @@ function scopeOf(role: Role | null, owner: boolean, revoked: readonly Permission
 
 const SECURITY = [
   { label: 'تسجيل كل محاولة دخول', sub: 'الجهاز والمتصفح والـ IP، في سجل النشاط' },
-  { label: 'قفل الحساب بعد 5 محاولات دخول خاطئة', sub: 'لمدة 15 دقيقة' },
-  { label: 'تسجيل خروج تلقائي بعد 8 ساعات', sub: 'يتطلب تسجيل الدخول من جديد' },
+  { label: 'إيقاف التخمين بعد 5 محاولات غلط', sub: 'ربع ساعة للجهاز ده، والحساب نفسه ما بيتقفلش' },
+  { label: 'الجلسة بتخلص بعد شهر من غير استخدام', sub: 'وتغيير كلمة السر بيخرّج باقي الأجهزة' },
   { label: 'الكوكيز Lax و Secure', sub: 'لا يمكن استخدام الجلسة في طلبات من موقع آخر' },
   { label: 'المفاتيح متشفرة على السيرفر', sub: 'لا تُعرض لأي مستخدم بعد حفظها' },
   { label: 'تسجيل أي تصدير لبيانات المرضى', sub: 'اسم المستخدم ووقت التصدير' },
@@ -199,6 +199,17 @@ export async function TeamView(props: AdminViewServerProps) {
                 </span>
               </a>
             )}
+            <div className="gz-list-row">
+              <span className="gz-grow">
+                <b>اقفل حسابي على باقي الأجهزة</b>
+                <small>لو موبايل ضاع أو جهاز حد تاني فضل مفتوح عليه. الجهاز ده بس هيفضل داخل.</small>
+              </span>
+              <form action={signOutOtherDevices}>
+                <ConfirmButton className="gz-btn gz-btn--ghost gz-btn--sm" confirmLabel="متأكد؟">
+                  اقفل
+                </ConfirmButton>
+              </form>
+            </div>
             {SECURITY.map((item) => (
               <div key={item.label} className="gz-list-row">
                 <span className="gz-grow">

@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { verifiedStaff } from '@/features/two-factor/two-factor-service'
 import { getBookings } from '@/lib/notion/queries'
 import { can } from '@/payload/access/permissions'
 import { findMonth } from '@/payload/admin/data/notion'
@@ -36,7 +37,7 @@ function cell(value: string): string {
 
 export async function GET(request: Request): Promise<Response> {
   const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: request.headers })
+  const user = await verifiedStaff(payload, request.headers)
   if (!can(user, 'bookings') || !can(user, 'patientData')) return new Response('Forbidden', { status: 403 })
 
   const month = await findMonth(payload, new URL(request.url).searchParams.get('month'))
