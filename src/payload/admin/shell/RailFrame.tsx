@@ -14,6 +14,7 @@ type Props = {
   brand: ReactNode
   accountHref: string
   logoutHref: string
+  adminRoute: string
 }
 
 function RailGroup({ link, pathname }: { link: NavLink; pathname: string }) {
@@ -57,7 +58,7 @@ function RailGroup({ link, pathname }: { link: NavLink; pathname: string }) {
   )
 }
 
-export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) {
+export function RailFrame({ links, me, brand, accountHref, logoutHref, adminRoute }: Props) {
   const { hydrated, navOpen, navRef, setNavOpen, shouldAnimate } = useNav()
   const { breakpoints } = useWindowInfo()
   const pathname = usePathname()
@@ -90,6 +91,12 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
               </button>
             )}
           </div>
+          {drawer && (
+            <form className="gz-search" action={`${adminRoute}/search`} role="search">
+              <Icon name="search" />
+              <input name="q" placeholder="دوّر على عميل، حجز، عملية…" aria-label="بحث" minLength={2} maxLength={80} enterKeyHint="search" />
+            </form>
+          )}
           <nav className="gz-rail__nav">
             {links.map((link) => (
               <RailGroup key={link.href} link={link} pathname={pathname} />
