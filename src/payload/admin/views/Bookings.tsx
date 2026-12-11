@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import type { BranchId, BranchSchedule } from '@/domain/branch'
 import type { Booking, BookingChoices, BookingSource, BookingStatus } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
-import { addDays, isClosed, openDates, toCairoDate, weekdayOf } from '@/lib/dates'
+import { addDays, isClosed, openDates, toCairoDate, weekAround, weekdayOf } from '@/lib/dates'
 import { getBookingChoices, getClosures, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
@@ -145,11 +145,12 @@ export async function BookingsView(props: AdminViewServerProps) {
   const months = sheet?.months ?? []
   const month = sheet?.month ?? null
   const isLatest = !month || month.key === months[0]?.key
-  const showPast = !isLatest || params.show === 'all'
+  const wholeMonth = !isLatest || params.show === 'all'
   const selected = bookings?.find((booking) => booking.notionPageId === params.booking) ?? null
   const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
   const choices = month ? (dataOf(await fromNotion('booking choices', () => getBookingChoices(month.dataSourceId))) ?? NO_CHOICES) : NO_CHOICES
-  const inRange = (bookings ?? []).filter((booking) => showPast || !booking.date || booking.date >= today)
+  const week = weekAround(today)
+  const inRange = (bookings ?? []).filter((booking) => wholeMonth || !booking.date || (booking.date >= week.from && booking.date <= week.to))
   const statusOptions = STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status], tone: STATUS_TONE[status] }))
 
   const manualBranches = BRANCHES.map((branch) => {
@@ -166,7 +167,7 @@ export async function BookingsView(props: AdminViewServerProps) {
     const query = new URLSearchParams()
     const monthKey = change.month === undefined ? month?.key : change.month
     if (monthKey && monthKey !== months[0]?.key) query.set('month', monthKey)
-    if (change.whole ?? (isLatest && showPast)) query.set('show', 'all')
+    if (change.whole ?? (isLatest && wholeMonth)) query.set('show', 'all')
     if (change.booking) query.set('booking', change.booking)
     if (change.booking && change.edit) query.set('edit', '1')
     const text = query.toString()
@@ -253,11 +254,6 @@ export async function BookingsView(props: AdminViewServerProps) {
           </a>
         )}
         <ColumnPicker shown={shown} />
-        {isLatest && (
-          <a className="gz-btn gz-btn--ghost" href={pageHref({ whole: !showPast })}>
-            {showPast ? 'الجاية بس' : 'كل الشهر'}
-          </a>
-        )}
       </div>
 
       {selected && (
@@ -283,8 +279,20 @@ export async function BookingsView(props: AdminViewServerProps) {
       )}
 
       <Card
-        title={month ? `حجوزات ${formatMonth(month.key)}` : 'قائمة الحجوزات'}
-        meta={showPast ? 'الشهر كاملًا' : 'من اليوم فصاعدًا'}
+        title={!wholeMonth ? 'حجوزات الأسبوع الحالي' : month ? `حجوزات ${formatMonth(month.key)}` : 'قائمة الحجوزات'}
+        meta={wholeMonth ? 'الشهر كاملًا' : `من ${formatDay(week.from)} إلى ${formatDay(week.to)}`}
+        action={
+          isLatest && (
+            <div className="gz-seg" role="group" aria-label="الفترة">
+              <a href={pageHref({ whole: false })} aria-current={!wholeMonth || undefined}>
+                الأسبوع الحالي
+              </a>
+              <a href={pageHref({ whole: true })} aria-current={wholeMonth || undefined}>
+                كل الشهر
+              </a>
+            </div>
+          )
+        }
           help="اضغط على اسم المريض لعرض تفاصيل الحجز كاملة."
       >
         {!bookings ? (
@@ -317,6 +325,7 @@ export async function BookingsView(props: AdminViewServerProps) {
               quick: QUICK_FILTERS.some((item) => item.key === params.status) ? String(params.status) : null,
               rules: decodeRules(listParam(params.f), canSeePhones),
               match: params.match === 'any' ? 'any' : 'all',
+              search: typeof params.q === 'string' ? params.q.slice(0, 80) : '',
             }}
           />
         )}

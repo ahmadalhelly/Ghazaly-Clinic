@@ -4,7 +4,7 @@ import type { IconName } from './Icon'
 
 export type Target = { view: string; permission?: Permission | readonly Permission[]; ownerOnly?: boolean } | { collection: string } | { global: string }
 
-export type Entry = Target & { label: string; related?: Target[] }
+export type Entry = Target & { label: string; related?: Target[]; keywords?: string[] }
 
 // Each hub is one rail group; its screens show under it in the rail and as tabs at the top of the page.
 export type Hub = { label: string; short: string; icon: IconName; entries: Entry[] }
@@ -23,14 +23,14 @@ const CONTENT_SCREENS: Target[] = [
 ]
 
 export const HUBS: Hub[] = [
-  { label: 'الرئيسية', short: 'الرئيسية', icon: 'home', entries: [{ view: '', label: 'الرئيسية' }] },
+  { label: 'الرئيسية', short: 'الرئيسية', icon: 'home', entries: [{ view: '', label: 'الرئيسية', keywords: ['نظرة عامة', 'ملخص اليوم'] }] },
   {
     label: 'الحجوزات والعملاء',
     short: 'الحجوزات',
     icon: 'calendar',
     entries: [
-      { view: '/bookings', permission: 'bookings', label: 'الحجوزات' },
-      { view: '/leads', permission: 'patientData', label: 'العملاء', related: [{ collection: 'booking-drafts' }] },
+      { view: '/bookings', permission: 'bookings', label: 'الحجوزات', keywords: ['حجز يدوي', 'المواعيد', 'الأعمدة', 'تصدير'] },
+      { view: '/leads', permission: 'patientData', label: 'العملاء', keywords: ['استرجاع اللي ماكملش', 'متابعة', 'مستنيين رد'], related: [{ collection: 'booking-drafts' }] },
     ],
   },
   {
@@ -38,30 +38,30 @@ export const HUBS: Hub[] = [
     short: 'الموقع',
     icon: 'layers',
     entries: [
-      { view: '/content', permission: 'content', label: 'المحتوى', related: CONTENT_SCREENS },
-      { view: '/schedule', permission: 'schedule', label: 'الفروع والمواعيد', related: [{ global: 'booking-settings' }] },
-      { view: '/appearance', permission: 'appearance', label: 'المظهر', related: [{ global: 'appearance' }] },
-      { view: '/watermark', permission: 'appearance', label: 'العلامة المائية', related: [{ global: 'watermark' }] },
-      { view: '/seo', permission: 'content', label: 'السيو واللغات' },
-      { view: '/writing', permission: 'content', label: 'مساعد الكتابة' },
+      { view: '/content', permission: 'content', label: 'المحتوى', keywords: ['العمليات', 'قبل وبعد', 'المقالات', 'الأسئلة الشائعة', 'أقسام وصفحات', 'الصور'], related: CONTENT_SCREENS },
+      { view: '/schedule', permission: 'schedule', label: 'الفروع والمواعيد', keywords: ['الإجازات', 'سعر الكشف', 'مواعيد العمل', 'الحجز الأونلاين'], related: [{ global: 'booking-settings' }] },
+      { view: '/appearance', permission: 'appearance', label: 'المظهر', keywords: ['الألوان', 'الوضع الداكن', 'اللوجو', 'الحركة'], related: [{ global: 'appearance' }] },
+      { view: '/watermark', permission: 'appearance', label: 'العلامة المائية', keywords: ['لوجو على الصور'], related: [{ global: 'watermark' }] },
+      { view: '/seo', permission: 'content', label: 'السيو واللغات', keywords: ['جوجل', 'عنوان الصفحة', 'الوصف', 'الإنجليزي'] },
+      { view: '/writing', permission: 'content', label: 'مساعد الكتابة', keywords: ['Claude', 'كتابة بوست'] },
     ],
   },
   {
     label: 'الريلز',
     short: 'الريلز',
     icon: 'play',
-    entries: [{ view: '/reels', permission: 'content', label: 'الريلز', related: [{ collection: 'reels' }] }],
+    entries: [{ view: '/reels', permission: 'content', label: 'الريلز', keywords: ['فيديوهات', 'Facebook', 'Instagram'], related: [{ collection: 'reels' }] }],
   },
   {
     label: 'النمو',
     short: 'النمو',
     icon: 'chart',
     entries: [
-      { view: '/stats', permission: 'marketing', label: 'زيارات الموقع' },
-      { view: '/marketing', permission: 'marketing', label: 'التسويق والحملات', related: [{ global: 'marketing' }] },
-      { view: '/reports', permission: ['bookings', 'finance'], label: 'التقارير' },
-      { view: '/budget', permission: 'finance', label: 'الميزانية' },
-      { view: '/noor', permission: 'noor', label: 'نور', related: [{ global: 'noor' }] },
+      { view: '/stats', permission: 'marketing', label: 'زيارات الموقع', keywords: ['الزوار', 'مصادر الزيارات'] },
+      { view: '/marketing', permission: 'marketing', label: 'التسويق والحملات', keywords: ['أكواد التتبع', 'Pixel', 'TikTok', 'Google Analytics', 'العروض', 'روابط الحملات', 'UTM'], related: [{ global: 'marketing' }] },
+      { view: '/reports', permission: ['bookings', 'finance'], label: 'التقارير', keywords: ['تقرير شهري', 'الإعلانات'] },
+      { view: '/budget', permission: 'finance', label: 'الميزانية', keywords: ['المصاريف', 'الدخل'] },
+      { view: '/noor', permission: 'noor', label: 'نور', keywords: ['المساعد', 'الشات', 'الأسئلة المقترحة'], related: [{ global: 'noor' }] },
     ],
   },
   {
@@ -69,13 +69,13 @@ export const HUBS: Hub[] = [
     short: 'النظام',
     icon: 'gear',
     entries: [
-      { view: '/integrations', permission: 'integrations', label: 'التكاملات', related: [{ global: 'integrations' }] },
-      { view: '/notifications', permission: 'notifications', label: 'الإشعارات والرسائل', related: [{ global: 'notifications' }] },
-      { view: '/team', permission: 'team', label: 'الفريق والصلاحيات', related: [{ collection: 'users' }, { collection: 'roles' }] },
-      { view: '/activity', permission: 'team', label: 'سجل النشاط' },
-      { view: '/settings', permission: 'settings', label: 'الإعدادات العامة', related: [{ global: 'site-settings' }] },
-      { view: '/backups', permission: 'backups', label: 'النسخ الاحتياطي' },
-      { view: '/updates', ownerOnly: true, label: 'تحديث الموقع' },
+      { view: '/integrations', permission: 'integrations', label: 'التكاملات', keywords: ['Notion', 'نوشن', 'n8n', 'Meta', 'ميتا', 'Paymob', 'Cloudflare', 'Claude', 'Google', 'جوجل', 'مفتاح', 'توكن', 'API', 'ربط'], related: [{ global: 'integrations' }] },
+      { view: '/notifications', permission: 'notifications', label: 'الإشعارات والرسائل', keywords: ['واتساب', 'تليجرام', 'قوالب الرسائل', 'التنبيهات'], related: [{ global: 'notifications' }] },
+      { view: '/team', permission: 'team', label: 'الفريق والصلاحيات', keywords: ['الأعضاء', 'الأدوار', 'دعوة', 'التحقق بخطوتين', '2FA', 'الأمان'], related: [{ collection: 'users' }, { collection: 'roles' }] },
+      { view: '/activity', permission: 'team', label: 'سجل النشاط', keywords: ['سجل الدخول', 'التعديلات'] },
+      { view: '/settings', permission: 'settings', label: 'الإعدادات العامة', keywords: ['بيانات العيادة', 'الصيانة', 'رقم التليفون', 'واتساب', 'العنوان', 'الصفحات القانونية', 'السوشيال'], related: [{ global: 'site-settings' }] },
+      { view: '/backups', permission: 'backups', label: 'النسخ الاحتياطي', keywords: ['نسخة احتياطية', 'Drive', 'R2'] },
+      { view: '/updates', ownerOnly: true, label: 'تحديث الموقع', keywords: ['نسخة جديدة', 'GitHub'] },
     ],
   },
 ]
@@ -99,7 +99,6 @@ export function locate(pathname: string, adminRoute: string): { group: string; t
       for (const screen of entry.related ?? []) consider(hub.label, entry.label, pathOf(screen, adminRoute), false)
     }
   }
-  if (pathname === `${adminRoute}/search`) return { group: 'الرئيسية', title: 'البحث' }
   if (pathname === `${adminRoute}/account`) return { group: 'حسابك', title: 'بياناتك' }
   return best
 }

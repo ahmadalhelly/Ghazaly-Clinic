@@ -6,7 +6,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 import { Icon } from './Icon'
 import { isCurrent, isCurrentTab, type NavLink } from './nav-model'
+import { NavSearch } from './NavSearch'
 import { TabBar } from './TabBar'
+import { useDrawerSwipe } from './useDrawerSwipe'
 
 type Props = {
   links: NavLink[]
@@ -14,7 +16,6 @@ type Props = {
   brand: ReactNode
   accountHref: string
   logoutHref: string
-  adminRoute: string
 }
 
 function RailGroup({ link, pathname }: { link: NavLink; pathname: string }) {
@@ -58,15 +59,19 @@ function RailGroup({ link, pathname }: { link: NavLink; pathname: string }) {
   )
 }
 
-export function RailFrame({ links, me, brand, accountHref, logoutHref, adminRoute }: Props) {
+export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) {
   const { hydrated, navOpen, navRef, setNavOpen, shouldAnimate } = useNav()
   const { breakpoints } = useWindowInfo()
   const pathname = usePathname()
   // The rail is pinned on wide screens; only phones and tablets open and close it.
   const drawer = breakpoints.m
   const open = navOpen || !drawer
+  useDrawerSwipe(Boolean(drawer), Boolean(navOpen), setNavOpen)
+
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
+    setQuery('')
     if (drawer) setNavOpen(false)
   }, [pathname, drawer, setNavOpen])
 
@@ -91,17 +96,14 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref, adminRout
               </button>
             )}
           </div>
-          {drawer && (
-            <form className="gz-search" action={`${adminRoute}/search`} role="search">
-              <Icon name="search" />
-              <input name="q" placeholder="دوّر على عميل، حجز، عملية…" aria-label="بحث" minLength={2} maxLength={80} enterKeyHint="search" />
-            </form>
+          <NavSearch links={links} query={query} onQuery={setQuery} />
+          {!query.trim() && (
+            <nav className="gz-rail__nav">
+              {links.map((link) => (
+                <RailGroup key={link.href} link={link} pathname={pathname} />
+              ))}
+            </nav>
           )}
-          <nav className="gz-rail__nav">
-            {links.map((link) => (
-              <RailGroup key={link.href} link={link} pathname={pathname} />
-            ))}
-          </nav>
           <div className="gz-me">
             <span className="gz-avatar" aria-hidden="true">
               {me.initial}

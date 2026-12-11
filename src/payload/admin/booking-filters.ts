@@ -1,6 +1,7 @@
 import type { Booking } from '@/domain/booking'
 
 import { ATTENDANCE_LABEL, BRANCH_LABEL, FOLLOW_UP_LABEL, OUTCOME_LABEL, PAYMENT_LABEL, SOURCE_LABEL, STATUS_LABEL } from './labels'
+import { normalizeText } from './text-search'
 
 export type FilterKind = 'text' | 'choice' | 'number' | 'date' | 'check'
 
@@ -106,8 +107,6 @@ export function decodeRules(raw: string[], showPrivate: boolean): FilterRule[] {
   })
 }
 
-const normalize = (text: string) => text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
-
 function matches(rule: FilterRule, booking: Booking): boolean {
   const reader = FIELDS.find((item) => item.key === rule.field)
   if (!reader) return true
@@ -127,8 +126,8 @@ function matches(rule: FilterRule, booking: Booking): boolean {
     const day = String(raw)
     return rule.op === 'is' ? day === rule.value : rule.op === 'after' ? day > rule.value : day < rule.value
   }
-  const text = normalize(String(raw))
-  const wanted = normalize(rule.value)
+  const text = normalizeText(String(raw))
+  const wanted = normalizeText(rule.value)
   if (rule.op === 'has') return text.includes(wanted)
   if (rule.op === 'lacks') return !text.includes(wanted)
   if (rule.op === 'not') return text !== wanted

@@ -22,6 +22,12 @@ export function addDays(isoDate: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
+// The clinic's week runs Saturday to Friday.
+export function weekAround(isoDate: string): { from: string; to: string } {
+  const from = addDays(isoDate, -((atNoon(isoDate).getUTCDay() + 1) % 7))
+  return { from, to: addDays(from, 6) }
+}
+
 export function weekdayOf(isoDate: string): Weekday {
   return WEEKDAYS[atNoon(isoDate).getUTCDay()] ?? 'sun'
 }

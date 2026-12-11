@@ -113,7 +113,6 @@ export default buildConfig({
         watermark: { Component: view('Watermark', 'WatermarkView'), path: '/watermark', meta: { title: 'العلامة المائية' } },
         writing: { Component: view('Writing', 'WritingView'), path: '/writing', meta: { title: 'مساعد الكتابة' } },
         stats: { Component: view('Stats', 'StatsView'), path: '/stats', meta: { title: 'زيارات الموقع' } },
-        search: { Component: view('Search', 'SearchView'), path: '/search', meta: { title: 'البحث' } },
       },
     },
   },

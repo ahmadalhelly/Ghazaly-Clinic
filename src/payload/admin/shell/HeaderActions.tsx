@@ -39,7 +39,6 @@ export function HeaderActions() {
   const { theme, setTheme } = useTheme()
   const { config } = useConfig()
   const pathname = usePathname()
-  const params = useSearchParams()
   const admin = config.routes.admin
   const place = locate(pathname, admin)
   const editing = pathname.includes('/collections/') || pathname.includes('/globals/')
@@ -55,17 +54,13 @@ export function HeaderActions() {
           <b>{place?.title ?? ''}</b>
         </span>
       </div>
-      <form className="gz-search" action={`${admin}/search`} role="search">
-        <Icon name="search" />
-        <input name="q" defaultValue={params.get('q') ?? ''} placeholder="دوّر على عميل، حجز، عملية…" aria-label="بحث" minLength={2} maxLength={80} />
-      </form>
       {editing && <ContentLocale />}
       <Bell />
       <button type="button" className="gz-icon-btn" onClick={() => setTheme(next)} aria-label={themeLabel} title={themeLabel}>
         <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
       </button>
-      <a className="gz-btn gz-btn--ghost gz-topbar__site" href="/" target="_blank" rel="noopener">
-        <Icon name="eye" />
+      <a className="gz-btn gz-btn--ghost gz-topbar__site" href="/" aria-label="الصفحة الرئيسية للموقع" title="الصفحة الرئيسية للموقع">
+        <Icon name="globe" />
         <span>الموقع</span>
       </a>
     </div>

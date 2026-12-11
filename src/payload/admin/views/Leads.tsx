@@ -209,6 +209,7 @@ export async function LeadsView(props: AdminViewServerProps) {
   const draftLead = (draft: BookingDraft): BoardLead => ({
     key: `draft-${draft.id}`,
     name: draft.patientName || draft.phone,
+    phone: draft.phone,
     interest: draft.procedure || (draft.branch ? BRANCH_LABEL[draft.branch] : 'كشف'),
     source: draftSource(draft),
     note: DRAFT_STATUS[draft.status ?? 'open'].label,
@@ -220,6 +221,7 @@ export async function LeadsView(props: AdminViewServerProps) {
   const bookingLead = (booking: Booking): BoardLead => ({
     key: booking.notionPageId,
     name: booking.name || 'بدون اسم',
+    phone: booking.phone,
     interest: booking.caseType ?? (booking.branch ? BRANCH_LABEL[booking.branch] : 'كشف'),
     source: SOURCE_LABEL[booking.source],
     note: booking.date ? formatDay(booking.date) : STATUS_LABEL[booking.status],

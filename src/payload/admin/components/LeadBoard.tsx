@@ -5,11 +5,14 @@ import { useEffect, useState, useTransition, type DragEvent } from 'react'
 
 import { moveLead, setDraftStatus } from '../actions/leads'
 import type { BookingStage, LeadStage } from '../data/lead-stages'
+import { matchesClient } from '../text-search'
 import { Pill, Tag } from '../ui/Status'
+import { ClientSearch } from './ClientSearch'
 
 export type BoardLead = {
   key: string
   name: string
+  phone?: string
   interest: string
   source: string
   note: string
@@ -35,6 +38,8 @@ export function LeadBoard({ stages }: { stages: BoardStage[] }) {
   const [target, setTarget] = useState<LeadStage | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null)
   const [pending, startTransition] = useTransition()
+  const [search, setSearch] = useState('')
+  const lanes = stages.map((stage) => ({ ...stage, leads: stage.leads.filter((lead) => matchesClient(search, lead.name, lead.phone)) }))
 
   useEffect(() => {
     if (!message) return
@@ -61,8 +66,9 @@ export function LeadBoard({ stages }: { stages: BoardStage[] }) {
 
   return (
     <>
+      <ClientSearch value={search} onChange={setSearch} />
       <div className="gz-board" aria-busy={pending}>
-        {stages.map((stage) => (
+        {lanes.map((stage) => (
           <section
             key={stage.id}
             className="gz-lane gz-glass"
@@ -83,7 +89,7 @@ export function LeadBoard({ stages }: { stages: BoardStage[] }) {
               </Pill>
             </div>
             {stage.leads.length === 0 ? (
-              <p className="gz-empty">مفيش حد هنا دلوقتي</p>
+              <p className="gz-empty">{search.trim() ? 'مفيش نتايج' : 'مفيش حد هنا دلوقتي'}</p>
             ) : (
               stage.leads.map((lead) => {
                 const back = neighbour(stage.id, -1)
