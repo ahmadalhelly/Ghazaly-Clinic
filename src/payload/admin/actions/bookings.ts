@@ -11,7 +11,8 @@ import { weekdayOf } from '@/lib/dates'
 import { getEnv } from '@/lib/env'
 import { dayLabelFor } from '@/lib/notion/mappers'
 import { createBooking, updateBooking, updateBookingStatus } from '@/lib/notion/mutations'
-import { getBooking, getBookingChoices, getSchedules, notionUserIdByEmail } from '@/lib/notion/queries'
+import { notionPersonFor } from '@/lib/notion/people'
+import { getBooking, getBookingChoices, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
 import { BOOKING_COLUMNS_COOKIE, parseBookingColumns } from '../booking-columns'
@@ -137,8 +138,8 @@ export async function createManualBooking(_previous: BookingFormState, formData:
 
   const status = notify ? 'confirmed' : 'new'
   const email = user?.email ?? ''
-  const registrar = email ? await notionUserIdByEmail(email).catch(() => null) : null
   const staffName = user && 'name' in user && typeof user.name === 'string' ? user.name : email
+  const registrar = await notionPersonFor({ email, name: staffName }, month.dataSourceId).catch(() => null)
   const signature = registrar ? '' : `سجّله ${staffName} من اللوحة`
   const fields: BookingFields = {
     ...input,

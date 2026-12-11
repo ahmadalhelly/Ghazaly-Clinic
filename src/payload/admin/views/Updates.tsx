@@ -7,6 +7,7 @@ import { isOwnerUser } from '../../access/permissions'
 import { requestDeployment, saveGithubToken } from '../actions/updates'
 import { AutoRefresh } from '../components/AutoRefresh'
 import { ConfirmButton } from '../components/ConfirmButton'
+import { RefreshButton } from '../components/RefreshButton'
 import { loadSiteUpdate, type SiteUpdateState } from '../data/site-update'
 import { formatDateTime } from '../labels'
 import { Card } from '../ui/Card'
@@ -66,7 +67,6 @@ export async function UpdatesView(props: AdminViewServerProps) {
   if (!isOwnerUser(req.user)) return <Denied {...props} title="تحديث الموقع" />
 
   const state = await loadSiteUpdate(req.payload)
-  const admin = req.payload.config.routes.admin
   const notice = NOTICE[String(props.searchParams?.notice ?? '')]
   const status = summary(state)
   const locked = Boolean(state.open) || !state.agentReady
@@ -88,11 +88,7 @@ export async function UpdatesView(props: AdminViewServerProps) {
       <div className="gz-grid">
         <Card
           title="آخر نسخة جاهزة"
-          action={
-            <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/updates`}>
-              إعادة التحميل
-            </a>
-          }
+          action={<RefreshButton label="شوف النسخ الجديدة" pendingLabel="بيدور على GitHub…" />}
         >
           <p className="gz-update-status">
             <Pill tone={status.tone}>{status.label}</Pill>

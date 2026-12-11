@@ -215,8 +215,8 @@ export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle
       {visible.length === 0 ? (
         <Empty title="لا توجد حجوزات تطابق الفلتر" />
       ) : (
-        <div className="gz-table-wrap">
-          <table className="gz-table">
+        <div className="gz-table-wrap gz-table-wrap--scroll">
+          <table className="gz-table gz-table--scroll">
             <thead>
               <tr>
                 {heads.map((head) => (

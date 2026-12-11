@@ -2,7 +2,7 @@
 
 import { useNav, useWindowInfo } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { Icon } from './Icon'
 import { isCurrent, isCurrentTab, type NavLink } from './nav-model'
@@ -66,7 +66,8 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
   // The rail is pinned on wide screens; only phones and tablets open and close it.
   const drawer = breakpoints.m
   const open = navOpen || !drawer
-  useDrawerSwipe(Boolean(drawer), Boolean(navOpen), setNavOpen)
+  const aside = useRef<HTMLElement>(null)
+  useDrawerSwipe(aside, Boolean(drawer), Boolean(navOpen), setNavOpen)
 
   const [query, setQuery] = useState('')
 
@@ -86,7 +87,7 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
   return (
     <>
       {drawer && navOpen && <button type="button" className="gz-scrim" aria-label="اقفل القائمة" onClick={() => setNavOpen(false)} />}
-      <aside className={classes.filter(Boolean).join(' ')} inert={!open} aria-label="القائمة الرئيسية">
+      <aside ref={aside} className={classes.filter(Boolean).join(' ')} inert={!open} aria-label="القائمة الرئيسية">
         <div className="nav__scroll gz-rail__scroll" ref={navRef}>
           <div className="gz-rail__top">
             {brand}

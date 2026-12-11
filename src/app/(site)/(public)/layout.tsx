@@ -4,6 +4,7 @@ import { BackToTop } from '@/components/layout/BackToTop/BackToTop'
 import { BottomNav, type Tab } from '@/components/layout/BottomNav/BottomNav'
 import { SiteFooter } from '@/components/layout/SiteFooter/SiteFooter'
 import { SiteHeader, type NavLink } from '@/components/layout/SiteHeader/SiteHeader'
+import { StaffDoor } from '@/components/layout/StaffDoor/StaffDoor'
 import { ToastHost } from '@/components/layout/Toast/ToastHost'
 import { DialFeedback } from '@/components/ui/Dial/DialFeedback'
 import { BookingProvider } from '@/features/booking/BookingProvider'
@@ -50,7 +51,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   return (
     <BookingProvider branches={branches} procedures={specialties.map((specialty) => specialty.name)} whatsapp={settings.whatsapp}>
       <div className="site">
-        <SiteHeader brand={brand} logos={logos} links={NAV} showThemeToggle={appearance.showThemeToggle !== false} showNoor={showNoor} showAdmin={staff} />
+        <SiteHeader brand={brand} logos={logos} links={NAV} showThemeToggle={appearance.showThemeToggle !== false} showNoor={showNoor} />
         <main>{children}</main>
         <SiteFooter
           question={home.footerQuestion ?? 'عندك سؤال قبل ما تحجز؟'}
@@ -67,6 +68,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         />
         <BottomNav start={TABS_START} end={TABS_END} />
         <BackToTop />
+        {staff && <StaffDoor />}
       </div>
       {showNoor && (
         <NoorSheet
