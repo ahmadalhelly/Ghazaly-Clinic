@@ -1,17 +1,35 @@
+import { cookies } from 'next/headers'
 import type { AdminViewServerProps } from 'payload'
+import type { ReactNode } from 'react'
 
 import type { BranchId, BranchSchedule } from '@/domain/branch'
-import type { Booking, BookingSource, BookingStatus } from '@/domain/booking'
+import type { Booking, BookingChoices, BookingSource, BookingStatus } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
 import { addDays, isClosed, openDates, toCairoDate, weekdayOf } from '@/lib/dates'
-import { getClosures, getSchedules } from '@/lib/notion/queries'
+import { getBookingChoices, getClosures, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
+import { saveBookingColumns } from '../actions/bookings'
+import { BOOKING_COLUMNS, BOOKING_COLUMNS_COOKIE, parseBookingColumns, type BookingColumn } from '../booking-columns'
 import { BookingDetails } from '../components/BookingDetails'
+import { BookingEditor, type EditorOptions } from '../components/BookingEditor'
 import { BookingStatusSelect } from '../components/BookingStatusSelect'
 import { ManualBooking } from '../components/ManualBooking'
 import { dataOf, fromNotion, loadMonthSheet } from '../data/notion'
-import { BRANCH_LABEL, formatDay, formatMonth, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, WEEKDAY_LABEL } from '../labels'
+import {
+  ATTENDANCE_LABEL,
+  BRANCH_LABEL,
+  FOLLOW_UP_LABEL,
+  formatDateTime,
+  formatDay,
+  formatMonth,
+  OUTCOME_LABEL,
+  PAYMENT_LABEL,
+  SOURCE_LABEL,
+  STATUS_LABEL,
+  STATUS_TONE,
+  WEEKDAY_LABEL,
+} from '../labels'
 import { Icon } from '../shell/Icon'
 import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
@@ -33,6 +51,53 @@ const HORIZON_DAYS = 21
 const WEEK_DAYS = 7
 
 const shortDay = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+const NO_CHOICES: BookingChoices = { days: [], countries: [], caseTypes: [], procedures: [] }
+
+const money = new Intl.NumberFormat('ar-EG-u-nu-latn', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 })
+
+const optionsOf = <T extends string>(labels: Record<T, string>, unknownLabel = 'غير محدد') =>
+  (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] || unknownLabel }))
+
+const EDITOR_OPTIONS: EditorOptions = {
+  statuses: optionsOf(STATUS_LABEL),
+  attendance: optionsOf(ATTENDANCE_LABEL),
+  outcomes: optionsOf(OUTCOME_LABEL),
+  followUps: optionsOf(FOLLOW_UP_LABEL),
+  sources: optionsOf(SOURCE_LABEL),
+  payments: optionsOf(PAYMENT_LABEL),
+  modes: [
+    { value: 'clinic', label: 'في العيادة' },
+    { value: 'online', label: 'أونلاين' },
+  ],
+}
+
+function ColumnPicker({ shown }: { shown: BookingColumn[] }) {
+  return (
+    <details className="gz-columns">
+      <summary className="gz-btn gz-btn--ghost">
+        <Icon name="grid" />
+        الأعمدة
+      </summary>
+      <form action={saveBookingColumns} className="gz-columns__menu gz-glass">
+        {BOOKING_COLUMNS.map((column) => (
+          <label key={column.key} className="gz-columns__item">
+            <input type="checkbox" className="gz-check" name="column" value={column.key} defaultChecked={shown.includes(column.key)} />
+            {column.label}
+          </label>
+        ))}
+        <div className="gz-actions">
+          <button type="submit" className="gz-btn gz-btn--book gz-btn--sm">
+            عرض
+          </button>
+          <button type="submit" name="reset" value="on" className="gz-btn gz-btn--ghost gz-btn--sm">
+            الافتراضي
+          </button>
+        </div>
+      </form>
+    </details>
+  )
+}
 
 function maskPhone(phone: string): string {
   return phone.length > 4 ? `${phone.slice(0, 3)}•••${phone.slice(-3)}` : '•••'
@@ -94,6 +159,8 @@ export async function BookingsView(props: AdminViewServerProps) {
   const params = props.searchParams ?? {}
   const filter = FILTERS.find((item) => item.key === params.status) ?? null
   const canSeePhones = can(req.user, 'patientData')
+  const shown = parseBookingColumns((await cookies()).get(BOOKING_COLUMNS_COOKIE)?.value)
+  const editing = params.edit === '1'
 
   const [loaded, calendar] = await Promise.all([
     loadMonthSheet(req, typeof params.month === 'string' ? params.month : null),
@@ -107,6 +174,7 @@ export async function BookingsView(props: AdminViewServerProps) {
   const showPast = !isLatest || params.show === 'all'
   const selected = bookings?.find((booking) => booking.notionPageId === params.booking) ?? null
   const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
+  const choices = month ? (dataOf(await fromNotion('booking choices', () => getBookingChoices(month.dataSourceId))) ?? NO_CHOICES) : NO_CHOICES
   const inRange = (bookings ?? []).filter((booking) => showPast || !booking.date || booking.date >= today)
   const visible = filter ? inRange.filter(filter.matches) : inRange
   const statusOptions = STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status], tone: STATUS_TONE[status] }))
@@ -121,7 +189,7 @@ export async function BookingsView(props: AdminViewServerProps) {
     }
   })
 
-  const pageHref = (change: { status?: string | null; whole?: boolean; month?: string | null; booking?: string | null }) => {
+  const pageHref = (change: { status?: string | null; whole?: boolean; month?: string | null; booking?: string | null; edit?: boolean }) => {
     const query = new URLSearchParams()
     const monthKey = change.month === undefined ? month?.key : change.month
     if (monthKey && monthKey !== months[0]?.key) query.set('month', monthKey)
@@ -129,10 +197,50 @@ export async function BookingsView(props: AdminViewServerProps) {
     if (status) query.set('status', status)
     if (change.whole ?? (isLatest && showPast)) query.set('show', 'all')
     if (change.booking) query.set('booking', change.booking)
+    if (change.booking && change.edit) query.set('edit', '1')
     const text = query.toString()
     return text ? `?${text}` : '?'
   }
   const chipHref = (key: string | null) => pageHref({ status: key })
+  const cells: Record<BookingColumn, { className?: string; render: (booking: Booking) => ReactNode }> = {
+    date: { className: 'gz-num', render: (booking) => (booking.date ? formatDay(booking.date) : null) },
+    patient: {
+      render: (booking) => (
+        <div className="gz-who">
+          <Avatar name={booking.name} />
+          <div>
+            <a className="gz-who__link" href={`${pageHref({ booking: booking.notionPageId })}#booking`}>
+              <b>
+                <bdi>{booking.name || 'بدون اسم'}</bdi>
+              </b>
+            </a>
+            <small className="gz-ltr">{canSeePhones ? booking.phone : maskPhone(booking.phone)}</small>
+          </div>
+        </div>
+      ),
+    },
+    day: { render: (booking) => booking.dayLabel ?? (booking.branch ? BRANCH_LABEL[booking.branch] : null) },
+    mode: { render: (booking) => (booking.mode === 'online' ? 'أونلاين' : booking.mode === 'clinic' ? 'في العيادة' : null) },
+    caseType: { render: (booking) => booking.caseType },
+    procedure: { render: (booking) => booking.procedure },
+    source: { render: (booking) => (booking.source === 'unknown' ? null : <Tag>{SOURCE_LABEL[booking.source]}</Tag>) },
+    country: { render: (booking) => booking.country },
+    status: {
+      render: (booking) => (
+        <BookingStatusSelect bookingId={booking.notionPageId} month={month?.key ?? ''} status={booking.status} options={statusOptions} />
+      ),
+    },
+    attendance: { render: (booking) => ATTENDANCE_LABEL[booking.attendance] || null },
+    outcome: { render: (booking) => OUTCOME_LABEL[booking.outcome] || null },
+    followUp: { render: (booking) => FOLLOW_UP_LABEL[booking.followUp] || null },
+    payment: { render: (booking) => PAYMENT_LABEL[booking.payment] || null },
+    amount: { className: 'gz-num', render: (booking) => (booking.transferAmount === null ? null : money.format(booking.transferAmount)) },
+    notes: { className: 'gz-cell-notes', render: (booking) => booking.notes || null },
+    registeredBy: { render: (booking) => booking.registeredBy },
+    followedBy: { render: (booking) => booking.lastEditedBy },
+    createdAt: { className: 'gz-num', render: (booking) => formatDateTime(booking.createdAt) },
+  }
+  const columns = BOOKING_COLUMNS.filter((column) => shown.includes(column.key)).map((column) => ({ ...column, ...cells[column.key] }))
   const exportHref = month ? `/api/exports/bookings?month=${encodeURIComponent(month.key)}` : '/api/exports/bookings'
 
   return (
@@ -162,6 +270,8 @@ export async function BookingsView(props: AdminViewServerProps) {
         <ManualBooking
           branches={manualBranches}
           sources={MANUAL_SOURCES.map((source) => ({ value: source, label: SOURCE_LABEL[source] }))}
+          payments={EDITOR_OPTIONS.payments}
+          choices={choices}
           openOnLoad={props.searchParams?.new === '1'}
           connected={Boolean(bookings)}
           integrationsHref={`${admin}/integrations`}
@@ -172,6 +282,7 @@ export async function BookingsView(props: AdminViewServerProps) {
             تصدير Excel
           </a>
         )}
+        <ColumnPicker shown={shown} />
         {isLatest && (
           <a className="gz-btn gz-btn--ghost" href={pageHref({ whole: !showPast })}>
             {showPast ? 'الجاية بس' : 'كل الشهر'}
@@ -191,8 +302,24 @@ export async function BookingsView(props: AdminViewServerProps) {
       </nav>
 
       {selected && (
-        <Card id="booking" title={<bdi>{selected.name || 'بدون اسم'}</bdi>} help="جميع بيانات الحجز كما هي في Notion.">
-          <BookingDetails booking={selected} showPhone={canSeePhones} closeHref={pageHref({})} />
+        <Card id="booking" title={<bdi>{selected.name || 'بدون اسم'}</bdi>} help="جميع بيانات الحجز كما هي في Notion، وأي تعديل هنا يُحفظ في Notion مباشرة.">
+          {editing ? (
+            <BookingEditor
+              booking={selected}
+              month={month?.key ?? ''}
+              choices={choices}
+              options={EDITOR_OPTIONS}
+              showPhone={canSeePhones}
+              doneHref={`${pageHref({ booking: selected.notionPageId })}#booking`}
+            />
+          ) : (
+            <BookingDetails
+              booking={selected}
+              showPhone={canSeePhones}
+              closeHref={pageHref({})}
+              editHref={`${pageHref({ booking: selected.notionPageId, edit: true })}#booking`}
+            />
+          )}
         </Card>
       )}
 
@@ -214,44 +341,19 @@ export async function BookingsView(props: AdminViewServerProps) {
             <table className="gz-table">
               <thead>
                 <tr>
-                  <th>الميعاد</th>
-                  <th>المريض</th>
-                  <th>الفرع</th>
-                  <th>العملية</th>
-                  <th>المصدر</th>
-                  <th>الحالة</th>
+                  {columns.map((column) => (
+                    <th key={column.key}>{column.label}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {visible.map((booking) => (
                   <tr key={booking.notionPageId}>
-                    <td className="gz-num">{booking.date ? formatDay(booking.date) : 'من غير ميعاد'}</td>
-                    <td>
-                      <div className="gz-who">
-                        <Avatar name={booking.name} />
-                        <div>
-                          <a className="gz-who__link" href={`${pageHref({ booking: booking.notionPageId })}#booking`}>
-                            <b>
-                              <bdi>{booking.name || 'بدون اسم'}</bdi>
-                            </b>
-                          </a>
-                          <small className="gz-ltr">{canSeePhones ? booking.phone : maskPhone(booking.phone)}</small>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{booking.branch ? BRANCH_LABEL[booking.branch] : '—'}</td>
-                    <td>{booking.caseType ?? booking.procedure ?? 'كشف'}</td>
-                    <td>
-                      <Tag>{SOURCE_LABEL[booking.source]}</Tag>
-                    </td>
-                    <td>
-                      <BookingStatusSelect
-                        bookingId={booking.notionPageId}
-                        month={month?.key ?? ''}
-                        status={booking.status}
-                        options={statusOptions}
-                      />
-                    </td>
+                    {columns.map((column) => (
+                      <td key={column.key} className={column.className}>
+                        {column.render(booking) ?? <span className="gz-muted">—</span>}
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

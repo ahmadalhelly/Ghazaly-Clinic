@@ -48,3 +48,25 @@ export type BookingMonth = {
   key: string
   dataSourceId: string
 }
+
+// Everything staff can write to a booking row. Free-choice columns hold option names exactly as they are in Notion.
+export type BookingFields = {
+  name: string
+  phone: string
+  mode: ConsultationMode | null
+  date: string | null
+  dayLabel: string | null
+  status: BookingStatus
+  attendance: Attendance
+  outcome: OperationOutcome
+  followUp: FollowUp
+  source: BookingSource
+  country: string | null
+  caseType: string | null
+  procedure: string | null
+  payment: PaymentMethod
+  transferAmount: number | null
+  notes: string
+}
+
+export type BookingChoices = { days: string[]; countries: string[]; caseTypes: string[]; procedures: string[] }

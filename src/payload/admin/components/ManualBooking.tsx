@@ -2,24 +2,29 @@
 
 import { useActionState, useEffect, useState } from 'react'
 
-import { createManualBooking, type ManualBookingState } from '../actions/bookings'
+import type { BookingChoices } from '@/domain/booking'
+
+import { createManualBooking, type BookingFormState } from '../actions/bookings'
 import { Icon } from '../shell/Icon'
 import { Titled } from '../ui/Help'
+import { Amount, asOptions, Choice, Notes, type Option } from './booking-fields'
 
 type Branch = { id: 'tanta' | 'tagamoa' | 'online'; label: string; dates: { value: string; label: string }[] }
 
 type Props = {
   branches: Branch[]
-  sources: { value: string; label: string }[]
+  sources: Option[]
+  payments: Option[]
+  choices: BookingChoices
   openOnLoad?: boolean
   connected: boolean
   integrationsHref: string
 }
 
-export function ManualBooking({ branches, sources, openOnLoad = false, connected, integrationsHref }: Props) {
+export function ManualBooking({ branches, sources, payments, choices, openOnLoad = false, connected, integrationsHref }: Props) {
   const [open, setOpen] = useState(openOnLoad)
   const [branchId, setBranchId] = useState(branches[0]?.id)
-  const [state, action, pending] = useActionState<ManualBookingState, FormData>(createManualBooking, null)
+  const [state, action, pending] = useActionState<BookingFormState, FormData>(createManualBooking, null)
   const branch = branches.find((item) => item.id === branchId)
 
   useEffect(() => {
@@ -47,7 +52,7 @@ export function ManualBooking({ branches, sources, openOnLoad = false, connected
       )}
       {open && (
         <div className="gz-sheet-wrap" onClick={(event) => event.target === event.currentTarget && setOpen(false)}>
-          <form className="gz-sheet" action={action} role="dialog" aria-modal="true" aria-labelledby="manual-booking-title">
+          <form className="gz-sheet gz-sheet--wide" action={action} role="dialog" aria-modal="true" aria-labelledby="manual-booking-title">
             <div className="gz-sheet-head">
               <h3 id="manual-booking-title">حجز يدوي</h3>
               <button type="button" className="gz-icon-btn" aria-label="اقفل" onClick={() => setOpen(false)}>
@@ -98,21 +103,14 @@ export function ManualBooking({ branches, sources, openOnLoad = false, connected
               </select>
             </label>
             <div className="gz-fields">
-              <label className="gz-field">
-                <span>العملية أو سبب الكشف</span>
-                <input name="procedure" maxLength={120} />
-              </label>
-              <label className="gz-field">
-                <span>جه منين</span>
-                <select name="source" defaultValue="callCenter">
-                  {sources.map((source) => (
-                    <option key={source.value} value={source.value}>
-                      {source.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Choice name="caseType" label="نوع الحالة" options={asOptions(choices.caseTypes)} />
+              <Choice name="procedure" label="الإجراء" options={asOptions(choices.procedures)} />
+              <Choice name="source" label="المنصة" options={sources} defaultValue="callCenter" blank={null} />
+              <Choice name="country" label="الدولة" options={asOptions(choices.countries)} defaultValue={choices.countries.includes('مصر') ? 'مصر' : ''} />
+              <Choice name="payment" label="طريقة الدفع" options={payments} defaultValue="unknown" blank={null} />
+              <Amount />
             </div>
+            <Notes />
             <label className="gz-toggle-row">
               <span>
                 <Titled help="تُرسل رسالة بقالب «تأكيد الحجز».">
