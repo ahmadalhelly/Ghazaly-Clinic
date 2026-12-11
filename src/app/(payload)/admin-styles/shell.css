@@ -632,6 +632,7 @@
   border-radius: 16px;
   background: var(--gz-bg);
   box-shadow: var(--gz-shadow);
+  white-space: normal;
 }
 
 .gz-bell__panel header {
@@ -661,6 +662,10 @@
   background: var(--gz-tile);
 }
 
+.gz-bell__panel span {
+  overflow-wrap: anywhere;
+}
+
 .gz-bell__panel li[data-unread] span {
   font-weight: 500;
 }
@@ -672,4 +677,14 @@
 .gz-bell__panel small {
   color: var(--gz-muted);
   font-size: 11px;
+}
+
+@media (max-width: 640px) {
+  .gz-bell__panel {
+    position: fixed;
+    inset-block-start: calc(env(safe-area-inset-top) + 72px);
+    inset-inline: 12px;
+    inline-size: auto;
+    max-block-size: calc(100dvh - 96px);
+  }
 }

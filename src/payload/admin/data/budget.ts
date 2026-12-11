@@ -1,4 +1,4 @@
-import type { Booking, BookingSource } from '@/domain/booking'
+import type { BookingSource } from '@/domain/booking'
 import type { Expense, ExpenseCategory, Funding, Money } from '@/domain/finance'
 
 const ZERO: Money = { egp: 0, usd: 0 }
@@ -20,7 +20,10 @@ export type BudgetSummary = {
   categories: CategorySpend[]
 }
 
-export function summarize(months: readonly string[], expenses: Expense[], funding: Funding[]): BudgetSummary {
+export type ExpenseRow = Pick<Expense, 'month' | 'category' | 'amount' | 'isPaid'>
+export type FundingRow = Pick<Funding, 'month' | 'amount'>
+
+export function summarize(months: readonly string[], expenses: ExpenseRow[], funding: FundingRow[]): BudgetSummary {
   const inRange = new Set(months)
   const own = expenses.filter((expense) => inRange.has(expense.month))
   const funded = total(funding.filter((row) => inRange.has(row.month)))
@@ -64,10 +67,10 @@ export type ChannelCost = {
   costPerBooking: number | null
 }
 
-export function channelCosts(summary: BudgetSummary, bookings: Booking[] | null): ChannelCost[] {
+export function channelCosts(summary: BudgetSummary, sources: Partial<Record<BookingSource, number>> | null): ChannelCost[] {
   return AD_CHANNELS.map((channel) => {
     const spent = adSpend(summary, channel.categories)
-    const count = bookings ? bookings.filter((booking) => channel.sources.includes(booking.source)).length : null
+    const count = sources ? channel.sources.reduce((sum, source) => sum + (sources[source] ?? 0), 0) : null
     return {
       key: channel.key,
       spent,

@@ -1,0 +1,144 @@
+'use client'
+
+import { useState, type ReactNode } from 'react'
+
+import { TrendChart, type TrendMetric } from '../charts/TrendChart'
+import { sourceSharesFrom } from '../data/metrics'
+import { addSources, addTallies, byModerator, rates, UNASSIGNED, type MonthStats, type Tally } from '../data/performance'
+import {
+  againstTarget,
+  baseMonth,
+  change,
+  chartMonths,
+  monthLabel,
+  periodLabel,
+  selectedMonths,
+  shortMonthLabel,
+  type Period,
+} from '../data/report-range'
+import { Bars } from '../ui/Bars'
+import { Card } from '../ui/Card'
+import { Kpi } from '../ui/Kpi'
+import { Empty, Pill } from '../ui/Status'
+import { PeriodBar } from './PeriodBar'
+
+type Targets = { monthlyBookings: number | null; attendanceRate: number | null; monthlyOperations: number | null }
+
+type Props = {
+  stats: MonthStats[]
+  window: string[]
+  current: string
+  initial: Period
+  targets: Targets
+  aside: ReactNode
+}
+
+const percentText = (value: number | null) => (value === null ? null : `${value}%`)
+const count = (value: number) => value.toLocaleString('en-US')
+
+export function PerformanceBoard({ stats, window, current, initial, targets, aside }: Props) {
+  const [period, setPeriod] = useState(initial)
+  const byMonth = new Map(stats.map((row) => [row.month, row]))
+  const statsOf = (months: string[]) => months.flatMap((month) => byMonth.get(month) ?? [])
+
+  const chosen = statsOf(selectedMonths(period, current))
+  const counts = addTallies(chosen.map((row) => row.tally))
+  const totals = { ...counts, ...rates(counts) }
+  const base = baseMonth(period, window)
+  const baseStats = base ? byMonth.get(base) : undefined
+  const baseTotals = baseStats ? { ...baseStats.tally, ...rates(baseStats.tally) } : null
+
+  const monthsWithData = Math.max(chosen.length, 1)
+  const target = (monthly: number | null) => (monthly ? monthly * monthsWithData : null)
+  const delta = (pick: (row: Tally & ReturnType<typeof rates>) => number | null, goal: number | null) =>
+    base ? change(pick(totals), baseTotals ? pick(baseTotals) : null, base) : againstTarget(pick(totals), goal)
+
+  const months = chartMonths(period, current)
+  const monthly = months.map((month) => {
+    const row = byMonth.get(month)
+    return row ? { ...row.tally, ...rates(row.tally) } : null
+  })
+  const series = (pick: (row: NonNullable<(typeof monthly)[number]>) => number | null) => monthly.map((row) => (row ? pick(row) : null))
+  const metrics: TrendMetric[] = [
+    { key: 'bookings', label: 'الحجوزات', format: 'count', values: series((row) => row.bookings) },
+    { key: 'confirmed', label: 'الحجوزات المؤكدة', format: 'count', values: series((row) => row.confirmed) },
+    { key: 'attended', label: 'الحضور', format: 'count', values: series((row) => row.attended) },
+    { key: 'attendanceRate', label: 'نسبة الحضور', format: 'percent', values: series((row) => row.attendanceRate) },
+    { key: 'operations', label: 'العمليات', format: 'count', values: series((row) => row.operations) },
+    { key: 'conversionRate', label: 'التحويل لعمليات', format: 'percent', values: series((row) => row.conversionRate) },
+    { key: 'cancelled', label: 'الإلغاءات', format: 'count', values: series((row) => row.cancelled) },
+  ]
+  const highlight = period.kind === 'compare' ? [period.month, period.against] : period.kind === 'month' ? [period.month] : []
+  const moderators = byModerator(chosen)
+  const label = periodLabel(period, current)
+
+  return (
+    <>
+      <PeriodBar period={period} current={current} months={window} onChange={setPeriod} />
+
+      <div className="gz-kpis">
+        <Kpi label="الحجوزات" value={count(totals.bookings)} delta={delta((row) => row.bookings, target(targets.monthlyBookings))} />
+        <Kpi label="نسبة الحضور" value={percentText(totals.attendanceRate)} delta={delta((row) => row.attendanceRate, targets.attendanceRate)} />
+        <Kpi label="العمليات" value={count(totals.operations)} delta={delta((row) => row.operations, target(targets.monthlyOperations))} />
+        <Kpi
+          label="التحويل لعمليات"
+          value={percentText(totals.conversionRate)}
+          delta={base ? delta((row) => row.conversionRate, null) : undefined}
+          note="من الحالات اللي حضرت"
+        />
+      </div>
+
+      <div className="gz-grid">
+        <Card title="الترند" help="اختار أي عنصرين تقارنهم على نفس الرسم. أرقام الأول يمين وأرقام التاني شمال." meta={label}>
+          <TrendChart
+            months={months}
+            labels={months.map((month) => ({ short: shortMonthLabel(month), long: monthLabel(month) }))}
+            metrics={metrics}
+            initial={['bookings', 'operations']}
+            highlight={highlight}
+          />
+        </Card>
+
+        <Card title="فريق المودريشن" help="حسب «Registered By» في جدول الحجوزات. التحويل = العمليات ÷ الحالات اللي حضرت." meta={label} span={7}>
+          {moderators.length ? (
+            <div className="gz-table-wrap">
+              <table className="gz-table">
+                <thead>
+                  <tr>
+                    <th scope="col">الاسم</th>
+                    <th scope="col">الحجوزات</th>
+                    <th scope="col">الحضور</th>
+                    <th scope="col">العمليات</th>
+                    <th scope="col">التحويل</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {moderators.map((row) => (
+                    <tr key={row.name}>
+                      <th scope="row">{row.name === UNASSIGNED ? <span className="gz-muted">{row.name}</span> : row.name}</th>
+                      <td className="gz-num">{count(row.bookings)}</td>
+                      <td className="gz-num">{percentText(row.attendanceRate) ?? '—'}</td>
+                      <td className="gz-num">{count(row.operations)}</td>
+                      <td>
+                        <Pill tone={row.conversionRate === null ? 'neutral' : 'gold'}>{percentText(row.conversionRate) ?? '—'}</Pill>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <Empty title="لا توجد حجوزات في هذه المدة" />
+          )}
+        </Card>
+
+        <div className="gz-span-5 gz-column">
+          <Card title="مصادر الحجوزات" meta={`${count(totals.bookings)} حجز`}>
+            <Bars rows={sourceSharesFrom(addSources(chosen.map((row) => row.sources)))} suffix="%" />
+          </Card>
+          {aside}
+        </div>
+      </div>
+    </>
+  )
+}

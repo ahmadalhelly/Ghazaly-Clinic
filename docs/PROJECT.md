@@ -108,7 +108,7 @@
 ## 9. لوحة التحكم
 
 - **الخطة الكاملة:** https://claude.ai/artifact/UoEh4SRbSDTkv9xNsTQLQs (11 قسم، كل إعداد، التكاملات، الأفكار الإضافية، الصلاحيات، المراحل).
-- **البروتوتايب التفاعلي (Obsidian Glass):** https://claude.ai/artifact/Q2UXQfEgC6PfPU1Nqok8ys · الكود في `admin-prototype/` (`python3 admin-prototype/build.py`).
+- **البروتوتايب التفاعلي (Obsidian Glass):** https://claude.ai/artifact/Q2UXQfEgC6PfPU1Nqok8ys · الكود اتشال من الريبو بعد ما اللوحة الحقيقية اتبنت (موجود في تاريخ Git).
 - **الهدف:** أي حاجة على الموقع تتغير من اللوحة من غير كود، وكل تعديل بيتحفظ مسودة بمعاينة قبل النشر، وليه سجل ورجوع.
 - **الأساس:** Payload 3 بواجهة مخصصة بستايل الموقع (مش شكل Payload الافتراضي).
 - **مصدر البيانات (اتوافق عليه 23 نوفمبر):** اللوحة بتكتب في Notion مباشرة للمواعيد والإجازات والأسعار والفروع والحجوزات والعملاء، عشان نور يشوف نفس التغيير. المحتوى (نصوص، صور، ريلز، نتائج، مقالات، سيو) في Payload.
@@ -135,7 +135,7 @@
 | النسخة التفاعلية المعتمدة | https://claude.ai/artifact/FgKTYYGAruFnyiHCwb1w29 |
 | البروتوتايب v2 (أفكار Lanserhof وNovomed + نور) | https://claude.ai/artifact/BEivfbWjsadFxCyJFMpwD4 · الملفات في `ghazaly/v2/` |
 | خطة لوحة التحكم | https://claude.ai/artifact/UoEh4SRbSDTkv9xNsTQLQs |
-| بروتوتايب لوحة التحكم | https://claude.ai/artifact/Q2UXQfEgC6PfPU1Nqok8ys · `admin-prototype/` |
+| بروتوتايب لوحة التحكم | https://claude.ai/artifact/Q2UXQfEgC6PfPU1Nqok8ys |
 | ملفات النسخة التفاعلية | `ghazaly/` في الفولدر ده (`ghazaly-site.html` والملفات اللي بتبنيه) |
 
 **الجدول الزمني المقترح:** حوالي 11 أسبوع (التفاصيل في البروبوزال).

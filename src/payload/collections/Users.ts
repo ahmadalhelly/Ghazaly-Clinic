@@ -4,6 +4,7 @@ import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import { getEnv } from '@/lib/env'
 
 import { allow, can, isOwner } from '../access/permissions'
+import { alertMemberGrants } from '../alerts/permission-alerts'
 import { confirmOwnCredentials } from '../hooks/confirm-own-credentials'
 import { guardTeamChanges, keepLastOwner } from '../hooks/guard-team-changes'
 
@@ -54,6 +55,7 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeDelete: [keepLastOwner],
+    afterChange: [alertMemberGrants],
     beforeChange: [
       confirmOwnCredentials,
       guardTeamChanges,

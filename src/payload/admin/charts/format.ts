@@ -25,3 +25,14 @@ export function niceScale(min: number, max: number, ticks = 4): { low: number; h
   const high = Math.ceil(max / step) * step
   return { low, high: high > low ? high : low + step * ticks, step }
 }
+
+// Two series on one plot share the gridlines, so the second scale is stretched to the first one's step count.
+export function scaleWithSteps(min: number, max: number, steps: number): { low: number; high: number; step: number } {
+  let { low, step } = niceScale(min, max, steps)
+  while (low + step * steps < max) {
+    const power = 10 ** Math.floor(Math.log10(step))
+    step = ([1, 2, 2.5, 5, 10].find((factor) => factor * power > step) ?? 10) * power
+    low = Math.floor(min / step) * step
+  }
+  return { low, high: low + step * steps, step }
+}

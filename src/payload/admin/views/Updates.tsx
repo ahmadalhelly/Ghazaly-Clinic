@@ -93,6 +93,13 @@ export async function UpdatesView(props: AdminViewServerProps) {
           <p className="gz-update-status">
             <Pill tone={status.tone}>{status.label}</Pill>
           </p>
+          {state.changes.length > 0 && (
+            <ul className="gz-changes">
+              {state.changes.map((change) => (
+                <li key={change}>{change}</li>
+              ))}
+            </ul>
+          )}
           <div className="gz-actions">
             <DeployButton kind="update" build={state.newest} disabled={locked}>
               حدّث الموقع الآن

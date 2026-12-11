@@ -196,6 +196,10 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  /**
+   * مطلوبة بس لو هتغيّر إيميلك أو كلمة السر.
+   */
+  currentPassword?: string | null;
   name: string;
   role?: (number | null) | Role;
   /**
@@ -225,10 +229,6 @@ export interface User {
    * المالك بس اللي يقدر يدي الصلاحية دي أو يشيلها، وآخر مالك محمي.
    */
   isOwner?: boolean | null;
-  /**
-   * مطلوبة بس لو هتغيّر إيميلك أو كلمة السر.
-   */
-  currentPassword?: string | null;
   twoFactor?: {
     secret?: string | null;
     pendingSecret?: string | null;
@@ -310,7 +310,13 @@ export interface Role {
    */
   alertEvents?:
     | (
-        'bookingRequested' | 'inviteJoined' | 'backupSucceeded' | 'backupFailed' | 'maintenanceChanged' | 'siteUpdated'
+        | 'bookingRequested'
+        | 'inviteJoined'
+        | 'backupSucceeded'
+        | 'backupFailed'
+        | 'maintenanceChanged'
+        | 'siteUpdated'
+        | 'updateReady'
       )[]
     | null;
   updatedAt: string;
@@ -802,7 +808,14 @@ export interface Alert {
   id: number;
   recipient: number | User;
   event:
-    'bookingRequested' | 'inviteJoined' | 'backupSucceeded' | 'backupFailed' | 'maintenanceChanged' | 'siteUpdated';
+    | 'bookingRequested'
+    | 'inviteJoined'
+    | 'backupSucceeded'
+    | 'backupFailed'
+    | 'maintenanceChanged'
+    | 'siteUpdated'
+    | 'updateReady'
+    | 'permissionsGranted';
   title: string;
   link?: string | null;
   readAt?: string | null;
@@ -1086,11 +1099,11 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  currentPassword?: T;
   name?: T;
   role?: T;
   revokedPermissions?: T;
   isOwner?: T;
-  currentPassword?: T;
   twoFactor?:
     | T
     | {

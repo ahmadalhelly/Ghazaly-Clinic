@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { listImageBuilds } from '@/lib/github/image-builds'
+import { listImageBuilds, releaseNotes } from '@/lib/github/image-builds'
 
 const sha = (digit: string) => digit.repeat(40)
 
@@ -40,5 +40,20 @@ describe('listImageBuilds', () => {
     const body = { workflow_runs: [run('latest', 'completed', 'success')] }
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status: 200 })))
     expect(await listImageBuilds('github_pat_x')).toEqual({ ok: false, problem: 'unreachable' })
+  })
+})
+
+describe('release notes', () => {
+  it('keeps the bullet lines and drops trailers', () => {
+    const message = 'Merge pull request #44 from owner/branch\n\nتقارير لحظية\n\n- مقارنة أي شهرين\n* جراف واحد بعنصرين\n\nCo-Authored-By: someone <a@b.c>'
+    expect(releaseNotes(message)).toEqual(['مقارنة أي شهرين', 'جراف واحد بعنصرين'])
+  })
+
+  it('falls back to the pull request title of a merge', () => {
+    expect(releaseNotes('Merge pull request #44 from owner/branch\n\nصفحة 404 جديدة')).toEqual(['صفحة 404 جديدة'])
+  })
+
+  it('uses the first line of a plain commit', () => {
+    expect(releaseNotes('Fix the bell on phones\n\nlonger text')).toEqual(['Fix the bell on phones'])
   })
 })
