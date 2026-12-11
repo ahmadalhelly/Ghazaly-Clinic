@@ -69,6 +69,7 @@ export const HUBS: Hub[] = [
     entries: [
       { view: '/reports', permission: 'performance', label: 'تقارير الأداء', keywords: ['المودريشن', 'الحجوزات', 'العمليات', 'التحويل', 'الأهداف'] },
       { view: '/budget', permission: 'finance', label: 'التقارير المالية', keywords: ['الميزانية', 'المصاريف', 'الإعلانات', 'تكلفة الحجز'] },
+      { view: '/payroll', permission: 'payroll', label: 'المرتبات والكوميشن', keywords: ['المرتب', 'الكوميشن', 'العمولة', 'الشرايح', 'المكافآت', 'العيدية', 'الكول سنتر', 'الريفيرال'] },
     ],
   },
   {

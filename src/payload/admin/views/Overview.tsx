@@ -17,6 +17,7 @@ import { Kpi } from '../ui/Kpi'
 import { PageBody } from './AdminPage'
 import { AlertsCard, UpcomingCard } from './overview/OverviewCards'
 import { type Alert, backupAlert, connectionAlerts, countDrafts, countExpiringConsents, greeting, headline } from './overview/signals'
+import { CheerStrip, HonorBoard, MyEarnings } from './overview/TeamCheers'
 
 const WINDOW_DAYS = 30
 const SERIES_DAYS = 14
@@ -98,6 +99,8 @@ export async function Overview(props: AdminViewServerProps) {
     <PageBody>
       <Intro eyebrow={greeting(now, name)} title={bookings ? headline(upcoming, waiting) : 'كل حاجة في الموقع والعيادة من هنا'} source={notionNote} />
 
+      {bookings && <CheerStrip req={req} bookings={bookings} today={today} />}
+
       {actions.length > 0 && (
         <div className="gz-actions">
           {actions.map((action) => (
@@ -157,6 +160,9 @@ export async function Overview(props: AdminViewServerProps) {
       </div>
 
       <div className="gz-grid">
+        {bookings && <MyEarnings req={req} bookings={bookings} today={today} />}
+        {bookings && <HonorBoard req={req} bookings={bookings} today={today} />}
+
         <AlertsCard alerts={alerts} />
 
         <UpcomingCard

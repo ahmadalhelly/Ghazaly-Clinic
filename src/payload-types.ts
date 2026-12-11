@@ -86,6 +86,7 @@ export interface Config {
     'audit-entries': AuditEntry;
     alerts: Alert;
     visits: Visit;
+    payslips: Payslip;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -113,6 +114,7 @@ export interface Config {
     'audit-entries': AuditEntriesSelect<false> | AuditEntriesSelect<true>;
     alerts: AlertsSelect<false> | AlertsSelect<true>;
     visits: VisitsSelect<false> | VisitsSelect<true>;
+    payslips: PayslipsSelect<false> | PayslipsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -136,6 +138,7 @@ export interface Config {
     security: Security;
     watermark: Watermark;
     'report-targets': ReportTarget;
+    payroll: Payroll;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -151,6 +154,7 @@ export interface Config {
     security: SecuritySelect<false> | SecuritySelect<true>;
     watermark: WatermarkSelect<false> | WatermarkSelect<true>;
     'report-targets': ReportTargetsSelect<false> | ReportTargetsSelect<true>;
+    payroll: PayrollSelect<false> | PayrollSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'ar' | 'en';
@@ -219,6 +223,7 @@ export interface User {
         | 'performance'
         | 'finance'
         | 'reportsManage'
+        | 'payroll'
       )[]
     | null;
   /**
@@ -299,6 +304,7 @@ export interface Role {
         | 'performance'
         | 'finance'
         | 'reportsManage'
+        | 'payroll'
       )[]
     | null;
   /**
@@ -810,7 +816,8 @@ export interface Alert {
     | 'maintenanceChanged'
     | 'siteUpdated'
     | 'updateReady'
-    | 'permissionsGranted';
+    | 'permissionsGranted'
+    | 'monthAchievement';
   title: string;
   link?: string | null;
   readAt?: string | null;
@@ -843,6 +850,21 @@ export interface Visit {
   source?: string | null;
   campaign?: string | null;
   device: 'mobile' | 'tablet' | 'desktop';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payslips".
+ */
+export interface Payslip {
+  id: number;
+  month: string;
+  member: number | User;
+  bonus?: number | null;
+  gift?: number | null;
+  eid?: number | null;
+  announcedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1046,6 +1068,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'visits';
         value: number | Visit;
+      } | null)
+    | ({
+        relationTo: 'payslips';
+        value: number | Payslip;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1537,6 +1563,20 @@ export interface VisitsSelect<T extends boolean = true> {
   source?: T;
   campaign?: T;
   device?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payslips_select".
+ */
+export interface PayslipsSelect<T extends boolean = true> {
+  month?: T;
+  member?: T;
+  bonus?: T;
+  gift?: T;
+  eid?: T;
+  announcedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2102,6 +2142,42 @@ export interface ReportTarget {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payroll".
+ */
+export interface Payroll {
+  id: number;
+  tiers?:
+    | {
+        from: number;
+        price: number;
+        id?: string | null;
+      }[]
+    | null;
+  callCenterSplit?: ('higher' | 'lower' | 'own') | null;
+  referralCaseType?: string | null;
+  referralPrice?: number | null;
+  statement?: {
+    callCenter?: boolean | null;
+    referral?: boolean | null;
+    bonus?: boolean | null;
+    gift?: boolean | null;
+    eid?: boolean | null;
+  };
+  cheers?: boolean | null;
+  members?:
+    | {
+        user: number | User;
+        notionName?: string | null;
+        baseSalary?: number | null;
+        whatsapp?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -2504,6 +2580,44 @@ export interface ReportTargetsSelect<T extends boolean = true> {
   attendanceRate?: T;
   monthlyOperations?: T;
   monthlyBudget?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payroll_select".
+ */
+export interface PayrollSelect<T extends boolean = true> {
+  tiers?:
+    | T
+    | {
+        from?: T;
+        price?: T;
+        id?: T;
+      };
+  callCenterSplit?: T;
+  referralCaseType?: T;
+  referralPrice?: T;
+  statement?:
+    | T
+    | {
+        callCenter?: T;
+        referral?: T;
+        bonus?: T;
+        gift?: T;
+        eid?: T;
+      };
+  cheers?: T;
+  members?:
+    | T
+    | {
+        user?: T;
+        notionName?: T;
+        baseSalary?: T;
+        whatsapp?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -1,0 +1,115 @@
+import type { Booking } from '@/domain/booking'
+
+export type Tier = { from: number; price: number }
+
+export type CallCenterSplit = 'higher' | 'lower' | 'own'
+
+export type PayrollRules = {
+  tiers: Tier[]
+  split: CallCenterSplit
+  referralCaseType: string | null
+  referralPrice: number
+}
+
+export type Member = { id: number; name: string; notionName: string; baseSalary: number }
+
+export type Extras = { bonus: number; gift: number; eid: number }
+
+export type CaseCounts = { own: number; referral: number }
+
+export type Statement = {
+  member: Member
+  cases: number
+  referralCases: number
+  commission: number
+  callCenter: number
+  referral: number
+  salary: number
+  extras: Extras
+  total: number
+}
+
+export const NO_EXTRAS: Extras = { bonus: 0, gift: 0, eid: 0 }
+
+const nameKey = (name: string) => name.trim().toLocaleLowerCase('ar')
+
+function sortedTiers(tiers: Tier[]): Tier[] {
+  return [...tiers].filter((tier) => tier.from >= 1 && tier.price >= 0).sort((a, b) => a.from - b.from)
+}
+
+export function priceOfCase(position: number, tiers: Tier[]): number {
+  let price = 0
+  for (const tier of sortedTiers(tiers)) if (position >= tier.from) price = tier.price
+  return price
+}
+
+// Progressive: the 4th case is paid at the 4–6 price even if the 1st was paid at the 1–3 price.
+export function tierCommission(count: number, tiers: Tier[]): number {
+  let sum = 0
+  for (let position = 1; position <= count; position += 1) sum += priceOfCase(position, tiers)
+  return sum
+}
+
+const valueOnTop = (base: number, extra: number, tiers: Tier[]) => tierCommission(base + extra, tiers) - tierCommission(base, tiers)
+
+// Call-center cases belong to the whole team, so each member gets an equal share of their value.
+export function callCenterShares(owns: number[], callCenter: number, rules: Pick<PayrollRules, 'tiers' | 'split'>): number[] {
+  if (owns.length === 0 || callCenter === 0) return owns.map(() => 0)
+  const people = owns.length
+  if (rules.split === 'own') return owns.map((own) => valueOnTop(own, callCenter, rules.tiers) / people)
+  const base = rules.split === 'higher' ? Math.max(...owns) : Math.min(...owns)
+  const share = valueOnTop(base, callCenter, rules.tiers) / people
+  return owns.map(() => share)
+}
+
+export function nextTier(count: number, tiers: Tier[]): { cases: number; price: number } | null {
+  const ahead = sortedTiers(tiers).find((tier) => tier.from > count)
+  return ahead ? { cases: ahead.from - count, price: ahead.price } : null
+}
+
+export type MonthCases = { byMember: Map<number, CaseCounts>; callCenter: number }
+
+export function countCases(bookings: Booking[], members: Member[], referralCaseType: string | null): MonthCases {
+  const owner = new Map(members.map((member) => [nameKey(member.notionName || member.name), member.id]))
+  const byMember = new Map<number, CaseCounts>(members.map((member) => [member.id, { own: 0, referral: 0 }]))
+  const referral = referralCaseType ? nameKey(referralCaseType) : null
+  let callCenter = 0
+  for (const booking of bookings) {
+    if (booking.outcome !== 'done') continue
+    const counts = byMember.get(owner.get(nameKey(booking.registeredBy ?? '')) ?? -1)
+    if (referral && booking.caseType && nameKey(booking.caseType) === referral) {
+      if (counts) counts.referral += 1
+    } else if (booking.source === 'callCenter') {
+      callCenter += 1
+    } else if (counts) {
+      counts.own += 1
+    }
+  }
+  return { byMember, callCenter }
+}
+
+export function statements(cases: MonthCases, members: Member[], rules: PayrollRules, extras: Map<number, Extras>): Statement[] {
+  const owns = members.map((member) => cases.byMember.get(member.id)?.own ?? 0)
+  const shares = callCenterShares(owns, cases.callCenter, rules)
+  return members
+    .map((member, index) => {
+      const counts = cases.byMember.get(member.id) ?? { own: 0, referral: 0 }
+      const commission = tierCommission(counts.own, rules.tiers)
+      const callCenter = Math.round(shares[index] ?? 0)
+      const referral = counts.referral * rules.referralPrice
+      const memberExtras = extras.get(member.id) ?? NO_EXTRAS
+      const total = member.baseSalary + commission + callCenter + referral + memberExtras.bonus + memberExtras.gift + memberExtras.eid
+      return {
+        member,
+        cases: counts.own,
+        referralCases: counts.referral,
+        commission,
+        callCenter,
+        referral,
+        salary: member.baseSalary,
+        extras: memberExtras,
+        total,
+      }
+    })
+    .sort((a, b) => b.cases - a.cases || b.commission - a.commission)
+}

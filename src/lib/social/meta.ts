@@ -21,6 +21,7 @@ export class MetaRejectedError extends Error {
   constructor(
     path: string,
     readonly code: number | null,
+    readonly reason: string | null = null,
   ) {
     super(path)
   }
@@ -30,9 +31,11 @@ export class MetaRejectedError extends Error {
   }
 }
 
-async function errorCode(response: Response): Promise<number | null> {
-  const body = (await response.json().catch(() => null)) as { error?: { code?: unknown } } | null
-  return typeof body?.error?.code === 'number' ? body.error.code : null
+async function rejection(path: string, response: Response): Promise<MetaRejectedError> {
+  const body = (await response.json().catch(() => null)) as { error?: { code?: unknown; message?: unknown } } | null
+  const code = typeof body?.error?.code === 'number' ? body.error.code : null
+  const reason = typeof body?.error?.message === 'string' ? body.error.message.slice(0, 200) : null
+  return new MetaRejectedError(path, code, reason)
 }
 
 async function graphGet<T>(token: string, path: string, params: Record<string, string>): Promise<T> {
@@ -45,7 +48,7 @@ async function graphGet<T>(token: string, path: string, params: Record<string, s
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
   if (response.status === 400 || response.status === 401 || response.status === 403) {
-    throw new MetaRejectedError(path, await errorCode(response))
+    throw await rejection(path, response)
   }
   if (!response.ok) throw new Error(`graph ${path}: ${response.status}`)
   return (await response.json()) as T
@@ -149,33 +152,47 @@ function countOf(metric: Metric | undefined): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
 
-const VIEWS_REQUEST: Record<SocialReel['platform'], (id: string) => [string, Record<string, string>]> = {
-  facebook: (id) => [`${id}/video_insights`, { metric: 'blue_reels_play_count' }],
-  instagram: (id) => [`${id}/insights`, { metric: 'views' }],
+// Meta has renamed the reel play metrics more than once, so Facebook is asked for every insight and the known names are tried in order.
+const FACEBOOK_PLAY_METRICS = ['blue_reels_play_count', 'fb_reels_total_plays', 'post_video_views', 'total_video_views']
+
+type Insights = { data?: (Metric & { name?: string })[] }
+
+export async function reelViews(token: string, platform: SocialReel['platform'], id: string): Promise<number | null> {
+  if (!/^\d{1,30}$/.test(id)) return null
+  if (platform === 'instagram') {
+    const insights = await graphGet<Insights>(token, `${id}/insights`, { metric: 'views' })
+    return countOf(insights.data?.[0])
+  }
+  const insights = await graphGet<Insights>(token, `${id}/video_insights`, {})
+  for (const name of FACEBOOK_PLAY_METRICS) {
+    const count = countOf(insights.data?.find((metric) => metric.name === name))
+    if (count !== null) return count
+  }
+  return null
 }
 
-export type PageReelsListing = { reels: SocialReel[]; viewsDenied: SocialReel['platform'][] }
+export type ViewsProblem = { platform: SocialReel['platform']; missingPermission: boolean; reason: string | null }
 
-// Views come from one insights call per reel, so only the newest reels are counted; a refused call means the token lacks the insights permission.
+export type PageReelsListing = { reels: SocialReel[]; viewsProblems: ViewsProblem[] }
+
+// Views come from one insights call per reel, so only the newest reels are counted; the first refusal per platform stops that platform.
 async function withViews(token: string, reels: SocialReel[]): Promise<PageReelsListing> {
-  const denied = new Set<SocialReel['platform']>()
+  const problems = new Map<SocialReel['platform'], ViewsProblem>()
   const counted = reels.slice(0, VIEWS_FOR_NEWEST)
   let next = 0
   const worker = async () => {
     while (next < counted.length) {
       const reel = counted[next++]
-      if (!reel || denied.has(reel.platform)) continue
-      const [path, params] = VIEWS_REQUEST[reel.platform](reel.key.slice(reel.platform.length + 1))
+      if (!reel || problems.has(reel.platform)) continue
       try {
-        const insights = await graphGet<{ data?: Metric[] }>(token, path, params)
-        reel.views = countOf(insights.data?.[0])
+        reel.views = await reelViews(token, reel.platform, reel.key.slice(reel.platform.length + 1))
       } catch (error) {
-        if (error instanceof MetaRejectedError && error.missingPermission) denied.add(reel.platform)
+        if (error instanceof MetaRejectedError) problems.set(reel.platform, { platform: reel.platform, missingPermission: error.missingPermission, reason: error.reason })
       }
     }
   }
   await Promise.all(Array.from({ length: VIEWS_PARALLEL }, worker))
-  return { reels, viewsDenied: [...denied] }
+  return { reels, viewsProblems: [...problems.values()] }
 }
 
 // One page token reads the Facebook page's reels and, when linked, its Instagram business account.

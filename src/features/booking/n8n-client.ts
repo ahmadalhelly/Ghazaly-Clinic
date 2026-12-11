@@ -25,6 +25,7 @@ export type SiteEvent =
   | { name: 'bookingDraft.recover'; draftId: string; phone: string; patientName: string; message: string }
   | { name: 'caseStudy.consentRequested'; caseStudyId: string; phone: string; link: string }
   | { name: 'team.alert'; text: string }
+  | { name: 'staff.achievement'; phone: string; text: string }
   | { name: 'ping' }
 
 type Webhook = { base: string; secret: string }

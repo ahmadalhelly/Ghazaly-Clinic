@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { createReelDraft, draftFromLink, draftOf, importedLinks, loadPageReels, refreshReelMedia } from '@/features/reels/import-reels'
 import { REEL_PLACEMENTS } from '@/domain/reel'
+import { type ReelViewCounts, viewsOfReels } from '@/features/reels/reel-views'
 import { platformOf } from '@/lib/social/platforms'
 
 import { requirePermission } from '../session'
@@ -106,4 +107,13 @@ export async function pullReelMedia(formData: FormData): Promise<void> {
   if (!parsed.success) redirect(`${admin}/reels?tab=reels&error=pick`)
   const updated = await refreshReelMedia(payload, user, [...new Set(parsed.data)])
   redirect(`${admin}/reels?tab=reels&refreshed=${updated}`)
+}
+
+const viewIds = z.array(z.number().int().positive()).min(1).max(50)
+
+export async function loadReelViews(ids: number[]): Promise<ReelViewCounts> {
+  const parsed = viewIds.safeParse(ids)
+  if (!parsed.success) return { views: {}, problem: null }
+  const { payload } = await requirePermission('content')
+  return viewsOfReels(payload, [...new Set(parsed.data)])
 }

@@ -92,6 +92,13 @@ html {
   --gz-photo-chip: rgb(0 0 0 / 0.35);
   --gz-photo-glass: rgb(255 255 255 / 0.18);
   --gz-photo-glass-line: rgb(255 255 255 / 0.5);
+  --gz-party-1: #e9b949;
+  --gz-party-2: #e8708a;
+  --gz-party-3: #3fb6a8;
+  --gz-party-4: #5b9be6;
+  --gz-party-5: #a77de8;
+  --gz-gold: #f2c14e;
+  --gz-gold-deep: #b8862b;
 }
 
 /* Payload paints every surface from this neutral scale; warming it is what makes stock screens belong. */

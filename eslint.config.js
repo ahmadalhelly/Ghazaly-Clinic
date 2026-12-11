@@ -45,7 +45,7 @@ export default tseslint.config(
     rules: { 'no-restricted-properties': 'off' },
   },
   {
-    files: ['src/lib/notion/**'],
+    files: ['src/lib/notion/**', 'tests/**'],
     rules: { 'no-restricted-imports': 'off' },
   },
 )

@@ -1,0 +1,240 @@
+.gz-party {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gz-party span {
+  position: absolute;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.gz-party span:nth-child(5n + 1) {
+  --gz-piece: var(--gz-party-1);
+}
+
+.gz-party span:nth-child(5n + 2) {
+  --gz-piece: var(--gz-party-2);
+}
+
+.gz-party span:nth-child(5n + 3) {
+  --gz-piece: var(--gz-party-3);
+}
+
+.gz-party span:nth-child(5n + 4) {
+  --gz-piece: var(--gz-party-4);
+}
+
+.gz-party span:nth-child(5n) {
+  --gz-piece: var(--gz-party-5);
+}
+
+.gz-party[data-effect='confetti'] span {
+  inset-block-start: -4%;
+  inline-size: 8px;
+  block-size: 14px;
+  border-radius: 2px;
+  background: var(--gz-piece);
+  animation-name: gz-fall;
+}
+
+.gz-party[data-effect='gold'] span {
+  inset-block-start: -4%;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid var(--gz-gold-deep);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--gz-gold), var(--gz-gold-deep));
+  animation-name: gz-fall;
+}
+
+.gz-party[data-effect='balloons'] span {
+  inset-block-end: -18%;
+  inline-size: 42px;
+  block-size: 54px;
+  border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(circle at 32% 30%, var(--gz-photo-glass-line), var(--gz-piece) 45%);
+  animation-name: gz-float;
+  animation-timing-function: ease-in;
+}
+
+.gz-party[data-effect='balloons'] span::after {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: 40px;
+  background: var(--gz-muted);
+  content: '';
+}
+
+.gz-party[data-effect='fireworks'] span {
+  inline-size: 0;
+  block-size: 0;
+  animation-name: gz-pop;
+}
+
+.gz-party[data-effect='fireworks'] i {
+  position: absolute;
+  inline-size: 4px;
+  block-size: 60px;
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--gz-piece), transparent);
+  transform-origin: 50% 0;
+  translate: -50% 0;
+}
+
+@keyframes gz-fall {
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+
+@keyframes gz-float {
+  to {
+    transform: translateY(-130vh) rotate(8deg);
+  }
+}
+
+@keyframes gz-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.gz-cheer-card {
+  position: fixed;
+  z-index: 61;
+  inset-block-end: 110px;
+  inset-inline: 16px;
+  display: grid;
+  gap: 8px;
+  max-inline-size: 380px;
+  margin-inline: auto;
+  padding: 18px 20px;
+  border: 1px solid var(--gz-glass-line);
+  border-radius: 22px;
+  background: var(--gz-sheet);
+  box-shadow: var(--gz-shadow);
+  backdrop-filter: blur(var(--gz-glass-blur));
+  animation: gz-rise 0.5s var(--gz-ease);
+}
+
+.gz-cheer-card small {
+  color: var(--gz-muted);
+}
+
+.gz-cheer-card b {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.gz-cheer-card ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--gz-ink2);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.gz-cheer-card button {
+  justify-self: start;
+}
+
+.gz-cheer-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--gz-accent-soft);
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--gz-accent-soft), transparent);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.gz-cheer-strip svg {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  color: var(--gz-accent);
+}
+
+.gz-honor {
+  display: grid;
+  gap: 10px;
+}
+
+.gz-honor__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gz-honor__rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  background: var(--gz-tile);
+  font-size: 13px;
+}
+
+.gz-honor__row:first-child .gz-honor__rank {
+  background: linear-gradient(135deg, var(--gz-gold), var(--gz-gold-deep));
+  color: var(--gz-on-photo);
+}
+
+.gz-honor__bar {
+  block-size: 6px;
+  margin-block-start: 6px;
+  border-radius: var(--gz-pill);
+  background: var(--gz-accent);
+}
+
+.gz-statement {
+  display: grid;
+  gap: 6px;
+}
+
+.gz-statement__total {
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--gz-line);
+  font-size: 18px;
+}
+
+.gz-payroll-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.gz-payroll-extras .gz-field {
+  inline-size: 110px;
+}
+
+.gz-payroll-row {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gz-party {
+    display: none;
+  }
+}

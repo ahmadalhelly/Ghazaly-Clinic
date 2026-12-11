@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { importedLinks, loadPageReels, titleFromCaption } from '@/features/reels/import-reels'
 import { matchesReelFilter, type ReelFilter } from '@/features/reels/reel-filter'
 import { toCairoDate } from '@/lib/dates'
-import type { SocialReel } from '@/lib/social/meta'
+import type { SocialReel, ViewsProblem } from '@/lib/social/meta'
 import { PLATFORM_NAME } from '@/lib/social/platforms'
 
 import { importPageReels } from '../../actions/content'
@@ -45,6 +45,33 @@ function reelFilterOf(params: Params): ReelFilter {
   }
 }
 
+export function ViewsNotice({ problems }: { problems: ViewsProblem[] }) {
+  if (problems.length === 0) return null
+  const denied = problems.filter((problem) => problem.missingPermission)
+  const failed = problems.filter((problem) => !problem.missingPermission)
+  return (
+    <p className="gz-alert" data-tone="info" role="note">
+      {denied.length > 0 && (
+        <span>
+          عدد المشاهدات مش ظاهر لأن توكن الصفحة ناقصه صلاحية{' '}
+          <bdi dir="ltr">{denied.map((problem) => VIEWS_PERMISSION[problem.platform]).join(' + ')}</bdi>. اعمل توكن جديد فيه الصلاحية دي وحطه في
+          التكاملات.
+        </span>
+      )}
+      {failed.map((problem) => (
+        <span key={problem.platform}>
+          {PLATFORM_NAME[problem.platform]} ما رجّعش المشاهدات
+          {problem.reason && (
+            <>
+              : <bdi dir="ltr">{problem.reason}</bdi>
+            </>
+          )}
+        </span>
+      ))}
+    </p>
+  )
+}
+
 export async function PageReels({ req, admin, params }: Pick<Context, 'req' | 'admin' | 'params'>) {
   const page = await pageReelsOnce(req.payload)
   if (page.state !== 'ok') {
@@ -69,13 +96,7 @@ export async function PageReels({ req, admin, params }: Pick<Context, 'req' | 'a
   )
   return (
     <form action={importPageReels} className="gz-fields gz-fields--stack">
-      {page.viewsDenied.length > 0 && (
-        <p className="gz-alert" data-tone="info" role="note">
-          عدد المشاهدات مش ظاهر لأن توكن الصفحة ناقصه صلاحية{' '}
-          <bdi dir="ltr">{page.viewsDenied.map((platform) => VIEWS_PERMISSION[platform]).join(' + ')}</bdi>. اعمل توكن جديد فيه الصلاحية دي وحطه في
-          التكاملات.
-        </p>
-      )}
+      <ViewsNotice problems={page.viewsProblems} />
       <ReelPickFilter initial={filter} total={reels.length} />
       <SelectAll name="key" label="علّم على اللي ظاهرين" />
       <div className="gz-reel-pick">
