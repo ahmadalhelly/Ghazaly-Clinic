@@ -123,6 +123,7 @@ const PATHS = {
     </>
   ),
   chart: <path d="M4 20V4M4 20h16M7.5 15l4-4.5 3 3L20 7" />,
+  report: <path d="M6 3.5h12a.5.5 0 0 1 .5.5v16a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5ZM9 17v-3M12 17V9.5M15 17v-5" />,
   x: <path d="M6 6l12 12M18 6 6 18" />,
   more: <path d="M4 7h16M4 12h16M4 17h10" />,
   arrow: <path d="M15 6l-6 6 6 6" />,

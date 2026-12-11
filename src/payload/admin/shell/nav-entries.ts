@@ -59,9 +59,16 @@ export const HUBS: Hub[] = [
     entries: [
       { view: '/stats', permission: 'marketing', label: 'زيارات الموقع', keywords: ['الزوار', 'مصادر الزيارات'] },
       { view: '/marketing', permission: 'marketing', label: 'التسويق والحملات', keywords: ['أكواد التتبع', 'Pixel', 'TikTok', 'Google Analytics', 'العروض', 'روابط الحملات', 'UTM'], related: [{ global: 'marketing' }] },
-      { view: '/reports', permission: ['bookings', 'finance'], label: 'التقارير', keywords: ['تقرير شهري', 'الإعلانات'] },
-      { view: '/budget', permission: 'finance', label: 'الميزانية', keywords: ['المصاريف', 'الدخل'] },
       { view: '/noor', permission: 'noor', label: 'نور', keywords: ['المساعد', 'الشات', 'الأسئلة المقترحة'], related: [{ global: 'noor' }] },
+    ],
+  },
+  {
+    label: 'التقارير',
+    short: 'التقارير',
+    icon: 'report',
+    entries: [
+      { view: '/reports', permission: 'performance', label: 'تقارير الأداء', keywords: ['المودريشن', 'الحجوزات', 'العمليات', 'التحويل', 'الأهداف'] },
+      { view: '/budget', permission: 'finance', label: 'التقارير المالية', keywords: ['الميزانية', 'المصاريف', 'الإعلانات', 'تكلفة الحجز'] },
     ],
   },
   {

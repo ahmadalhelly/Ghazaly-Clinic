@@ -2,6 +2,7 @@
 @import './admin-styles/base.css';
 @import './admin-styles/shell.css';
 @import './admin-styles/components.css';
+@import './admin-styles/charts.css';
 @import './admin-styles/pages.css';
 @import './admin-styles/payload.css';
 @import './admin-styles/responsive.css';

@@ -562,6 +562,12 @@
   grid-column: span 4;
 }
 
+.gz-column {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
 .gz-empty {
   display: flex;
   flex-direction: column;

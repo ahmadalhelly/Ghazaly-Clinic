@@ -57,6 +57,25 @@ export async function loadMonthBookings(req: PayloadRequest): Promise<Loaded<Boo
   return loaded.state === 'ok' ? { state: 'ok', data: loaded.data.bookings } : loaded
 }
 
+export type MonthBookings = { month: string; bookings: Booking[] }
+
+const SHEETS_AT_ONCE = 4
+
+// Each month lives in its own sheet; months without one are simply absent from the result.
+export async function loadMonthsBookings(req: PayloadRequest, keys: string[]): Promise<Loaded<MonthBookings[]>> {
+  return fromNotion('bookings', async () => {
+    const wanted = new Set(keys)
+    const months = (await resolveBookingMonths(req.payload)).filter((month) => wanted.has(month.key))
+    const loaded: MonthBookings[] = []
+    for (let start = 0; start < months.length; start += SHEETS_AT_ONCE) {
+      const batch = months.slice(start, start + SHEETS_AT_ONCE)
+      const sheets = await Promise.all(batch.map(async (month) => ({ month: month.key, bookings: await getBookings(month.dataSourceId) })))
+      loaded.push(...sheets)
+    }
+    return loaded.sort((a, b) => a.month.localeCompare(b.month))
+  })
+}
+
 export function dataOf<T>(loaded: Loaded<T>): T | null {
   return loaded.state === 'ok' ? loaded.data : null
 }

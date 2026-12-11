@@ -32,9 +32,11 @@ export function canAny(user: PayloadRequest['user'], permissions: readonly Permi
   return permissions.some((permission) => can(user, permission))
 }
 
-// A reports-only account (the doctor) has nothing to do on the operations overview, so it starts on the budget.
+export const REPORT_PERMISSIONS = ['performance', 'finance'] as const satisfies readonly Permission[]
+
+// A reports-only account (the doctor) has nothing to do on the operations overview, so it starts on its reports.
 export function isReportsOnly(user: PayloadRequest['user']): boolean {
-  return can(user, 'finance') && !can(user, 'bookings')
+  return canAny(user, REPORT_PERMISSIONS) && !can(user, 'bookings')
 }
 
 export function grantedPermissions(user: PayloadRequest['user']): Permission[] {
