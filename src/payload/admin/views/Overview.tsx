@@ -107,7 +107,7 @@ export async function Overview(props: AdminViewServerProps) {
   const { req } = props.initPageResult
   const user = req.user
   const admin = req.payload.config.routes.admin
-  if (isReportsOnly(user)) redirect(`${admin}/budget`)
+  if (isReportsOnly(user)) redirect(`${admin}/${can(user, 'performance') ? 'reports' : 'budget'}`)
   const now = new Date()
   const today = toCairoDate(now)
   const windowStart = addDays(today, -(WINDOW_DAYS - 1))

@@ -36,6 +36,7 @@ import { Marketing } from './globals/Marketing'
 import { Noor } from './globals/Noor'
 import { Notifications } from './globals/Notifications'
 import { Security } from './globals/Security'
+import { ReportTargets } from './globals/ReportTargets'
 import { Watermark } from './globals/Watermark'
 import { SiteSettings } from './globals/SiteSettings'
 import { SiteUpdate } from './globals/SiteUpdate'
@@ -49,7 +50,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnv()
 const tracked = withAuditTrail({
   collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits],
-  globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark],
+  globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark, ReportTargets],
 })
 const view = (file: string, name: string) => `@/payload/admin/views/${file}#${name}`
 
@@ -101,8 +102,8 @@ export default buildConfig({
         appearance: { Component: view('Appearance', 'AppearanceView'), path: '/appearance', meta: { title: 'المظهر' } },
         seo: { Component: view('Seo', 'SeoView'), path: '/seo', meta: { title: 'السيو واللغات' } },
         marketing: { Component: view('Marketing', 'MarketingView'), path: '/marketing', meta: { title: 'التسويق والحملات' } },
-        reports: { Component: view('Reports', 'ReportsView'), path: '/reports', meta: { title: 'التقارير' } },
-        budget: { Component: view('Budget', 'BudgetView'), path: '/budget', meta: { title: 'الميزانية' } },
+        reports: { Component: view('Reports', 'ReportsView'), path: '/reports', meta: { title: 'تقارير الأداء' } },
+        budget: { Component: view('Budget', 'BudgetView'), path: '/budget', meta: { title: 'التقارير المالية' } },
         integrations: { Component: view('Integrations', 'IntegrationsView'), path: '/integrations', meta: { title: 'التكاملات' } },
         notifications: { Component: view('Notifications', 'NotificationsView'), path: '/notifications', meta: { title: 'الإشعارات والرسائل' } },
         team: { Component: view('Team', 'TeamView'), path: '/team', meta: { title: 'الفريق والصلاحيات' } },

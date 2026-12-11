@@ -19,6 +19,7 @@ const EDITABLE = {
   'booking-settings': 'schedule',
   integrations: 'integrations',
   watermark: 'appearance',
+  'report-targets': 'reportsManage',
 } as const satisfies Partial<Record<GlobalSlug, Permission>>
 
 type EditableGlobal = keyof typeof EDITABLE

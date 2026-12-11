@@ -135,6 +135,7 @@ export interface Config {
     'site-update': SiteUpdate;
     security: Security;
     watermark: Watermark;
+    'report-targets': ReportTarget;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -149,6 +150,7 @@ export interface Config {
     'site-update': SiteUpdateSelect<false> | SiteUpdateSelect<true>;
     security: SecuritySelect<false> | SecuritySelect<true>;
     watermark: WatermarkSelect<false> | WatermarkSelect<true>;
+    'report-targets': ReportTargetsSelect<false> | ReportTargetsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'ar' | 'en';
@@ -214,7 +216,9 @@ export interface User {
         | 'team'
         | 'settings'
         | 'backups'
+        | 'performance'
         | 'finance'
+        | 'reportsManage'
       )[]
     | null;
   /**
@@ -292,7 +296,9 @@ export interface Role {
         | 'team'
         | 'settings'
         | 'backups'
+        | 'performance'
         | 'finance'
+        | 'reportsManage'
       )[]
     | null;
   /**
@@ -2070,6 +2076,19 @@ export interface Watermark {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "report-targets".
+ */
+export interface ReportTarget {
+  id: number;
+  monthlyBookings?: number | null;
+  attendanceRate?: number | null;
+  monthlyOperations?: number | null;
+  monthlyBudget?: number | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -2459,6 +2478,19 @@ export interface WatermarkSelect<T extends boolean = true> {
   opacityPercent?: T;
   marginPercent?: T;
   minWidth?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "report-targets_select".
+ */
+export interface ReportTargetsSelect<T extends boolean = true> {
+  monthlyBookings?: T;
+  attendanceRate?: T;
+  monthlyOperations?: T;
+  monthlyBudget?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
