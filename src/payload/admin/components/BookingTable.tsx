@@ -13,6 +13,7 @@ import {
   type FilterRule,
 } from '../booking-filters'
 import { Icon } from '../shell/Icon'
+import { Titled } from '../ui/Help'
 import { matchesClient } from '../text-search'
 import { ClientSearch } from './ClientSearch'
 import { Empty } from '../ui/Status'
@@ -25,8 +26,12 @@ type Props = {
   heads: { key: string; label: string }[]
   fields: FilterField[]
   quick: Quick[]
-  initial: { quick: string | null; rules: FilterRule[]; match: FilterMatch; search: string }
+  monthTitle: string
+  week: { from: string; to: string; label: string } | null
+  initial: { whole: boolean; quick: string | null; rules: FilterRule[]; match: FilterMatch; search: string }
 }
+
+type Address = { whole: boolean; search: string; quick: string | null; rules: FilterRule[]; match: FilterMatch }
 
 function quickMatch(key: string, booking: Booking): boolean {
   if (key === 'attended') return booking.attendance === 'attended'
@@ -35,12 +40,14 @@ function quickMatch(key: string, booking: Booking): boolean {
 }
 
 // The address bar keeps the filter so a refresh or a shared link shows the same list, without reloading the page.
-function syncAddress(search: string, quick: string | null, rules: FilterRule[], match: FilterMatch) {
+function syncAddress({ whole, search, quick, rules, match }: Address) {
   const url = new URL(window.location.href)
+  url.searchParams.delete('show')
   url.searchParams.delete('q')
   url.searchParams.delete('status')
   url.searchParams.delete('f')
   url.searchParams.delete('match')
+  if (whole) url.searchParams.set('show', 'all')
   if (search.trim()) url.searchParams.set('q', search.trim())
   if (quick) url.searchParams.set('status', quick)
   for (const rule of rules) url.searchParams.append('f', encodeRule(rule))
@@ -105,7 +112,8 @@ function RuleRow({ rule, fields, onChange, onRemove }: { rule: FilterRule; field
   )
 }
 
-export function BookingTable({ bookings, cells, heads, fields, quick, initial }: Props) {
+export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle, week, initial }: Props) {
+  const [whole, setWhole] = useState(initial.whole || !week)
   const [chip, setChip] = useState(initial.quick)
   const [rules, setRules] = useState<FilterRule[]>(initial.rules)
   const [match, setMatch] = useState<FilterMatch>(initial.match)
@@ -114,12 +122,17 @@ export function BookingTable({ bookings, cells, heads, fields, quick, initial }:
 
   const ready = useMemo(() => rules.filter((rule) => !FILTER_OPERATORS[fields.find((item) => item.key === rule.field)?.kind ?? 'text'].find((item) => item.value === rule.op)?.needsValue || rule.value.trim() !== ''), [rules, fields])
   const filtered = useMemo(
-    () => applyRules(bookings, ready, match).filter((booking) => matchesClient(search, booking.name, booking.phone)),
-    [bookings, ready, match, search],
+    () =>
+      applyRules(bookings, ready, match).filter(
+        (booking) =>
+          matchesClient(search, booking.name, booking.phone) &&
+          (whole || !week || !booking.date || (booking.date >= week.from && booking.date <= week.to)),
+      ),
+    [bookings, ready, match, search, whole, week],
   )
   const visible = chip ? filtered.filter((booking) => quickMatch(chip, booking)) : filtered
 
-  useEffect(() => syncAddress(search, chip, ready, match), [search, chip, ready, match])
+  useEffect(() => syncAddress({ whole: whole && Boolean(week), search, quick: chip, rules: ready, match }), [whole, week, search, chip, ready, match])
 
   const addRule = () => {
     const first = fields[0]
@@ -130,6 +143,24 @@ export function BookingTable({ bookings, cells, heads, fields, quick, initial }:
 
   return (
     <div className="gz-booking-table">
+      <header className="gz-card-head gz-card-head--start">
+        <div>
+          <h2>
+            <Titled help="اضغط على اسم المريض لعرض تفاصيل الحجز كاملة.">{whole || !week ? monthTitle : 'حجوزات الأسبوع الحالي'}</Titled>
+          </h2>
+          <p>{whole || !week ? 'الشهر كاملًا' : week.label}</p>
+        </div>
+        {week && (
+          <div className="gz-seg" role="group" aria-label="الفترة">
+            <button type="button" aria-pressed={!whole} onClick={() => setWhole(false)}>
+              الأسبوع الحالي
+            </button>
+            <button type="button" aria-pressed={whole} onClick={() => setWhole(true)}>
+              كل الشهر
+            </button>
+          </div>
+        )}
+      </header>
       <ClientSearch value={search} onChange={setSearch} />
       <nav className="gz-chips" aria-label="فلترة سريعة">
         <button type="button" className="gz-chip" aria-current={chip === null || undefined} onClick={() => setChip(null)}>
@@ -184,8 +215,8 @@ export function BookingTable({ bookings, cells, heads, fields, quick, initial }:
       {visible.length === 0 ? (
         <Empty title="لا توجد حجوزات تطابق الفلتر" />
       ) : (
-        <div className="gz-table-wrap">
-          <table className="gz-table">
+        <div className="gz-table-wrap gz-table-wrap--scroll">
+          <table className="gz-table gz-table--scroll">
             <thead>
               <tr>
                 {heads.map((head) => (

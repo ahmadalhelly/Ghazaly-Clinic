@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, type RefObject } from 'react'
 
-const MIN_DISTANCE = 60
+const LOCK_DISTANCE = 10
+const FLICK_DISTANCE = 60
 
 function scrollsSideways(target: EventTarget | null): boolean {
   for (let node = target instanceof Element ? target : null; node && node !== document.body; node = node.parentElement) {
@@ -13,33 +14,78 @@ function scrollsSideways(target: EventTarget | null): boolean {
   return false
 }
 
-// The drawer sits on the reading-start side, so in Arabic a swipe toward the left pulls it in and one toward the right puts it away.
-export function useDrawerSwipe(enabled: boolean, open: boolean, setOpen: (open: boolean) => void) {
+type Drag = { x: number; y: number; width: number; dx: number; locked: boolean | null }
+
+// The drawer follows the finger and then settles open or shut. It sits on the right in Arabic, so it hides by moving right.
+export function useDrawerSwipe(drawer: RefObject<HTMLElement | null>, enabled: boolean, open: boolean, setOpen: (open: boolean) => void) {
   useEffect(() => {
-    if (!enabled) return
-    let start: { x: number; y: number } | null = null
+    const element = drawer.current
+    if (!enabled || !element) return
+    const direction = document.documentElement.dir === 'rtl' ? 1 : -1
+    let drag: Drag | null = null
+
+    const offsetFor = (dx: number, width: number) => {
+      const moved = dx * direction
+      return Math.min(width, Math.max(0, open ? moved : width + moved))
+    }
+
+    const settle = (next: boolean) => {
+      element.style.transition = ''
+      element.style.transform = next ? 'none' : `translateX(${direction * 100}%)`
+      const clear = () => {
+        element.style.transform = ''
+        element.style.visibility = ''
+      }
+      element.addEventListener('transitionend', clear, { once: true })
+      setTimeout(clear, 400)
+      if (next !== open) setOpen(next)
+    }
 
     const onStart = (event: TouchEvent) => {
       const touch = event.touches[0]
-      start = event.touches.length === 1 && touch && (open || !scrollsSideways(event.target)) ? { x: touch.clientX, y: touch.clientY } : null
+      drag =
+        event.touches.length === 1 && touch && (open || !scrollsSideways(event.target))
+          ? { x: touch.clientX, y: touch.clientY, width: element.offsetWidth, dx: 0, locked: null }
+          : null
     }
-    const onEnd = (event: TouchEvent) => {
-      const touch = event.changedTouches[0]
-      if (!start || !touch) return
-      const dx = touch.clientX - start.x
-      const dy = touch.clientY - start.y
-      start = null
-      if (Math.abs(dx) < MIN_DISTANCE || Math.abs(dx) < Math.abs(dy) * 1.5) return
-      const towardStart = document.documentElement.dir === 'rtl' ? dx > 0 : dx < 0
-      if (open && towardStart) setOpen(false)
-      if (!open && !towardStart) setOpen(true)
+
+    const onMove = (event: TouchEvent) => {
+      const touch = event.touches[0]
+      if (!drag || !touch) return
+      const dx = touch.clientX - drag.x
+      const dy = touch.clientY - drag.y
+      if (drag.locked === null) {
+        if (Math.abs(dx) > LOCK_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.2) drag.locked = true
+        else if (Math.abs(dy) > LOCK_DISTANCE) drag = null
+        if (!drag?.locked) return
+      }
+      drag.dx = dx
+      element.style.transition = 'none'
+      element.style.visibility = 'visible'
+      element.style.transform = `translateX(${direction * offsetFor(dx, drag.width)}px)`
+    }
+
+    const onEnd = () => {
+      if (!drag?.locked) {
+        drag = null
+        return
+      }
+      const { dx, width } = drag
+      drag = null
+      const towardOpen = -dx * direction
+      const flicked = Math.abs(dx) > FLICK_DISTANCE
+      settle(flicked ? towardOpen > 0 : offsetFor(dx, width) < width / 2)
     }
 
     document.addEventListener('touchstart', onStart, { passive: true })
+    document.addEventListener('touchmove', onMove, { passive: true })
     document.addEventListener('touchend', onEnd, { passive: true })
+    document.addEventListener('touchcancel', onEnd, { passive: true })
     return () => {
       document.removeEventListener('touchstart', onStart)
+      document.removeEventListener('touchmove', onMove)
       document.removeEventListener('touchend', onEnd)
+      document.removeEventListener('touchcancel', onEnd)
     }
-  }, [enabled, open, setOpen])
+  }, [drawer, enabled, open, setOpen])
 }

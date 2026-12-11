@@ -493,6 +493,11 @@
   margin-block-end: 14px;
 }
 
+.gz-card-head--start {
+  justify-content: flex-start;
+  gap: 12px 20px;
+}
+
 .gz-card-head h2 {
   margin: 0;
   font-size: 16px;

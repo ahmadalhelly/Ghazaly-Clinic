@@ -57,10 +57,6 @@
     display: none;
   }
 
-  .gz-crumb {
-    margin-inline-end: auto;
-  }
-
   .gz-topbar__site {
     flex-shrink: 0;
     inline-size: 40px;
@@ -123,25 +119,25 @@
     padding: 16px;
   }
 
-  .gz-table-wrap {
+  .gz-table-wrap:not(.gz-table-wrap--scroll) {
     margin-inline: 0;
     padding-inline: 0;
     overflow: visible;
   }
 
-  .gz-table thead {
+  .gz-table:not(.gz-table--scroll) thead {
     display: none;
   }
 
-  .gz-table,
-  .gz-table tbody,
-  .gz-table tr,
-  .gz-table td {
+  .gz-table:not(.gz-table--scroll),
+  .gz-table:not(.gz-table--scroll) tbody,
+  .gz-table:not(.gz-table--scroll) tr,
+  .gz-table:not(.gz-table--scroll) td {
     display: block;
     inline-size: 100%;
   }
 
-  .gz-table tr {
+  .gz-table:not(.gz-table--scroll) tr {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -150,28 +146,52 @@
     border-block-end: 1px solid var(--gz-line2);
   }
 
-  .gz-table tr:last-child {
+  .gz-table:not(.gz-table--scroll) tr:last-child {
     border-block-end: 0;
   }
 
-  .gz-table td {
+  .gz-table:not(.gz-table--scroll) td {
     inline-size: auto;
     padding: 0;
     border: 0;
   }
 
-  .gz-table td[data-label]::before {
+  .gz-table:not(.gz-table--scroll) td[data-label]::before {
     content: attr(data-label) ' · ';
     color: var(--gz-muted);
     font-size: 11px;
   }
 
-  .gz-table td:first-child {
+  .gz-table:not(.gz-table--scroll) td:first-child {
     inline-size: 100%;
   }
 
-  .gz-table tbody tr:hover {
+  .gz-table:not(.gz-table--scroll) tbody tr:hover {
     background: none;
+  }
+
+  .gz-table-wrap--scroll {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .gz-table--scroll th,
+  .gz-table--scroll td {
+    white-space: nowrap;
+  }
+
+  .gz-table--scroll .gz-cell-notes {
+    white-space: pre-line;
+  }
+
+  .gz-columns__menu {
+    position: fixed;
+    inset-block: auto calc(96px + env(safe-area-inset-bottom, 0px));
+    inset-inline: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-block-size: 65dvh;
+    padding-block-end: 22px;
+    overflow-y: auto;
   }
 
   .gz-bar {

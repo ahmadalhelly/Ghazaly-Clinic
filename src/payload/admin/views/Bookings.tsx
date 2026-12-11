@@ -150,7 +150,6 @@ export async function BookingsView(props: AdminViewServerProps) {
   const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
   const choices = month ? (dataOf(await fromNotion('booking choices', () => getBookingChoices(month.dataSourceId))) ?? NO_CHOICES) : NO_CHOICES
   const week = weekAround(today)
-  const inRange = (bookings ?? []).filter((booking) => wholeMonth || !booking.date || (booking.date >= week.from && booking.date <= week.to))
   const statusOptions = STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status], tone: STATUS_TONE[status] }))
 
   const manualBranches = BRANCHES.map((branch) => {
@@ -278,23 +277,7 @@ export async function BookingsView(props: AdminViewServerProps) {
         </Card>
       )}
 
-      <Card
-        title={!wholeMonth ? 'حجوزات الأسبوع الحالي' : month ? `حجوزات ${formatMonth(month.key)}` : 'قائمة الحجوزات'}
-        meta={wholeMonth ? 'الشهر كاملًا' : `من ${formatDay(week.from)} إلى ${formatDay(week.to)}`}
-        action={
-          isLatest && (
-            <div className="gz-seg" role="group" aria-label="الفترة">
-              <a href={pageHref({ whole: false })} aria-current={!wholeMonth || undefined}>
-                الأسبوع الحالي
-              </a>
-              <a href={pageHref({ whole: true })} aria-current={wholeMonth || undefined}>
-                كل الشهر
-              </a>
-            </div>
-          )
-        }
-          help="اضغط على اسم المريض لعرض تفاصيل الحجز كاملة."
-      >
+      <Card title={bookings ? undefined : 'قائمة الحجوزات'}>
         {!bookings ? (
           <Empty title="الحجوزات بتيجي من شيت الشهر في نوشن">
             <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
@@ -303,14 +286,14 @@ export async function BookingsView(props: AdminViewServerProps) {
           </Empty>
         ) : (
           <BookingTable
-            bookings={inRange.map((booking) => ({
+            bookings={bookings.map((booking) => ({
               ...booking,
               phone: canSeePhones ? booking.phone : '',
               transferProofs: canSeePhones ? booking.transferProofs.map(() => ({ name: '', url: '' })) : [],
             }))}
             heads={columns.map(({ key, label }) => ({ key, label }))}
             cells={Object.fromEntries(
-              inRange.map((booking) => [
+              bookings.map((booking) => [
                 booking.notionPageId,
                 columns.map((column) => (
                   <td key={column.key} className={column.className}>
@@ -321,7 +304,10 @@ export async function BookingsView(props: AdminViewServerProps) {
             )}
             fields={filterFields(canSeePhones)}
             quick={QUICK_FILTERS}
+            monthTitle={month ? `حجوزات ${formatMonth(month.key)}` : 'قائمة الحجوزات'}
+            week={isLatest ? { ...week, label: `من ${formatDay(week.from)} إلى ${formatDay(week.to)}` } : null}
             initial={{
+              whole: wholeMonth,
               quick: QUICK_FILTERS.some((item) => item.key === params.status) ? String(params.status) : null,
               rules: decodeRules(listParam(params.f), canSeePhones),
               match: params.match === 'any' ? 'any' : 'all',
