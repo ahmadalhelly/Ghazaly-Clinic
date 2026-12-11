@@ -15,6 +15,12 @@ export const metadata: Metadata = { title: 'التحقق بخطوتين', robots
 
 type Props = { searchParams: Promise<{ next?: string; setup?: string }> }
 
+const AUTHENTICATOR = {
+  android: 'https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2',
+  ios: 'https://apps.apple.com/app/google-authenticator/id388497605',
+  authy: 'https://www.authy.com/download/',
+}
+
 export default async function TwoFactorPage({ searchParams }: Props) {
   const query = await searchParams
   const next = safeNext(query.next)
@@ -43,9 +49,27 @@ export default async function TwoFactorPage({ searchParams }: Props) {
   return (
     <main className={styles.page}>
       <h1>فعّل التحقق بخطوتين</h1>
-      <p className={styles.lead}>
-        {choosing ? 'بيحمي حسابك لو كلمة السر اتعرفت.' : 'مطلوب لكل حسابات اللوحة.'} نزّل تطبيق Google Authenticator أو Microsoft Authenticator، وصوّر الكود ده منه، وبعدين اكتب الأرقام اللي هتظهر.
-      </p>
+      <p className={styles.lead}>{choosing ? 'يحمي حسابك إذا عرف أحد كلمة السر.' : 'مطلوب لكل حسابات اللوحة.'}</p>
+      <ol className={styles.steps}>
+        <li>
+          حمّل تطبيق Google Authenticator (
+          <a href={AUTHENTICATOR.android} target="_blank" rel="noopener noreferrer">
+            أندرويد
+          </a>
+          {' · '}
+          <a href={AUTHENTICATOR.ios} target="_blank" rel="noopener noreferrer">
+            آيفون
+          </a>
+          ) أو تطبيق{' '}
+          <a href={AUTHENTICATOR.authy} target="_blank" rel="noopener noreferrer">
+            Authy
+          </a>
+          .
+        </li>
+        <li>سجّل حسابك في التطبيق: حساب Google في Google Authenticator، أو رقم موبايلك في Authy. التسجيل يحفظ الأكواد لو غيّرت موبايلك.</li>
+        <li>من داخل التطبيق اختر إضافة حساب، ثم امسح الكود التالي.</li>
+        <li>اكتب الأرقام الستة اللي هتظهر في التطبيق واضغط «فعّل».</li>
+      </ol>
       <div className={styles.qr} dangerouslySetInnerHTML={{ __html: qrSvg }} />
       <p className={styles.hint}>لو مش قادر تصوّر، اكتب المفتاح ده في التطبيق:</p>
       <p className={styles.secret}>{secret.replace(/(.{4})/g, '$1 ').trim()}</p>

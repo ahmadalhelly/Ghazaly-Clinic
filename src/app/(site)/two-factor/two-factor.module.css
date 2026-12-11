@@ -107,3 +107,17 @@
   place-items: center;
   text-decoration: none;
 }
+
+.steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.steps a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

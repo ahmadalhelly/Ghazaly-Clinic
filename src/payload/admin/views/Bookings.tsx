@@ -10,7 +10,9 @@ import { getBookingChoices, getClosures, getSchedules } from '@/lib/notion/queri
 
 import { can } from '../../access/permissions'
 import { BOOKING_COLUMNS, BOOKING_COLUMNS_COOKIE, parseBookingColumns, type BookingColumn } from '../booking-columns'
+import { BookingTable } from '../components/BookingTable'
 import { ColumnPicker } from '../components/ColumnPicker'
+import { decodeRules, filterFields } from '../booking-filters'
 import { BookingDetails } from '../components/BookingDetails'
 import { BookingEditor, type EditorOptions } from '../components/BookingEditor'
 import { BookingStatusSelect } from '../components/BookingStatusSelect'
@@ -38,13 +40,13 @@ import { AdminPage, Denied } from './AdminPage'
 
 const STATUSES = Object.keys(STATUS_LABEL) as BookingStatus[]
 
-type Filter = { key: string; label: string; matches: (booking: Booking) => boolean }
-
-const FILTERS: Filter[] = [
-  ...STATUSES.map((status) => ({ key: status, label: STATUS_LABEL[status], matches: (booking: Booking) => booking.status === status })),
-  { key: 'attended', label: 'حضر', matches: (booking) => booking.attendance === 'attended' },
-  { key: 'noShow', label: 'ماحضرش', matches: (booking) => booking.attendance === 'noShow' },
+const QUICK_FILTERS = [
+  ...STATUSES.map((status) => ({ key: status, label: STATUS_LABEL[status] })),
+  { key: 'attended', label: 'حضر' },
+  { key: 'noShow', label: 'ماحضرش' },
 ]
+
+const listParam = (value: string | string[] | undefined): string[] => (Array.isArray(value) ? value : value ? [value] : [])
 const BRANCHES: BranchId[] = ['tanta', 'tagamoa', 'online']
 const MANUAL_SOURCES: BookingSource[] = ['callCenter', 'whatsapp', 'facebook', 'instagram', 'tiktok', 'messenger', 'website']
 const HORIZON_DAYS = 21
@@ -130,7 +132,6 @@ export async function BookingsView(props: AdminViewServerProps) {
   const admin = req.payload.config.routes.admin
   const today = toCairoDate(new Date())
   const params = props.searchParams ?? {}
-  const filter = FILTERS.find((item) => item.key === params.status) ?? null
   const canSeePhones = can(req.user, 'patientData')
   const shown = parseBookingColumns((await cookies()).get(BOOKING_COLUMNS_COOKIE)?.value)
   const editing = params.edit === '1'
@@ -149,7 +150,6 @@ export async function BookingsView(props: AdminViewServerProps) {
   const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
   const choices = month ? (dataOf(await fromNotion('booking choices', () => getBookingChoices(month.dataSourceId))) ?? NO_CHOICES) : NO_CHOICES
   const inRange = (bookings ?? []).filter((booking) => showPast || !booking.date || booking.date >= today)
-  const visible = filter ? inRange.filter(filter.matches) : inRange
   const statusOptions = STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status], tone: STATUS_TONE[status] }))
 
   const manualBranches = BRANCHES.map((branch) => {
@@ -162,19 +162,16 @@ export async function BookingsView(props: AdminViewServerProps) {
     }
   })
 
-  const pageHref = (change: { status?: string | null; whole?: boolean; month?: string | null; booking?: string | null; edit?: boolean }) => {
+  const pageHref = (change: { whole?: boolean; month?: string | null; booking?: string | null; edit?: boolean }) => {
     const query = new URLSearchParams()
     const monthKey = change.month === undefined ? month?.key : change.month
     if (monthKey && monthKey !== months[0]?.key) query.set('month', monthKey)
-    const status = change.status === undefined ? filter?.key : change.status
-    if (status) query.set('status', status)
     if (change.whole ?? (isLatest && showPast)) query.set('show', 'all')
     if (change.booking) query.set('booking', change.booking)
     if (change.booking && change.edit) query.set('edit', '1')
     const text = query.toString()
     return text ? `?${text}` : '?'
   }
-  const chipHref = (key: string | null) => pageHref({ status: key })
   const cells: Record<BookingColumn, { className?: string; render: (booking: Booking) => ReactNode }> = {
     date: { className: 'gz-num', render: (booking) => (booking.date ? formatDay(booking.date) : null) },
     patient: {
@@ -230,7 +227,7 @@ export async function BookingsView(props: AdminViewServerProps) {
             <a
               key={item.key}
               className="gz-chip"
-              href={pageHref({ month: item.key, status: null, whole: false })}
+              href={pageHref({ month: item.key, whole: false })}
               aria-current={item.key === month?.key || undefined}
             >
               {formatMonth(item.key)}
@@ -262,17 +259,6 @@ export async function BookingsView(props: AdminViewServerProps) {
           </a>
         )}
       </div>
-
-      <nav className="gz-chips" aria-label="فلترة بالحالة">
-        <a className="gz-chip" href={chipHref(null)} aria-current={filter === null || undefined}>
-          الكل <span className="gz-n gz-num">{inRange.length}</span>
-        </a>
-        {FILTERS.map((item) => (
-          <a key={item.key} className="gz-chip" href={chipHref(item.key)} aria-current={filter?.key === item.key || undefined}>
-            {item.label} <span className="gz-n gz-num">{inRange.filter(item.matches).length}</span>
-          </a>
-        ))}
-      </nav>
 
       {selected && (
         <Card id="booking" title={<bdi>{selected.name || 'بدون اسم'}</bdi>} help="جميع بيانات الحجز كما هي في Notion، وأي تعديل هنا يُحفظ في Notion مباشرة.">
@@ -307,31 +293,32 @@ export async function BookingsView(props: AdminViewServerProps) {
               اربط نوشن
             </a>
           </Empty>
-        ) : visible.length === 0 ? (
-          <Empty title="مفيش حجوزات بالفلتر ده" />
         ) : (
-          <div className="gz-table-wrap">
-            <table className="gz-table">
-              <thead>
-                <tr>
-                  {columns.map((column) => (
-                    <th key={column.key}>{column.label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((booking) => (
-                  <tr key={booking.notionPageId}>
-                    {columns.map((column) => (
-                      <td key={column.key} className={column.className}>
-                        {column.render(booking) ?? <span className="gz-muted">—</span>}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <BookingTable
+            bookings={inRange.map((booking) => ({
+              ...booking,
+              phone: canSeePhones ? booking.phone : '',
+              transferProofs: canSeePhones ? booking.transferProofs.map(() => ({ name: '', url: '' })) : [],
+            }))}
+            heads={columns.map(({ key, label }) => ({ key, label }))}
+            cells={Object.fromEntries(
+              inRange.map((booking) => [
+                booking.notionPageId,
+                columns.map((column) => (
+                  <td key={column.key} className={column.className}>
+                    {column.render(booking) ?? <span className="gz-muted">—</span>}
+                  </td>
+                )),
+              ]),
+            )}
+            fields={filterFields(canSeePhones)}
+            quick={QUICK_FILTERS}
+            initial={{
+              quick: QUICK_FILTERS.some((item) => item.key === params.status) ? String(params.status) : null,
+              rules: decodeRules(listParam(params.f), canSeePhones),
+              match: params.match === 'any' ? 'any' : 'all',
+            }}
+          />
         )}
       </Card>
 
