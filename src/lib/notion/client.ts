@@ -1,5 +1,7 @@
 import { APIErrorCode, Client, collectPaginatedAPI, isFullPage, isNotionClientError } from '@notionhq/client'
 
+import { getEnv } from '@/lib/env'
+
 import type { NotionPage } from './read-property'
 import { currentToken, looksLikeNotionToken } from './token'
 
@@ -64,6 +66,25 @@ export async function retrievePageIn(pageId: string, dataSourceId: string): Prom
   return page as unknown as NotionPage
 }
 
+const UUID = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/i
+
+const compact = (id: string) => id.replace(/-/g, '').toLowerCase()
+
+function tableNamed(message: string): string {
+  const id = message.match(UUID)?.[0]
+  if (!id) return 'الجدول ده'
+  const env = getEnv()
+  const names = [
+    [env.NOTION_CLOSURES_DATA_SOURCE_ID, '«أيام الإجازات»'],
+    [env.NOTION_SCHEDULE_DATA_SOURCE_ID, '«مواعيد العيادات»'],
+    [env.NOTION_PRICES_DATA_SOURCE_ID, '«الأسعار»'],
+  ] as const
+  return names.find(([known]) => compact(known) === compact(id))?.[1] ?? 'الجدول ده'
+}
+
+// Notion answers "not found" both for a wrong id and for a table the integration was never added to; the second is the usual cause.
 export function notionRefusal(error: unknown): string | null {
-  return isNotionClientError(error) ? error.message : null
+  if (!isNotionClientError(error)) return null
+  if (error.code !== APIErrorCode.ObjectNotFound) return error.message
+  return `جدول ${tableNamed(error.message)} مش متشارك مع الـ integration بتاع الموقع. افتحه في نوشن، ومن ⋯ فوق اختار Connections وضيف الـ integration.`
 }

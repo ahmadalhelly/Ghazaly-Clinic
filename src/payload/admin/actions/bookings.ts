@@ -145,7 +145,7 @@ async function reportFailure(what: string, run: () => Promise<BookingFormState>)
   } catch (error) {
     logger.error(`${what} failed`, { error: String(error) })
     const refusal = notionRefusal(error)
-    return { ok: false, error: refusal ? `رفض Notion الحفظ: ${refusal}` : 'تعذّر الحفظ، حاول مرة أخرى' }
+    return { ok: false, error: refusal ? `ما اتحفظش: ${refusal}` : 'تعذّر الحفظ، حاول مرة أخرى' }
   }
 }
 

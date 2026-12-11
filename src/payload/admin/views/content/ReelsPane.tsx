@@ -3,6 +3,7 @@ import type { Reel } from '@/payload-types'
 
 import { addReelFromLink, deleteReels, pullReelMedia, setReelsStatus } from '../../actions/content'
 import { ConfirmButton } from '../../components/ConfirmButton'
+import { ReelViews, ReelViewsScope } from '../../components/ReelViews'
 import { SelectAll } from '../../components/SelectAll'
 import { Icon } from '../../shell/Icon'
 import { Card } from '../../ui/Card'
@@ -93,9 +94,10 @@ export async function Reels({ req, admin, params }: Context) {
                 احذف المختار
               </ConfirmButton>
             </div>
+            <ReelViewsScope ids={docs.filter((doc) => doc.source === 'facebook' || doc.source === 'instagram').map((doc) => doc.id)}>
             <div className="gz-item-list">
               {docs.map((doc) => (
-                <div key={doc.id} className="gz-item">
+                <div key={doc.id} className="gz-item gz-item--reel">
                   <input type="checkbox" name="id" value={doc.id} className="gz-check" aria-label={doc.title} />
                   <Thumb media={doc.cover} icon="play" tall />
                   <a className="gz-grow gz-item__link" href={`${admin}/collections/reels/${doc.id}`}>
@@ -106,14 +108,18 @@ export async function Reels({ req, admin, params }: Context) {
                         .join(' · ')}
                     </small>
                   </a>
-                  <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`?tab=reels&reel=${doc.id}`}>
-                    <Icon name="eye" />
-                    معاينة
-                  </a>
-                  <PublishState status={doc._status} />
+                  <div className="gz-item__actions">
+                    {(doc.source === 'facebook' || doc.source === 'instagram') && <ReelViews id={doc.id} />}
+                    <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`?tab=reels&reel=${doc.id}`}>
+                      <Icon name="eye" />
+                      معاينة
+                    </a>
+                    <PublishState status={doc._status} />
+                  </div>
                 </div>
               ))}
             </div>
+            </ReelViewsScope>
           </form>
         )}
       </Card>

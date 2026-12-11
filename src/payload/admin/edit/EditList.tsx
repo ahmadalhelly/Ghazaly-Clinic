@@ -14,6 +14,7 @@ export type ListColumn =
   | { name: string; kind: 'number'; label: string; width?: number }
   | { name: string; kind: 'switch'; label: string }
   | { name: string; kind: 'label'; label: string; options: Record<string, string> }
+  | { name: string; kind: 'choice'; label: string; options: { value: number | string; label: string }[] }
 
 type Props = {
   slug: GlobalChange['slug']
@@ -104,6 +105,26 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
                   <div key={column.name} className="gz-grow">
                     <b>{column.options[String(value)] ?? String(value ?? '')}</b>
                   </div>
+                )
+              if (column.kind === 'choice')
+                return (
+                  <select
+                    key={column.name}
+                    className="gz-input"
+                    style={{ flex: 1, minInlineSize: 0 }}
+                    aria-label={column.label}
+                    value={value === null ? '' : String(value)}
+                    onChange={(event) => update(index, column.name, column.options.find((option) => String(option.value) === event.target.value)?.value ?? null)}
+                  >
+                    <option value="" disabled>
+                      {column.label}
+                    </option>
+                    {column.options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
                 )
               const numeric = column.kind === 'number'
               return (

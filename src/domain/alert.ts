@@ -5,12 +5,13 @@ export const ALERT_EVENTS = ['bookingRequested', 'inviteJoined', 'backupSucceede
 export type AlertEvent = (typeof ALERT_EVENTS)[number]
 
 // Sent to one member about their own account, so roles cannot opt out of them.
-export const PERSONAL_ALERT_EVENTS = ['permissionsGranted'] as const
+export const PERSONAL_ALERT_EVENTS = ['permissionsGranted', 'monthAchievement'] as const
 
 export type PersonalAlertEvent = (typeof PERSONAL_ALERT_EVENTS)[number]
 
 export const PERSONAL_ALERT_LABELS: Record<PersonalAlertEvent, string> = {
   permissionsGranted: 'صلاحية جديدة',
+  monthAchievement: 'إنجاز الشهر',
 }
 
 export const ALERT_EVENT_LABELS: Record<AlertEvent, string> = {

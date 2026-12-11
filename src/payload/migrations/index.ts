@@ -17,6 +17,7 @@ import * as migration_20261211_112735_finance_permission from './20261211_112735
 import * as migration_20261211_155619_report_sections from './20261211_155619_report_sections';
 import * as migration_20261211_191520_alert_events from './20261211_191520_alert_events';
 import * as migration_20261211_221313_security_hardening from './20261211_221313_security_hardening';
+import * as migration_20261211_224107_payroll from './20261211_224107_payroll';
 
 export const migrations = [
   {
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261211_221313_security_hardening.up,
     down: migration_20261211_221313_security_hardening.down,
     name: '20261211_221313_security_hardening',
+  },
+  {
+    up: migration_20261211_224107_payroll.up,
+    down: migration_20261211_224107_payroll.down,
+    name: '20261211_224107_payroll'
   },
 ];

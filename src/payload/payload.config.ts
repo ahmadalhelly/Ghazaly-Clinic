@@ -21,6 +21,7 @@ import { Invites } from './collections/Invites'
 import { LoginEvents } from './collections/LoginEvents'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { Payslips } from './collections/Payslips'
 import { ProcedureCategories } from './collections/ProcedureCategories'
 import { Procedures } from './collections/Procedures'
 import { Reels } from './collections/Reels'
@@ -36,6 +37,7 @@ import { Marketing } from './globals/Marketing'
 import { Noor } from './globals/Noor'
 import { Notifications } from './globals/Notifications'
 import { Security } from './globals/Security'
+import { Payroll } from './globals/Payroll'
 import { ReportTargets } from './globals/ReportTargets'
 import { Watermark } from './globals/Watermark'
 import { withSecondStep } from './access/second-step'
@@ -52,8 +54,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnv()
 const tracked = withSecondStep(
   withAuditTrail({
-    collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits],
-    globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark, ReportTargets],
+    collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits, Payslips],
+    globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark, ReportTargets, Payroll],
   }),
 )
 const view = (file: string, name: string) => `@/payload/admin/views/${file}#${name}`
@@ -108,6 +110,7 @@ export default buildConfig({
         marketing: { Component: view('Marketing', 'MarketingView'), path: '/marketing', meta: { title: 'التسويق والحملات' } },
         reports: { Component: view('Reports', 'ReportsView'), path: '/reports', meta: { title: 'تقارير الأداء' } },
         budget: { Component: view('Budget', 'BudgetView'), path: '/budget', meta: { title: 'التقارير المالية' } },
+        payroll: { Component: view('Payroll', 'PayrollView'), path: '/payroll', meta: { title: 'المرتبات والكوميشن' } },
         integrations: { Component: view('Integrations', 'IntegrationsView'), path: '/integrations', meta: { title: 'التكاملات' } },
         notifications: { Component: view('Notifications', 'NotificationsView'), path: '/notifications', meta: { title: 'الإشعارات والرسائل' } },
         team: { Component: view('Team', 'TeamView'), path: '/team', meta: { title: 'الفريق والصلاحيات' } },

@@ -62,7 +62,7 @@ export type MonthBookings = { month: string; bookings: Booking[] }
 const SHEETS_AT_ONCE = 4
 
 // Each month lives in its own sheet; months without one are simply absent from the result.
-export async function loadMonthsBookings(req: PayloadRequest, keys: string[]): Promise<Loaded<MonthBookings[]>> {
+export async function loadMonthsBookings(req: Pick<PayloadRequest, 'payload'>, keys: string[]): Promise<Loaded<MonthBookings[]>> {
   return fromNotion('bookings', async () => {
     const wanted = new Set(keys)
     const months = (await resolveBookingMonths(req.payload)).filter((month) => wanted.has(month.key))

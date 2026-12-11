@@ -28,7 +28,7 @@ function knownIds(): Map<number, string> {
 }
 
 // Reels imported before their Meta id was stored are matched to the page by their link once, then remembered.
-async function platformIdFor(payload: Payload, reel: Pick<ReelDoc, 'id' | 'platformId' | 'externalUrl'>): Promise<string | null> {
+export async function platformIdFor(payload: Payload, reel: Pick<ReelDoc, 'id' | 'platformId' | 'externalUrl'>): Promise<string | null> {
   if (reel.platformId) return reel.platformId
   const known = knownIds().get(reel.id)
   if (known) return known

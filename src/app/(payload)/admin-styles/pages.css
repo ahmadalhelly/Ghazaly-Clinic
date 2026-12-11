@@ -801,6 +801,27 @@
   text-decoration: none;
 }
 
+.gz-item__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.gz-views {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gz-muted);
+  white-space: nowrap;
+}
+
+.gz-views[data-loading] {
+  inline-size: 56px;
+  block-size: 10px;
+  border-radius: var(--gz-pill);
+  background: var(--gz-line);
+}
+
 .gz-reel-filter {
   display: grid;
   grid-template-columns: minmax(160px, 2fr) repeat(3, minmax(120px, 1fr)) auto;

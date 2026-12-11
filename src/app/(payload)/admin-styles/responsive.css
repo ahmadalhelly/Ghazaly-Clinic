@@ -115,6 +115,27 @@
 }
 
 @media (max-width: 640px) {
+  .gz-item--reel {
+    flex-wrap: wrap;
+  }
+
+  .gz-item--reel .gz-item__link {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .gz-item--reel .gz-item__link b {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .gz-item--reel .gz-item__actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+
   .gz-card {
     padding: 16px;
   }
