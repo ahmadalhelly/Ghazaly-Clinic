@@ -33,11 +33,14 @@ export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'مستخدم', plural: 'المستخدمين' },
   auth: {
-    tokenExpiration: 60 * 60 * 8,
+    // 400 days is the longest a browser keeps a cookie. The two-step check is tied to the session,
+    // so a device asks for the password and code once until the cookie runs out or the user signs out.
+    tokenExpiration: 60 * 60 * 24 * 400,
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
     useSessions: true,
-    cookies: { sameSite: 'Strict', secure: getEnv().SITE_URL.startsWith('https://') },
+    // Lax keeps the session when the panel is opened from a link in WhatsApp or the app, and still withholds it from cross-site posts.
+    cookies: { sameSite: 'Lax', secure: getEnv().SITE_URL.startsWith('https://') },
   },
   admin: { useAsTitle: 'name', group: 'الفريق', defaultColumns: ['name', 'email', 'role', 'isOwner'] },
   defaultPopulate: { name: true, email: true, role: true, isOwner: true },
