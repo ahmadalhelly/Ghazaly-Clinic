@@ -6,7 +6,7 @@ const layer = (target, from, message) => ({ target, from, message })
 const FEATURES = ['app-shell', 'backup', 'booking', 'branches', 'consent', 'doctor', 'google-account', 'hero', 'invites', 'login-events', 'maintenance', 'noor', 'reels', 'results', 'site-update', 'specialties', 'two-factor', 'visits', 'watermark', 'writing-assistant']
 
 export default tseslint.config(
-  { ignores: ['.next/', 'node_modules/', 'prototype/', 'admin-prototype/', 'src/payload-types.ts', 'src/payload/migrations/', 'src/app/(payload)/admin/importMap.js', 'next-env.d.ts', 'android/build/'] },
+  { ignores: ['.next/', 'node_modules/', 'src/payload-types.ts', 'src/payload/migrations/', 'src/app/(payload)/admin/importMap.js', 'next-env.d.ts', 'android/build/'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

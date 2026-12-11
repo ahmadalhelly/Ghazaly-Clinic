@@ -645,13 +645,13 @@
   overflow: hidden;
   background-position: center;
   background-size: cover;
-  color: #fff;
+  color: var(--gz-on-photo);
 }
 
 .gz-pv-reel[data-cover]::before {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / 0.7));
+  background: linear-gradient(180deg, transparent 45%, var(--gz-photo-shade));
   content: '';
 }
 
@@ -697,13 +697,13 @@
   border: 1px solid var(--gz-line);
   border-radius: 20px;
   background: linear-gradient(160deg, var(--gz-accent-soft), var(--gz-tile)) center / cover;
-  color: #fff;
+  color: var(--gz-on-photo);
 }
 
 .gz-pv-focus__card::before {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.1), transparent 40%, rgb(0 0 0 / 0.75));
+  background: linear-gradient(180deg, var(--gz-photo-shade-top), transparent 40%, var(--gz-photo-shade));
   content: '';
 }
 
@@ -713,7 +713,7 @@
   inset-inline-start: 10px;
   padding: 3px 8px;
   border-radius: var(--gz-pill);
-  background: rgb(0 0 0 / 0.35);
+  background: var(--gz-photo-chip);
   backdrop-filter: blur(8px);
   font-size: 9px;
 }
@@ -724,9 +724,9 @@
   inset-inline-start: 50%;
   inline-size: 44px;
   block-size: 44px;
-  border: 1px solid rgb(255 255 255 / 0.5);
+  border: 1px solid var(--gz-photo-glass-line);
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.18);
+  background: var(--gz-photo-glass);
   backdrop-filter: blur(10px);
   transform: translate(-50%, -50%);
 }
@@ -891,7 +891,7 @@
 .gz-int-logo[data-brand] {
   border-color: transparent;
   background: var(--brand);
-  color: #fff;
+  color: var(--gz-on-photo);
 }
 
 .gz-int-logo[data-brand='mono'] {
@@ -970,4 +970,38 @@
 
 .gz-update-status {
   margin: 0 0 16px;
+}
+
+.gz-changes {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding-inline-start: 18px;
+  font-size: 13px;
+}
+
+.gz-changes li::marker {
+  color: var(--gz-accent);
+}
+
+.gz-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  margin-block-end: 18px;
+}
+
+.gz-period > .gz-chips {
+  max-inline-size: 100%;
+}
+
+.gz-period__compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gz-period__month {
+  min-inline-size: 170px;
 }

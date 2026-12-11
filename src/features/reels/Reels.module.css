@@ -145,7 +145,7 @@
   overflow: hidden;
   min-block-size: 0;
   border-radius: 22px;
-  background: #000;
+  background: var(--color-video-bg);
   color: var(--color-on-photo);
 }
 

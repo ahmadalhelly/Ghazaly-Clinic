@@ -1,8 +1,17 @@
 import type { Permission } from './permission'
 
-export const ALERT_EVENTS = ['bookingRequested', 'inviteJoined', 'backupSucceeded', 'backupFailed', 'maintenanceChanged', 'siteUpdated'] as const
+export const ALERT_EVENTS = ['bookingRequested', 'inviteJoined', 'backupSucceeded', 'backupFailed', 'maintenanceChanged', 'siteUpdated', 'updateReady'] as const
 
 export type AlertEvent = (typeof ALERT_EVENTS)[number]
+
+// Sent to one member about their own account, so roles cannot opt out of them.
+export const PERSONAL_ALERT_EVENTS = ['permissionsGranted'] as const
+
+export type PersonalAlertEvent = (typeof PERSONAL_ALERT_EVENTS)[number]
+
+export const PERSONAL_ALERT_LABELS: Record<PersonalAlertEvent, string> = {
+  permissionsGranted: 'صلاحية جديدة',
+}
 
 export const ALERT_EVENT_LABELS: Record<AlertEvent, string> = {
   bookingRequested: 'حجز جديد من الموقع',
@@ -11,6 +20,7 @@ export const ALERT_EVENT_LABELS: Record<AlertEvent, string> = {
   backupFailed: 'نسخة احتياطية فشلت',
   maintenanceChanged: 'تغيير وضع الصيانة',
   siteUpdated: 'تحديث الموقع خلص',
+  updateReady: 'نسخة جديدة جاهزة للتحديث',
 }
 
 // Nobody is told about a part of the dashboard they can't open. `owner` events go to owners only.
@@ -21,4 +31,5 @@ export const ALERT_EVENT_ACCESS: Record<AlertEvent, Permission | 'owner'> = {
   backupFailed: 'backups',
   maintenanceChanged: 'settings',
   siteUpdated: 'owner',
+  updateReady: 'owner',
 }

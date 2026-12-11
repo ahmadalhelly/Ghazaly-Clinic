@@ -40,7 +40,7 @@ function countLabel(count: number): string {
   return `${count} تعديلات`
 }
 
-// Holds every unsaved edit on the page and saves them together from one floating bar, like the prototype.
+// Holds every unsaved edit on the page and saves them together from one floating bar.
 export function EditScope({ drafts = false, children }: { drafts?: boolean; children: ReactNode }) {
   const router = useRouter()
   const staged = useRef(new Map<string, GlobalChange>())

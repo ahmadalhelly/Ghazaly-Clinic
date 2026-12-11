@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { listImageBuilds, type BuildsResult } from '@/lib/github/image-builds'
+import { getEnv } from '@/lib/env'
+import { listImageBuilds, type BuildsResult, type ImageBuild } from '@/lib/github/image-builds'
 import { notifyTeam } from '@/payload/alerts/notify-team'
 
 let agentSeenAt: Date | null = null
@@ -14,6 +15,32 @@ export const lastAgentContact = (): Date | null => agentSeenAt
 export async function loadImageBuilds(payload: Payload): Promise<BuildsResult> {
   const { githubToken } = await payload.findGlobal({ slug: 'site-update', depth: 0, overrideAccess: true, context: { revealSecrets: true } })
   return listImageBuilds(githubToken)
+}
+
+// Builds come newest first; a ready one above the running version is an update the owner hasn't applied.
+export function newerReadyBuild(builds: ImageBuild[], running: string | null): ImageBuild | null {
+  const at = running ? builds.findIndex((build) => build.sha === running) : -1
+  const newest = builds.find((build) => build.state === 'ready') ?? null
+  if (!newest || newest.sha === running) return null
+  return at === -1 || builds.indexOf(newest) < at ? newest : null
+}
+
+const ANNOUNCE_EVERY_MS = 10 * 60 * 1000
+let announcedCheckAt = 0
+
+// Runs from the host's once-a-minute poll, so a finished GitHub build reaches the bell without anyone opening the page.
+export async function announceNewBuild(payload: Payload): Promise<void> {
+  if (Date.now() - announcedCheckAt < ANNOUNCE_EVERY_MS) return
+  announcedCheckAt = Date.now()
+  const result = await loadImageBuilds(payload)
+  if (!result.ok) return
+  const build = newerReadyBuild(result.builds, getEnv().APP_VERSION ?? null)
+  if (!build) return
+  const link = `/admin/updates?v=${build.sha.slice(0, 12)}`
+  const { totalDocs } = await payload.count({ collection: 'alerts', where: { event: { equals: 'updateReady' }, link: { equals: link } }, overrideAccess: true })
+  if (totalDocs > 0) return
+  const lead = build.notes[0] ?? build.title
+  await notifyTeam(payload, 'updateReady', { title: lead ? `نسخة جديدة جاهزة للتحديث: ${lead}` : 'نسخة جديدة جاهزة للتحديث', link })
 }
 
 export async function findOpenDeployment(payload: Payload) {

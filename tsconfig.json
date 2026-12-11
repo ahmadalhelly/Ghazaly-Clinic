@@ -41,8 +41,6 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules",
-    "prototype",
-    "admin-prototype"
+    "node_modules"
   ]
 }

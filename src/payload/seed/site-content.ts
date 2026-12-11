@@ -1,6 +1,6 @@
 import type { Payload, PayloadRequest } from 'payload'
 
-// First content of the public site, taken from the approved Obsidian Glass v2 prototype.
+// First content of the public site, from the approved Obsidian Glass v2 design.
 // It only fills what is still empty, so anything the clinic already edited in the dashboard stays.
 
 type Specialty = {

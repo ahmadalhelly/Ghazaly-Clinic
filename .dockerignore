@@ -7,8 +7,6 @@ coverage
 !.env.example
 deploy
 docs
-admin-prototype
-prototype/dist
 tests
 *.md
 android

@@ -4,12 +4,14 @@ import { ALERT_EVENT_LABELS, ALERT_EVENTS } from '@/domain/alert'
 import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 
 import { isOwner, isStaff } from '../access/permissions'
+import { alertRoleMembers } from '../alerts/permission-alerts'
 
 export const Roles: CollectionConfig = {
   slug: 'roles',
   labels: { singular: 'دور', plural: 'الأدوار' },
   admin: { useAsTitle: 'name', group: 'الفريق', defaultColumns: ['name', 'permissions'] },
   access: { read: isStaff, create: isOwner, update: isOwner, delete: isOwner },
+  hooks: { afterChange: [alertRoleMembers] },
   fields: [
     { name: 'name', label: 'اسم الدور', type: 'text', required: true, unique: true },
     { name: 'description', label: 'وصف قصير', type: 'text' },
