@@ -269,7 +269,7 @@ app  →  features  →  components/ui , lib , domain
 
 ### 9.8 المكتبات
 - ملف `pnpm-lock.yaml` بيترفع على Git، وفي الـ CI بنستخدم `pnpm install --frozen-lockfile`.
-- `pnpm audit --prod` بيتشغل يدوي قبل الـ merge (لسه مش في الـ CI). أي ثغرة high أو critical في مكتبة بنستخدمها مباشرة بتوقف الـ merge، واللي جاية من جوه Payload بتتكتب في الـ PR لحد ما Payload يحدّثها.
+- `pnpm audit --prod --audit-level=high` بيتشغل في الـ CI. أي ثغرة high أو critical بتوقف الـ merge؛ اللي جاية من جوه Payload بتتقفل بـ `pnpm.overrides` في `package.json` لحد ما Payload يحدّثها.
 - قبل ما نضيف أي مكتبة جديدة بنشوف هي متصانة ولا لأ، وعدد تحميلاتها، وهل بتحتاج صلاحيات غريبة وقت التثبيت (`postinstall`).
 
 ### 9.9 السيرفر
@@ -349,7 +349,7 @@ app  →  features  →  components/ui , lib , domain
 - اسم الـ branch: `feat/booking-form`, `fix/dark-mode-images`, `refactor/notion-mappers`.
 - رسالة الـ commit والـ merge بالعربي: سطر أول قصير بيقول إيه اتغير، وتحته نقط تبدأ بـ `- `. النقط دي هي اللي بتظهر في صفحة «تحديث الموقع» في اللوحة، فبتتكتب للي هيقراها مش للمبرمج.
 - PR صغير وبيعمل حاجة واحدة. فيه: إيه اتغير، ليه، وإزاي تجربه، وصورة لو فيه تغيير في الشكل (موبايل + dark).
-- الـ CI (`.github/workflows/checks.yml`) لازم يعدّي: `typecheck`, `lint`, `test`. الـ `build` بيتعمل في `images.yml` بعد الـ merge على `main`، فشغّله محلي قبل أي PR بيغيّر config أو dependencies.
+- الـ CI (`.github/workflows/checks.yml`) لازم يعدّي: `typecheck`, `lint`, `test`, `audit`، وكل الـ migrations على Postgres فاضي. `images.yml` بيشغّله قبل ما يبني الصورة، فنسخة فيها فحص فاشل ما بتنزلش. شغّل `build` محلي قبل أي PR بيغيّر config أو dependencies.
 
 ---
 
