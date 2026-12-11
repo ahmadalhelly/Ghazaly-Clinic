@@ -4,10 +4,11 @@ import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
 import { allowField } from '../access/permissions'
 import { contentAccess } from '../access/content'
+import { hidePhotosOfDeletedCase, syncPhotoVisibility } from '../hooks/case-photo-visibility'
 import { requestPatientConsent } from '../hooks/request-patient-consent'
 import { requirePublishPermission } from '../hooks/require-publish-permission'
 
-type ConsentData = { consent?: { status?: string; expiresAt?: string | null } }
+type ConsentData = { consent?: { status?: string | null; expiresAt?: string | null } | null }
 
 export function hasValidConsent(data: ConsentData, now = new Date()): boolean {
   const consent = data.consent
@@ -41,7 +42,8 @@ export const CaseStudies: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 20 },
   hooks: {
     beforeChange: [issueConsentToken, blockPublishWithoutConsent, requirePublishPermission],
-    afterChange: [requestPatientConsent],
+    afterChange: [requestPatientConsent, syncPhotoVisibility],
+    afterDelete: [hidePhotosOfDeletedCase],
   },
   fields: [
     { name: 'label', label: 'اسم داخلي', type: 'text', required: true, admin: { description: 'اسم داخلي للفريق، مثل: فيزر البطن · نوفمبر' } },

@@ -13,6 +13,8 @@ const schema = z.object({
   NOTION_FUNDING_DATA_SOURCE_ID: z.string().uuid().default('2def0339-5721-816e-b9e2-000b1a2eafb4'),
   N8N_WEBHOOK_BASE: z.string().url().optional().catch(undefined),
   N8N_WEBHOOK_SECRET: z.string().min(16).optional().catch(undefined),
+  // Only on a fresh install: the one email allowed to create the first (owner) account. Unset closes first sign-up.
+  FIRST_OWNER_EMAIL: z.string().email().toLowerCase().optional().catch(undefined),
   // Sent by deploy/backup.sh to record the nightly backup. Unset means the report endpoint is off.
   BACKUP_REPORT_SECRET: z.string().min(32).optional(),
   // Baked into the image at build time; tells the update page which commit is running.

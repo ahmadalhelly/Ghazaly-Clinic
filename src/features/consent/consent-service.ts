@@ -4,17 +4,21 @@ import { z } from 'zod'
 
 export const consentToken = z.string().regex(/^[A-Za-z0-9_-]{32}$/)
 
+export type PhotoSide = 'before' | 'after'
+
+export type ConsentPhoto = { filename: string; mimeType: string }
+
 export type ConsentRequest = {
   id: number | string
   procedureTitle: string
   status: 'pending' | 'granted' | 'revoked' | 'expired'
-  beforeUrl: string | null
-  afterUrl: string | null
+  photos: Record<PhotoSide, ConsentPhoto | null>
 }
 
-type MediaRef = { url?: string | null } | number | string | null | undefined
+type MediaRef = { filename?: string | null; mimeType?: string | null } | number | string | null | undefined
 
-const urlOf = (media: MediaRef) => (typeof media === 'object' && media?.url ? media.url : null)
+const photoOf = (media: MediaRef): ConsentPhoto | null =>
+  typeof media === 'object' && media?.filename && media.mimeType?.startsWith('image/') ? { filename: media.filename, mimeType: media.mimeType } : null
 
 export async function findConsentRequest(token: string): Promise<ConsentRequest | null> {
   if (!consentToken.safeParse(token).success) return null
@@ -33,8 +37,7 @@ export async function findConsentRequest(token: string): Promise<ConsentRequest 
     id: doc.id,
     procedureTitle: typeof doc.procedure === 'object' ? doc.procedure.title : '',
     status: doc.consent.status,
-    beforeUrl: urlOf(doc.before),
-    afterUrl: urlOf(doc.after),
+    photos: { before: photoOf(doc.before), after: photoOf(doc.after) },
   }
 }
 
@@ -67,8 +70,8 @@ export async function answerConsent(token: string, answer: 'grant' | 'revoke'): 
   await payload.update({
     collection: 'case-studies',
     id: request.id,
+    // Written to the live document, not saved as a draft: a draft would leave the published case, and its photos, online.
     data: answer === 'grant' ? { consent } : { consent, _status: 'draft' },
-    draft: answer === 'revoke',
     overrideAccess: true,
   })
   return true

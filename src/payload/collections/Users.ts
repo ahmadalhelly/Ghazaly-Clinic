@@ -4,6 +4,7 @@ import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import { getEnv } from '@/lib/env'
 
 import { allow, can, isOwner } from '../access/permissions'
+import { confirmOwnCredentials } from '../hooks/confirm-own-credentials'
 import { guardTeamChanges, keepLastOwner } from '../hooks/guard-team-changes'
 
 const nobody: FieldAccess = () => false
@@ -34,11 +35,11 @@ export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'مستخدم', plural: 'المستخدمين' },
   auth: {
-    // 400 days is the longest a browser keeps a cookie. The two-step check is tied to the session,
-    // so a device asks for the password and code once until the cookie runs out or the user signs out.
-    tokenExpiration: 60 * 60 * 24 * 400,
-    maxLoginAttempts: 5,
-    lockTime: 15 * 60 * 1000,
+    // A month without use, renewed daily by the proxy while the device keeps opening the dashboard
+    // (renew-session.ts). The two-step check is tied to the session, so an active device never asks again.
+    tokenExpiration: 60 * 60 * 24 * 30,
+    // Limited per device in the login route instead: a per-account lock lets anyone who knows an email lock its owner out.
+    maxLoginAttempts: 0,
     useSessions: true,
     // Lax keeps the session when the panel is opened from a link in WhatsApp or the app, and still withholds it from cross-site posts.
     cookies: { sameSite: 'Lax', secure: getEnv().SITE_URL.startsWith('https://') },
@@ -54,6 +55,7 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeDelete: [keepLastOwner],
     beforeChange: [
+      confirmOwnCredentials,
       guardTeamChanges,
       async ({ data, operation, req }) => {
         if (operation !== 'create') return data
@@ -64,6 +66,17 @@ export const Users: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      name: 'currentPassword',
+      label: 'كلمة السر الحالية',
+      type: 'text',
+      virtual: true,
+      admin: {
+        condition: (data, _siblingData, { user }) => Boolean(data?.id) && user?.id === data?.id,
+        description: 'مطلوبة بس لو هتغيّر إيميلك أو كلمة السر.',
+        components: { Field: '@/payload/admin/components/CurrentPasswordField#CurrentPasswordField' },
+      },
+    },
     { name: 'name', label: 'الاسم', type: 'text', required: true },
     {
       name: 'role',
@@ -103,6 +116,8 @@ export const Users: CollectionConfig = {
         { name: 'lastStep', type: 'number' },
         { name: 'recoveryCodes', type: 'json' },
         { name: 'verifiedSessions', type: 'json' },
+        { name: 'wrongCodes', type: 'number' },
+        { name: 'lockedUntil', type: 'date' },
       ],
     },
     {

@@ -33,7 +33,6 @@ export async function recordLoginEvent(payload: Payload, headers: Headers, attem
 export async function recordPasswordLogin(payload: Payload, headers: Headers, email: string, succeeded: boolean): Promise<void> {
   const { docs } = await payload.find({ collection: 'users', where: { email: { equals: email.toLowerCase() } }, limit: 1, depth: 0, overrideAccess: true })
   const user = docs[0]
-  const locked = Boolean(user?.lockUntil && new Date(user.lockUntil) > new Date())
-  const outcome = succeeded ? 'succeeded' : !user ? 'unknownEmail' : locked ? 'locked' : 'wrongPassword'
+  const outcome = succeeded ? 'succeeded' : user ? 'wrongPassword' : 'unknownEmail'
   await recordLoginEvent(payload, headers, { outcome, email, method: 'password', userId: user?.id })
 }

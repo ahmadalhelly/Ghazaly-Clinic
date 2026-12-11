@@ -225,6 +225,10 @@ export interface User {
    * المالك بس اللي يقدر يدي الصلاحية دي أو يشيلها، وآخر مالك محمي.
    */
   isOwner?: boolean | null;
+  /**
+   * مطلوبة بس لو هتغيّر إيميلك أو كلمة السر.
+   */
+  currentPassword?: string | null;
   twoFactor?: {
     secret?: string | null;
     pendingSecret?: string | null;
@@ -248,6 +252,8 @@ export interface User {
       | number
       | boolean
       | null;
+    wrongCodes?: number | null;
+    lockedUntil?: string | null;
   };
   invite?: (number | null) | Invite;
   updatedAt: string;
@@ -258,8 +264,6 @@ export interface User {
   salt?: string | null;
   hash?: string | null;
   resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
   sessions?:
     | {
         id: string;
@@ -421,6 +425,7 @@ export interface Media {
   id: number;
   alt: string;
   purpose?: ('site' | 'caseStudy' | 'consent') | null;
+  publicUntil?: string | null;
   /**
    * للوجوهات والأيقونات والصور اللي مش محتاجة لوجو العيادة.
    */
@@ -1085,6 +1090,7 @@ export interface UsersSelect<T extends boolean = true> {
   role?: T;
   revokedPermissions?: T;
   isOwner?: T;
+  currentPassword?: T;
   twoFactor?:
     | T
     | {
@@ -1094,6 +1100,8 @@ export interface UsersSelect<T extends boolean = true> {
         lastStep?: T;
         recoveryCodes?: T;
         verifiedSessions?: T;
+        wrongCodes?: T;
+        lockedUntil?: T;
       };
   invite?: T;
   updatedAt?: T;
@@ -1104,8 +1112,6 @@ export interface UsersSelect<T extends boolean = true> {
   salt?: T;
   hash?: T;
   resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
   sessions?:
     | T
     | {
@@ -1364,6 +1370,7 @@ export interface FaqsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   purpose?: T;
+  publicUntil?: T;
   noWatermark?: T;
   meetsImageryRules?: T;
   updatedAt?: T;

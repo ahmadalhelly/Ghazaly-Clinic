@@ -1,8 +1,6 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-import { seedSiteContent } from '../seed/site-content'
-
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TABLE "home_doctor_facts" (
   	"_order" integer NOT NULL,
@@ -149,8 +147,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_site_settings_v_version_tanta_version_tanta_photo_idx" ON "_site_settings_v" USING btree ("version_tanta_photo_id");
   CREATE INDEX "_site_settings_v_version_tagamoa_version_tagamoa_photo_idx" ON "_site_settings_v" USING btree ("version_tagamoa_photo_id");
   CREATE INDEX "_site_settings_v_version_online_version_online_photo_idx" ON "_site_settings_v" USING btree ("version_online_photo_id");`)
-
-  await seedSiteContent(payload, req)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
