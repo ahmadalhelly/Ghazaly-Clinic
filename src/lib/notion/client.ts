@@ -63,3 +63,7 @@ export async function retrievePageIn(pageId: string, dataSourceId: string): Prom
   if (page.parent.data_source_id.replaceAll('-', '') !== expected.replaceAll('-', '')) return null
   return page as unknown as NotionPage
 }
+
+export function notionRefusal(error: unknown): string | null {
+  return isNotionClientError(error) ? error.message : null
+}
