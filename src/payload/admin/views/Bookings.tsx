@@ -49,10 +49,8 @@ const QUICK_FILTERS = [
 const listParam = (value: string | string[] | undefined): string[] => (Array.isArray(value) ? value : value ? [value] : [])
 const BRANCHES: BranchId[] = ['tanta', 'tagamoa', 'online']
 const MANUAL_SOURCES: BookingSource[] = ['callCenter', 'whatsapp', 'facebook', 'instagram', 'tiktok', 'messenger', 'website']
-const HORIZON_DAYS = 21
+const HORIZON_DAYS = 60
 const WEEK_DAYS = 7
-
-const shortDay = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 const NO_CHOICES: BookingChoices = { days: [], countries: [], caseTypes: [], procedures: [] }
 
@@ -151,9 +149,10 @@ export async function BookingsView(props: AdminViewServerProps) {
   const shown = parseBookingColumns((await cookies()).get(BOOKING_COLUMNS_COOKIE)?.value)
   const editing = params.edit === '1'
 
-  const [loaded, calendar] = await Promise.all([
+  const [loaded, loadedSchedules, loadedClosures] = await Promise.all([
     loadMonthSheet(req, typeof params.month === 'string' ? params.month : null),
-    fromNotion('bookings calendar', async () => ({ schedules: await getSchedules(), closures: await getClosures() })),
+    fromNotion('bookings schedules', getSchedules),
+    fromNotion('bookings closures', getClosures),
   ])
   const sheet = dataOf(loaded)
   const bookings = sheet?.bookings ?? null
@@ -171,18 +170,22 @@ export async function BookingsView(props: AdminViewServerProps) {
   const neighbours = isLatest && month ? [...new Set([weeks.prev.from, weeks.next.to].map((day) => day.slice(0, 7)))].filter((key) => key !== month.key && months.some((item) => item.key === key)) : []
   const nearby = (await Promise.all(neighbours.map((key) => loadMonthSheet(req, key)))).flatMap((result) => dataOf(result)?.bookings ?? [])
   const selected = bookings?.find((booking) => booking.notionPageId === params.booking) ?? null
-  const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
+  const schedules = dataOf(loadedSchedules) ?? []
+  const closures = dataOf(loadedClosures) ?? []
   const choices = month ? (dataOf(await fromNotion('booking choices', () => getBookingChoices(month.dataSourceId))) ?? NO_CHOICES) : NO_CHOICES
   const statusOptions = STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status], tone: STATUS_TONE[status] }))
 
+  const range = { first: today, last: addDays(today, HORIZON_DAYS - 1) }
   const manualBranches = BRANCHES.map((branch) => {
     const schedule = schedules.find((item) => item.branch === branch)
-    const dates = schedule ? openDates(schedule, closures, today, HORIZON_DAYS) : []
-    return {
-      id: branch,
-      label: BRANCH_LABEL[branch],
-      dates: dates.map((date) => ({ value: date, label: shortDay.format(new Date(`${date}T12:00:00Z`)) })),
-    }
+    const horizon = Array.from({ length: HORIZON_DAYS }, (_, index) => addDays(today, index))
+    const closed = Object.fromEntries(
+      horizon.flatMap((day) => {
+        const closure = closures.find((item) => item.isActive && (item.branch === 'all' || item.branch === branch) && item.from <= day && day <= item.to)
+        return closure && schedule?.days.includes(weekdayOf(day)) ? [[day, closure.reason]] : []
+      }),
+    )
+    return { id: branch, label: BRANCH_LABEL[branch], open: schedule ? openDates(schedule, closures, today, HORIZON_DAYS) : [], closed }
   })
 
   const pageHref = (change: { whole?: boolean; month?: string | null; booking?: string | null; edit?: boolean }) => {
@@ -265,6 +268,8 @@ export async function BookingsView(props: AdminViewServerProps) {
           sources={MANUAL_SOURCES.map((source) => ({ value: source, label: SOURCE_LABEL[source] }))}
           payments={EDITOR_OPTIONS.payments}
           choices={choices}
+          range={range}
+          scheduleError={loadedSchedules.state === 'error'}
           openOnLoad={props.searchParams?.new === '1'}
           connected={Boolean(bookings)}
           integrationsHref={`${admin}/integrations`}
