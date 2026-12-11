@@ -13,6 +13,8 @@ import {
   type FilterRule,
 } from '../booking-filters'
 import { Icon } from '../shell/Icon'
+import { matchesClient } from '../text-search'
+import { ClientSearch } from './ClientSearch'
 import { Empty } from '../ui/Status'
 
 type Quick = { key: string; label: string }
@@ -23,7 +25,7 @@ type Props = {
   heads: { key: string; label: string }[]
   fields: FilterField[]
   quick: Quick[]
-  initial: { quick: string | null; rules: FilterRule[]; match: FilterMatch }
+  initial: { quick: string | null; rules: FilterRule[]; match: FilterMatch; search: string }
 }
 
 function quickMatch(key: string, booking: Booking): boolean {
@@ -33,11 +35,13 @@ function quickMatch(key: string, booking: Booking): boolean {
 }
 
 // The address bar keeps the filter so a refresh or a shared link shows the same list, without reloading the page.
-function syncAddress(quick: string | null, rules: FilterRule[], match: FilterMatch) {
+function syncAddress(search: string, quick: string | null, rules: FilterRule[], match: FilterMatch) {
   const url = new URL(window.location.href)
+  url.searchParams.delete('q')
   url.searchParams.delete('status')
   url.searchParams.delete('f')
   url.searchParams.delete('match')
+  if (search.trim()) url.searchParams.set('q', search.trim())
   if (quick) url.searchParams.set('status', quick)
   for (const rule of rules) url.searchParams.append('f', encodeRule(rule))
   if (match === 'any' && rules.length > 1) url.searchParams.set('match', 'any')
@@ -106,12 +110,16 @@ export function BookingTable({ bookings, cells, heads, fields, quick, initial }:
   const [rules, setRules] = useState<FilterRule[]>(initial.rules)
   const [match, setMatch] = useState<FilterMatch>(initial.match)
   const [open, setOpen] = useState(initial.rules.length > 0)
+  const [search, setSearch] = useState(initial.search)
 
   const ready = useMemo(() => rules.filter((rule) => !FILTER_OPERATORS[fields.find((item) => item.key === rule.field)?.kind ?? 'text'].find((item) => item.value === rule.op)?.needsValue || rule.value.trim() !== ''), [rules, fields])
-  const filtered = useMemo(() => applyRules(bookings, ready, match), [bookings, ready, match])
+  const filtered = useMemo(
+    () => applyRules(bookings, ready, match).filter((booking) => matchesClient(search, booking.name, booking.phone)),
+    [bookings, ready, match, search],
+  )
   const visible = chip ? filtered.filter((booking) => quickMatch(chip, booking)) : filtered
 
-  useEffect(() => syncAddress(chip, ready, match), [chip, ready, match])
+  useEffect(() => syncAddress(search, chip, ready, match), [search, chip, ready, match])
 
   const addRule = () => {
     const first = fields[0]
@@ -122,6 +130,7 @@ export function BookingTable({ bookings, cells, heads, fields, quick, initial }:
 
   return (
     <div className="gz-booking-table">
+      <ClientSearch value={search} onChange={setSearch} />
       <nav className="gz-chips" aria-label="فلترة سريعة">
         <button type="button" className="gz-chip" aria-current={chip === null || undefined} onClick={() => setChip(null)}>
           الكل <span className="gz-n gz-num">{filtered.length}</span>

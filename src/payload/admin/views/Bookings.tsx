@@ -317,6 +317,7 @@ export async function BookingsView(props: AdminViewServerProps) {
               quick: QUICK_FILTERS.some((item) => item.key === params.status) ? String(params.status) : null,
               rules: decodeRules(listParam(params.f), canSeePhones),
               match: params.match === 'any' ? 'any' : 'all',
+              search: typeof params.q === 'string' ? params.q.slice(0, 80) : '',
             }}
           />
         )}
