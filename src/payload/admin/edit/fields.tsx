@@ -1,10 +1,10 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, useTransition, type ReactNode } from 'react'
 
 import type { GlobalChange } from '../actions/globals'
 import { Titled } from '../ui/Help'
-import { useStage } from './EditScope'
+import { useCommit, useStage, useStagedValue } from './EditScope'
 
 type Target = { slug: GlobalChange['slug']; path: string }
 type Scalar = string | number | boolean | null
@@ -34,13 +34,41 @@ type FieldProps = Target & {
 // A saved key comes back masked, so it shows as saved and is replaced only when the user asks to change it.
 function EditSecret({ label, value, hint, dir, placeholder, maxLength = 2000, ...target }: FieldProps) {
   const id = useId()
+  const commit = useCommit()
   const saved = typeof value === 'string' && value !== ''
   const [replacing, setReplacing] = useState(!saved)
-  const [current, setCurrent] = useStaged<string>(target, saved ? String(value) : '')
+  const [typed, setTyped] = useState('')
+  const [, stageValue] = useStaged<string>(target, saved ? String(value) : '')
+  const [status, setStatus] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null)
+  const [pending, startTransition] = useTransition()
+  const stagedNow = useStagedValue(target.slug, target.path, null)
+
+  if (typed && stagedNow === null) {
+    setTyped('')
+    setReplacing(false)
+    setStatus({ tone: 'ok', text: 'تم حفظ المفتاح الجديد' })
+  }
+
+  const type = (next: string) => {
+    setTyped(next)
+    setStatus(null)
+    stageValue(next || (saved ? String(value) : ''))
+  }
   const cancel = () => {
-    setCurrent(String(value))
+    type('')
     setReplacing(false)
   }
+  const save = () =>
+    startTransition(async () => {
+      const result = commit ? await commit(target.slug, target.path) : { ok: false as const, error: 'تعذر الحفظ' }
+      if (!result.ok) {
+        setStatus({ tone: 'danger', text: result.error })
+        return
+      }
+      setTyped('')
+      setReplacing(false)
+      setStatus({ tone: 'ok', text: 'تم حفظ المفتاح الجديد' })
+    })
 
   return (
     <div className="gz-field">
@@ -56,16 +84,19 @@ function EditSecret({ label, value, hint, dir, placeholder, maxLength = 2000, ..
           <input
             id={id}
             type="password"
-            value={current === value && saved ? '' : current}
+            value={typed}
             dir={dir}
             maxLength={maxLength}
             placeholder={placeholder}
             autoComplete="new-password"
             spellCheck={false}
-            onChange={(event) => setCurrent(event.target.value || String(value ?? ''))}
+            onChange={(event) => type(event.target.value)}
           />
+          <button type="button" className="gz-btn gz-btn--book gz-btn--sm" disabled={!typed.trim() || pending} onClick={save}>
+            {pending ? 'جارٍ الحفظ…' : 'احفظ'}
+          </button>
           {saved && (
-            <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={cancel}>
+            <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" disabled={pending} onClick={cancel}>
               إلغاء
             </button>
           )}
@@ -79,6 +110,11 @@ function EditSecret({ label, value, hint, dir, placeholder, maxLength = 2000, ..
             تغيير المفتاح
           </button>
         </div>
+      )}
+      {status && (
+        <small className="gz-test" data-tone={status.tone} role="status">
+          {status.text}
+        </small>
       )}
     </div>
   )
