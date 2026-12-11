@@ -7,21 +7,24 @@ import type { BookingChoices } from '@/domain/booking'
 import { createManualBooking, type BookingFormState } from '../actions/bookings'
 import { Icon } from '../shell/Icon'
 import { Titled } from '../ui/Help'
+import { DayPicker } from './DayPicker'
 import { Amount, asOptions, Choice, Notes, type Option } from './booking-fields'
 
-type Branch = { id: 'tanta' | 'tagamoa' | 'online'; label: string; dates: { value: string; label: string }[] }
+type Branch = { id: 'tanta' | 'tagamoa' | 'online'; label: string; open: string[]; closed: Record<string, string> }
 
 type Props = {
   branches: Branch[]
   sources: Option[]
   payments: Option[]
   choices: BookingChoices
+  range: { first: string; last: string }
+  scheduleError: boolean
   openOnLoad?: boolean
   connected: boolean
   integrationsHref: string
 }
 
-export function ManualBooking({ branches, sources, payments, choices, openOnLoad = false, connected, integrationsHref }: Props) {
+export function ManualBooking({ branches, sources, payments, choices, range, scheduleError, openOnLoad = false, connected, integrationsHref }: Props) {
   const [open, setOpen] = useState(openOnLoad)
   const [branchId, setBranchId] = useState(branches[0]?.id)
   const [state, action, pending] = useActionState<BookingFormState, FormData>(createManualBooking, null)
@@ -88,20 +91,16 @@ export function ManualBooking({ branches, sources, payments, choices, openOnLoad
                 </button>
               ))}
             </div>
-            <label className="gz-field">
-              <span>اليوم</span>
-              <select name="date" required key={branchId}>
-                {branch?.dates.length ? (
-                  branch.dates.map((date) => (
-                    <option key={date.value} value={date.value}>
-                      {date.label}
-                    </option>
-                  ))
-                ) : (
-                  <option value="">مفيش أيام متاحة في الفرع ده</option>
-                )}
-              </select>
-            </label>
+            {scheduleError ? (
+              <p className="gz-alert" data-tone="danger" role="alert">
+                <Icon name="alert" />
+                <span>
+                  <b>تعذّر تحميل مواعيد الفروع من Notion</b>
+                </span>
+              </p>
+            ) : (
+              <DayPicker key={branchId} name="date" open={branch?.open ?? []} closed={branch?.closed ?? {}} first={range.first} last={range.last} />
+            )}
             <div className="gz-fields">
               <Choice name="caseType" label="نوع الحالة" options={asOptions(choices.caseTypes)} />
               <Choice name="procedure" label="الإجراء" options={asOptions(choices.procedures)} />
@@ -127,7 +126,7 @@ export function ManualBooking({ branches, sources, payments, choices, openOnLoad
                 </span>
               </p>
             )}
-            <button type="submit" className="gz-btn gz-btn--book" disabled={pending || !connected || !branch?.dates.length}>
+            <button type="submit" className="gz-btn gz-btn--book" disabled={pending || !connected || !branch?.open.length}>
               {pending ? 'بيتسجل…' : 'سجّل الحجز'}
             </button>
           </form>

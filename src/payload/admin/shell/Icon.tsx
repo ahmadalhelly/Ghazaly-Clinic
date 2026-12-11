@@ -126,6 +126,7 @@ const PATHS = {
   x: <path d="M6 6l12 12M18 6 6 18" />,
   more: <path d="M4 7h16M4 12h16M4 17h10" />,
   arrow: <path d="M15 6l-6 6 6 6" />,
+  back: <path d="M9 6l6 6-6 6" />,
   up: <path d="m6 15 6-6 6 6" />,
   down: <path d="m6 9 6 6 6-6" />,
   grip: (

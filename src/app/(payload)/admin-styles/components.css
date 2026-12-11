@@ -1381,3 +1381,110 @@ a.gz-alert:hover {
 .gz-rules > .gz-seg {
   align-self: flex-start;
 }
+
+.gz-daypick__value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.gz-daypick__value svg {
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--gz-muted);
+}
+
+.gz-daypick__value[aria-expanded='true'] {
+  border-color: var(--gz-accent);
+}
+
+.gz-daypick {
+  padding: 12px;
+  border: 1px solid var(--gz-line);
+  border-radius: var(--gz-r-sm);
+  background: var(--gz-field);
+}
+
+.gz-daypick__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 10px;
+}
+
+.gz-daypick__nav b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.gz-daypick__nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.gz-daypick__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.gz-daypick__grid small {
+  padding-block: 4px;
+  font-size: 11px;
+  color: var(--gz-muted);
+  text-align: center;
+}
+
+.gz-daypick__grid button {
+  block-size: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--gz-r-sm);
+  background: var(--gz-accent-soft);
+  color: var(--gz-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.gz-daypick__grid button:hover:not(:disabled) {
+  border-color: var(--gz-accent);
+}
+
+.gz-daypick__grid button:disabled {
+  background: transparent;
+  color: var(--gz-muted);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gz-daypick__grid button[aria-pressed='true'] {
+  background: var(--gz-btn-bg);
+  color: var(--gz-btn-ink);
+}
+
+.gz-daypick__grid button[data-closed] {
+  background: var(--gz-danger-soft);
+  color: var(--gz-danger);
+  text-decoration: line-through;
+  opacity: 1;
+}
+
+.gz-daypick__key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--gz-muted);
+}
+
+.gz-daypick__key i {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 3px;
+  background: var(--gz-danger-soft);
+}

@@ -4,15 +4,16 @@ import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { z } from 'zod'
 
+import type { BranchId } from '@/domain/branch'
 import type { Booking, BookingChoices, BookingFields, BookingStatus } from '@/domain/booking'
 import { fillTemplate } from '@/features/booking/message-template'
 import { sendSiteEvent } from '@/features/booking/n8n-client'
-import { weekdayOf } from '@/lib/dates'
+import { isClosed, toCairoDate, weekdayOf } from '@/lib/dates'
 import { getEnv } from '@/lib/env'
 import { dayLabelFor } from '@/lib/notion/mappers'
 import { createBooking, updateBooking, updateBookingStatus } from '@/lib/notion/mutations'
 import { notionPersonFor } from '@/lib/notion/people'
-import { getBooking, getBookingChoices, getSchedules } from '@/lib/notion/queries'
+import { getBooking, getBookingChoices, getClosures, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
 import { BOOKING_COLUMNS_COOKIE, parseBookingColumns } from '../booking-columns'
@@ -124,6 +125,13 @@ function outsideChoices(choices: BookingChoices, fields: Partial<Pick<BookingFie
   )
 }
 
+async function isOpenDay(branch: BranchId, date: string): Promise<boolean> {
+  if (date < toCairoDate(new Date())) return false
+  const [schedules, closures] = await Promise.all([getSchedules(), getClosures()])
+  const schedule = schedules.find((item) => item.branch === branch)
+  return Boolean(schedule?.days.includes(weekdayOf(date))) && !isClosed(date, branch, closures)
+}
+
 export type BookingFormState = { ok: boolean; error?: string } | null
 
 export async function createManualBooking(_previous: BookingFormState, formData: FormData): Promise<BookingFormState> {
@@ -132,6 +140,7 @@ export async function createManualBooking(_previous: BookingFormState, formData:
   if (!parsed.success) return { ok: false, error: 'راجع الاسم ورقم الموبايل والميعاد' }
 
   const { notify, branch, ...input } = parsed.data
+  if (!(await isOpenDay(branch, input.date))) return { ok: false, error: 'اليوم المختار ليس من أيام الحجز في هذا الفرع' }
   const month = await findMonth(payload)
   if (!month) return { ok: false, error: 'لم يتم العثور على شيت حجوزات الشهر في Notion' }
   if (outsideChoices(await getBookingChoices(month.dataSourceId), input)) return { ok: false, error: 'أحد الاختيارات غير موجود في شيت Notion' }
