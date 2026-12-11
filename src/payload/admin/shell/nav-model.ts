@@ -5,7 +5,7 @@ import type { IconName } from './Icon'
 import { HUBS, pathOf, type Target } from './nav-entries'
 
 export type NavTab = { href: string; label: string; also: string[]; count?: number }
-export type NavLink = { href: string; label: string; short: string; hint: string; icon: IconName; exact: boolean; also: string[]; count?: number; tabs: NavTab[] }
+export type NavLink = { href: string; label: string; short: string; icon: IconName; exact: boolean; also: string[]; count?: number; tabs: NavTab[] }
 
 export type Access = { adminRoute: string; permissions: SanitizedPermissions; user: PayloadRequest['user'] }
 
@@ -42,7 +42,6 @@ export function buildNav(access: Access, counts: Partial<Record<string, number>>
         href: first.href,
         label: hub.label,
         short: hub.short,
-        hint: hub.hint,
         icon: hub.icon,
         exact: first.href === access.adminRoute,
         also: tabs.flatMap((tab) => [tab.href, ...tab.also]),

@@ -1,12 +1,14 @@
 import type { AdminViewServerProps } from 'payload'
 
-import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
+import { PERMISSION_LABELS, PERMISSIONS, type Permission } from '@/domain/permission'
+import { ROLE_PRESETS } from '@/domain/role-presets'
 import type { Role } from '@/payload-types'
 
 import { isTwoFactorOn, isTwoFactorRequired } from '@/features/two-factor/two-factor-service'
 
-import { can, canGrant, isOwnerUser } from '../../access/permissions'
+import { can, canGrant, effectivePermissions, isOwnerUser } from '../../access/permissions'
 import { restoreGlobalVersion } from '../actions/globals'
+import { addPresetRoles } from '../actions/roles'
 import { resetMemberTwoFactor, setTwoFactorRequired } from '../actions/security'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { InvitesCard } from '../components/InvitesCard'
@@ -19,10 +21,10 @@ import { Intro } from '../ui/Intro'
 import { Avatar, Empty, Pill } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 
-function scopeOf(role: Role | null, owner: boolean): string {
+function scopeOf(role: Role | null, owner: boolean, revoked: readonly Permission[] = []): string {
   if (owner) return 'كل الصلاحيات، وتحديث الموقع، وإدارة الملاك'
-  const granted = (role?.permissions ?? []).filter((permission) => PERMISSIONS.includes(permission))
-  if (granted.length === 0) return 'مفيش صلاحيات لسه'
+  const granted = effectivePermissions({ role, revokedPermissions: [...revoked] }).filter((permission) => PERMISSIONS.includes(permission))
+  if (granted.length === 0) return 'لا توجد صلاحيات'
   return granted.map((permission) => PERMISSION_LABELS[permission]).join('، ')
 }
 
@@ -30,7 +32,7 @@ const SECURITY = [
   { label: 'تسجيل كل محاولة دخول', sub: 'الجهاز والمتصفح والـ IP، في سجل النشاط' },
   { label: 'قفل الحساب بعد 5 محاولات دخول خاطئة', sub: 'لمدة 15 دقيقة' },
   { label: 'تسجيل خروج تلقائي بعد 8 ساعات', sub: 'يتطلب تسجيل الدخول من جديد' },
-  { label: 'الكوكيز Strict و Secure', sub: 'لا يمكن استخدام الجلسة من موقع آخر' },
+  { label: 'الكوكيز Lax و Secure', sub: 'لا يمكن استخدام الجلسة في طلبات من موقع آخر' },
   { label: 'المفاتيح متشفرة على السيرفر', sub: 'لا تُعرض لأي مستخدم بعد حفظها' },
   { label: 'تسجيل أي تصدير لبيانات المرضى', sub: 'اسم المستخدم ووقت التصدير' },
 ]
@@ -48,6 +50,8 @@ export async function TeamView(props: AdminViewServerProps) {
   ])
   const grantable = roles.docs.filter((role) => canGrant(req.user, role.permissions ?? []))
   const owner = isOwnerUser(req.user)
+  const roleNames = new Set(roles.docs.map((role) => role.name.trim()))
+  const missingPresets = ROLE_PRESETS.filter((preset) => !roleNames.has(preset.name)).length
   const [twoFactorRequired, twoFactorOn] = await Promise.all([
     isTwoFactorRequired(req.payload),
     Promise.all(users.docs.map((member) => isTwoFactorOn(req.payload, member.id))),
@@ -97,7 +101,12 @@ export async function TeamView(props: AdminViewServerProps) {
                     <td>
                       <Pill tone="gold">{member.isOwner ? 'المالك' : (role?.name ?? 'من غير دور')}</Pill>
                     </td>
-                    <td>{scopeOf(role, Boolean(member.isOwner))}</td>
+                    <td>
+                      {scopeOf(role, Boolean(member.isOwner), member.revokedPermissions ?? [])}
+                      {!member.isOwner && (member.revokedPermissions?.length ?? 0) > 0 && (
+                        <small className="gz-table-note">مسحوب منه: {member.revokedPermissions?.map((permission) => PERMISSION_LABELS[permission]).join('، ')}</small>
+                      )}
+                    </td>
                     <td>
                       {twoFactorOn[index] ? (
                         <div className="gz-who">
@@ -131,13 +140,22 @@ export async function TeamView(props: AdminViewServerProps) {
       <div className="gz-grid">
         <Card
           title="الأدوار"
-          help="الأدوار المتاحة وعدد الصلاحيات في كل دور."
+          help="عدّل صلاحيات أي دور من صفحته فتسري على كل أعضائه. ولسحب صلاحية من عضو واحد دون تغيير دوره، افتح حسابه واختر الصلاحية من «صلاحيات مسحوبة من الدور»."
           span={7}
           action={
-            <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/collections/roles/create`}>
-              <Icon name="plus" />
-              دور جديد
-            </a>
+            <div className="gz-actions">
+              {owner && missingPresets > 0 && (
+                <form action={addPresetRoles}>
+                  <button type="submit" className="gz-btn gz-btn--ghost gz-btn--sm">
+                    الأدوار الجاهزة
+                  </button>
+                </form>
+              )}
+              <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/collections/roles/create`}>
+                <Icon name="plus" />
+                دور جديد
+              </a>
+            </div>
           }
         >
           {roles.docs.length === 0 ? (

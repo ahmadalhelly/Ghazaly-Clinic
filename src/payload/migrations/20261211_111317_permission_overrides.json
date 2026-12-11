@@ -2,6 +2,89 @@
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "public.users_revoked_permissions": {
+      "name": "users_revoked_permissions",
+      "schema": "",
+      "columns": {
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "enum_users_revoked_permissions",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "users_revoked_permissions_order_idx": {
+          "name": "users_revoked_permissions_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_revoked_permissions_parent_idx": {
+          "name": "users_revoked_permissions_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "users_revoked_permissions_parent_fk": {
+          "name": "users_revoked_permissions_parent_fk",
+          "tableFrom": "users_revoked_permissions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.users_sessions": {
       "name": "users_sessions",
       "schema": "",
@@ -18077,6 +18160,25 @@
         "en"
       ]
     },
+    "public.enum_users_revoked_permissions": {
+      "name": "enum_users_revoked_permissions",
+      "schema": "public",
+      "values": [
+        "bookings",
+        "patientData",
+        "content",
+        "publish",
+        "schedule",
+        "appearance",
+        "noor",
+        "marketing",
+        "notifications",
+        "integrations",
+        "team",
+        "settings",
+        "backups"
+      ]
+    },
     "public.enum_roles_permissions": {
       "name": "enum_roles_permissions",
       "schema": "public",
@@ -18093,8 +18195,7 @@
         "integrations",
         "team",
         "settings",
-        "backups",
-        "finance"
+        "backups"
       ]
     },
     "public.enum_roles_alert_events": {
@@ -18812,6 +18913,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "81db1bb6-492f-4ff1-bedc-45a8118f6b33",
+  "id": "14ccdc9e-b8cc-48bc-9b34-fecf90127494",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

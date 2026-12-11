@@ -6,8 +6,8 @@ export type Target = { view: string; permission?: Permission | readonly Permissi
 
 export type Entry = Target & { label: string; related?: Target[] }
 
-// Each hub is one rail button; its screens show as tabs at the top of the page, and the first one the user may open is its landing page.
-export type Hub = { label: string; short: string; hint: string; icon: IconName; entries: Entry[] }
+// Each hub is one rail group; its screens show under it in the rail and as tabs at the top of the page.
+export type Hub = { label: string; short: string; icon: IconName; entries: Entry[] }
 
 // Stock Payload screens that belong to a custom page, so the rail keeps that page highlighted.
 const CONTENT_SCREENS: Target[] = [
@@ -23,11 +23,10 @@ const CONTENT_SCREENS: Target[] = [
 ]
 
 export const HUBS: Hub[] = [
-  { label: 'الرئيسية', short: 'الرئيسية', hint: 'ملخص اليوم وإجراءات سريعة', icon: 'home', entries: [{ view: '', label: 'الرئيسية' }] },
+  { label: 'الرئيسية', short: 'الرئيسية', icon: 'home', entries: [{ view: '', label: 'الرئيسية' }] },
   {
     label: 'الحجوزات والعملاء',
     short: 'الحجوزات',
-    hint: 'الحجوزات · العملاء',
     icon: 'calendar',
     entries: [
       { view: '/bookings', permission: 'bookings', label: 'الحجوزات' },
@@ -37,7 +36,6 @@ export const HUBS: Hub[] = [
   {
     label: 'الموقع',
     short: 'الموقع',
-    hint: 'المحتوى · المواعيد · المظهر · السيو · الكتابة',
     icon: 'layers',
     entries: [
       { view: '/content', permission: 'content', label: 'المحتوى', related: CONTENT_SCREENS },
@@ -51,14 +49,12 @@ export const HUBS: Hub[] = [
   {
     label: 'الريلز',
     short: 'الريلز',
-    hint: 'فيسبوك وإنستجرام والموقع',
     icon: 'play',
     entries: [{ view: '/reels', permission: 'content', label: 'الريلز', related: [{ collection: 'reels' }] }],
   },
   {
     label: 'النمو',
     short: 'النمو',
-    hint: 'الزيارات · التسويق · التقارير · الميزانية · نور',
     icon: 'chart',
     entries: [
       { view: '/stats', permission: 'marketing', label: 'زيارات الموقع' },
@@ -71,7 +67,6 @@ export const HUBS: Hub[] = [
   {
     label: 'النظام',
     short: 'النظام',
-    hint: 'التكاملات · الإشعارات · الفريق · الإعدادات · التحديث',
     icon: 'gear',
     entries: [
       { view: '/integrations', permission: 'integrations', label: 'التكاملات', related: [{ global: 'integrations' }] },

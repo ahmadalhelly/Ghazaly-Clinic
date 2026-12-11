@@ -40,7 +40,9 @@ function safeFileUrl(url: string): string | null {
 
 type Row = [label: string, value: ReactNode]
 
-export function BookingDetails({ booking, showPhone, closeHref }: { booking: Booking; showPhone: boolean; closeHref: string }) {
+type Props = { booking: Booking; showPhone: boolean; closeHref: string; editHref: string }
+
+export function BookingDetails({ booking, showPhone, closeHref, editHref }: Props) {
   const notionUrl = safeNotionUrl(booking.notionUrl)
   const proofs = showPhone ? booking.transferProofs.flatMap((file) => (safeFileUrl(file.url) ? [file] : [])) : []
   const rows: Row[] = [
@@ -67,9 +69,9 @@ export function BookingDetails({ booking, showPhone, closeHref }: { booking: Boo
           </a>
         )),
     ],
-    ['سجّلها', booking.registeredBy ?? ''],
-    ['آخر تعديل', [booking.lastEditedBy, booking.lastEditedAt && formatDateTime(booking.lastEditedAt)].filter(Boolean).join(' · ')],
-    ['اتسجلت يوم', formatDateTime(booking.createdAt)],
+    ['سجّله', booking.registeredBy ?? ''],
+    ['تابعه (آخر تعديل)', [booking.lastEditedBy, booking.lastEditedAt && formatDateTime(booking.lastEditedAt)].filter(Boolean).join(' · ')],
+    ['تاريخ التسجيل', formatDateTime(booking.createdAt)],
   ]
 
   return (
@@ -89,6 +91,9 @@ export function BookingDetails({ booking, showPhone, closeHref }: { booking: Boo
         </div>
       )}
       <div className="gz-actions">
+        <a className="gz-btn gz-btn--book gz-btn--sm" href={editHref}>
+          تعديل البيانات
+        </a>
         {notionUrl && (
           <a className="gz-btn gz-btn--ghost gz-btn--sm" href={notionUrl} target="_blank" rel="noopener noreferrer">
             <Icon name="link" />

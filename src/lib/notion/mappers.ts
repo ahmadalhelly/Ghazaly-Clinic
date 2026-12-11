@@ -1,5 +1,16 @@
 import type { BranchId, BranchSchedule, Weekday } from '@/domain/branch'
-import type { Attendance, Booking, BookingSource, BookingStatus, ConsultationMode, FollowUp, OperationOutcome, PaymentMethod } from '@/domain/booking'
+import type {
+  Attendance,
+  Booking,
+  BookingChoices,
+  BookingFields,
+  BookingSource,
+  BookingStatus,
+  ConsultationMode,
+  FollowUp,
+  OperationOutcome,
+  PaymentMethod,
+} from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
 import type { Expense, ExpenseCategory, Funding, Money } from '@/domain/finance'
 import type { ProcedurePrice } from '@/domain/procedure'
@@ -168,15 +179,13 @@ export function toBooking(page: NotionPage): Booking {
   }
 }
 
-export type NewBooking = {
-  name: string
-  phone: string
-  branch: BranchId
-  date: string
-  source: BookingSource
-  status: Extract<BookingStatus, 'new' | 'confirmed'>
-  notes: string
-}
+const invert = <T extends string>(names: Record<string, T>) => Object.fromEntries(Object.entries(names).map(([name, value]) => [value, name])) as Partial<Record<T, string>>
+
+const ATTENDANCE_NAME = invert(ATTENDANCE_BY_NAME)
+const FOLLOW_UP_NAME = invert(FOLLOW_UP_BY_NAME)
+const PAYMENT_NAME = invert(PAYMENT_BY_NAME)
+const SOURCE_NAME = invert(SOURCE_BY_NAME)
+const MODE_NAME = invert(MODE_BY_NAME)
 
 // Only the combined "weekday - branch" labels the clinic already uses are written; anything else stays empty.
 const DAY_LABEL: Partial<Record<`${BranchId}:${Weekday}`, string>> = {
@@ -185,23 +194,50 @@ const DAY_LABEL: Partial<Record<`${BranchId}:${Weekday}`, string>> = {
   'tagamoa:tue': 'الثلاثاء - التجمع',
 }
 
-const SOURCE_NAME = Object.fromEntries(Object.entries(SOURCE_BY_NAME).map(([name, source]) => [source, name])) as Partial<
-  Record<BookingSource, string>
->
+export function dayLabelFor(branch: BranchId, weekday: Weekday): string | null {
+  return branch === 'online' ? 'أونلاين' : (DAY_LABEL[`${branch}:${weekday}`] ?? null)
+}
 
-export function fromNewBooking(booking: NewBooking, weekday: Weekday) {
-  const day = booking.branch === 'online' ? 'أونلاين' : DAY_LABEL[`${booking.branch}:${weekday}`]
-  const source = SOURCE_NAME[booking.source]
-  const text = (content: string) => ({ rich_text: content ? [{ text: { content } }] : [] })
+const text = (content: string) => ({ rich_text: content ? [{ text: { content } }] : [] })
+const select = (name: string | null | undefined) => ({ select: name ? { name } : null })
+const status = (name: string | null | undefined) => ({ status: name ? { name } : null })
+
+// An "unknown" value clears the cell, so a row can be put back to empty from the panel.
+export function fromBookingFields(fields: BookingFields) {
   return {
-    Name: { title: [{ text: { content: booking.name } }] },
-    Phone: text(booking.phone),
-    الفحص: { select: { name: booking.branch === 'online' ? 'أونلاين' : 'في العيادة' } },
-    'تاريخ الفحص': { date: { start: booking.date } },
-    'حالة الحجز': { select: { name: STATUS_NAME[booking.status] } },
-    NOTES: text(booking.notes),
-    ...(day && { Day: { select: { name: day } } }),
-    ...(source && { Platform: { select: { name: source } } }),
+    Name: { title: [{ text: { content: fields.name } }] },
+    Phone: text(fields.phone),
+    الفحص: select(fields.mode && MODE_NAME[fields.mode]),
+    'تاريخ الفحص': { date: fields.date ? { start: fields.date } : null },
+    Day: select(fields.dayLabel),
+    'حالة الحجز': select(STATUS_NAME[fields.status]),
+    'حضر الفحص؟': status(ATTENDANCE_NAME[fields.attendance]),
+    'تمت العملية؟': status(fields.outcome === 'unknown' ? null : OUTCOME_NAME[fields.outcome]),
+    'تمت المتابعة؟': status(FOLLOW_UP_NAME[fields.followUp]),
+    Platform: select(SOURCE_NAME[fields.source]),
+    الدولة: select(fields.country),
+    'نوع الحالة': select(fields.caseType),
+    الإجراء: select(fields.procedure),
+    'طريقة الدفع': status(PAYMENT_NAME[fields.payment]),
+    'قيمة التحويل': { number: fields.transferAmount },
+    NOTES: text(fields.notes),
+  }
+}
+
+export function withRegistrar(properties: ReturnType<typeof fromBookingFields>, notionUserId: string | null) {
+  return notionUserId ? { ...properties, 'Registered By': { people: [{ id: notionUserId }] } } : properties
+}
+
+type SchemaProperty = { type: string; select?: { options: { name: string }[] } }
+
+const optionsOf = (schema: Record<string, SchemaProperty>, name: string) => schema[name]?.select?.options.map((option) => option.name) ?? []
+
+export function toBookingChoices(schema: Record<string, SchemaProperty>): BookingChoices {
+  return {
+    days: optionsOf(schema, 'Day'),
+    countries: optionsOf(schema, 'الدولة'),
+    caseTypes: optionsOf(schema, 'نوع الحالة'),
+    procedures: optionsOf(schema, 'الإجراء'),
   }
 }
 
