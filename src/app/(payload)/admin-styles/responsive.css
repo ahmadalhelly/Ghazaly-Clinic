@@ -184,6 +184,17 @@
     white-space: pre-line;
   }
 
+  .gz-seg--scroll {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 100%;
+    border-radius: 22px;
+  }
+
+  .gz-seg--scroll button {
+    justify-content: center;
+  }
+
   .gz-columns__menu {
     position: fixed;
     inset-block: auto calc(96px + env(safe-area-inset-bottom, 0px));

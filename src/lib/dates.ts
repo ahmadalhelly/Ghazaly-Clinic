@@ -28,6 +28,11 @@ export function weekAround(isoDate: string): { from: string; to: string } {
   return { from, to: addDays(from, 6) }
 }
 
+// Friday is the day off, so on a Friday the week ahead is the one being worked.
+export function clinicWeek(today: string): { from: string; to: string } {
+  return weekAround(weekdayOf(today) === 'fri' ? addDays(today, 1) : today)
+}
+
 export function weekdayOf(isoDate: string): Weekday {
   return WEEKDAYS[atNoon(isoDate).getUTCDay()] ?? 'sun'
 }

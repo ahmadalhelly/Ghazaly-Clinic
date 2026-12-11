@@ -5,12 +5,12 @@ import type { ReactNode } from 'react'
 import type { BranchId, BranchSchedule } from '@/domain/branch'
 import type { Booking, BookingChoices, BookingSource, BookingStatus } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
-import { addDays, isClosed, openDates, toCairoDate, weekAround, weekdayOf } from '@/lib/dates'
+import { addDays, clinicWeek, isClosed, openDates, toCairoDate, weekdayOf } from '@/lib/dates'
 import { getBookingChoices, getClosures, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
 import { BOOKING_COLUMNS, BOOKING_COLUMNS_COOKIE, parseBookingColumns, type BookingColumn } from '../booking-columns'
-import { BookingTable } from '../components/BookingTable'
+import { BookingTable, type BookingPeriod, type PeriodKey } from '../components/BookingTable'
 import { ColumnPicker } from '../components/ColumnPicker'
 import { decodeRules, filterFields } from '../booking-filters'
 import { BookingDetails } from '../components/BookingDetails'
@@ -125,6 +125,21 @@ function WeekCalendar({
   )
 }
 
+const PERIOD_NAMES: Record<Exclude<PeriodKey, 'month'>, { button: string; title: string }> = {
+  prev: { button: 'الأسبوع الماضي', title: 'حجوزات الأسبوع الماضي' },
+  week: { button: 'الأسبوع الحالي', title: 'حجوزات الأسبوع الحالي' },
+  next: { button: 'الأسبوع القادم', title: 'حجوزات الأسبوع القادم' },
+}
+
+function weekPeriods(weeks: Record<Exclude<PeriodKey, 'month'>, { from: string; to: string }>): BookingPeriod[] {
+  return (['prev', 'week', 'next'] as const).map((key) => ({
+    key,
+    ...PERIOD_NAMES[key],
+    ...weeks[key],
+    meta: `من ${formatDay(weeks[key].from)} إلى ${formatDay(weeks[key].to)}`,
+  }))
+}
+
 export async function BookingsView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
   if (!can(req.user, 'bookings')) return <Denied {...props} title="الحجوزات" />
@@ -146,10 +161,18 @@ export async function BookingsView(props: AdminViewServerProps) {
   const month = sheet?.month ?? null
   const isLatest = !month || month.key === months[0]?.key
   const wholeMonth = !isLatest || params.show === 'all'
+  const thisWeek = clinicWeek(today)
+  const weeks = {
+    prev: { from: addDays(thisWeek.from, -7), to: addDays(thisWeek.to, -7) },
+    week: thisWeek,
+    next: { from: addDays(thisWeek.from, 7), to: addDays(thisWeek.to, 7) },
+  }
+  // A week can cross into the neighbouring month, whose bookings live in that month's own sheet.
+  const neighbours = isLatest && month ? [...new Set([weeks.prev.from, weeks.next.to].map((day) => day.slice(0, 7)))].filter((key) => key !== month.key && months.some((item) => item.key === key)) : []
+  const nearby = (await Promise.all(neighbours.map((key) => loadMonthSheet(req, key)))).flatMap((result) => dataOf(result)?.bookings ?? [])
   const selected = bookings?.find((booking) => booking.notionPageId === params.booking) ?? null
   const { schedules, closures } = dataOf(calendar) ?? { schedules: [], closures: [] }
   const choices = month ? (dataOf(await fromNotion('booking choices', () => getBookingChoices(month.dataSourceId))) ?? NO_CHOICES) : NO_CHOICES
-  const week = weekAround(today)
   const statusOptions = STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status], tone: STATUS_TONE[status] }))
 
   const manualBranches = BRANCHES.map((branch) => {
@@ -286,14 +309,14 @@ export async function BookingsView(props: AdminViewServerProps) {
           </Empty>
         ) : (
           <BookingTable
-            bookings={bookings.map((booking) => ({
+            bookings={[...bookings, ...nearby].map((booking) => ({
               ...booking,
               phone: canSeePhones ? booking.phone : '',
               transferProofs: canSeePhones ? booking.transferProofs.map(() => ({ name: '', url: '' })) : [],
             }))}
             heads={columns.map(({ key, label }) => ({ key, label }))}
             cells={Object.fromEntries(
-              bookings.map((booking) => [
+              [...bookings, ...nearby].map((booking) => [
                 booking.notionPageId,
                 columns.map((column) => (
                   <td key={column.key} className={column.className}>
@@ -305,9 +328,10 @@ export async function BookingsView(props: AdminViewServerProps) {
             fields={filterFields(canSeePhones)}
             quick={QUICK_FILTERS}
             monthTitle={month ? `حجوزات ${formatMonth(month.key)}` : 'قائمة الحجوزات'}
-            week={isLatest ? { ...week, label: `من ${formatDay(week.from)} إلى ${formatDay(week.to)}` } : null}
+            monthIds={bookings.map((booking) => booking.notionPageId)}
+            periods={isLatest ? weekPeriods(weeks) : []}
             initial={{
-              whole: wholeMonth,
+              period: wholeMonth ? 'month' : params.show === 'prev' || params.show === 'next' ? params.show : 'week',
               quick: QUICK_FILTERS.some((item) => item.key === params.status) ? String(params.status) : null,
               rules: decodeRules(listParam(params.f), canSeePhones),
               match: params.match === 'any' ? 'any' : 'all',
