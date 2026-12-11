@@ -1,4 +1,4 @@
-/* Building blocks shared by every custom view, ported one to one from the approved prototype. */
+/* Building blocks shared by every custom view. */
 .gz-glass,
 .gz-card {
   border: 1px solid var(--gz-glass-line);

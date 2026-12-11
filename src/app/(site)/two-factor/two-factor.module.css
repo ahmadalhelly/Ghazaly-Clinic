@@ -67,7 +67,7 @@
   margin-inline: auto;
   padding: 0.75rem;
   border-radius: var(--radius-card);
-  background: #fff;
+  background: var(--color-qr-bg);
 }
 
 .qr svg {

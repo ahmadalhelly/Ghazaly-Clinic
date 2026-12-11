@@ -28,8 +28,8 @@
 | الحجز | Server Action ← n8n webhook | n8n بيكتب في Notion ويبعت Telegram و WhatsApp |
 | Styling | CSS Modules + design tokens (CSS variables) | ليه؟ قسم 7 |
 | Validation | Zod | على كل حدود خارجية |
-| Lint / Format | ESLint (flat config) + Prettier | بيشتغلوا في pre-commit وفي CI |
-| Tests | Vitest + Playwright | قسم 12 |
+| Lint / Format | ESLint (flat config) + Prettier | ESLint في الـ CI. Prettier إعداداته في `.prettierrc.json` (من غير `;`، تنصيص مفرد، 150 حرف) وبيتشغل على الملفات اللي بتعدّلها بس: `pnpm format <الملفات>` |
+| Tests | Vitest | Playwright لسه مش متضاف (قسم 12) |
 
 أي مكتبة جديدة لازم يبقى ليها سبب مكتوب في الـ PR. مكتبة بنستخدم منها function واحدة غالباً مش محتاجينها.
 
@@ -106,13 +106,14 @@ ghazaly-web/
 │
 ├── public/
 │   └── images/                        # صور العيادة بس (قسم 7.5)
-├── tests/
-│   └── e2e/
+├── tests/                             # اختبارات Vitest
 ├── docs/
 │   └── CODING_GUIDELINES.md
 ├── .env.example
 └── README.md
 ```
+
+صفحات لوحة التحكم في `src/payload/admin/views/`: ملف الصفحة (`Bookings.tsx`) بيجيب البيانات ويركّب، وأجزاءها في فولدر بنفس الاسم بحروف صغيرة (`views/bookings/`). الستايل في `src/app/(payload)/admin-styles/` وألوانه كلها من `tokens.css` اللي جنبه.
 
 ### اتجاه الـ imports (أهم قاعدة في الهيكل)
 
@@ -268,7 +269,7 @@ app  →  features  →  components/ui , lib , domain
 
 ### 9.8 المكتبات
 - ملف `pnpm-lock.yaml` بيترفع على Git، وفي الـ CI بنستخدم `pnpm install --frozen-lockfile`.
-- `pnpm audit --prod` في الـ CI، وأي ثغرة high أو critical بتوقف الـ merge. و Renovate بيفتح PRs للتحديثات.
+- `pnpm audit --prod` بيتشغل يدوي قبل الـ merge (لسه مش في الـ CI). أي ثغرة high أو critical في مكتبة بنستخدمها مباشرة بتوقف الـ merge، واللي جاية من جوه Payload بتتكتب في الـ PR لحد ما Payload يحدّثها.
 - قبل ما نضيف أي مكتبة جديدة بنشوف هي متصانة ولا لأ، وعدد تحميلاتها، وهل بتحتاج صلاحيات غريبة وقت التثبيت (`postinstall`).
 
 ### 9.9 السيرفر
@@ -320,11 +321,10 @@ app  →  features  →  components/ui , lib , domain
 6. **قبل أي refactor في منطق مهم** (الحجز، حساب الأيام المتاحة، الـ mappers) لازم يبقى عليه test الأول.
 7. **مفيش refactor لكود ما فهمناهوش.** اقرا الأول، اسأل لو مش واضح.
 
-### البروتوتايب الحالي
-الملفات في `ghazaly/` (`ghazaly-site.html`, `app.js`, `extra.css`, `build.py`) **مرجع للتصميم والسلوك بس**. ما بننسخش منها كود. بنبني كل جزء من جديد على الهيكل ده:
+### البروتوتايب
+الموقع العام ولوحة التحكم اتبنوا في `src/`، وفولدرات `prototype/` و `admin-prototype/` اتشالت من الريبو. لو احتجت ترجع لها هتلاقيها في تاريخ Git.
 
-| في البروتوتايب | بيروح فين |
-|---|---|
+---|---|
 | `BR` (الفروع والمواعيد) في `app.js` | Notion ← `lib/notion/queries.ts` ← `features/branches` |
 | `PROCS` (العمليات) | Payload collection `procedures` (المحتوى) + Notion (السعر) |
 | ألوان الـ theme في الـ CSS | `styles/tokens.css` |
@@ -337,7 +337,7 @@ app  →  features  →  components/ui , lib , domain
 ## 12. الاختبارات
 
 - **Vitest** للمنطق: الـ mappers، حساب الأيام المتاحة والإجازات، الـ Zod schemas. دي الحاجات اللي لو باظت محدش هياخد باله غير لما مريض يحجز في يوم إجازة.
-- **Playwright** لكام سيناريو أساسي: فتح الرئيسية على موبايل، الحجز من أوله لآخره (مع n8n وهمي)، الـ dark mode من غير صور أو نص بايظ.
+- **Playwright لسه مش متضاف.** لحد ما يتضاف، أي تغيير في الشكل بيتجرب يدوي على موبايل وديسكتوب، فاتح وغامق، ويتعرض صوره قبل الـ merge. أول سيناريوهات هنضيفها: الرئيسية على موبايل، الحجز من أوله لآخره (مع n8n وهمي)، والـ dark mode.
 - مفيش snapshot tests للـ components.
 - اسم الـ test جملة بتوصف السلوك: `it('excludes closure days from available dates')`.
 
@@ -347,12 +347,9 @@ app  →  features  →  components/ui , lib , domain
 
 - `main` محمي. مفيش push مباشر.
 - اسم الـ branch: `feat/booking-form`, `fix/dark-mode-images`, `refactor/notion-mappers`.
-- رسايل الـ commit بالإنجليزي، صيغة الأمر، سطر أول أقل من 72 حرف:
-  - `feat(booking): send idempotency key to n8n`
-  - `fix(branches): hide online slot on closure days`
-  - `refactor(notion): move property names into mappers`
+- رسالة الـ commit والـ merge بالعربي: سطر أول قصير بيقول إيه اتغير، وتحته نقط تبدأ بـ `- `. النقط دي هي اللي بتظهر في صفحة «تحديث الموقع» في اللوحة، فبتتكتب للي هيقراها مش للمبرمج.
 - PR صغير وبيعمل حاجة واحدة. فيه: إيه اتغير، ليه، وإزاي تجربه، وصورة لو فيه تغيير في الشكل (موبايل + dark).
-- الـ CI لازم يعدّي: `typecheck`, `lint`, `test`, `build`.
+- الـ CI (`.github/workflows/checks.yml`) لازم يعدّي: `typecheck`, `lint`, `test`. الـ `build` بيتعمل في `images.yml` بعد الـ merge على `main`، فشغّله محلي قبل أي PR بيغيّر config أو dependencies.
 
 ---
 

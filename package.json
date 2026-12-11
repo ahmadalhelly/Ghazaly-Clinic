@@ -15,7 +15,8 @@
     "test": "vitest run",
     "payload": "payload",
     "generate:types": "payload generate:types",
-    "generate:importmap": "payload generate:importmap"
+    "generate:importmap": "payload generate:importmap",
+    "format": "prettier --write"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",
@@ -42,6 +43,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-plugin-import": "2.32.0",
+    "prettier": "3.8.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.1"

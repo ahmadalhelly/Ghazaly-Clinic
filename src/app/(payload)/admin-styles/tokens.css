@@ -36,6 +36,8 @@ html[data-theme='light'] {
   --gz-scrim: rgb(20 16 12 / 0.45);
   --gz-chart-a: #7a5a36;
   --gz-chart-b: rgb(122 90 54 / 0.35);
+  --gz-series-1: #94631a;
+  --gz-series-2: #2a6db5;
   --gz-logo-dark: none;
 }
 
@@ -76,8 +78,20 @@ html[data-theme='dark'] {
   --gz-scrim: rgb(0 0 0 / 0.6);
   --gz-chart-a: #d4b88c;
   --gz-chart-b: rgb(212 184 140 / 0.3);
+  --gz-series-1: #bd9048;
+  --gz-series-2: #4f96e0;
   color-scheme: dark;
   --gz-logo-dark: block;
+}
+
+/* Text and overlays on photos and brand colours stay the same in both themes. */
+html {
+  --gz-on-photo: #fff;
+  --gz-photo-shade: rgb(0 0 0 / 0.72);
+  --gz-photo-shade-top: rgb(0 0 0 / 0.1);
+  --gz-photo-chip: rgb(0 0 0 / 0.35);
+  --gz-photo-glass: rgb(255 255 255 / 0.18);
+  --gz-photo-glass-line: rgb(255 255 255 / 0.5);
 }
 
 /* Payload paints every surface from this neutral scale; warming it is what makes stock screens belong. */
