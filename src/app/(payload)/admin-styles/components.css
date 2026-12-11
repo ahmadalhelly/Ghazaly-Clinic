@@ -712,6 +712,7 @@
   display: block;
   overflow: hidden;
   font-weight: 400;
+  line-height: 1.7;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1203,4 +1204,11 @@ a.gz-alert:hover {
   letter-spacing: normal;
   text-align: start;
   white-space: normal;
+}
+
+.gz-table-note {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--gz-muted);
+  font-size: 12px;
 }

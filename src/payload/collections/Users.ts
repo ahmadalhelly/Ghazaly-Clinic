@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
 
+import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import { getEnv } from '@/lib/env'
 
 import { allow, can, isOwner } from '../access/permissions'
@@ -43,7 +44,7 @@ export const Users: CollectionConfig = {
     cookies: { sameSite: 'Lax', secure: getEnv().SITE_URL.startsWith('https://') },
   },
   admin: { useAsTitle: 'name', group: 'الفريق', defaultColumns: ['name', 'email', 'role', 'isOwner'] },
-  defaultPopulate: { name: true, email: true, role: true, isOwner: true },
+  defaultPopulate: { name: true, email: true, role: true, revokedPermissions: true, isOwner: true },
   access: {
     read: ({ req }) => (req.user ? (allow('team')({ req }) ? true : { id: { equals: req.user.id } }) : false),
     create: allow('team'),
@@ -71,6 +72,15 @@ export const Users: CollectionConfig = {
       relationTo: 'roles',
       access: { create: assignRole, update: assignRole },
       maxDepth: 1,
+    },
+    {
+      name: 'revokedPermissions',
+      label: 'صلاحيات مسحوبة من الدور',
+      type: 'select',
+      hasMany: true,
+      options: PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] })),
+      access: { create: assignRole, update: assignRole },
+      admin: { description: 'تُستثنى هذه الصلاحيات لهذا العضو فقط، ويبقى الدور كما هو لبقية الفريق.' },
     },
     {
       name: 'isOwner',
