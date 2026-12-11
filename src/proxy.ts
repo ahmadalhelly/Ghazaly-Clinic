@@ -7,11 +7,14 @@ import { isMaintenanceActive } from '@/features/maintenance/maintenance-state'
 import { gateFor } from '@/features/two-factor/two-factor-service'
 import { contentSecurityPolicy, createNonce } from '@/lib/csp'
 import { isProduction } from '@/lib/env'
+import { renewedSessionCookie } from '@/payload/auth/renew-session'
 
 // These pages stay reachable during maintenance: the notice itself, consent links sent to patients, team invites and the second sign-in step.
 const ALWAYS_OPEN = /^\/(maintenance|consent|join|two-factor)(\/|$)/
 
 const STAFF_AREA = /^\/(admin|api)(\/|$)/
+
+const STATIC_FILE = /\.[a-z0-9]+$/i
 
 // Reachable before the second step: signing in and out, and everything the public site needs.
 const BEFORE_SECOND_STEP = /^\/(admin\/(login|logout|forgot|reset)|api\/(users\/(login|logout|me|refresh-token)|public|internal|google|media\/file))(\/|$)/
@@ -23,14 +26,32 @@ async function signedInStaff(request: NextRequest): Promise<PayloadRequest['user
   return user?.collection === 'users' ? user : null
 }
 
+// Next reads the policy from the request to put the nonce on its own script tags.
+function withPolicy(request: NextRequest): { policy: string; headers: Headers } {
+  const policy = contentSecurityPolicy(createNonce(), isProduction())
+  const headers = new Headers(request.headers)
+  headers.set('content-security-policy', policy)
+  return { policy, headers }
+}
+
+// API answers are JSON and files, so only pages carry the policy.
+function pass(request: NextRequest, setCookie?: string | null): NextResponse {
+  const page = request.nextUrl.pathname.startsWith('/api') ? null : withPolicy(request)
+  const response = page ? NextResponse.next({ request: { headers: page.headers } }) : NextResponse.next()
+  if (page) response.headers.set('Content-Security-Policy', page.policy)
+  if (setCookie) response.headers.append('set-cookie', setCookie)
+  return response
+}
+
 async function guardStaffArea(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl
-  if (BEFORE_SECOND_STEP.test(pathname)) return NextResponse.next()
+  if (BEFORE_SECOND_STEP.test(pathname)) return pass(request)
   const user = await signedInStaff(request)
-  if (!user) return NextResponse.next()
+  if (!user) return pass(request)
 
-  const gate = await gateFor(await getPayload({ config: payloadConfig }), user as Parameters<typeof gateFor>[1])
-  if (gate === 'open') return NextResponse.next()
+  const payload = await getPayload({ config: payloadConfig })
+  const gate = await gateFor(payload, user as Parameters<typeof gateFor>[1])
+  if (gate === 'open') return pass(request, await renewedSessionCookie(payload, user, request.cookies.get('payload-token')?.value))
   if (pathname.startsWith('/api')) {
     return NextResponse.json({ errors: [{ message: 'كمّل التحقق بخطوتين الأول' }] }, { status: 401, headers: { 'cache-control': 'no-store' } })
   }
@@ -45,26 +66,20 @@ async function showMaintenance(request: NextRequest): Promise<boolean> {
 }
 
 export async function proxy(request: NextRequest) {
-  if (STAFF_AREA.test(request.nextUrl.pathname)) return guardStaffArea(request)
+  const { pathname } = request.nextUrl
+  if (STAFF_AREA.test(pathname)) return guardStaffArea(request)
+  if (STATIC_FILE.test(pathname)) return NextResponse.next()
+  if (!(await showMaintenance(request))) return pass(request)
 
-  const policy = contentSecurityPolicy(createNonce(), isProduction())
-  // Next reads the policy from the request to put the nonce on its own script tags.
-  const headers = new Headers(request.headers)
-  headers.set('content-security-policy', policy)
-
-  let response: NextResponse
-  if (await showMaintenance(request)) {
-    // 503 + Retry-After tells search engines the outage is temporary, so rankings are kept.
-    response = NextResponse.rewrite(new URL('/maintenance', request.url), { status: 503, request: { headers } })
-    response.headers.set('Retry-After', '3600')
-    response.headers.set('Cache-Control', 'no-store')
-  } else {
-    response = NextResponse.next({ request: { headers } })
-  }
+  const { policy, headers } = withPolicy(request)
+  // 503 + Retry-After tells search engines the outage is temporary, so rankings are kept.
+  const response = NextResponse.rewrite(new URL('/maintenance', request.url), { status: 503, request: { headers } })
+  response.headers.set('Retry-After', '3600')
+  response.headers.set('Cache-Control', 'no-store')
   response.headers.set('Content-Security-Policy', policy)
   return response
 }
 
 export const config = {
-  matcher: ['/((?!_next|favicon.ico|robots.txt|.*\\.[a-z0-9]+$).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 }

@@ -40,6 +40,7 @@ import { Security } from './globals/Security'
 import { Payroll } from './globals/Payroll'
 import { ReportTargets } from './globals/ReportTargets'
 import { Watermark } from './globals/Watermark'
+import { withSecondStep } from './access/second-step'
 import { SiteSettings } from './globals/SiteSettings'
 import { SiteUpdate } from './globals/SiteUpdate'
 import { expireConsents } from './jobs/expire-consents'
@@ -47,13 +48,16 @@ import { recoverBookingDrafts } from './jobs/recover-booking-drafts'
 import { pruneLogs } from './jobs/prune-logs'
 import { withAuditTrail } from './hooks/record-change'
 import { migrations } from './migrations'
+import { seedFreshInstall } from './seed/site-content'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnv()
-const tracked = withAuditTrail({
-  collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits, Payslips],
-  globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark, ReportTargets, Payroll],
-})
+const tracked = withSecondStep(
+  withAuditTrail({
+    collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits, Payslips],
+    globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark, ReportTargets, Payroll],
+  }),
+)
 const view = (file: string, name: string) => `@/payload/admin/views/${file}#${name}`
 
 export default buildConfig({
@@ -128,6 +132,7 @@ export default buildConfig({
   onInit: async (payload) => {
     const { connectNotionToken } = await import('./integrations/notion-token')
     connectNotionToken(payload)
+    await seedFreshInstall(payload)
   },
 
   jobs: {

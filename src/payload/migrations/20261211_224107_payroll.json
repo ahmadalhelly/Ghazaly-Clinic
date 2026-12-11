@@ -238,6 +238,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "two_factor_wrong_codes": {
+          "name": "two_factor_wrong_codes",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "two_factor_locked_until": {
+          "name": "two_factor_locked_until",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "invite_id": {
           "name": "invite_id",
           "type": "integer",
@@ -290,19 +302,6 @@
         },
         "reset_password_requested_at": {
           "name": "reset_password_requested_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "login_attempts": {
-          "name": "login_attempts",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 0
-        },
-        "lock_until": {
-          "name": "lock_until",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -8949,6 +8948,12 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'site'"
+        },
+        "public_until": {
+          "name": "public_until",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "no_watermark": {
           "name": "no_watermark",
@@ -19500,6 +19505,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "eb28f1bb-7eff-47c0-b397-200411d6a188",
+  "id": "d36d4398-2ce0-4b5e-afe0-a8a8303cfc51",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
