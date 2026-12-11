@@ -11,6 +11,15 @@ type Stage = (change: GlobalChange, pristine: boolean) => void
 const ScopeContext = createContext<Stage | null>(null)
 const StagedContext = createContext<ReadonlyMap<string, GlobalChange>>(new Map())
 
+type Commit = (slug: GlobalChange['slug'], path?: string) => Promise<{ ok: true } | { ok: false; error: string }>
+
+const CommitContext = createContext<Commit | null>(null)
+
+// Saves the unsaved edits of one global (or one field of it) right away, for keys that are saved and tested on the spot.
+export function useCommit(): Commit | null {
+  return useContext(CommitContext)
+}
+
 export function useStage(): Stage {
   const stage = useContext(ScopeContext)
   if (!stage) throw new Error('edit fields must sit inside <EditScope>')
@@ -79,13 +88,29 @@ export function EditScope({ drafts = false, children }: { drafts?: boolean; chil
 
   const value = useMemo(() => stage, [stage])
 
+  const commit = useCallback<Commit>(
+    async (slug, path) => {
+      const picked = [...staged.current.entries()].filter(([, change]) => change.slug === slug && (path === undefined || change.path === path))
+      if (picked.length === 0) return { ok: true }
+      const result = await saveGlobalChanges({ changes: picked.map(([, change]) => change), publish: true })
+      if (!result.ok) return result
+      for (const [key] of picked) staged.current.delete(key)
+      setSnapshot(new Map(staged.current))
+      router.refresh()
+      return { ok: true }
+    },
+    [router],
+  )
+
   return (
     <ScopeContext.Provider value={value}>
+      <CommitContext.Provider value={commit}>
       <StagedContext.Provider value={snapshot}>
         <div key={generation} className="gz-scope">
           {children}
         </div>
       </StagedContext.Provider>
+      </CommitContext.Provider>
       {count > 0 && (
         <div className="gz-publish gz-glass" role="region" aria-label="تعديلات مش محفوظة">
           <p>
