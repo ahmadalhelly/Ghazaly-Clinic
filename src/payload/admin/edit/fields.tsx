@@ -31,7 +31,64 @@ type FieldProps = Target & {
   maxLength?: number
 }
 
-export function EditField({ label, value, hint, kind = 'text', dir, placeholder, min, max, maxLength = 2000, ...target }: FieldProps) {
+// A saved key comes back masked, so it shows as saved and is replaced only when the user asks to change it.
+function EditSecret({ label, value, hint, dir, placeholder, maxLength = 2000, ...target }: FieldProps) {
+  const id = useId()
+  const saved = typeof value === 'string' && value !== ''
+  const [replacing, setReplacing] = useState(!saved)
+  const [current, setCurrent] = useStaged<string>(target, saved ? String(value) : '')
+  const cancel = () => {
+    setCurrent(String(value))
+    setReplacing(false)
+  }
+
+  return (
+    <div className="gz-field">
+      {label && (
+        <span>
+          <Titled help={hint}>
+            <label htmlFor={id}>{label}</label>
+          </Titled>
+        </span>
+      )}
+      {replacing ? (
+        <div className="gz-secret">
+          <input
+            id={id}
+            type="password"
+            value={current === value && saved ? '' : current}
+            dir={dir}
+            maxLength={maxLength}
+            placeholder={placeholder}
+            autoComplete="new-password"
+            spellCheck={false}
+            onChange={(event) => setCurrent(event.target.value || String(value ?? ''))}
+          />
+          {saved && (
+            <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={cancel}>
+              إلغاء
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="gz-secret">
+          <span className="gz-secret__saved" id={id}>
+            محفوظ ومشفر
+          </span>
+          <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={() => setReplacing(true)}>
+            تغيير المفتاح
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function EditField(props: FieldProps) {
+  return props.kind === 'secret' ? <EditSecret {...props} /> : <PlainField {...props} />
+}
+
+function PlainField({ label, value, hint, kind = 'text', dir, placeholder, min, max, maxLength = 2000, ...target }: FieldProps) {
   const id = useId()
   const numeric = kind === 'number'
   const [current, setCurrent] = useStaged<string | number | null>(target, value ?? (numeric ? null : ''))
@@ -57,7 +114,7 @@ export function EditField({ label, value, hint, kind = 'text', dir, placeholder,
       ) : (
         <input
           id={id}
-          type={numeric ? 'number' : kind === 'secret' ? 'password' : 'text'}
+          type={numeric ? 'number' : 'text'}
           inputMode={numeric ? 'numeric' : undefined}
           value={shown}
           dir={dir}

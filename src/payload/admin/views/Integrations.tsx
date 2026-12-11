@@ -1,7 +1,7 @@
 import type { AdminViewServerProps } from 'payload'
 import type { ReactNode } from 'react'
 
-import { WRITING_MODEL_LABEL, WRITING_MODELS } from '@/domain/writing'
+import { WRITING_MODEL_NAME, WRITING_MODELS } from '@/domain/writing'
 import { getEnv } from '@/lib/env'
 import { GOOGLE_CALLBACK_PATH } from '@/lib/google/oauth'
 import { listBookingMonths } from '@/lib/notion/months'
@@ -370,13 +370,18 @@ export async function IntegrationsView(props: AdminViewServerProps) {
             action={<ConnectionTest service="claude" />}
           >
             <EditField slug="integrations" path="anthropicApiKey" kind="secret" label="API Key" value={integrations.anthropicApiKey} dir="ltr" placeholder="sk-ant-…" />
-            <EditSegment
-              slug="integrations"
-              path="writingModel"
-              label="الموديل"
-              value={integrations.writingModel}
-              options={WRITING_MODELS.map((value) => ({ value, label: WRITING_MODEL_LABEL[value] }))}
-            />
+            <div className="gz-field">
+              <span>
+                <Titled help="Opus الأدق في الصياغة، وSonnet أسرع، وHaiku الأقل تكلفة.">الموديل</Titled>
+              </span>
+              <EditSegment
+                slug="integrations"
+                path="writingModel"
+                label="الموديل"
+                value={integrations.writingModel}
+                options={WRITING_MODELS.map((value) => ({ value, label: WRITING_MODEL_NAME[value] }))}
+              />
+            </div>
             <EditField
               slug="integrations"
               path="writingStyle"
@@ -384,7 +389,7 @@ export async function IntegrationsView(props: AdminViewServerProps) {
               label="أسلوب العيادة في الكتابة"
               value={integrations.writingStyle}
               maxLength={1500}
-              hint="ملاحظات بتتبعت مع كل طلب، زي الكلمات اللي بتفضلوها أو اللي ما تتقالش."
+              hint="تعليمات تُرسل مع كل طلب، مثل الكلمات المفضلة أو الممنوعة."
             />
           </IntegrationCard>
         </div>

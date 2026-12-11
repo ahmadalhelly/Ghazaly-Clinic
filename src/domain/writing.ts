@@ -13,6 +13,8 @@ export const WRITING_TASK_LABEL: Record<WritingTask, string> = {
 export const WRITING_MODELS = ['opus', 'sonnet', 'haiku'] as const
 export type WritingModel = (typeof WRITING_MODELS)[number]
 
+export const WRITING_MODEL_NAME: Record<WritingModel, string> = { opus: 'Opus', sonnet: 'Sonnet', haiku: 'Haiku' }
+
 export const WRITING_MODEL_LABEL: Record<WritingModel, string> = {
   opus: 'Opus · الأدق',
   sonnet: 'Sonnet · أسرع',
