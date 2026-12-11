@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
+import type { Payload } from 'payload'
 import { z } from 'zod'
 
 import type { BranchId } from '@/domain/branch'
@@ -10,6 +11,8 @@ import { fillTemplate } from '@/features/booking/message-template'
 import { sendSiteEvent } from '@/features/booking/n8n-client'
 import { isClosed, toCairoDate, weekdayOf } from '@/lib/dates'
 import { getEnv } from '@/lib/env'
+import { logger } from '@/lib/logger'
+import { notionRefusal } from '@/lib/notion/client'
 import { dayLabelFor } from '@/lib/notion/mappers'
 import { createBooking, updateBooking, updateBookingStatus } from '@/lib/notion/mutations'
 import { notionPersonFor } from '@/lib/notion/people'
@@ -134,8 +137,24 @@ async function isOpenDay(branch: BranchId, date: string): Promise<boolean> {
 
 export type BookingFormState = { ok: boolean; error?: string } | null
 
+type StaffUser = Awaited<ReturnType<typeof requirePermission>>['user']
+
+async function reportFailure(what: string, run: () => Promise<BookingFormState>): Promise<BookingFormState> {
+  try {
+    return await run()
+  } catch (error) {
+    logger.error(`${what} failed`, { error: String(error) })
+    const refusal = notionRefusal(error)
+    return { ok: false, error: refusal ? `رفض Notion الحفظ: ${refusal}` : 'تعذّر الحفظ، حاول مرة أخرى' }
+  }
+}
+
 export async function createManualBooking(_previous: BookingFormState, formData: FormData): Promise<BookingFormState> {
   const { payload, user } = await requirePermission('bookings')
+  return reportFailure('manual booking', () => saveManualBooking(payload, user, formData))
+}
+
+async function saveManualBooking(payload: Payload, user: StaffUser, formData: FormData): Promise<BookingFormState> {
   const parsed = manualInput.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { ok: false, error: 'راجع الاسم ورقم الموبايل والميعاد' }
 
@@ -188,6 +207,10 @@ export async function createManualBooking(_previous: BookingFormState, formData:
 
 export async function editBooking(_previous: BookingFormState, formData: FormData): Promise<BookingFormState> {
   const { payload, user } = await requirePermission('bookings')
+  return reportFailure('booking edit', () => saveBookingEdit(payload, user, formData))
+}
+
+async function saveBookingEdit(payload: Payload, user: StaffUser, formData: FormData): Promise<BookingFormState> {
   const parsed = editInput.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { ok: false, error: 'راجع الاسم ورقم الموبايل والقيم المكتوبة' }
 
