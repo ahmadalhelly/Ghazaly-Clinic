@@ -41,6 +41,7 @@ export async function Rail({ payload, permissions, user }: ServerProps) {
       brand={<Brand href={adminRoute} />}
       accountHref={`${adminRoute}${payload.config.admin.routes.account}`}
       logoutHref={`${adminRoute}${payload.config.admin.routes.logout}`}
+      adminRoute={adminRoute}
     />
   )
 }

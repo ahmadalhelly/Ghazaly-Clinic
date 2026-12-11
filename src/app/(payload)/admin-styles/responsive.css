@@ -53,7 +53,7 @@
   }
 
   .gz-topbar__site,
-  .gz-search,
+  .gz-topbar .gz-search,
   .gz-crumb small {
     display: none;
   }
