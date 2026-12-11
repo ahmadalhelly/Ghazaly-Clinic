@@ -28,6 +28,15 @@ export function can(user: PayloadRequest['user'], permission: Permission): boole
   return effectivePermissions(staff).includes(permission)
 }
 
+export function canAny(user: PayloadRequest['user'], permissions: readonly Permission[]): boolean {
+  return permissions.some((permission) => can(user, permission))
+}
+
+// A reports-only account (the doctor) has nothing to do on the operations overview, so it starts on the budget.
+export function isReportsOnly(user: PayloadRequest['user']): boolean {
+  return can(user, 'finance') && !can(user, 'bookings')
+}
+
 export function grantedPermissions(user: PayloadRequest['user']): Permission[] {
   const staff = asStaff(user)
   return staff ? effectivePermissions(staff) : []

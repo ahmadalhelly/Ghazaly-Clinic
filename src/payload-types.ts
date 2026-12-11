@@ -214,6 +214,7 @@ export interface User {
         | 'team'
         | 'settings'
         | 'backups'
+        | 'finance'
       )[]
     | null;
   /**
@@ -291,6 +292,7 @@ export interface Role {
         | 'team'
         | 'settings'
         | 'backups'
+        | 'finance'
       )[]
     | null;
   /**

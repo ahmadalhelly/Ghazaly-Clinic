@@ -12,6 +12,7 @@ export const PERMISSIONS = [
   'team',
   'settings',
   'backups',
+  'finance',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
@@ -30,4 +31,5 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   team: 'إضافة حسابات الفريق',
   settings: 'الإعدادات العامة',
   backups: 'النسخ الاحتياطي على Drive',
+  finance: 'الميزانية وتقارير الإعلانات (عرض فقط)',
 }

@@ -1,6 +1,6 @@
 import type { PayloadRequest, SanitizedPermissions } from 'payload'
 
-import { can, isOwnerUser } from '../../access/permissions'
+import { can, canAny, isOwnerUser, isReportsOnly } from '../../access/permissions'
 import type { IconName } from './Icon'
 import { HUBS, pathOf, type Target } from './nav-entries'
 
@@ -12,7 +12,9 @@ export type Access = { adminRoute: string; permissions: SanitizedPermissions; us
 export function canOpen(target: Target, { permissions, user }: Access): boolean {
   if ('view' in target) {
     if (target.ownerOnly) return isOwnerUser(user)
-    return !target.permission || can(user, target.permission)
+    if (target.view === '') return !isReportsOnly(user)
+    if (!target.permission) return true
+    return typeof target.permission === 'string' ? can(user, target.permission) : canAny(user, target.permission)
   }
   if ('collection' in target) return Boolean(permissions.collections?.[target.collection]?.read)
   return Boolean(permissions.globals?.[target.global]?.read)

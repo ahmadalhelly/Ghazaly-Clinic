@@ -12,4 +12,5 @@ export const ROLE_PRESETS: RolePreset[] = [
   { name: 'تسويق', description: 'الحملات والزيارات والمحتوى دون أرقام المرضى', permissions: ['marketing', 'content', 'bookings'] },
   { name: 'محتوى', description: 'كتابة المحتوى ونشره والمظهر', permissions: ['content', 'publish', 'appearance'] },
   { name: 'طبيب', description: 'متابعة الحجوزات وبيانات المرضى', permissions: ['bookings', 'patientData'] },
+  { name: 'تقارير', description: 'عرض التقارير والميزانية فقط', permissions: ['finance'] },
 ]

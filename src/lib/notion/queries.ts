@@ -4,11 +4,12 @@ import { unstable_cache } from 'next/cache'
 import type { BranchSchedule } from '@/domain/branch'
 import type { Booking, BookingChoices } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
+import type { Expense, Funding } from '@/domain/finance'
 import type { ProcedurePrice } from '@/domain/procedure'
 import { getEnv } from '@/lib/env'
 
 import { dataSourceOf, notion, queryAll, retrievePageIn } from './client'
-import { toBooking, toBookingChoices, toBranchSchedule, toClosure, toProcedurePrice } from './mappers'
+import { toBooking, toBookingChoices, toBranchSchedule, toClosure, toExpense, toFunding, toProcedurePrice } from './mappers'
 
 export const NOTION_TAGS = {
   schedule: 'notion:schedule',
@@ -84,4 +85,13 @@ export async function notionUserIdByEmail(email: string): Promise<string | null>
     scope[PEOPLE_KEY] = cache
   }
   return cache.byEmail.get(email.toLowerCase()) ?? null
+}
+
+// Finance rows are read fresh like bookings: they are private and edited by hand during the month.
+export async function getExpenses(): Promise<Expense[]> {
+  return (await queryAll(getEnv().NOTION_EXPENSES_DATA_SOURCE_ID)).map(toExpense)
+}
+
+export async function getFunding(): Promise<Funding[]> {
+  return (await queryAll(getEnv().NOTION_FUNDING_DATA_SOURCE_ID)).map(toFunding)
 }

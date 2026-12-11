@@ -38,6 +38,7 @@ import { AppearanceView as AppearanceView_b22cfb905b31efc3dde6750c2f228986 } fro
 import { SeoView as SeoView_6b847e9273abd8c38e6188081686c4a5 } from '@/payload/admin/views/Seo'
 import { MarketingView as MarketingView_5a91a2f179f260ae229b7063f908331d } from '@/payload/admin/views/Marketing'
 import { ReportsView as ReportsView_e9fbceef26fee366f23e6a19320f56e4 } from '@/payload/admin/views/Reports'
+import { BudgetView as BudgetView_bea1029c22515ad0b94754be786e7fa8 } from '@/payload/admin/views/Budget'
 import { IntegrationsView as IntegrationsView_7c6ec97aa20f81e6f7b09db6219f84be } from '@/payload/admin/views/Integrations'
 import { NotificationsView as NotificationsView_7706781e169c3fa159f50ab849313d44 } from '@/payload/admin/views/Notifications'
 import { TeamView as TeamView_8addb5517f4dc7f46f59258dc3820ae7 } from '@/payload/admin/views/Team'
@@ -93,6 +94,7 @@ export const importMap = {
   "@/payload/admin/views/Seo#SeoView": SeoView_6b847e9273abd8c38e6188081686c4a5,
   "@/payload/admin/views/Marketing#MarketingView": MarketingView_5a91a2f179f260ae229b7063f908331d,
   "@/payload/admin/views/Reports#ReportsView": ReportsView_e9fbceef26fee366f23e6a19320f56e4,
+  "@/payload/admin/views/Budget#BudgetView": BudgetView_bea1029c22515ad0b94754be786e7fa8,
   "@/payload/admin/views/Integrations#IntegrationsView": IntegrationsView_7c6ec97aa20f81e6f7b09db6219f84be,
   "@/payload/admin/views/Notifications#NotificationsView": NotificationsView_7706781e169c3fa159f50ab849313d44,
   "@/payload/admin/views/Team#TeamView": TeamView_8addb5517f4dc7f46f59258dc3820ae7,

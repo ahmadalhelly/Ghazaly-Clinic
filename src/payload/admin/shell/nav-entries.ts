@@ -2,7 +2,7 @@ import type { Permission } from '@/domain/permission'
 
 import type { IconName } from './Icon'
 
-export type Target = { view: string; permission?: Permission; ownerOnly?: boolean } | { collection: string } | { global: string }
+export type Target = { view: string; permission?: Permission | readonly Permission[]; ownerOnly?: boolean } | { collection: string } | { global: string }
 
 export type Entry = Target & { label: string; related?: Target[] }
 
@@ -59,7 +59,8 @@ export const HUBS: Hub[] = [
     entries: [
       { view: '/stats', permission: 'marketing', label: 'زيارات الموقع' },
       { view: '/marketing', permission: 'marketing', label: 'التسويق والحملات', related: [{ global: 'marketing' }] },
-      { view: '/reports', permission: 'bookings', label: 'التقارير' },
+      { view: '/reports', permission: ['bookings', 'finance'], label: 'التقارير' },
+      { view: '/budget', permission: 'finance', label: 'الميزانية' },
       { view: '/noor', permission: 'noor', label: 'نور', related: [{ global: 'noor' }] },
     ],
   },

@@ -13,6 +13,7 @@ import * as migration_20261210_201249_team_invites_updates from './20261210_2012
 import * as migration_20261210_213507_security_activity_alerts from './20261210_213507_security_activity_alerts';
 import * as migration_20261210_215945_watermark_writing_visits from './20261210_215945_watermark_writing_visits';
 import * as migration_20261211_111317_permission_overrides from './20261211_111317_permission_overrides';
+import * as migration_20261211_112735_finance_permission from './20261211_112735_finance_permission';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261211_111317_permission_overrides.up,
     down: migration_20261211_111317_permission_overrides.down,
-    name: '20261211_111317_permission_overrides'
+    name: '20261211_111317_permission_overrides',
+  },
+  {
+    up: migration_20261211_112735_finance_permission.up,
+    down: migration_20261211_112735_finance_permission.down,
+    name: '20261211_112735_finance_permission'
   },
 ];

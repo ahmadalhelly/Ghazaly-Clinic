@@ -102,6 +102,7 @@ export default buildConfig({
         seo: { Component: view('Seo', 'SeoView'), path: '/seo', meta: { title: 'السيو واللغات' } },
         marketing: { Component: view('Marketing', 'MarketingView'), path: '/marketing', meta: { title: 'التسويق والحملات' } },
         reports: { Component: view('Reports', 'ReportsView'), path: '/reports', meta: { title: 'التقارير' } },
+        budget: { Component: view('Budget', 'BudgetView'), path: '/budget', meta: { title: 'الميزانية' } },
         integrations: { Component: view('Integrations', 'IntegrationsView'), path: '/integrations', meta: { title: 'التكاملات' } },
         notifications: { Component: view('Notifications', 'NotificationsView'), path: '/notifications', meta: { title: 'الإشعارات والرسائل' } },
         team: { Component: view('Team', 'TeamView'), path: '/team', meta: { title: 'الفريق والصلاحيات' } },
