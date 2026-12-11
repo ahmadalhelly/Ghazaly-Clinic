@@ -9,8 +9,8 @@ import { addDays, isClosed, openDates, toCairoDate, weekdayOf } from '@/lib/date
 import { getBookingChoices, getClosures, getSchedules } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
-import { saveBookingColumns } from '../actions/bookings'
 import { BOOKING_COLUMNS, BOOKING_COLUMNS_COOKIE, parseBookingColumns, type BookingColumn } from '../booking-columns'
+import { ColumnPicker } from '../components/ColumnPicker'
 import { BookingDetails } from '../components/BookingDetails'
 import { BookingEditor, type EditorOptions } from '../components/BookingEditor'
 import { BookingStatusSelect } from '../components/BookingStatusSelect'
@@ -70,33 +70,6 @@ const EDITOR_OPTIONS: EditorOptions = {
     { value: 'clinic', label: 'في العيادة' },
     { value: 'online', label: 'أونلاين' },
   ],
-}
-
-function ColumnPicker({ shown }: { shown: BookingColumn[] }) {
-  return (
-    <details className="gz-columns">
-      <summary className="gz-btn gz-btn--ghost">
-        <Icon name="grid" />
-        الأعمدة
-      </summary>
-      <form action={saveBookingColumns} className="gz-columns__menu gz-glass">
-        {BOOKING_COLUMNS.map((column) => (
-          <label key={column.key} className="gz-columns__item">
-            <input type="checkbox" className="gz-check" name="column" value={column.key} defaultChecked={shown.includes(column.key)} />
-            {column.label}
-          </label>
-        ))}
-        <div className="gz-actions">
-          <button type="submit" className="gz-btn gz-btn--book gz-btn--sm">
-            عرض
-          </button>
-          <button type="submit" name="reset" value="on" className="gz-btn gz-btn--ghost gz-btn--sm">
-            الافتراضي
-          </button>
-        </div>
-      </form>
-    </details>
-  )
 }
 
 function maskPhone(phone: string): string {

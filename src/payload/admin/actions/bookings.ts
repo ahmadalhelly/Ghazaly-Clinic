@@ -199,9 +199,9 @@ export async function editBooking(_previous: BookingFormState, formData: FormDat
 export async function saveBookingColumns(formData: FormData): Promise<void> {
   const { payload } = await requirePermission('bookings')
   const picked = parseBookingColumns(formData.getAll('column').map(String).join(','))
-  const reset = formData.get('reset') === 'on'
+  const restore = formData.get('restore') === 'on'
   const jar = await cookies()
-  if (reset) jar.delete(BOOKING_COLUMNS_COOKIE)
+  if (restore) jar.delete(BOOKING_COLUMNS_COOKIE)
   else
     jar.set(BOOKING_COLUMNS_COOKIE, picked.join(','), {
       httpOnly: true,
