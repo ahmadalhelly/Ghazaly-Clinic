@@ -57,10 +57,6 @@
     display: none;
   }
 
-  .gz-crumb {
-    margin-inline-end: auto;
-  }
-
   .gz-topbar__site {
     flex-shrink: 0;
     inline-size: 40px;
