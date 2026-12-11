@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { isCurrent, isCurrentTab, type NavLink } from './nav-model'
 import { TabBar } from './TabBar'
+import { useDrawerSwipe } from './useDrawerSwipe'
 
 type Props = {
   links: NavLink[]
@@ -65,6 +66,7 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref, adminRout
   // The rail is pinned on wide screens; only phones and tablets open and close it.
   const drawer = breakpoints.m
   const open = navOpen || !drawer
+  useDrawerSwipe(Boolean(drawer), Boolean(navOpen), setNavOpen)
 
   useEffect(() => {
     if (drawer) setNavOpen(false)

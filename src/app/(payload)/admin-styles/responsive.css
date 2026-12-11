@@ -52,7 +52,7 @@
     gap: 8px;
   }
 
-  .gz-topbar__site,
+  .gz-topbar__site span,
   .gz-topbar .gz-search,
   .gz-crumb small {
     display: none;
@@ -60,6 +60,15 @@
 
   .gz-crumb {
     margin-inline-end: auto;
+  }
+
+  .gz-topbar__site {
+    flex-shrink: 0;
+    inline-size: 40px;
+    min-block-size: 40px;
+    block-size: 40px;
+    padding: 0;
+    border-radius: 50%;
   }
 
   .gz-crumb__logo {

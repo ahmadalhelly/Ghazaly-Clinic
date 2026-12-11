@@ -64,8 +64,8 @@ export function HeaderActions() {
       <button type="button" className="gz-icon-btn" onClick={() => setTheme(next)} aria-label={themeLabel} title={themeLabel}>
         <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
       </button>
-      <a className="gz-btn gz-btn--ghost gz-topbar__site" href="/" target="_blank" rel="noopener">
-        <Icon name="eye" />
+      <a className="gz-btn gz-btn--ghost gz-topbar__site" href="/" aria-label="الصفحة الرئيسية للموقع" title="الصفحة الرئيسية للموقع">
+        <Icon name="globe" />
         <span>الموقع</span>
       </a>
     </div>
