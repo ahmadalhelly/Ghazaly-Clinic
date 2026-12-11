@@ -306,7 +306,13 @@ export interface Role {
    */
   alertEvents?:
     | (
-        'bookingRequested' | 'inviteJoined' | 'backupSucceeded' | 'backupFailed' | 'maintenanceChanged' | 'siteUpdated'
+        | 'bookingRequested'
+        | 'inviteJoined'
+        | 'backupSucceeded'
+        | 'backupFailed'
+        | 'maintenanceChanged'
+        | 'siteUpdated'
+        | 'updateReady'
       )[]
     | null;
   updatedAt: string;
@@ -797,7 +803,14 @@ export interface Alert {
   id: number;
   recipient: number | User;
   event:
-    'bookingRequested' | 'inviteJoined' | 'backupSucceeded' | 'backupFailed' | 'maintenanceChanged' | 'siteUpdated';
+    | 'bookingRequested'
+    | 'inviteJoined'
+    | 'backupSucceeded'
+    | 'backupFailed'
+    | 'maintenanceChanged'
+    | 'siteUpdated'
+    | 'updateReady'
+    | 'permissionsGranted';
   title: string;
   link?: string | null;
   readAt?: string | null;

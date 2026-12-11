@@ -46,10 +46,16 @@ export function attendanceRate(bookings: Booking[], from: string, today: string)
   return attended + missed === 0 ? null : Math.round((attended / (attended + missed)) * 100)
 }
 
-export function sourceShares(bookings: Booking[]): { label: string; value: number | null }[] {
-  const total = bookings.length
+export function sourceSharesFrom(counts: Partial<Record<BookingSource, number>>): { label: string; value: number | null }[] {
+  const total = Object.values(counts).reduce((sum, count) => sum + (count ?? 0), 0)
   return SOURCE_GROUPS.map((group) => {
-    const count = bookings.filter((booking) => group.sources.includes(booking.source)).length
+    const count = group.sources.reduce((sum, source) => sum + (counts[source] ?? 0), 0)
     return { label: group.label, value: total ? Math.round((count / total) * 100) : null }
   })
+}
+
+export function sourceShares(bookings: Booking[]): { label: string; value: number | null }[] {
+  const counts: Partial<Record<BookingSource, number>> = {}
+  for (const booking of bookings) counts[booking.source] = (counts[booking.source] ?? 0) + 1
+  return sourceSharesFrom(counts)
 }

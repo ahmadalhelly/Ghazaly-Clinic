@@ -6,8 +6,8 @@ import { toExpense, toFunding } from '@/lib/notion/mappers'
 import type { NotionPage } from '@/lib/notion/read-property'
 import { isReportsOnly } from '@/payload/access/permissions'
 import { channelCosts, summarize } from '@/payload/admin/data/budget'
-import { byModerator, tally, UNASSIGNED } from '@/payload/admin/data/performance'
-import { monthsEnding, parseRange, shiftMonth } from '@/payload/admin/data/report-range'
+import { addTallies, byModerator, monthStats, rates, tally, UNASSIGNED } from '@/payload/admin/data/performance'
+import { change, chartMonths, monthsEnding, parsePeriod, selectedMonths, shiftMonth } from '@/payload/admin/data/report-range'
 import { niceScale } from '@/payload/admin/charts/format'
 import { buildNav } from '@/payload/admin/shell/nav-model'
 
@@ -82,8 +82,6 @@ const funding = (month: string, egp: number): Funding => ({
   isCarriedOver: false,
 })
 
-const booking = (source: Booking['source']) => ({ source }) as Booking
-
 describe('budget summary', () => {
   const expenses = [
     expense('2026-11', 'facebookAds', 6000),
@@ -109,7 +107,7 @@ describe('budget summary', () => {
 
   it('divides each ad channel by the bookings it brought', () => {
     const summary = summarize(['2026-11'], expenses, [])
-    const costs = channelCosts(summary, [booking('facebook'), booking('instagram'), booking('messenger'), booking('whatsapp')])
+    const costs = channelCosts(summary, { facebook: 1, instagram: 1, messenger: 1, whatsapp: 1 })
     expect(costs).toEqual([
       {
         key: 'meta',
@@ -137,10 +135,27 @@ describe('report ranges', () => {
     expect(monthsEnding('2026-02', 3)).toEqual(['2025-12', '2026-01', '2026-02'])
   })
 
-  it('accepts only the offered ranges', () => {
-    expect(parseRange('12')).toBe(12)
-    expect(parseRange('5')).toBe(3)
-    expect(parseRange(undefined)).toBe(3)
+  it('accepts only offered spans and months inside the loaded window', () => {
+    const window = monthsEnding('2026-12', 13)
+    expect(parsePeriod({ period: '12' }, window)).toEqual({ kind: 'span', count: 12 })
+    expect(parsePeriod({ period: '5' }, window)).toEqual({ kind: 'span', count: 3 })
+    expect(parsePeriod({ month: '2026-11' }, window)).toEqual({ kind: 'month', month: '2026-11' })
+    expect(parsePeriod({ month: '2026-11', against: '2026-10' }, window)).toEqual({ kind: 'compare', month: '2026-11', against: '2026-10' })
+    expect(parsePeriod({ month: '2024-01' }, window)).toEqual({ kind: 'span', count: 3 })
+    expect(parsePeriod({ month: '2026-11', against: '2026-11' }, window)).toEqual({ kind: 'month', month: '2026-11' })
+  })
+
+  it('shows half a year of trend around a single month or a comparison', () => {
+    expect(selectedMonths({ kind: 'span', count: 3 }, '2026-12')).toEqual(['2026-10', '2026-11', '2026-12'])
+    expect(chartMonths({ kind: 'month', month: '2026-11' }, '2026-12')).toEqual(monthsEnding('2026-11', 6))
+    expect(chartMonths({ kind: 'compare', month: '2026-12', against: '2026-01' }, '2026-12')).toEqual(monthsEnding('2026-12', 12))
+  })
+
+  it('reads a change against the compared month, with costs rising as bad news', () => {
+    expect(change(120, 100, '2026-10')).toMatchObject({ tone: 'up' })
+    expect(change(120, 100, '2026-10', 'bad')).toMatchObject({ tone: 'down' })
+    expect(change(5, 0, '2026-10')?.tone).toBe('up')
+    expect(change(null, 3, '2026-10')).toBeUndefined()
   })
 
   it('picks round axis steps', () => {
@@ -162,19 +177,14 @@ describe('moderation performance', () => {
   ]
 
   it('counts attendance and conversion to operations', () => {
-    expect(tally(bookings)).toMatchObject({
-      bookings: 5,
-      attended: 3,
-      noShow: 1,
-      operations: 2,
-      cancelled: 1,
-      attendanceRate: 75,
-      conversionRate: 67,
-    })
+    const counts = tally(bookings)
+    expect(counts).toMatchObject({ bookings: 5, attended: 3, noShow: 1, operations: 2, cancelled: 1 })
+    expect(rates(counts)).toEqual({ attendanceRate: 75, conversionRate: 67 })
+    expect(addTallies([counts, counts]).bookings).toBe(10)
   })
 
   it('ranks moderators by operations and keeps unregistered bookings visible', () => {
-    const rows = byModerator(bookings)
+    const rows = byModerator([monthStats('2026-11', bookings.slice(0, 2)), monthStats('2026-12', bookings.slice(2))])
     expect(rows.map((row) => row.name)).toEqual(['Mariem', 'Ayat', UNASSIGNED])
     expect(rows[0]).toMatchObject({ bookings: 3, operations: 1, attendanceRate: 67, conversionRate: 50 })
   })

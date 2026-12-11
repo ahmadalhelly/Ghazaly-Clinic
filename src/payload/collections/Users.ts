@@ -4,6 +4,7 @@ import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import { getEnv } from '@/lib/env'
 
 import { allow, can, isOwner } from '../access/permissions'
+import { alertMemberGrants } from '../alerts/permission-alerts'
 import { guardTeamChanges, keepLastOwner } from '../hooks/guard-team-changes'
 
 const nobody: FieldAccess = () => false
@@ -53,6 +54,7 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeDelete: [keepLastOwner],
+    afterChange: [alertMemberGrants],
     beforeChange: [
       guardTeamChanges,
       async ({ data, operation, req }) => {

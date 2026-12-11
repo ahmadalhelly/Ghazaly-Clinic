@@ -609,10 +609,15 @@
   color: var(--gz-muted);
 }
 
+.gz-kpi {
+  container-type: inline-size;
+}
+
 .gz-kpi strong {
-  font-size: 30px;
+  font-size: clamp(18px, 14cqi, 30px);
   font-weight: 200;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .gz-kpi strong[data-empty] {
@@ -1493,4 +1498,19 @@ a.gz-alert:hover {
   block-size: 12px;
   border-radius: 3px;
   background: var(--gz-danger-soft);
+}
+
+.gz-bell__toast {
+  color: inherit;
+  text-decoration: none;
+}
+
+.gz-bell__toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gz-bell__toast svg {
+  color: var(--gz-accent);
 }

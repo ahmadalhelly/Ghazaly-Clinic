@@ -1,7 +1,6 @@
 import type { PayloadRequest } from 'payload'
 
 import { can } from '../../access/permissions'
-import { RANGES, type RangeMonths } from '../data/report-range'
 import { EditField } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
 import { Card } from '../ui/Card'
@@ -15,25 +14,6 @@ export type Targets = {
 
 export async function loadTargets(req: PayloadRequest): Promise<Targets> {
   return req.payload.findGlobal({ slug: 'report-targets', depth: 0, req })
-}
-
-export function RangeNav({ active }: { active: RangeMonths }) {
-  return (
-    <nav className="gz-chips" aria-label="المدة">
-      {RANGES.map((range) => (
-        <a key={range.months} className="gz-chip" href={`?range=${range.months}`} aria-current={range.months === active || undefined}>
-          {range.label}
-        </a>
-      ))}
-    </nav>
-  )
-}
-
-// Share of a target reached; "up" when the goal is met so the delta reads green.
-export function againstTarget(actual: number | null, target: number | null | undefined): { text: string; tone?: 'up' | 'down' } | undefined {
-  if (actual === null || !target) return undefined
-  const share = Math.round((actual / target) * 100)
-  return { text: `${share}% من الهدف`, tone: share >= 100 ? 'up' : 'down' }
 }
 
 type TargetField = { path: keyof Targets; label: string; unit: string; max: number }

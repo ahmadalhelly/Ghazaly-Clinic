@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent } from 'react'
 
 import { Button } from '@/components/ui/Button/Button'
 
+import { MirrorArt } from './MirrorArt'
 import type { GuideAction, GuideTopic } from './guide-topics'
 import styles from './NotFound.module.css'
 
@@ -38,13 +39,11 @@ export function NotFoundPanel({ topics }: Props) {
       <div className={styles.orbs} aria-hidden="true" />
       <div ref={mirror} className={`glass-strong ${styles.mirror}`} onPointerMove={follow}>
         <span className={styles.glow} aria-hidden="true" />
-        <p className={`serif ltr ${styles.numeral}`} aria-hidden="true">
-          404
-        </p>
+        <MirrorArt className={styles.art} />
         <h1 id="lostTitle" className={styles.title}>
-          <span className={styles.phrase}>الصفحة دي مش هنا…</span> <span className={styles.phrase}>بس إحنا هنا</span>
+          مش لاقيين الصفحة دي
         </h1>
-        <p className={styles.lead}>يمكن الرابط اتغيّر أو اتكتب غلط. قول لنور بتدوّر على إيه، أو احجز استشارتك على طول.</p>
+        <p className={styles.lead}>يمكن الرابط اتغيّر أو اتكتب غلط، بس كل اللي بتدوّر عليه لسه هنا. قول لنور عاوز إيه وهي توصّلك.</p>
 
         <div className={styles.guide}>
           <div className={styles.line}>

@@ -971,3 +971,37 @@
 .gz-update-status {
   margin: 0 0 16px;
 }
+
+.gz-changes {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding-inline-start: 18px;
+  font-size: 13px;
+}
+
+.gz-changes li::marker {
+  color: var(--gz-accent);
+}
+
+.gz-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  margin-block-end: 18px;
+}
+
+.gz-period > .gz-chips {
+  max-inline-size: 100%;
+}
+
+.gz-period__compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gz-period__month {
+  min-inline-size: 170px;
+}
