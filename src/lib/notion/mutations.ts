@@ -1,13 +1,12 @@
 import { revalidateTag } from 'next/cache'
 
 import type { BranchSchedule } from '@/domain/branch'
-import type { BookingStatus, OperationOutcome } from '@/domain/booking'
+import type { BookingFields, BookingStatus, OperationOutcome } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
-import { weekdayOf } from '@/lib/dates'
 import { getEnv } from '@/lib/env'
 
 import { dataSourceOf, notion, retrievePageIn } from './client'
-import { fromBookingStatus, fromBranchSchedule, fromClosure, fromClosureActive, fromNewBooking, fromOutcome, type NewBooking } from './mappers'
+import { fromBookingFields, fromBookingStatus, fromBranchSchedule, fromClosure, fromClosureActive, fromOutcome, withRegistrar } from './mappers'
 import { NOTION_TAGS } from './queries'
 
 type PageProperties = Parameters<Awaited<ReturnType<typeof notion>>['pages']['update']>[0]['properties']
@@ -54,12 +53,16 @@ export async function updateBookingProgress(
   })
 }
 
-export async function createBooking(bookingsDataSourceId: string, booking: NewBooking): Promise<string> {
+export async function createBooking(bookingsDataSourceId: string, fields: BookingFields, registrar: string | null): Promise<string> {
   const page = await (
     await notion()
   ).pages.create({
     parent: { data_source_id: await dataSourceOf(bookingsDataSourceId), type: 'data_source_id' },
-    properties: fromNewBooking(booking, weekdayOf(booking.date)) as PageProperties,
+    properties: withRegistrar(fromBookingFields(fields), registrar) as PageProperties,
   })
   return page.id
+}
+
+export async function updateBooking(bookingsDataSourceId: string, pageId: string, fields: BookingFields): Promise<void> {
+  await updatePageIn(bookingsDataSourceId, pageId, fromBookingFields(fields))
 }

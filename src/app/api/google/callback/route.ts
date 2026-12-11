@@ -13,8 +13,8 @@ import { logger } from '@/lib/logger'
 import { can } from '@/payload/access/permissions'
 import { startSessionFor } from '@/payload/auth/start-session'
 
-// The admin cookie is SameSite=Strict, and browsers withhold it for the whole redirect chain that
-// started on Google. A page that navigates on its own makes the next request same-site again.
+// Browsers can withhold a SameSite cookie for the whole redirect chain that started on Google.
+// A page that navigates on its own makes the next request same-site again.
 function continueTo(path: string, extraCookies: string[] = []): Response {
   const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' })
   headers.append('set-cookie', stateCookie(OAUTH_STATE_COOKIE, '', 0))

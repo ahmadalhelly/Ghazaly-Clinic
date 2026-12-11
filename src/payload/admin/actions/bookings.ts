@@ -1,14 +1,20 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { z } from 'zod'
 
-import type { Booking, BookingStatus } from '@/domain/booking'
+import type { Booking, BookingChoices, BookingFields, BookingStatus } from '@/domain/booking'
 import { fillTemplate } from '@/features/booking/message-template'
 import { sendSiteEvent } from '@/features/booking/n8n-client'
-import { createBooking, updateBookingStatus } from '@/lib/notion/mutations'
-import { getBooking, getSchedules } from '@/lib/notion/queries'
+import { weekdayOf } from '@/lib/dates'
+import { getEnv } from '@/lib/env'
+import { dayLabelFor } from '@/lib/notion/mappers'
+import { createBooking, updateBooking, updateBookingStatus } from '@/lib/notion/mutations'
+import { getBooking, getBookingChoices, getSchedules, notionUserIdByEmail } from '@/lib/notion/queries'
 
+import { can } from '../../access/permissions'
+import { BOOKING_COLUMNS_COOKIE, parseBookingColumns } from '../booking-columns'
 import { findMonth } from '../data/notion'
 import { BRANCH_LABEL, formatDay } from '../labels'
 import { requirePermission } from '../session'
@@ -71,37 +77,81 @@ export async function changeBookingStatus(formData: FormData): Promise<void> {
   revalidatePath('/admin/bookings')
 }
 
-const manualInput = z.object({
+const blankToNull = (value: string) => value || null
+const choice = z.string().trim().max(120).transform(blankToNull)
+const PHONE = /^\+?[0-9 ]{8,18}$/
+
+const fieldsInput = z.object({
   name: z.string().trim().min(2).max(80),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 ]{8,18}$/),
+  caseType: choice,
+  procedure: choice,
+  country: choice,
+  source: z.enum(['callCenter', 'facebook', 'instagram', 'tiktok', 'whatsapp', 'messenger', 'website', 'unknown']),
+  payment: z.enum(['awaitingTransfer', 'cash', 'instapay', 'vodafoneCash', 'unknown']),
+  transferAmount: z.union([z.literal(''), z.coerce.number().min(0).max(10_000_000)]).transform((value) => (value === '' ? null : value)),
+  notes: z.string().trim().max(2000),
+})
+
+const manualInput = fieldsInput.extend({
+  phone: z.string().trim().regex(PHONE),
   branch: z.enum(['tanta', 'tagamoa', 'online']),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  source: z.enum(['callCenter', 'facebook', 'instagram', 'tiktok', 'whatsapp', 'messenger', 'website']),
-  procedure: z.string().trim().max(120),
   notify: z.literal('on').optional(),
 })
 
-export type ManualBookingState = { ok: boolean; error?: string } | null
+const editInput = fieldsInput.extend({
+  bookingId: z.string().uuid(),
+  month: z.string().max(16).optional(),
+  phone: z.union([z.literal(''), z.string().trim().regex(PHONE)]).optional(),
+  mode: z.enum(['clinic', 'online', '']).transform((value) => value || null),
+  date: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).transform(blankToNull),
+  dayLabel: choice,
+  status: z.enum(['new', 'confirmed', 'rescheduled', 'followUp', 'cancelled']),
+  attendance: z.enum(['attended', 'noShow', 'postponed', 'unknown']),
+  outcome: z.enum(['done', 'preparing', 'hesitant', 'cancelled', 'unknown']),
+  followUp: z.enum(['done', 'inProgress', 'no', 'other', 'unknown']),
+})
 
-export async function createManualBooking(_previous: ManualBookingState, formData: FormData): Promise<ManualBookingState> {
-  const { payload } = await requirePermission('bookings')
+// Choices must already exist in the sheet, so a typo from the panel never adds a new option to Notion.
+function outsideChoices(choices: BookingChoices, fields: Partial<Pick<BookingFields, 'dayLabel' | 'country' | 'caseType' | 'procedure'>>): boolean {
+  const known = (value: string | null | undefined, list: string[]) => !value || list.includes(value)
+  return !(
+    known(fields.dayLabel, choices.days) &&
+    known(fields.country, choices.countries) &&
+    known(fields.caseType, choices.caseTypes) &&
+    known(fields.procedure, choices.procedures)
+  )
+}
+
+export type BookingFormState = { ok: boolean; error?: string } | null
+
+export async function createManualBooking(_previous: BookingFormState, formData: FormData): Promise<BookingFormState> {
+  const { payload, user } = await requirePermission('bookings')
   const parsed = manualInput.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { ok: false, error: 'راجع الاسم ورقم الموبايل والميعاد' }
 
-  const { notify, procedure, ...booking } = parsed.data
+  const { notify, branch, ...input } = parsed.data
   const month = await findMonth(payload)
-  if (!month) return { ok: false, error: 'مش لاقي شيت حجوزات الشهر في نوشن' }
+  if (!month) return { ok: false, error: 'لم يتم العثور على شيت حجوزات الشهر في Notion' }
+  if (outsideChoices(await getBookingChoices(month.dataSourceId), input)) return { ok: false, error: 'أحد الاختيارات غير موجود في شيت Notion' }
 
   const status = notify ? 'confirmed' : 'new'
-  const bookingId = await createBooking(month.dataSourceId, {
-    ...booking,
-    phone: booking.phone.replace(/\s+/g, ''),
+  const email = user?.email ?? ''
+  const registrar = email ? await notionUserIdByEmail(email).catch(() => null) : null
+  const staffName = user && 'name' in user && typeof user.name === 'string' ? user.name : email
+  const signature = registrar ? '' : `سجّله ${staffName} من اللوحة`
+  const fields: BookingFields = {
+    ...input,
+    phone: input.phone.replace(/\s+/g, ''),
+    mode: branch === 'online' ? 'online' : 'clinic',
+    dayLabel: dayLabelFor(branch, weekdayOf(input.date)),
     status,
-    notes: procedure ? `العملية: ${procedure} · اتسجل من اللوحة` : 'اتسجل من اللوحة',
-  })
+    attendance: 'unknown',
+    outcome: 'unknown',
+    followUp: 'unknown',
+    notes: [input.notes, signature].filter(Boolean).join('\n'),
+  }
+  const bookingId = await createBooking(month.dataSourceId, fields, registrar)
 
   if (notify) {
     const notifications = await payload.findGlobal({ slug: 'notifications', overrideAccess: true })
@@ -113,15 +163,52 @@ export async function createManualBooking(_previous: ManualBookingState, formDat
           name: 'booking.statusChanged',
           bookingId,
           status,
-          phone: booking.phone,
-          patientName: booking.name,
-          template: await composeMessage(template, booking),
+          phone: fields.phone,
+          patientName: fields.name,
+          template: await composeMessage(template, { name: fields.name, date: input.date, branch }),
         },
-        `booking-${bookingId}-${status}-${booking.date}`,
+        `booking-${bookingId}-${status}-${input.date}`,
       )
     }
   }
 
   revalidatePath('/admin/bookings')
   return { ok: true }
+}
+
+export async function editBooking(_previous: BookingFormState, formData: FormData): Promise<BookingFormState> {
+  const { payload, user } = await requirePermission('bookings')
+  const parsed = editInput.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { ok: false, error: 'راجع الاسم ورقم الموبايل والقيم المكتوبة' }
+
+  const { bookingId, month: monthKey, phone, ...input } = parsed.data
+  const month = await findMonth(payload, monthKey)
+  if (!month) return { ok: false, error: 'لم يتم العثور على شيت حجوزات الشهر في Notion' }
+  const booking = await getBooking(bookingId, month.dataSourceId)
+  if (!booking) return { ok: false, error: 'هذا الحجز غير موجود في شيت الشهر' }
+  if (outsideChoices(await getBookingChoices(month.dataSourceId), input)) return { ok: false, error: 'أحد الاختيارات غير موجود في شيت Notion' }
+
+  // Without access to patient phones the field is not shown, so the number in Notion stays as it is.
+  const nextPhone = can(user, 'patientData') && phone !== undefined ? phone.replace(/\s+/g, '') : booking.phone
+  await updateBooking(month.dataSourceId, bookingId, { ...input, phone: nextPhone })
+  revalidatePath('/admin/bookings')
+  return { ok: true }
+}
+
+// Kept per device in a cookie, like the theme; it holds column names only.
+export async function saveBookingColumns(formData: FormData): Promise<void> {
+  const { payload } = await requirePermission('bookings')
+  const picked = parseBookingColumns(formData.getAll('column').map(String).join(','))
+  const reset = formData.get('reset') === 'on'
+  const jar = await cookies()
+  if (reset) jar.delete(BOOKING_COLUMNS_COOKIE)
+  else
+    jar.set(BOOKING_COLUMNS_COOKIE, picked.join(','), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: getEnv().SITE_URL.startsWith('https://'),
+      path: payload.config.routes.admin,
+      maxAge: 60 * 60 * 24 * 400,
+    })
+  revalidatePath(`${payload.config.routes.admin}/bookings`)
 }

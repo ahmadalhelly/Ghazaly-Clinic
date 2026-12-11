@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
 
+import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import { getEnv } from '@/lib/env'
 
 import { allow, can, isOwner } from '../access/permissions'
@@ -33,14 +34,17 @@ export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'مستخدم', plural: 'المستخدمين' },
   auth: {
-    tokenExpiration: 60 * 60 * 8,
+    // 400 days is the longest a browser keeps a cookie. The two-step check is tied to the session,
+    // so a device asks for the password and code once until the cookie runs out or the user signs out.
+    tokenExpiration: 60 * 60 * 24 * 400,
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
     useSessions: true,
-    cookies: { sameSite: 'Strict', secure: getEnv().SITE_URL.startsWith('https://') },
+    // Lax keeps the session when the panel is opened from a link in WhatsApp or the app, and still withholds it from cross-site posts.
+    cookies: { sameSite: 'Lax', secure: getEnv().SITE_URL.startsWith('https://') },
   },
   admin: { useAsTitle: 'name', group: 'الفريق', defaultColumns: ['name', 'email', 'role', 'isOwner'] },
-  defaultPopulate: { name: true, email: true, role: true, isOwner: true },
+  defaultPopulate: { name: true, email: true, role: true, revokedPermissions: true, isOwner: true },
   access: {
     read: ({ req }) => (req.user ? (allow('team')({ req }) ? true : { id: { equals: req.user.id } }) : false),
     create: allow('team'),
@@ -68,6 +72,15 @@ export const Users: CollectionConfig = {
       relationTo: 'roles',
       access: { create: assignRole, update: assignRole },
       maxDepth: 1,
+    },
+    {
+      name: 'revokedPermissions',
+      label: 'صلاحيات مسحوبة من الدور',
+      type: 'select',
+      hasMany: true,
+      options: PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] })),
+      access: { create: assignRole, update: assignRole },
+      admin: { description: 'تُستثنى هذه الصلاحيات لهذا العضو فقط، ويبقى الدور كما هو لبقية الفريق.' },
     },
     {
       name: 'isOwner',

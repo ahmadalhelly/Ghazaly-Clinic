@@ -197,6 +197,26 @@ export interface User {
   name: string;
   role?: (number | null) | Role;
   /**
+   * تُستثنى هذه الصلاحيات لهذا العضو فقط، ويبقى الدور كما هو لبقية الفريق.
+   */
+  revokedPermissions?:
+    | (
+        | 'bookings'
+        | 'patientData'
+        | 'content'
+        | 'publish'
+        | 'schedule'
+        | 'appearance'
+        | 'noor'
+        | 'marketing'
+        | 'notifications'
+        | 'integrations'
+        | 'team'
+        | 'settings'
+        | 'backups'
+      )[]
+    | null;
+  /**
    * المالك بس اللي يقدر يدي الصلاحية دي أو يشيلها، وآخر مالك محمي.
    */
   isOwner?: boolean | null;
@@ -1055,6 +1075,7 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  revokedPermissions?: T;
   isOwner?: T;
   twoFactor?:
     | T

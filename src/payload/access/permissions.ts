@@ -5,10 +5,18 @@ import type { Permission } from '@/domain/permission'
 type StaffUser = {
   isOwner?: boolean | null
   role?: { permissions?: Permission[] | null } | number | string | null
+  revokedPermissions?: Permission[] | null
 }
 
 function asStaff(user: PayloadRequest['user']): StaffUser | null {
   return user && user.collection === 'users' ? (user as StaffUser) : null
+}
+
+// A member gets their role's permissions minus the ones taken from them personally.
+export function effectivePermissions(member: StaffUser): Permission[] {
+  if (typeof member.role !== 'object' || member.role === null) return []
+  const revoked = new Set(member.revokedPermissions ?? [])
+  return (member.role.permissions ?? []).filter((permission) => !revoked.has(permission))
 }
 
 // The role relation is populated on the auth user (depth 1 via `defaultPopulate` on users),
@@ -17,13 +25,12 @@ export function can(user: PayloadRequest['user'], permission: Permission): boole
   const staff = asStaff(user)
   if (!staff) return false
   if (staff.isOwner) return true
-  return typeof staff.role === 'object' && staff.role !== null && (staff.role.permissions ?? []).includes(permission)
+  return effectivePermissions(staff).includes(permission)
 }
 
 export function grantedPermissions(user: PayloadRequest['user']): Permission[] {
   const staff = asStaff(user)
-  if (!staff || typeof staff.role !== 'object' || staff.role === null) return []
-  return staff.role.permissions ?? []
+  return staff ? effectivePermissions(staff) : []
 }
 
 // Nobody hands out access they don't hold themselves; the owner holds everything.
