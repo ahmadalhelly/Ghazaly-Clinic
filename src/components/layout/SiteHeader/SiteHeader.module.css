@@ -89,6 +89,34 @@
   display: none;
 }
 
+.admin {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-inline-size: 44px;
+  block-size: 44px;
+  padding-inline: 13px;
+  border-radius: var(--radius-pill);
+  background: var(--color-btn);
+  color: var(--color-on-btn);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.admin span {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .nav[data-staff] .journey {
+    display: none;
+  }
+}
+
 .dot {
   order: -1;
   inline-size: 7px;
@@ -117,6 +145,14 @@
   .lang,
   .book {
     display: inline-flex;
+  }
+
+  .admin {
+    padding-inline: 18px;
+  }
+
+  .admin span {
+    display: inline;
   }
 }
 

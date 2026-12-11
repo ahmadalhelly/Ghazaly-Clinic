@@ -9,6 +9,7 @@ import { DialFeedback } from '@/components/ui/Dial/DialFeedback'
 import { BookingProvider } from '@/features/booking/BookingProvider'
 import { loadFooterPages } from '@/features/custom-sections/load-sections'
 import { NoorSheet } from '@/features/noor/NoorSheet'
+import { isStaffVisitor } from '@/features/staff/is-staff-visitor'
 import { VisitTracker } from '@/features/visits/VisitTracker'
 
 import { loadChrome } from './load-chrome'
@@ -38,14 +39,18 @@ const lines = (text: string | null | undefined) =>
     .filter(Boolean)
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [{ settings, appearance, home, noor, branches, specialties, logos, socials }, footerPages] = await Promise.all([loadChrome(), loadFooterPages()])
+  const [{ settings, appearance, home, noor, branches, specialties, logos, socials }, footerPages, staff] = await Promise.all([
+    loadChrome(),
+    loadFooterPages(),
+    isStaffVisitor(),
+  ])
   const showNoor = noor.enabledOnSite !== false
   const brand = 'د. محمد الغزالي'
 
   return (
     <BookingProvider branches={branches} procedures={specialties.map((specialty) => specialty.name)} whatsapp={settings.whatsapp}>
       <div className="site">
-        <SiteHeader brand={brand} logos={logos} links={NAV} showThemeToggle={appearance.showThemeToggle !== false} showNoor={showNoor} />
+        <SiteHeader brand={brand} logos={logos} links={NAV} showThemeToggle={appearance.showThemeToggle !== false} showNoor={showNoor} showAdmin={staff} />
         <main>{children}</main>
         <SiteFooter
           question={home.footerQuestion ?? 'عندك سؤال قبل ما تحجز؟'}

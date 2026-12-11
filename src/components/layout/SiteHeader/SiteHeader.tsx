@@ -1,6 +1,7 @@
 import Image from 'next/image'
 
 import { Button } from '@/components/ui/Button/Button'
+import { Icon } from '@/components/ui/Icon'
 import type { Picture } from '@/domain/media'
 
 import { BrandLink } from './BrandLink'
@@ -15,13 +16,14 @@ type Props = {
   links: NavLink[]
   showThemeToggle: boolean
   showNoor: boolean
+  showAdmin: boolean
 }
 
-export function SiteHeader({ brand, logos, links, showThemeToggle, showNoor }: Props) {
+export function SiteHeader({ brand, logos, links, showThemeToggle, showNoor, showAdmin }: Props) {
   return (
     <header className={styles.head}>
       <div className="wrap">
-        <nav className={`glass ${styles.nav}`} aria-label="القائمة الرئيسية">
+        <nav className={`glass ${styles.nav}`} aria-label="القائمة الرئيسية" data-staff={showAdmin || undefined}>
           <BrandLink className={styles.brand} label={`${brand}، الصفحة الرئيسية`}>
             <Image className="only-light" src={logos.light.src} alt="" width={logos.light.width} height={logos.light.height} priority />
             <Image className="only-dark" src={logos.dark.src} alt="" width={logos.dark.width} height={logos.dark.height} priority />
@@ -38,6 +40,12 @@ export function SiteHeader({ brand, logos, links, showThemeToggle, showNoor }: P
             ))}
           </div>
           <div className={styles.tools}>
+            {showAdmin && (
+              <a className={styles.admin} href="/admin" aria-label="لوحة التحكم">
+                <Icon name="grid" size={17} />
+                <span>لوحة التحكم</span>
+              </a>
+            )}
             {showThemeToggle && <ThemeToggle />}
             <a className={`ltr ${styles.lang}`} href="#top" data-toast="en" lang="en">
               EN
