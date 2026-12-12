@@ -118,7 +118,7 @@
   box-shadow: var(--gz-shadow);
   font-size: 12px;
   color: var(--gz-muted);
-  transform: translateX(50%);
+  white-space: nowrap;
   pointer-events: none;
   -webkit-backdrop-filter: blur(var(--gz-glass-blur));
   backdrop-filter: blur(var(--gz-glass-blur));

@@ -143,7 +143,7 @@ export function BudgetBoard({ expenses, funding, bookings, window, current, init
       </div>
 
       <div className="gz-grid">
-        <Card title="الترند" help="اختار أي عنصرين تقارنهم على نفس الرسم. أرقام الأول يمين وأرقام التاني شمال." meta={`${label} · بالجنيه`}>
+        <Card title="الترند" help="اختار أي مؤشرين تقارنهم على نفس الرسم. أرقام المؤشر الأول يمين وأرقام التاني شمال." meta={`${label} · بالجنيه`}>
           <TrendChart
             months={months}
             labels={months.map((month) => ({ short: shortMonthLabel(month), long: monthLabel(month) }))}
