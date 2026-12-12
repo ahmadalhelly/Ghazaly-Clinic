@@ -23,7 +23,7 @@ export type PayrollSetup = {
 
 export type MonthPayroll = { month: string; statements: Statement[]; callCenter: number; announced: boolean }
 
-const SPLITS: CallCenterSplit[] = ['higher', 'lower', 'own']
+const SPLITS: CallCenterSplit[] = ['higher', 'lower', 'own', 'each']
 
 type UserRef = number | { id: number; name?: string | null } | null | undefined
 
@@ -49,6 +49,7 @@ export async function loadPayrollSetup(payload: Payload): Promise<PayrollSetup> 
   return {
     rules: {
       tiers: (doc.tiers ?? []).map((tier) => ({ from: tier.from, price: tier.price })),
+      shared: doc.sharedCases !== false,
       split,
       referralCaseType: doc.referralCaseType?.trim() || null,
       referralPrice: doc.referralPrice ?? 0,

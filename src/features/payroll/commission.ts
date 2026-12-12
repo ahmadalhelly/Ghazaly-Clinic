@@ -2,10 +2,11 @@ import type { Booking } from '@/domain/booking'
 
 export type Tier = { from: number; price: number }
 
-export type CallCenterSplit = 'higher' | 'lower' | 'own'
+export type CallCenterSplit = 'higher' | 'lower' | 'own' | 'each'
 
 export type PayrollRules = {
   tiers: Tier[]
+  shared: boolean
   split: CallCenterSplit
   referralCaseType: string | null
   referralPrice: number
@@ -52,9 +53,11 @@ export function tierCommission(count: number, tiers: Tier[]): number {
 
 const valueOnTop = (base: number, extra: number, tiers: Tier[]) => tierCommission(base + extra, tiers) - tierCommission(base, tiers)
 
-// Call-center cases belong to the whole team, so each member gets an equal share of their value.
-export function callCenterShares(owns: number[], callCenter: number, rules: Pick<PayrollRules, 'tiers' | 'split'>): number[] {
-  if (owns.length === 0 || callCenter === 0) return owns.map(() => 0)
+// Shared cases belong to the whole team: either each member is paid for all of them on top of her own count,
+// or their value is split equally.
+export function callCenterShares(owns: number[], callCenter: number, rules: Pick<PayrollRules, 'tiers' | 'split' | 'shared'>): number[] {
+  if (!rules.shared || owns.length === 0 || callCenter === 0) return owns.map(() => 0)
+  if (rules.split === 'each') return owns.map((own) => valueOnTop(own, callCenter, rules.tiers))
   const people = owns.length
   if (rules.split === 'own') return owns.map((own) => valueOnTop(own, callCenter, rules.tiers) / people)
   const base = rules.split === 'higher' ? Math.max(...owns) : Math.min(...owns)

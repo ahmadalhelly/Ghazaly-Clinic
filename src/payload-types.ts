@@ -2160,7 +2160,8 @@ export interface Payroll {
         id?: string | null;
       }[]
     | null;
-  callCenterSplit?: ('higher' | 'lower' | 'own') | null;
+  sharedCases?: boolean | null;
+  callCenterSplit?: ('higher' | 'lower' | 'own' | 'each') | null;
   referralCaseType?: string | null;
   referralPrice?: number | null;
   statement?: {
@@ -2603,6 +2604,7 @@ export interface PayrollSelect<T extends boolean = true> {
         price?: T;
         id?: T;
       };
+  sharedCases?: T;
   callCenterSplit?: T;
   referralCaseType?: T;
   referralPrice?: T;

@@ -2,20 +2,25 @@ import type { PayloadRequest } from 'payload'
 import { cache } from 'react'
 
 import type { Booking } from '@/domain/booking'
-import { countCases, statements, type Statement } from '@/features/payroll/commission'
+import { countCases, nextTier, priceOfCase, statements, type Statement } from '@/features/payroll/commission'
 import { monthName, money, morningWords, stripText, visibleLines } from '@/features/payroll/wording'
 
 import { Celebration, ClapButton } from '../../components/Celebration'
+import { dataOf, loadMonthsBookings } from '../../data/notion'
 import { loadExtras, loadPayrollMonths, loadPayrollSetup, type PayrollSetup } from '../../data/payroll'
 import { shiftMonth } from '../../data/report-range'
 import { Icon } from '../../shell/Icon'
 import { Card } from '../../ui/Card'
+import { HonorCard } from './HonorCard'
 
 type Standings = { setup: PayrollSetup; ranked: Statement[] }
 
-const standingsOf = cache(async (req: PayloadRequest, bookings: Booking[], month: string): Promise<Standings | null> => {
+// Staff without the bookings permission still see the board, so the month is read with the server's rights here.
+const standingsOf = cache(async (req: PayloadRequest, given: Booking[] | null, month: string): Promise<Standings | null> => {
   const setup = await loadPayrollSetup(req.payload)
   if (setup.members.length === 0) return null
+  const bookings = given ?? dataOf(await loadMonthsBookings(req, [month]))?.[0]?.bookings
+  if (!bookings) return null
   const extras = await loadExtras(req.payload, [month])
   const cases = countCases(bookings, setup.members, setup.rules.referralCaseType)
   return { setup, ranked: statements(cases, setup.members, setup.rules, extras.get(month)?.extras ?? new Map()) }
@@ -23,7 +28,7 @@ const standingsOf = cache(async (req: PayloadRequest, bookings: Booking[], month
 
 const isMember = (standings: Standings, id: unknown) => standings.setup.members.some((member) => member.id === id)
 
-type Props = { req: PayloadRequest; bookings: Booking[]; today: string }
+type Props = { req: PayloadRequest; bookings: Booking[] | null; today: string }
 
 export async function CheerStrip({ req, bookings, today }: Props) {
   const standings = await standingsOf(req, bookings, today.slice(0, 7))
@@ -36,25 +41,52 @@ export async function CheerStrip({ req, bookings, today }: Props) {
   )
 }
 
+function tierNote(cases: number, standings: Standings): string {
+  const { tiers } = standings.setup.rules
+  const price = priceOfCase(cases, tiers)
+  const ahead = nextTier(cases, tiers)
+  const now = price > 0 ? `في شريحة ${money(price)}` : 'لسه ما دخلتش شريحة'
+  return ahead ? `${now} · فاضلها ${ahead.cases} للشريحة الجاية` : `${now} · أعلى شريحة`
+}
+
+// Members race each other, so they always see everyone's cases and tiers; the rest of the team gets a board they can close.
 export async function HonorBoard({ req, bookings, today }: Props) {
-  const standings = await standingsOf(req, bookings, today.slice(0, 7))
+  const month = today.slice(0, 7)
+  const standings = await standingsOf(req, bookings, month)
   if (!standings?.setup.cheers) return null
+  const member = isMember(standings, req.user?.id)
   const top = standings.ranked[0]?.cases ?? 0
-  return (
-    <Card title="لوحة الشرف" meta="حالات الشهر ده من شيت نوشن" span={6}>
-      <div className="gz-honor">
-        {standings.ranked.map((row, rank) => (
-          <div key={row.member.id} className="gz-honor__row">
-            <span className="gz-honor__rank gz-num">{rank + 1}</span>
-            <div className="gz-grow">
-              <b>{row.member.name}</b> <small className="gz-muted gz-num">{row.cases} حالة</small>
-              <div className="gz-honor__bar" style={{ inlineSize: `${top ? Math.max(4, (row.cases / top) * 100) : 4}%` }} />
+  const rows = (
+    <div className="gz-honor">
+      {standings.ranked.map((row, rank) => (
+        <div key={row.member.id} className="gz-honor__row" data-self={row.member.id === req.user?.id || undefined}>
+          <span className="gz-honor__rank gz-num">{rank + 1}</span>
+          <div className="gz-grow">
+            <div className="gz-honor__head">
+              <b dir="auto" title={row.member.name}>
+                {row.member.name}
+              </b>
+              <small className="gz-muted gz-num">{row.cases} حالة</small>
             </div>
-            {rank === 0 && row.cases > 0 && <ClapButton name={row.member.name} />}
+            <div className="gz-honor__bar" style={{ inlineSize: `${top ? Math.max(4, (row.cases / top) * 100) : 4}%` }} />
+            {member && <small className="gz-muted gz-honor__tier">{tierNote(row.cases, standings)}</small>}
           </div>
-        ))}
-      </div>
-    </Card>
+          {rank === 0 && row.cases > 0 && <ClapButton name={row.member.name} />}
+        </div>
+      ))}
+    </div>
+  )
+  if (member) {
+    return (
+      <Card title={`سباق ${monthName(month)}`} meta="حالات الفريق والشرايح، بتتحدث كل ما حالة تتقفل في نوشن" span={6}>
+        {rows}
+      </Card>
+    )
+  }
+  return (
+    <HonorCard day={today} meta="حالات الشهر ده من شيت نوشن">
+      {rows}
+    </HonorCard>
   )
 }
 

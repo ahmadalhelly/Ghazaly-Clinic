@@ -11,7 +11,7 @@ const tiers = [
   { from: 10, price: 1000 },
 ]
 
-const rules: PayrollRules = { tiers, split: 'higher', referralCaseType: 'Referral', referralPrice: 200 }
+const rules: PayrollRules = { tiers, shared: true, split: 'higher', referralCaseType: 'Referral', referralPrice: 200 }
 
 const members: Member[] = [
   { id: 1, name: 'مريم', notionName: 'Mariam', baseSalary: 4000 },
@@ -29,10 +29,15 @@ describe('payroll commission', () => {
   })
 
   it('prices shared call-center cases on top of the leader, the last, or each own count', () => {
-    expect(callCenterShares([5, 2], 2, { tiers, split: 'higher' })).toEqual([650, 650])
-    expect(callCenterShares([5, 2], 2, { tiers, split: 'lower' })).toEqual([450, 450])
-    expect(callCenterShares([5, 2], 2, { tiers, split: 'own' })).toEqual([650, 450])
-    expect(callCenterShares([5, 2], 0, { tiers, split: 'own' })).toEqual([0, 0])
+    expect(callCenterShares([5, 2], 2, { tiers, shared: true, split: 'higher' })).toEqual([650, 650])
+    expect(callCenterShares([5, 2], 2, { tiers, shared: true, split: 'lower' })).toEqual([450, 450])
+    expect(callCenterShares([5, 2], 2, { tiers, shared: true, split: 'own' })).toEqual([650, 450])
+    expect(callCenterShares([5, 2], 0, { tiers, shared: true, split: 'own' })).toEqual([0, 0])
+  })
+
+  it('pays every shared case in full to each member, or not at all when turned off', () => {
+    expect(callCenterShares([5, 2], 2, { tiers, shared: true, split: 'each' })).toEqual([1300, 900])
+    expect(callCenterShares([5, 2], 2, { tiers, shared: false, split: 'each' })).toEqual([0, 0])
   })
 
   it('tells how many cases are left to the next tier', () => {

@@ -12,7 +12,7 @@ import { Card } from '../ui/Card'
 import { Kpi } from '../ui/Kpi'
 import { Empty, Pill } from '../ui/Status'
 
-type Props = { months: MonthPayroll[]; current: string }
+type Props = { months: MonthPayroll[]; current: string; sharedNote: string }
 
 const EXTRAS: { key: keyof Extras; label: string }[] = [
   { key: 'bonus', label: 'مكافأة' },
@@ -66,7 +66,7 @@ function ExtrasRow({ month, member, initial }: { month: string; member: number; 
   )
 }
 
-export function PayrollBoard({ months, current }: Props) {
+export function PayrollBoard({ months, current, sharedNote }: Props) {
   const [selected, setSelected] = useState(current)
   const [announcement, setAnnouncement] = useState<Status>(null)
   const [announcing, startAnnounce] = useTransition()
@@ -110,9 +110,10 @@ export function PayrollBoard({ months, current }: Props) {
             <Kpi
               label={month.month === current ? 'بطلة الشهر لحد دلوقتي' : `بطلة ${monthName(month.month)}`}
               value={leader && leader.cases > 0 ? leader.member.name : null}
+              text
               note={leader && leader.cases > 0 ? `${leader.cases} حالة · ${money(leader.commission)} كوميشن` : 'مفيش حالات اتقفلت لسه'}
             />
-            <Kpi label="حالات الكول سنتر" value={String(month.callCenter)} note="بتتقسم على الفريق" />
+            <Kpi label="حالات الشير" value={String(month.callCenter)} note={sharedNote} />
             <Kpi label="إجمالي المرتبات" value={money(total)} note={`${month.statements.length} في الفريق`} />
           </div>
 
@@ -140,7 +141,7 @@ export function PayrollBoard({ months, current }: Props) {
                     <th>الاسم</th>
                     <th>حالات</th>
                     <th>الكوميشن</th>
-                    <th>الكول سنتر</th>
+                    <th>الشير</th>
                     <th>الريفيرال</th>
                     <th>المرتب</th>
                     <th>الإضافات</th>
@@ -153,13 +154,25 @@ export function PayrollBoard({ months, current }: Props) {
                       <td>
                         {row.member.name} {rank === 0 && row.cases > 0 && <Pill tone="gold">الأولى</Pill>}
                       </td>
-                      <td className="gz-num">{row.cases}</td>
-                      <td className="gz-num">{money(row.commission)}</td>
-                      <td className="gz-num">{money(row.callCenter)}</td>
-                      <td className="gz-num">{row.referralCases > 0 ? `${money(row.referral)} (${row.referralCases})` : '—'}</td>
-                      <td className="gz-num">{money(row.salary)}</td>
-                      <td className="gz-num">{money(row.extras.bonus + row.extras.gift + row.extras.eid)}</td>
-                      <td className="gz-num">
+                      <td className="gz-num" data-label="حالات">
+                        {row.cases}
+                      </td>
+                      <td className="gz-num" data-label="الكوميشن">
+                        {money(row.commission)}
+                      </td>
+                      <td className="gz-num" data-label="الشير">
+                        {money(row.callCenter)}
+                      </td>
+                      <td className="gz-num" data-label="الريفيرال">
+                        {row.referralCases > 0 ? `${money(row.referral)} (${row.referralCases})` : '—'}
+                      </td>
+                      <td className="gz-num" data-label="المرتب">
+                        {money(row.salary)}
+                      </td>
+                      <td className="gz-num" data-label="الإضافات">
+                        {money(row.extras.bonus + row.extras.gift + row.extras.eid)}
+                      </td>
+                      <td className="gz-num" data-label="الإجمالي">
                         <b>{money(row.total)}</b>
                       </td>
                     </tr>

@@ -24,6 +24,8 @@ type Props = {
   blank?: ListRow
   addLabel?: string
   removable?: boolean
+  /** Many columns: cells wrap onto more lines on narrow screens instead of squeezing. */
+  wrap?: boolean
 }
 
 type Keyed = { key: string; row: ListRow }
@@ -37,7 +39,7 @@ function serialize(rows: Keyed[]) {
 }
 
 // Edits a Payload array field in place: drag or arrow buttons to reorder, inline cells, add and remove.
-export function EditList({ slug, path, rows, columns, blank, addLabel, removable = Boolean(blank) }: Props) {
+export function EditList({ slug, path, rows, columns, blank, addLabel, removable = Boolean(blank), wrap = false }: Props) {
   const stage = useStage()
   const sequence = useRef(0)
   const nextKey = () => `row-${(sequence.current += 1)}`
@@ -68,7 +70,7 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
         {items.map((item, index) => (
           <div
             key={item.key}
-            className="gz-item"
+            className={wrap ? 'gz-item gz-item--wrap' : 'gz-item'}
             draggable
             data-dragging={dragged === index || undefined}
             onDragStart={() => {
@@ -111,10 +113,12 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
                   <select
                     key={column.name}
                     className="gz-input"
-                    style={{ flex: 1, minInlineSize: 0 }}
+                    style={wrap ? undefined : { flex: 1, minInlineSize: 0 }}
                     aria-label={column.label}
                     value={value === null ? '' : String(value)}
-                    onChange={(event) => update(index, column.name, column.options.find((option) => String(option.value) === event.target.value)?.value ?? null)}
+                    onChange={(event) =>
+                      update(index, column.name, column.options.find((option) => String(option.value) === event.target.value)?.value ?? null)
+                    }
                   >
                     <option value="" disabled>
                       {column.label}
@@ -131,7 +135,10 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
                 <input
                   key={column.name}
                   className={`gz-input${numeric ? ' gz-num' : ''}`}
-                  style={column.width ? { inlineSize: column.width, flex: 'none', textAlign: 'center' } : { flex: 1, minInlineSize: 0 }}
+                  data-narrow={(wrap && column.width) || undefined}
+                  style={
+                    wrap ? undefined : column.width ? { inlineSize: column.width, flex: 'none', textAlign: 'center' } : { flex: 1, minInlineSize: 0 }
+                  }
                   type={numeric ? 'number' : 'text'}
                   dir={column.kind === 'text' ? column.dir : undefined}
                   aria-label={column.label}
