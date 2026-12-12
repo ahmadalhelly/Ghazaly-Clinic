@@ -9,7 +9,7 @@ import type { User } from '@/payload-types'
 
 import { notifyTeam } from '../../alerts/notify-team'
 
-import { canGrant, isOwnerUser } from '../../access/permissions'
+import { canManageMember } from '../member-access'
 import { currentSession, requireOwner, requirePermission } from '../session'
 
 const member = z.object({ id: z.coerce.number().int().positive() })
@@ -21,10 +21,8 @@ class Refused extends Error {}
 async function manageableMember(id: number) {
   const { payload, user } = await requirePermission('team')
   if (!user) throw new Refused('سجّل دخول الأول')
-  const target = await payload.findByID({ collection: 'users', id, depth: 1, overrideAccess: true })
-  const role = typeof target.role === 'object' ? target.role : null
-  const allowed = isOwnerUser(user) || (!target.isOwner && canGrant(user, role?.permissions ?? []))
-  if (!allowed) throw new Refused('الحساب ده صلاحياته أكبر منك، فالمالك بس اللي يقدر يعمل كده')
+  const target = await canManageMember(payload, user, id)
+  if (!target) throw new Refused('الحساب ده صلاحياته أكبر منك، فالمالك بس اللي يقدر يعمل كده')
   return { payload, user, target }
 }
 

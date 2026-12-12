@@ -207,6 +207,8 @@ export interface User {
    */
   currentPassword?: string | null;
   name: string;
+  photo?: string | null;
+  photoAt?: string | null;
   role?: (number | null) | Role;
   /**
    * تُستثنى هذه الصلاحيات لهذا العضو فقط، ويبقى الدور كما هو لبقية الفريق.
@@ -1153,6 +1155,8 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   currentPassword?: T;
   name?: T;
+  photo?: T;
+  photoAt?: T;
   role?: T;
   revokedPermissions?: T;
   isOwner?: T;

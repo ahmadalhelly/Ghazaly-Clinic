@@ -83,6 +83,22 @@ export const Users: CollectionConfig = {
     },
     { name: 'name', label: 'الاسم', type: 'text', required: true },
     {
+      name: 'profilePhoto',
+      type: 'ui',
+      admin: {
+        condition: (data) => Boolean(data?.id),
+        components: { Field: '@/payload/admin/components/ProfilePhotoField#ProfilePhotoField' },
+      },
+    },
+    {
+      // A small re-encoded WebP set only by the profile photo action and served by /api/staff-photo.
+      name: 'photo',
+      type: 'text',
+      access: { read: nobody, create: nobody, update: nobody },
+      admin: { hidden: true },
+    },
+    { name: 'photoAt', type: 'date', access: { create: nobody, update: nobody }, admin: { hidden: true } },
+    {
       name: 'role',
       label: 'الدور',
       type: 'relationship',

@@ -27,7 +27,7 @@ export function TeamNowCard() {
           return (
             <li key={member.id} data-state={member.state}>
               <span className="gz-presence__face">
-                <Avatar name={member.name} />
+                <Avatar name={member.name} photo={member.photo} />
                 <i aria-hidden="true" />
               </span>
               <b>{member.name}</b>

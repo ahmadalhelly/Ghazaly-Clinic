@@ -4,6 +4,7 @@ import { PERMISSION_LABELS, PERMISSIONS, type Permission } from '@/domain/permis
 import { ROLE_PRESETS } from '@/domain/role-presets'
 import type { Role } from '@/payload-types'
 
+import { staffPhotoUrl } from '@/features/staff-photo/photo-url'
 import { isTwoFactorOn, isTwoFactorRequired } from '@/features/two-factor/two-factor-service'
 
 import { can, canGrant, effectivePermissions, isOwnerUser } from '../../access/permissions'
@@ -92,7 +93,7 @@ export async function TeamView(props: AdminViewServerProps) {
                   <tr key={member.id}>
                     <td>
                       <div className="gz-who">
-                        <Avatar name={member.name} />
+                        <Avatar name={member.name} photo={staffPhotoUrl(member.id, member.photoAt)} />
                         <div>
                           <b>{member.name}</b>
                           <small className="gz-ltr">{member.email}</small>

@@ -1,10 +1,12 @@
 import type { Payload } from 'payload'
 
 import { byPresence, presenceState, sameCairoDay, type PresenceState } from '@/domain/presence'
+import { staffPhotoUrl } from '@/features/staff-photo/photo-url'
 
 export type TeamMemberNow = {
   id: number
   name: string
+  photo: string | null
   role: string
   state: PresenceState
   page: string | null
@@ -27,7 +29,13 @@ export async function recordPulse(payload: Payload, memberId: number, page: stri
 
 export async function loadTeamNow(payload: Payload, viewerId: number, now = Date.now()): Promise<TeamMemberNow[]> {
   const [members, presence] = await Promise.all([
-    payload.find({ collection: 'users', limit: 200, depth: 1, overrideAccess: true, select: { name: true, role: true, isOwner: true } }),
+    payload.find({
+      collection: 'users',
+      limit: 200,
+      depth: 1,
+      overrideAccess: true,
+      select: { name: true, role: true, isOwner: true, photoAt: true },
+    }),
     payload.find({ collection: 'staff-presence', limit: 200, depth: 0, overrideAccess: true }),
   ])
   const byMember = new Map(presence.docs.map((row) => [typeof row.member === 'object' ? row.member?.id : row.member, row]))
@@ -40,6 +48,7 @@ export async function loadTeamNow(payload: Payload, viewerId: number, now = Date
       return {
         id: member.id,
         name: member.name,
+        photo: staffPhotoUrl(member.id, member.photoAt),
         role,
         state,
         page: state === 'away' ? null : (row?.page ?? null),

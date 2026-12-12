@@ -14,10 +14,10 @@ export function Tag({ children }: { children: ReactNode }) {
   return <span className="gz-tag">{children}</span>
 }
 
-export function Avatar({ name }: { name: string }) {
+export function Avatar({ name, photo }: { name: string; photo?: string | null }) {
   return (
     <span className="gz-avatar" aria-hidden="true">
-      {name.trim().charAt(0) || '؟'}
+      {photo ? <img src={photo} alt="" loading="lazy" decoding="async" /> : name.trim().charAt(0) || '؟'}
     </span>
   )
 }

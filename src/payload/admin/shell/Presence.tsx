@@ -48,7 +48,7 @@ function MemberRow({ member, now }: { member: TeamMemberNow; now: Date }) {
   return (
     <li className="gz-presence__row" data-state={member.state}>
       <span className="gz-presence__face">
-        <Avatar name={member.name} />
+        <Avatar name={member.name} photo={member.photo} />
         <i aria-hidden="true" />
       </span>
       <span className="gz-presence__who">
@@ -131,7 +131,7 @@ export function Presence() {
         {online.length > 0 && (
           <span className="gz-presence__stack" aria-hidden="true">
             {online.slice(0, 3).map((member) => (
-              <Avatar key={member.id} name={member.name} />
+              <Avatar key={member.id} name={member.name} photo={member.photo} />
             ))}
           </span>
         )}
