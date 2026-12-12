@@ -11,6 +11,7 @@
     padding-inline: var(--gutter-h);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter-h);
     scrollbar-width: none;
   }
 
@@ -278,5 +279,10 @@
   .gz-publish {
     inset-inline: 16px;
     inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+    padding-block: 6px;
+  }
+
+  .gz-publish small:not([data-tone]) {
+    display: none;
   }
 }

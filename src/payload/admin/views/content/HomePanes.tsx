@@ -47,7 +47,7 @@ export async function Counters({ home }: Context) {
         }))}
         columns={[
           { name: 'value', kind: 'number', label: 'الرقم', width: 64 },
-          { name: 'suffix', kind: 'text', label: 'اللاحقة', width: 48 },
+          { name: 'suffix', kind: 'text', label: 'اللاحقة', width: 76 },
           { name: 'label', kind: 'text', label: 'العنوان' },
           { name: 'visible', kind: 'switch', label: 'ظاهر' },
         ]}

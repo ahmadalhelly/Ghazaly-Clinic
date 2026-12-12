@@ -11,6 +11,7 @@ import { loadExtras, loadPayrollMonths, loadPayrollSetup, type PayrollSetup } fr
 import { shiftMonth } from '../../data/report-range'
 import { Icon } from '../../shell/Icon'
 import { Card } from '../../ui/Card'
+import { FitText } from '../../ui/FitText'
 import { HonorCard } from './HonorCard'
 
 type Standings = { setup: PayrollSetup; ranked: Statement[] }
@@ -63,8 +64,8 @@ export async function HonorBoard({ req, bookings, today }: Props) {
           <span className="gz-honor__rank gz-num">{rank + 1}</span>
           <div className="gz-grow">
             <div className="gz-honor__head">
-              <b dir="auto" title={row.member.name}>
-                {row.member.name}
+              <b>
+                <FitText text={row.member.name} firstWordFallback />
               </b>
               <small className="gz-muted gz-num">{row.cases} حالة</small>
             </div>

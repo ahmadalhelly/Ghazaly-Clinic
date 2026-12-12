@@ -7,6 +7,7 @@ import { PULSE_MS } from '@/domain/presence'
 import type { TeamMemberNow } from '@/features/staff-presence/presence-service'
 
 import { pulse } from '../actions/presence'
+import { FitText } from '../ui/FitText'
 import { Avatar } from '../ui/Status'
 import { Icon } from './Icon'
 import { clockOf, PRESENCE_GROUPS, sinceLabel, whereNow } from './presence-labels'
@@ -53,10 +54,9 @@ function MemberRow({ member, now }: { member: TeamMemberNow; now: Date }) {
       </span>
       <span className="gz-presence__who">
         <b>
-          {member.name}
-          {member.role && <small> · {member.role}</small>}
+          <FitText text={member.name} firstWordFallback />
         </b>
-        <small>{whereNow(member, now)}</small>
+        <FitText text={member.role ? `${member.role} · ${whereNow(member, now)}` : whereNow(member, now)} />
       </span>
       {since && <small className="gz-presence__since">{since}</small>}
     </li>

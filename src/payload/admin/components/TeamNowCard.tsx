@@ -2,6 +2,7 @@
 
 import { sinceLabel, whereNow } from '../shell/presence-labels'
 import { useTeamNow } from '../shell/presence-store'
+import { FitText } from '../ui/FitText'
 import { Avatar } from '../ui/Status'
 
 // Phones get the team on the home page instead of a header button; the header pulse keeps it current.
@@ -30,9 +31,9 @@ export function TeamNowCard() {
                 <Avatar name={member.name} photo={member.photo} />
                 <i aria-hidden="true" />
               </span>
-              <b>{member.name}</b>
-              <small>{whereNow(member, now)}</small>
-              {since && <small>{since}</small>}
+              <FitText className="gz-team-now__name" text={member.name} firstWordFallback />
+              <FitText className="gz-team-now__note" text={whereNow(member, now)} />
+              {since && <FitText className="gz-team-now__note" text={since} />}
             </li>
           )
         })}

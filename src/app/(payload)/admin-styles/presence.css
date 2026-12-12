@@ -201,11 +201,9 @@
 }
 
 .gz-presence__who b {
-  overflow: hidden;
+  min-inline-size: 0;
   font-size: 14px;
   font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .gz-presence__since {
@@ -239,10 +237,11 @@
 
 .gz-team-now__rail li {
   display: grid;
-  flex: 0 0 116px;
+  flex: 0 0 92px;
   justify-items: center;
-  gap: 4px;
-  padding: 14px 8px;
+  gap: 2px;
+  min-inline-size: 0;
+  padding: 10px 6px;
   border: 1px solid var(--gz-line);
   border-radius: 18px;
   background: var(--gz-tile);
@@ -255,28 +254,25 @@
 }
 
 .gz-team-now__rail .gz-avatar {
-  inline-size: 44px;
-  block-size: 44px;
-  font-size: 16px;
+  inline-size: 38px;
+  block-size: 38px;
+  font-size: 14px;
 }
 
 .gz-team-now__rail .gz-presence__face {
   margin-block-end: 4px;
 }
 
-.gz-team-now__rail b {
-  max-inline-size: 100%;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.gz-team-now__name {
+  font-size: 13px;
+  text-align: center;
 }
 
-.gz-team-now__rail small {
+.gz-team-now__note {
   color: var(--gz-muted);
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1.5;
+  text-align: center;
 }
 
 /* Desktop shows the team in the header; phones see it on the home page only. */

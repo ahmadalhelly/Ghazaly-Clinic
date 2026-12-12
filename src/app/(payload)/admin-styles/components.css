@@ -759,6 +759,8 @@
 .gz-item b {
   display: block;
   overflow: hidden;
+  unicode-bidi: plaintext;
+  text-align: match-parent;
   font-weight: 400;
   line-height: 1.7;
   text-overflow: ellipsis;
@@ -974,6 +976,33 @@ a.gz-alert:hover {
   text-align: center;
 }
 
+.gz-item__fixed {
+  flex: none;
+  text-align: center;
+}
+
+.gz-item__grow {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* On phones the free-text cell gets its own line under the row's controls instead of shrinking to two letters. */
+@media (max-width: 600px) {
+  .gz-item:has(> .gz-item__grow) {
+    flex-wrap: wrap;
+  }
+
+  .gz-item > .gz-item__grow {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .gz-item:has(> .gz-item__grow) > .gz-item__fixed {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+}
+
 .gz-item small {
   font-size: 11px;
   color: var(--gz-muted);
@@ -1112,6 +1141,16 @@ a.gz-alert:hover {
   padding-inline-start: 20px;
   border-radius: var(--gz-pill);
   animation: gz-rise 0.4s var(--gz-ease);
+}
+
+.gz-publish.gz-glass {
+  background: var(--gz-sheet);
+  box-shadow: var(--gz-shadow);
+}
+
+/* Room under the last field so the save bar never sits on top of something you still need to reach. */
+.gz-scope[data-staged] {
+  padding-block-end: 96px;
 }
 
 .gz-publish p {
@@ -1540,6 +1579,8 @@ a.gz-alert:hover {
 
 .gz-bell__toast span {
   overflow: hidden;
+  unicode-bidi: plaintext;
+  text-align: match-parent;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1653,4 +1694,46 @@ a.gz-alert:hover {
 .gz-team-rate {
   color: var(--gz-accent);
   font-weight: 600;
+}
+
+.gz-fit {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-align: match-parent;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sideways strips glide and settle on an item instead of stopping mid-card or dragging the page along. */
+.gz-kpis,
+.gz-chips,
+.gz-seg,
+.gz-tabs,
+.gz-hub-tabs,
+.gz-board,
+.gz-team-now__rail,
+.gz-table-wrap {
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gz-chips,
+.gz-tabs,
+.gz-hub-tabs {
+  scroll-snap-type: x proximity;
+}
+
+.gz-chips > *,
+.gz-tabs > *,
+.gz-hub-tabs > * {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.gz-board,
+.gz-team-now__rail {
+  scroll-padding-inline: 2px;
 }
