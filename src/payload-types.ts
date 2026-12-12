@@ -87,6 +87,7 @@ export interface Config {
     alerts: Alert;
     visits: Visit;
     payslips: Payslip;
+    'staff-presence': StaffPresence;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -115,6 +116,7 @@ export interface Config {
     alerts: AlertsSelect<false> | AlertsSelect<true>;
     visits: VisitsSelect<false> | VisitsSelect<true>;
     payslips: PayslipsSelect<false> | PayslipsSelect<true>;
+    'staff-presence': StaffPresenceSelect<false> | StaffPresenceSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -205,6 +207,8 @@ export interface User {
    */
   currentPassword?: string | null;
   name: string;
+  photo?: string | null;
+  photoAt?: string | null;
   role?: (number | null) | Role;
   /**
    * تُستثنى هذه الصلاحيات لهذا العضو فقط، ويبقى الدور كما هو لبقية الفريق.
@@ -228,6 +232,7 @@ export interface User {
         | 'finance'
         | 'reportsManage'
         | 'payroll'
+        | 'presence'
       )[]
     | null;
   /**
@@ -309,6 +314,7 @@ export interface Role {
         | 'finance'
         | 'reportsManage'
         | 'payroll'
+        | 'presence'
       )[]
     | null;
   /**
@@ -323,6 +329,8 @@ export interface Role {
         | 'maintenanceChanged'
         | 'siteUpdated'
         | 'updateReady'
+        | 'accountLocked'
+        | 'credentialsChanged'
       )[]
     | null;
   updatedAt: string;
@@ -821,6 +829,8 @@ export interface Alert {
     | 'maintenanceChanged'
     | 'siteUpdated'
     | 'updateReady'
+    | 'accountLocked'
+    | 'credentialsChanged'
     | 'permissionsGranted'
     | 'monthAchievement';
   title: string;
@@ -870,6 +880,20 @@ export interface Payslip {
   gift?: number | null;
   eid?: number | null;
   announcedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-presence".
+ */
+export interface StaffPresence {
+  id: number;
+  member?: (number | null) | User;
+  page?: string | null;
+  seenAt?: string | null;
+  activeAt?: string | null;
+  firstSeenAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1077,6 +1101,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'payslips';
         value: number | Payslip;
+      } | null)
+    | ({
+        relationTo: 'staff-presence';
+        value: number | StaffPresence;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1127,6 +1155,8 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   currentPassword?: T;
   name?: T;
+  photo?: T;
+  photoAt?: T;
   role?: T;
   revokedPermissions?: T;
   isOwner?: T;
@@ -1584,6 +1614,19 @@ export interface PayslipsSelect<T extends boolean = true> {
   gift?: T;
   eid?: T;
   announcedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-presence_select".
+ */
+export interface StaffPresenceSelect<T extends boolean = true> {
+  member?: T;
+  page?: T;
+  seenAt?: T;
+  activeAt?: T;
+  firstSeenAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

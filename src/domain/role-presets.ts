@@ -21,11 +21,12 @@ export const ROLE_PRESETS: RolePreset[] = [
       'performance',
       'finance',
       'reportsManage',
+      'presence',
     ],
   },
   { name: 'استقبال', description: 'الحجوزات وبيانات المرضى والمواعيد', permissions: ['bookings', 'patientData', 'schedule'] },
   { name: 'تسويق', description: 'الحملات والزيارات والمحتوى دون أرقام المرضى', permissions: ['marketing', 'content', 'bookings'] },
   { name: 'محتوى', description: 'كتابة المحتوى ونشره والمظهر', permissions: ['content', 'publish', 'appearance'] },
-  { name: 'طبيب', description: 'متابعة الحجوزات وبيانات المرضى', permissions: ['bookings', 'patientData'] },
+  { name: 'طبيب', description: 'متابعة الحجوزات وبيانات المرضى', permissions: ['bookings', 'patientData', 'presence'] },
   { name: 'تقارير', description: 'عرض تقارير الأداء والتقارير المالية فقط', permissions: ['performance', 'finance'] },
 ]

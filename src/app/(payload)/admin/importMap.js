@@ -1,4 +1,5 @@
 import { CurrentPasswordField as CurrentPasswordField_e031a39e89aca5ef0ea172bc2614c861 } from '@/payload/admin/components/CurrentPasswordField'
+import { ProfilePhotoField as ProfilePhotoField_43b7bfdfbe18dc0c7d73734e233170f4 } from '@/payload/admin/components/ProfilePhotoField'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -27,6 +28,7 @@ import { Rail as Rail_e4e37fc298de3c27bfc0d777c14d8389 } from '@/payload/admin/s
 import { HeaderIcon as HeaderIcon_1ab3af3ae88bb1f1bddc393bd681d84f } from '@/payload/admin/shell/Brand'
 import { LoginLogo as LoginLogo_1ab3af3ae88bb1f1bddc393bd681d84f } from '@/payload/admin/shell/Brand'
 import { HeaderActions as HeaderActions_5ecdb749316d49710a85a4bb3668c8b7 } from '@/payload/admin/shell/HeaderActions'
+import { ForgotPasswordNotice as ForgotPasswordNotice_9aa2a242576ed174972bf1c59b40f89b } from '@/payload/admin/components/ForgotPasswordNotice'
 import { GoogleSignIn as GoogleSignIn_0bf3a5d64f58293608d129218139df94 } from '@/payload/admin/components/GoogleSignIn'
 import { Overview as Overview_873f7a5b5fff85b29542dccf78c954ac } from '@/payload/admin/views/Overview'
 import { BookingsView as BookingsView_dd1c74daa19e04987138df70ede0d9e9 } from '@/payload/admin/views/Bookings'
@@ -56,6 +58,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 /** @type import('payload').ImportMap */
 export const importMap = {
   "@/payload/admin/components/CurrentPasswordField#CurrentPasswordField": CurrentPasswordField_e031a39e89aca5ef0ea172bc2614c861,
+  "@/payload/admin/components/ProfilePhotoField#ProfilePhotoField": ProfilePhotoField_43b7bfdfbe18dc0c7d73734e233170f4,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -84,6 +87,7 @@ export const importMap = {
   "@/payload/admin/shell/Brand#HeaderIcon": HeaderIcon_1ab3af3ae88bb1f1bddc393bd681d84f,
   "@/payload/admin/shell/Brand#LoginLogo": LoginLogo_1ab3af3ae88bb1f1bddc393bd681d84f,
   "@/payload/admin/shell/HeaderActions#HeaderActions": HeaderActions_5ecdb749316d49710a85a4bb3668c8b7,
+  "@/payload/admin/components/ForgotPasswordNotice#ForgotPasswordNotice": ForgotPasswordNotice_9aa2a242576ed174972bf1c59b40f89b,
   "@/payload/admin/components/GoogleSignIn#GoogleSignIn": GoogleSignIn_0bf3a5d64f58293608d129218139df94,
   "@/payload/admin/views/Overview#Overview": Overview_873f7a5b5fff85b29542dccf78c954ac,
   "@/payload/admin/views/Bookings#BookingsView": BookingsView_dd1c74daa19e04987138df70ede0d9e9,

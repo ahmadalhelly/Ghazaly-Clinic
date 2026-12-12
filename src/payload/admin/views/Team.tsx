@@ -4,6 +4,7 @@ import { PERMISSION_LABELS, PERMISSIONS, type Permission } from '@/domain/permis
 import { ROLE_PRESETS } from '@/domain/role-presets'
 import type { Role } from '@/payload-types'
 
+import { staffPhotoUrl } from '@/features/staff-photo/photo-url'
 import { isTwoFactorOn, isTwoFactorRequired } from '@/features/two-factor/two-factor-service'
 
 import { can, canGrant, effectivePermissions, isOwnerUser } from '../../access/permissions'
@@ -12,6 +13,7 @@ import { addPresetRoles } from '../actions/roles'
 import { resetMemberTwoFactor, setTwoFactorRequired, signOutOtherDevices } from '../actions/security'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { InvitesCard } from '../components/InvitesCard'
+import { ResetLinkButton } from '../components/ResetLinkButton'
 import { loadInvites } from '../data/invites'
 import { loadRecentVersions } from '../data/versions'
 import { formatDateTime } from '../labels'
@@ -91,7 +93,7 @@ export async function TeamView(props: AdminViewServerProps) {
                   <tr key={member.id}>
                     <td>
                       <div className="gz-who">
-                        <Avatar name={member.name} />
+                        <Avatar name={member.name} photo={staffPhotoUrl(member.id, member.photoAt)} />
                         <div>
                           <b>{member.name}</b>
                           <small className="gz-ltr">{member.email}</small>
@@ -125,9 +127,12 @@ export async function TeamView(props: AdminViewServerProps) {
                       )}
                     </td>
                     <td>
-                      <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/collections/users/${member.id}`}>
-                        عدّل
-                      </a>
+                      <div className="gz-row-actions">
+                        <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/collections/users/${member.id}`}>
+                          عدّل
+                        </a>
+                        {member.id !== req.user?.id && canReset(member) && <ResetLinkButton memberId={member.id} />}
+                      </div>
                     </td>
                   </tr>
                 )

@@ -4,6 +4,7 @@ import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import { getEnv } from '@/lib/env'
 
 import { allow, can, isOwner } from '../access/permissions'
+import { alertCredentialChange, noteCredentialChange } from '../alerts/credential-alerts'
 import { alertMemberGrants } from '../alerts/permission-alerts'
 import { confirmOwnCredentials } from '../hooks/confirm-own-credentials'
 import { guardTeamChanges, keepLastOwner } from '../hooks/guard-team-changes'
@@ -55,10 +56,11 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeDelete: [keepLastOwner],
-    afterChange: [alertMemberGrants],
+    afterChange: [alertMemberGrants, alertCredentialChange],
     beforeChange: [
       confirmOwnCredentials,
       guardTeamChanges,
+      noteCredentialChange,
       async ({ data, operation, req }) => {
         if (operation !== 'create') return data
         // The first account on a fresh install becomes the owner, so the clinic can never lock itself out.
@@ -80,6 +82,22 @@ export const Users: CollectionConfig = {
       },
     },
     { name: 'name', label: 'الاسم', type: 'text', required: true },
+    {
+      name: 'profilePhoto',
+      type: 'ui',
+      admin: {
+        condition: (data) => Boolean(data?.id),
+        components: { Field: '@/payload/admin/components/ProfilePhotoField#ProfilePhotoField' },
+      },
+    },
+    {
+      // A small re-encoded WebP set only by the profile photo action and served by /api/staff-photo.
+      name: 'photo',
+      type: 'text',
+      access: { read: nobody, create: nobody, update: nobody },
+      admin: { hidden: true },
+    },
+    { name: 'photoAt', type: 'date', access: { create: nobody, update: nobody }, admin: { hidden: true } },
     {
       name: 'role',
       label: 'الدور',

@@ -6,6 +6,7 @@ import { addDays, toCairoDate } from '@/lib/dates'
 
 import { can, isReportsOnly } from '../../access/permissions'
 import { loadBackupStatus } from '../backup-status'
+import { TeamNowCard } from '../components/TeamNowCard'
 import { loadIntegrationStatus } from '../data/integrations'
 import { attendanceRate, changeText, createdBetween, dailyCounts, sourceShares, weekOverWeek } from '../data/metrics'
 import { dataOf, loadMonthBookings } from '../data/notion'
@@ -111,6 +112,8 @@ export async function Overview(props: AdminViewServerProps) {
           ))}
         </div>
       )}
+
+      {can(req.user, 'presence') && <TeamNowCard />}
 
       <div className="gz-kpis">
         <Kpi

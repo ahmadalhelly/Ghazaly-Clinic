@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 
 import { allow, can } from '../access/permissions'
+import { limitUploadSize } from '../hooks/limit-upload-size'
 import { randomFileName } from '../hooks/random-file-name'
 import { dropCleanCopy, keepCleanCopy, stampUpload } from '../hooks/watermark-upload'
 
@@ -26,7 +27,7 @@ export const Media: CollectionConfig = {
     update: allow('content'),
     delete: allow('publish'),
   },
-  hooks: { beforeOperation: [randomFileName, stampUpload], afterChange: [keepCleanCopy], afterDelete: [dropCleanCopy] },
+  hooks: { beforeOperation: [limitUploadSize, randomFileName, stampUpload], afterChange: [keepCleanCopy], afterDelete: [dropCleanCopy] },
   upload: {
     // No SVG: it can carry script and would be served from the dashboard's origin.
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'video/mp4', 'video/webm', 'application/pdf'],

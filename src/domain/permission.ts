@@ -16,6 +16,7 @@ export const PERMISSIONS = [
   'finance',
   'reportsManage',
   'payroll',
+  'presence',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
@@ -38,4 +39,5 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   finance: 'التقارير المالية (عرض فقط)',
   reportsManage: 'تعديل أهداف التقارير',
   payroll: 'المرتبات والكوميشن',
+  presence: 'مين أونلاين من الفريق',
 }

@@ -1,11 +1,15 @@
 import type { Payload, PayloadRequest, SanitizedPermissions, ServerProps } from 'payload'
 
+import { staffPhotoUrl } from '@/features/staff-photo/photo-url'
+
 import { Brand } from './Brand'
 import { buildNav } from './nav-model'
 import { RailFrame } from './RailFrame'
 
 type StaffUser = {
+  id?: number
   name?: string | null
+  photoAt?: string | null
   email?: string | null
   isOwner?: boolean | null
   role?: { name?: string | null } | number | null
@@ -15,7 +19,8 @@ function describe(user: PayloadRequest['user']) {
   const staff = (user ?? {}) as StaffUser
   const name = staff.name || staff.email || ''
   const role = staff.isOwner ? 'المالك · كل الصلاحيات' : typeof staff.role === 'object' && staff.role?.name ? staff.role.name : 'بدون دور'
-  return { name, role, initial: name.trim().charAt(0) || '·' }
+  const photo = staff.id ? staffPhotoUrl(staff.id, staff.photoAt) : null
+  return { name, role, photo, initial: name.trim().charAt(0) || '·' }
 }
 
 async function openDrafts(payload: Payload, user: PayloadRequest['user'], permissions: SanitizedPermissions) {

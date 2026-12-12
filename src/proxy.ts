@@ -43,8 +43,12 @@ function pass(request: NextRequest, setCookie?: string | null): NextResponse {
   return response
 }
 
+const FORGOT_PAGE = /^\/admin\/forgot\/?$/
+
 async function guardStaffArea(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl
+  // No email goes out from this server, so the page that promises one would leave people waiting.
+  if (FORGOT_PAGE.test(pathname)) return NextResponse.redirect(new URL('/admin/login?reset=team', request.url))
   if (BEFORE_SECOND_STEP.test(pathname)) return pass(request)
   const user = await signedInStaff(request)
   if (!user) return pass(request)
@@ -80,6 +84,8 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
+// Uploads skip the proxy: it buffers request bodies and cuts them at 10 MB, which broke every video upload.
+// Payload's own access rules still demand the second step there (access/second-step.ts).
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/media(?:/|$)).*)'],
 }

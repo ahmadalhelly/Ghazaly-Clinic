@@ -27,6 +27,7 @@ import { Procedures } from './collections/Procedures'
 import { Reels } from './collections/Reels'
 import { Roles } from './collections/Roles'
 import { SiteSections } from './collections/SiteSections'
+import { StaffPresence } from './collections/StaffPresence'
 import { Users } from './collections/Users'
 import { Visits } from './collections/Visits'
 import { Appearance } from './globals/Appearance'
@@ -54,7 +55,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnv()
 const tracked = withSecondStep(
   withAuditTrail({
-    collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits, Payslips],
+    collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits, Payslips, StaffPresence],
     globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark, ReportTargets, Payroll],
   }),
 )
@@ -96,7 +97,7 @@ export default buildConfig({
       Nav: '@/payload/admin/shell/Rail#Rail',
       actions: ['@/payload/admin/shell/HeaderActions#HeaderActions'],
       graphics: { Logo: '@/payload/admin/shell/Brand#LoginLogo', Icon: '@/payload/admin/shell/Brand#HeaderIcon' },
-      afterLogin: ['@/payload/admin/components/GoogleSignIn#GoogleSignIn'],
+      afterLogin: ['@/payload/admin/components/ForgotPasswordNotice#ForgotPasswordNotice', '@/payload/admin/components/GoogleSignIn#GoogleSignIn'],
       views: {
         dashboard: { Component: view('Overview', 'Overview') },
         bookings: { Component: view('Bookings', 'BookingsView'), path: '/bookings', meta: { title: 'الحجوزات' } },

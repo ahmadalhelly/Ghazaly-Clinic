@@ -8,7 +8,7 @@ import { Icon } from './Icon'
 const REFRESH_MS = 15_000
 const TOAST_MS = 6_000
 
-const timeFormat = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' })
+const timeFormat = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' })
 
 export function Bell() {
   const [state, setState] = useState<BellState>({ unread: 0, alerts: [] })

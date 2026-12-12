@@ -12,7 +12,7 @@ import { useDrawerSwipe } from './useDrawerSwipe'
 
 type Props = {
   links: NavLink[]
-  me: { name: string; role: string; initial: string }
+  me: { name: string; role: string; photo: string | null; initial: string }
   brand: ReactNode
   accountHref: string
   logoutHref: string
@@ -107,7 +107,7 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
           )}
           <div className="gz-me">
             <span className="gz-avatar" aria-hidden="true">
-              {me.initial}
+              {me.photo ? <img src={me.photo} alt="" /> : me.initial}
             </span>
             <a className="gz-me__text" href={accountHref}>
               <b>{me.name}</b>
