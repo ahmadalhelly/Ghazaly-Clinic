@@ -1633,3 +1633,24 @@ a.gz-alert:hover {
 .gz-photo-field .gz-photo-field__error {
   color: var(--gz-danger);
 }
+
+.gz-team-table tbody th {
+  color: var(--gz-ink);
+  font-size: 13px;
+  letter-spacing: 0;
+  border-block-end: 1px solid var(--gz-line2);
+}
+
+.gz-team-table tr:last-child th {
+  border-block-end: 0;
+}
+
+.gz-team-table td.gz-num,
+.gz-team-table thead th:not(:first-child) {
+  text-align: center;
+}
+
+.gz-team-rate {
+  color: var(--gz-accent);
+  font-weight: 600;
+}

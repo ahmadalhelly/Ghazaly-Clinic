@@ -183,6 +183,12 @@ describe('moderation performance', () => {
     expect(addTallies([counts, counts]).bookings).toBe(10)
   })
 
+  it('treats a done operation as attended so conversion never passes 100%', () => {
+    const counts = tally([visit({ outcome: 'done' }), visit({ attendance: 'noShow', outcome: 'done' }), visit({ attendance: 'attended' })])
+    expect(counts).toMatchObject({ attended: 3, noShow: 0, operations: 2 })
+    expect(rates(counts)).toEqual({ attendanceRate: 100, conversionRate: 67 })
+  })
+
   it('ranks moderators by operations and keeps unregistered bookings visible', () => {
     const rows = byModerator([monthStats('2026-11', bookings.slice(0, 2)), monthStats('2026-12', bookings.slice(2))])
     expect(rows.map((row) => row.name)).toEqual(['Mariem', 'Ayat', UNASSIGNED])

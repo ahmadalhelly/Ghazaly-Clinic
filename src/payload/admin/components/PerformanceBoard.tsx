@@ -19,7 +19,7 @@ import {
 import { Bars } from '../ui/Bars'
 import { Card } from '../ui/Card'
 import { Kpi } from '../ui/Kpi'
-import { Empty, Pill } from '../ui/Status'
+import { Empty } from '../ui/Status'
 import { PeriodBar } from './PeriodBar'
 
 type Targets = { monthlyBookings: number | null; attendanceRate: number | null; monthlyOperations: number | null }
@@ -99,16 +99,22 @@ export function PerformanceBoard({ stats, window, current, initial, targets, asi
           />
         </Card>
 
-        <Card title="فريق المودريشن" help="حسب «Registered By» في جدول الحجوزات. التحويل = العمليات ÷ الحالات اللي حضرت." meta={label} span={7}>
+        <Card
+          title="فريق المودريشن"
+          help="كل صف = اللي اتكتب اسمه في «Registered By». حضروا = اللي جم العيادة. نسبة الحضور = حضروا ÷ (حضروا + ماجوش)، من الحالات اللي اتسجل حضورها بس. التحويل = العمليات ÷ حضروا. «غير مسجّل» = حجوزات من غير اسم."
+          meta={label}
+          span={7}
+        >
           {moderators.length ? (
-            <div className="gz-table-wrap">
-              <table className="gz-table">
+            <div className="gz-table-wrap gz-table-wrap--scroll">
+              <table className="gz-table gz-table--scroll gz-team-table">
                 <thead>
                   <tr>
                     <th scope="col">الاسم</th>
                     <th scope="col">الحجوزات</th>
-                    <th scope="col">الحضور</th>
+                    <th scope="col">حضروا</th>
                     <th scope="col">العمليات</th>
+                    <th scope="col">نسبة الحضور</th>
                     <th scope="col">التحويل</th>
                   </tr>
                 </thead>
@@ -117,11 +123,10 @@ export function PerformanceBoard({ stats, window, current, initial, targets, asi
                     <tr key={row.name}>
                       <th scope="row">{row.name === UNASSIGNED ? <span className="gz-muted">{row.name}</span> : row.name}</th>
                       <td className="gz-num">{count(row.bookings)}</td>
-                      <td className="gz-num">{percentText(row.attendanceRate) ?? '—'}</td>
+                      <td className="gz-num">{count(row.attended)}</td>
                       <td className="gz-num">{count(row.operations)}</td>
-                      <td>
-                        <Pill tone={row.conversionRate === null ? 'neutral' : 'gold'}>{percentText(row.conversionRate) ?? '—'}</Pill>
-                      </td>
+                      <td className="gz-num">{percentText(row.attendanceRate) ?? '—'}</td>
+                      <td className="gz-num gz-team-rate">{percentText(row.conversionRate) ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
