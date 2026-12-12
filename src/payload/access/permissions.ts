@@ -51,6 +51,19 @@ export function canGrant(user: PayloadRequest['user'], permissions: readonly Per
   return permissions.every((permission) => own.has(permission))
 }
 
+type Member = { id: number | string; isOwner?: boolean | null } & Pick<StaffUser, 'role' | 'revokedPermissions'>
+
+// Owners manage everyone. A team manager manages the rest of the team, but never an owner,
+// another manager or themselves, and nobody holding access the manager couldn't hand out.
+export function managesMember(user: PayloadRequest['user'], target: Member): boolean {
+  const actor = asStaff(user)
+  if (!actor || !user) return false
+  if (actor.isOwner) return true
+  if (!can(user, 'team') || target.isOwner || String(target.id) === String(user.id)) return false
+  const held = effectivePermissions(target)
+  return !held.includes('team') && canGrant(user, held)
+}
+
 export const isStaff: Access = ({ req }) => asStaff(req.user) !== null
 
 export const isOwnerUser = (user: PayloadRequest['user']): boolean => asStaff(user)?.isOwner === true

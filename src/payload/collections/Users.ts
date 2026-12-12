@@ -3,11 +3,11 @@ import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
 import { PERMISSION_LABELS, PERMISSIONS } from '@/domain/permission'
 import { getEnv } from '@/lib/env'
 
-import { allow, can, isOwner } from '../access/permissions'
+import { allow, can, isOwnerUser } from '../access/permissions'
 import { alertCredentialChange, noteCredentialChange } from '../alerts/credential-alerts'
 import { alertMemberGrants } from '../alerts/permission-alerts'
 import { confirmOwnCredentials } from '../hooks/confirm-own-credentials'
-import { guardTeamChanges, keepLastOwner } from '../hooks/guard-team-changes'
+import { guardTeamChanges, guardTeamDelete } from '../hooks/guard-team-changes'
 import { releaseMember } from '../hooks/release-member'
 
 const nobody: FieldAccess = () => false
@@ -34,6 +34,16 @@ const updateUsers: Access = ({ req, id }) => {
   return editable
 }
 
+// Team managers remove the rest of the team; guardTeamDelete keeps owners, other managers and themselves out of reach.
+const deleteUsers: Access = ({ req }) => {
+  const user = req.user
+  if (!user) return false
+  if (isOwnerUser(user)) return true
+  if (!can(user, 'team')) return false
+  const removable: Where = { and: [{ id: { not_equals: user.id } }, { or: [{ isOwner: { equals: false } }, { isOwner: { exists: false } }] }] }
+  return removable
+}
+
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'مستخدم', plural: 'المستخدمين' },
@@ -53,10 +63,10 @@ export const Users: CollectionConfig = {
     read: ({ req }) => (req.user ? (allow('team')({ req }) ? true : { id: { equals: req.user.id } }) : false),
     create: allow('team'),
     update: updateUsers,
-    delete: isOwner,
+    delete: deleteUsers,
   },
   hooks: {
-    beforeDelete: [keepLastOwner, releaseMember],
+    beforeDelete: [guardTeamDelete, releaseMember],
     afterChange: [alertMemberGrants, alertCredentialChange],
     beforeChange: [
       confirmOwnCredentials,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { hashInviteToken, inviteToken, newInviteToken } from '@/features/invites/invite-token'
-import { canGrant } from '@/payload/access/permissions'
+import { canGrant, managesMember } from '@/payload/access/permissions'
 import { matchesSecret } from '@/lib/shared-secret'
 
 type Staff = Parameters<typeof canGrant>[0]
@@ -23,6 +23,32 @@ describe('canGrant', () => {
   it('gives nothing to a user whose role was deleted', () => {
     expect(canGrant(staff({ role: 7 }), ['content'])).toBe(false)
     expect(canGrant(staff({ role: 7 }), [])).toBe(true)
+  })
+})
+
+describe('managesMember', () => {
+  const manager = staff({ id: 2, role: { permissions: ['team', 'bookings', 'content'] } })
+  const member = (id: number, fields: Record<string, unknown>) => ({ id, ...fields })
+
+  it('lets a manager manage the rest of the team', () => {
+    expect(managesMember(manager, member(5, { role: { permissions: ['bookings'] } }))).toBe(true)
+    expect(managesMember(manager, member(6, { role: 9 }))).toBe(true)
+  })
+
+  it('keeps owners, other managers and the manager themselves out of reach', () => {
+    expect(managesMember(manager, member(1, { isOwner: true }))).toBe(false)
+    expect(managesMember(manager, member(7, { role: { permissions: ['team'] } }))).toBe(false)
+    expect(managesMember(manager, member(2, { role: { permissions: ['bookings'] } }))).toBe(false)
+    expect(managesMember(manager, member(8, { role: { permissions: ['integrations'] } }))).toBe(false)
+  })
+
+  it('treats a manager whose team access was taken as a regular member', () => {
+    expect(managesMember(manager, member(7, { role: { permissions: ['team', 'bookings'] }, revokedPermissions: ['team'] }))).toBe(true)
+  })
+
+  it('gives the owner everyone and a regular member nobody', () => {
+    expect(managesMember(staff({ id: 1, isOwner: true }), member(7, { role: { permissions: ['team'] } }))).toBe(true)
+    expect(managesMember(staff({ role: { permissions: ['bookings'] } }), member(5, { role: { permissions: ['bookings'] } }))).toBe(false)
   })
 })
 
