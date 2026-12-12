@@ -89,7 +89,7 @@ export function PerformanceBoard({ stats, window, current, initial, targets, asi
       </div>
 
       <div className="gz-grid">
-        <Card title="الترند" help="اختار أي عنصرين تقارنهم على نفس الرسم. أرقام الأول يمين وأرقام التاني شمال." meta={label}>
+        <Card title="الترند" help="اختار أي مؤشرين تقارنهم على نفس الرسم. أرقام المؤشر الأول يمين وأرقام التاني شمال." meta={label}>
           <TrendChart
             months={months}
             labels={months.map((month) => ({ short: shortMonthLabel(month), long: monthLabel(month) }))}

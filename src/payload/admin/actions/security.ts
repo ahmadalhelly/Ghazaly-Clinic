@@ -22,7 +22,7 @@ async function manageableMember(id: number) {
   const { payload, user } = await requirePermission('team')
   if (!user) throw new Refused('سجّل دخول الأول')
   const target = await canManageMember(payload, user, id)
-  if (!target) throw new Refused('الحساب ده صلاحياته أكبر منك، فالمالك بس اللي يقدر يعمل كده')
+  if (!target) throw new Refused('ده المالك أو مدير زيك، فالمالك بس اللي يقدر يعمل كده')
   return { payload, user, target }
 }
 

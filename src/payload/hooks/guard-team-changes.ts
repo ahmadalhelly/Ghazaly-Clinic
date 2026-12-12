@@ -3,7 +3,7 @@ import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeDeleteH
 import type { Permission } from '@/domain/permission'
 import type { User } from '@/payload-types'
 
-import { canGrant } from '../access/permissions'
+import { canGrant, managesMember } from '../access/permissions'
 
 const refuse = (message: string) => new APIError(message, 403, undefined, true)
 
@@ -23,6 +23,12 @@ async function ownerCount(req: PayloadRequest): Promise<number> {
   return totalDocs
 }
 
+const MANAGER_LIMIT = 'ده المالك أو مدير زيك، فالمالك بس اللي يقدر يعدّله أو يمسحه.'
+
+async function withRole(req: PayloadRequest, member: User) {
+  return { ...member, role: { permissions: await permissionsOf(req, member.role) } }
+}
+
 const actsAsOwner = (req: PayloadRequest) => Boolean((req.user as User | null)?.isOwner)
 
 // Field access already stops non-owners from touching the owner flag; this covers what a
@@ -36,8 +42,8 @@ export const guardTeamChanges: CollectionBeforeChangeHook<User> = async ({ data,
   if (!actor || actsAsOwner(req)) return data
 
   const editingOther = operation === 'update' && originalDoc && originalDoc.id !== actor.id
-  if (editingOther && !canGrant(actor, await permissionsOf(req, originalDoc.role))) {
-    throw refuse('الحساب ده عنده صلاحيات أكتر منك، فالمالك بس اللي يقدر يعدّله.')
+  if (editingOther && !managesMember(actor, await withRole(req, originalDoc))) {
+    throw refuse(MANAGER_LIMIT)
   }
 
   const roleChanged = data.role !== undefined && roleId(data.role) !== roleId(originalDoc?.role)
@@ -47,9 +53,13 @@ export const guardTeamChanges: CollectionBeforeChangeHook<User> = async ({ data,
   return data
 }
 
-export const keepLastOwner: CollectionBeforeDeleteHook = async ({ id, req }) => {
+export const guardTeamDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
   const target = await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req, disableErrors: true })
-  if (target?.isOwner && (await ownerCount(req)) <= 1) {
+  if (!target) return
+  if (target.isOwner && (await ownerCount(req)) <= 1) {
     throw refuse('ده آخر مالك للوحة، ومينفعش يتمسح.')
+  }
+  if (!actsAsOwner(req) && !managesMember(req.user, await withRole(req, target))) {
+    throw refuse(MANAGER_LIMIT)
   }
 }

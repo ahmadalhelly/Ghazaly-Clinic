@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { formatTick, formatValue, niceScale, scaleWithSteps, type MetricFormat } from './format'
 
@@ -15,7 +15,7 @@ type Props = {
 }
 
 const HEIGHT = 280
-const TIP_HALF = 92
+const TIP_EDGE = 6
 const MONTH_LABEL_PX = 52
 const PAD = { top: 26, bottom: 36, side: 54 }
 
@@ -32,10 +32,10 @@ function useWidth<T extends HTMLElement>() {
   return { ref, width }
 }
 
-// Months run right to left with the page, so the oldest point sits at the right edge.
+// The newest month sits at the right edge, where the eye lands first in the Arabic layout.
 function xOf(index: number, count: number, width: number): number {
   const span = width - PAD.side * 2
-  return count < 2 ? width / 2 : width - PAD.side - (index / (count - 1)) * span
+  return count < 2 ? width / 2 : PAD.side + (index / (count - 1)) * span
 }
 
 const bounds = (values: (number | null)[]) => {
@@ -64,7 +64,13 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
   const [keys, setKeys] = useState<[string, string]>(initial)
   const [active, setActive] = useState<number | null>(null)
   const [pinned, setPinned] = useState(false)
+  const tip = useRef<HTMLDivElement>(null)
+  const [tipWidth, setTipWidth] = useState(0)
   const chosen = keys.map((key) => metrics.find((metric) => metric.key === key) ?? metrics[0]).filter((metric): metric is TrendMetric => Boolean(metric))
+
+  useLayoutEffect(() => {
+    if (active !== null && tip.current) setTipWidth(tip.current.offsetWidth)
+  }, [active, keys, width])
 
   useEffect(() => {
     if (!pinned) return
@@ -104,7 +110,7 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
   return (
     <div className="gz-trend">
       <div className="gz-trend-pick">
-        {(['العنصر الأول', 'العنصر الثاني'] as const).map((label, slot) => (
+        {(['قارن مؤشر', 'مع مؤشر'] as const).map((label, slot) => (
           <label key={label} className="gz-field" data-slot={slot + 1}>
             <span>{label}</span>
             <select
@@ -141,7 +147,7 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
           setActive(same ? null : index)
         }}
         onKeyDown={(event) => {
-          const move = event.key === 'ArrowLeft' ? 1 : event.key === 'ArrowRight' ? -1 : 0
+          const move = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
           if (move) setActive((current) => Math.min(months.length - 1, Math.max(0, (current ?? months.length - 1) + move)))
           if (event.key === 'Escape') setActive(null)
         }}
@@ -207,7 +213,7 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
                     point ? <circle key={point.index} className="gz-trend-dot" cx={point.x} cy={point.y} r={point.index === active ? 6 : 4} /> : null,
                   )}
                   {last && active === null && (
-                    <text className="gz-trend-end" x={last.x + 8} y={last.y + (slot === 0 ? -12 : 20)} direction="ltr" textAnchor="start">
+                    <text className="gz-trend-end" x={last.x - 8} y={last.y + (slot === 0 ? -12 : 20)} direction="ltr" textAnchor="end">
                       {formatValue(metric.values[last.index] ?? null, metric.format)}
                     </text>
                   )}
@@ -218,8 +224,9 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
         )}
         {active !== null && (
           <div
+            ref={tip}
             className="gz-trend-tip"
-            style={{ insetInlineStart: `${Math.min(Math.max(width - xOf(active, months.length, width), TIP_HALF), width - TIP_HALF)}px` }}
+            style={{ left: `${Math.min(Math.max(xOf(active, months.length, width) - tipWidth / 2, TIP_EDGE), width - tipWidth - TIP_EDGE)}px` }}
             role="status"
           >
             <small>{labels[active]?.long}</small>
