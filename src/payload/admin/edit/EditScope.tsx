@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 import { saveGlobalChanges, type GlobalChange } from '../actions/globals'
 import { Icon } from '../shell/Icon'
@@ -106,38 +107,42 @@ export function EditScope({ drafts = false, children }: { drafts?: boolean; chil
     <ScopeContext.Provider value={value}>
       <CommitContext.Provider value={commit}>
       <StagedContext.Provider value={snapshot}>
-        <div key={generation} className="gz-scope">
+        <div key={generation} className="gz-scope" data-staged={count > 0 || undefined}>
           {children}
         </div>
       </StagedContext.Provider>
       </CommitContext.Provider>
-      {count > 0 && (
-        <div className="gz-publish gz-glass" role="region" aria-label="تعديلات مش محفوظة">
-          <p>
-            <span className="gz-num">{countLabel(count)}</span> مش محفوظة
-            <small data-tone={error ? 'danger' : undefined} role={error ? 'alert' : undefined}>
-              {error ?? (drafts ? 'المسودة مش بتظهر للزوار لحد ما تنشر' : 'هتظهر على الموقع أول ما تحفظ')}
-            </small>
-          </p>
-          <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={discard} disabled={pending}>
-            تراجع
-          </button>
-          {drafts && (
-            <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={() => save(false)} disabled={pending}>
-              احفظ مسودة
+      {count > 0 &&
+        createPortal(
+          <div className="gz-publish gz-glass" role="region" aria-label="تعديلات مش محفوظة">
+            <p>
+              <span className="gz-num">{countLabel(count)}</span> مش محفوظة
+              <small data-tone={error ? 'danger' : undefined} role={error ? 'alert' : undefined}>
+                {error ?? (drafts ? 'المسودة مش بتظهر للزوار لحد ما تنشر' : 'هتظهر على الموقع أول ما تحفظ')}
+              </small>
+            </p>
+            <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={discard} disabled={pending}>
+              تراجع
             </button>
-          )}
-          <button type="button" className="gz-btn gz-btn--book gz-btn--sm" onClick={() => save(true)} disabled={pending}>
-            {pending ? 'بيتحفظ…' : drafts ? 'انشر' : 'احفظ'}
-          </button>
-        </div>
-      )}
-      {notice && (
-        <div className="gz-toast gz-glass" role="status" data-tone={notice.tone}>
-          <Icon name={notice.tone === 'ok' ? 'check' : 'alert'} />
-          <span>{notice.text}</span>
-        </div>
-      )}
+            {drafts && (
+              <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={() => save(false)} disabled={pending}>
+                احفظ مسودة
+              </button>
+            )}
+            <button type="button" className="gz-btn gz-btn--book gz-btn--sm" onClick={() => save(true)} disabled={pending}>
+              {pending ? 'بيتحفظ…' : drafts ? 'انشر' : 'احفظ'}
+            </button>
+          </div>,
+          document.body,
+        )}
+      {notice &&
+        createPortal(
+          <div className="gz-toast gz-glass" role="status" data-tone={notice.tone}>
+            <Icon name={notice.tone === 'ok' ? 'check' : 'alert'} />
+            <span>{notice.text}</span>
+          </div>,
+          document.body,
+        )}
     </ScopeContext.Provider>
   )
 }

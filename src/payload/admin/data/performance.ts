@@ -24,12 +24,14 @@ const percent = (part: number, whole: number) => (whole ? Math.round((part / who
 
 export const UNASSIGNED = 'غير مسجّل'
 
+const cameIn = (booking: Booking) => booking.attendance === 'attended' || booking.outcome === 'done'
+
 export function tally(bookings: Booking[]): Tally {
   return {
     bookings: bookings.length,
-    confirmed: bookings.filter((booking) => booking.status === 'confirmed' || booking.attendance === 'attended').length,
-    attended: bookings.filter((booking) => booking.attendance === 'attended').length,
-    noShow: bookings.filter((booking) => booking.attendance === 'noShow').length,
+    confirmed: bookings.filter((booking) => booking.status === 'confirmed' || cameIn(booking)).length,
+    attended: bookings.filter(cameIn).length,
+    noShow: bookings.filter((booking) => booking.attendance === 'noShow' && !cameIn(booking)).length,
     operations: bookings.filter((booking) => booking.outcome === 'done').length,
     cancelled: bookings.filter((booking) => booking.status === 'cancelled').length,
   }

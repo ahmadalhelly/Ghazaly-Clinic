@@ -112,8 +112,7 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
                 return (
                   <select
                     key={column.name}
-                    className="gz-input"
-                    style={wrap ? undefined : { flex: 1, minInlineSize: 0 }}
+                    className={wrap ? 'gz-input' : 'gz-input gz-item__grow'}
                     aria-label={column.label}
                     value={value === null ? '' : String(value)}
                     onChange={(event) =>
@@ -134,11 +133,11 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
               return (
                 <input
                   key={column.name}
-                  className={`gz-input${numeric ? ' gz-num' : ''}`}
+                  className={['gz-input', numeric && 'gz-num', !wrap && (column.width ? 'gz-item__fixed' : 'gz-item__grow')]
+                    .filter(Boolean)
+                    .join(' ')}
                   data-narrow={(wrap && column.width) || undefined}
-                  style={
-                    wrap ? undefined : column.width ? { inlineSize: column.width, flex: 'none', textAlign: 'center' } : { flex: 1, minInlineSize: 0 }
-                  }
+                  style={!wrap && column.width ? { inlineSize: column.width } : undefined}
                   type={numeric ? 'number' : 'text'}
                   dir={column.kind === 'text' ? column.dir : undefined}
                   aria-label={column.label}

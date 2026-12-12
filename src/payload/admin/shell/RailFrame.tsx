@@ -4,6 +4,7 @@ import { useNav, useWindowInfo } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
+import { FitText } from '../ui/FitText'
 import { Icon } from './Icon'
 import { isCurrent, isCurrentTab, type NavLink } from './nav-model'
 import { NavSearch } from './NavSearch'
@@ -110,7 +111,9 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
               {me.photo ? <img src={me.photo} alt="" /> : me.initial}
             </span>
             <a className="gz-me__text" href={accountHref}>
-              <b>{me.name}</b>
+              <b>
+                <FitText text={me.name} firstWordFallback />
+              </b>
               <small>{me.role}</small>
             </a>
             <a className="gz-icon-btn" href={logoutHref} aria-label="تسجيل الخروج" title="تسجيل الخروج">

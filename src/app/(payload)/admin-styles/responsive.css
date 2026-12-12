@@ -11,6 +11,7 @@
     padding-inline: var(--gutter-h);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter-h);
     scrollbar-width: none;
   }
 
@@ -205,6 +206,21 @@
     white-space: pre-line;
   }
 
+  .gz-team-table th,
+  .gz-team-table td {
+    padding: 10px 4px;
+    white-space: normal;
+  }
+
+  .gz-team-table thead th {
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .gz-team-table tbody th {
+    min-inline-size: 76px;
+  }
+
   .gz-seg--scroll {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -263,5 +279,10 @@
   .gz-publish {
     inset-inline: 16px;
     inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+    padding-block: 6px;
+  }
+
+  .gz-publish small:not([data-tone]) {
+    display: none;
   }
 }

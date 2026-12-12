@@ -262,9 +262,6 @@
 
 .gz-honor__head b {
   min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .gz-honor__head small {

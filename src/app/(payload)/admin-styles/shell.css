@@ -203,12 +203,9 @@
 
 .gz-me b {
   display: block;
-  overflow: hidden;
   font-size: 13px;
   line-height: 1.7;
   font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .gz-me small {
@@ -332,6 +329,8 @@
 
 .gz-crumb b {
   overflow: hidden;
+  unicode-bidi: plaintext;
+  text-align: match-parent;
   padding-block-end: 0.15em;
   font-size: 20px;
   font-weight: 300;

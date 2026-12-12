@@ -1017,6 +1017,16 @@
   max-inline-size: 100%;
 }
 
+@media (max-width: 1024px) {
+  .gz-period > .gz-chips {
+    flex: 1 0 100%;
+    max-inline-size: none;
+    margin-inline: calc(var(--gutter-h) * -1);
+    padding-inline: var(--gutter-h);
+    scroll-padding-inline: var(--gutter-h);
+  }
+}
+
 .gz-period__compare {
   display: flex;
   flex-wrap: wrap;
