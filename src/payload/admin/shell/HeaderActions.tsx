@@ -7,6 +7,7 @@ import { Bell } from './Bell'
 import { Logo } from './Brand'
 import { Icon } from './Icon'
 import { locate } from './nav-entries'
+import { Presence } from './Presence'
 
 const CONTENT_LOCALES = [
   { code: 'ar', label: 'عربي' },
@@ -55,6 +56,7 @@ export function HeaderActions() {
         </span>
       </div>
       {editing && <ContentLocale />}
+      <Presence />
       <Bell />
       <button type="button" className="gz-icon-btn" onClick={() => setTheme(next)} aria-label={themeLabel} title={themeLabel}>
         <Icon name={theme === 'dark' ? 'sun' : 'moon'} />

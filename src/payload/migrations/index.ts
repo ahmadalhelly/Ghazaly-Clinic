@@ -19,6 +19,9 @@ import * as migration_20261211_191520_alert_events from './20261211_191520_alert
 import * as migration_20261211_221313_security_hardening from './20261211_221313_security_hardening';
 import * as migration_20261211_224107_payroll from './20261211_224107_payroll';
 import * as migration_20261212_015539_shared_cases from './20261212_015539_shared_cases';
+import * as migration_20261212_092726_security_alerts from './20261212_092726_security_alerts';
+import * as migration_20261212_093914_staff_presence from './20261212_093914_staff_presence';
+import * as migration_20261212_094000_presence_for_presets from './20261212_094000_presence_for_presets';
 
 export const migrations = [
   {
@@ -124,6 +127,21 @@ export const migrations = [
   {
     up: migration_20261212_015539_shared_cases.up,
     down: migration_20261212_015539_shared_cases.down,
-    name: '20261212_015539_shared_cases'
+    name: '20261212_015539_shared_cases',
+  },
+  {
+    up: migration_20261212_092726_security_alerts.up,
+    down: migration_20261212_092726_security_alerts.down,
+    name: '20261212_092726_security_alerts',
+  },
+  {
+    up: migration_20261212_093914_staff_presence.up,
+    down: migration_20261212_093914_staff_presence.down,
+    name: '20261212_093914_staff_presence',
+  },
+  {
+    up: migration_20261212_094000_presence_for_presets.up,
+    down: migration_20261212_094000_presence_for_presets.down,
+    name: '20261212_094000_presence_for_presets',
   },
 ];

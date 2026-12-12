@@ -23,10 +23,10 @@ export function wantsAlert(member: Member, event: AlertEvent): boolean {
 }
 
 // Fire and forget from the caller's point of view: a missed bell alert must never fail the action that caused it.
-export async function notifyTeam(payload: Payload, event: AlertEvent, alert: { title: string; link?: string }): Promise<void> {
+export async function notifyTeam(payload: Payload, event: AlertEvent, alert: { title: string; link?: string; except?: number }): Promise<void> {
   try {
     const { docs } = await payload.find({ collection: 'users', limit: 200, depth: 1, overrideAccess: true, select: { isOwner: true, role: true, revokedPermissions: true } })
-    const recipients = (docs as Member[]).filter((member) => wantsAlert(member, event))
+    const recipients = (docs as Member[]).filter((member) => member.id !== alert.except && wantsAlert(member, event))
     await Promise.all(
       recipients.map((member) =>
         payload.create({

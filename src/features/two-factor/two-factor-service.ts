@@ -4,6 +4,7 @@ import type { Payload, PayloadRequest } from 'payload'
 import QRCode from 'qrcode'
 
 import { decrypt, encrypt } from '@/lib/secrets'
+import { alertAccountLocked } from '@/payload/alerts/credential-alerts'
 import { newTotpSecret, otpauthUri, verifyTotp } from '@/lib/totp'
 import type { User } from '@/payload-types'
 
@@ -114,14 +115,15 @@ export type ChallengeResult = { ok: true; usedRecovery: boolean; recoveryLeft: n
 const isLocked = (state: TwoFactor, now: number) => Boolean(state.lockedUntil && new Date(state.lockedUntil).getTime() > now)
 
 // Kept on the account rather than in memory, so neither a restart nor a new address resets the count.
-async function countWrongCode(payload: Payload, userId: number, state: TwoFactor, now: number): Promise<ChallengeResult> {
+async function countWrongCode(payload: Payload, member: Pick<User, 'id' | 'name'>, state: TwoFactor, now: number): Promise<ChallengeResult> {
   const wrong = (state.wrongCodes ?? 0) + 1
   const locks = wrong >= WRONG_CODES_BEFORE_LOCK
-  await writeTwoFactor(payload, userId, {
+  await writeTwoFactor(payload, member.id, {
     ...state,
     wrongCodes: locks ? 0 : wrong,
     lockedUntil: locks ? new Date(now + LOCK_MS).toISOString() : state.lockedUntil,
   })
+  if (locks) await alertAccountLocked(payload, member, 'twoFactor')
   return { ok: false, locked: locks }
 }
 
@@ -135,7 +137,7 @@ export async function passChallenge(payload: Payload, user: Staff, code: string,
   const step = verifyTotp(decrypt(state.secret, payload.secret), code.trim(), now)
   const replayed = step !== null && typeof state.lastStep === 'number' && step <= state.lastStep
   const recoveryAt = step === null ? matchRecovery(recovery, code) : -1
-  if ((step === null || replayed) && recoveryAt < 0) return countWrongCode(payload, user.id, state, now)
+  if ((step === null || replayed) && recoveryAt < 0) return countWrongCode(payload, full, state, now)
 
   const remaining = recoveryAt >= 0 ? recovery.filter((_, index) => index !== recoveryAt) : recovery
   await writeTwoFactor(payload, user.id, {

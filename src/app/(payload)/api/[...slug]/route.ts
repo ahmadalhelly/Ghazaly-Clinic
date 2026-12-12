@@ -1,10 +1,11 @@
 import config from '@payload-config'
 import { REST_DELETE, REST_GET, REST_OPTIONS, REST_PATCH, REST_POST, REST_PUT } from '@payloadcms/next/routes'
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
 import { z } from 'zod'
 
 import { recordLoginEvent, recordPasswordLogin } from '@/features/login-events/record-login-event'
 import { getEnv } from '@/lib/env'
+import { alertAccountLocked, alertPasswordReset } from '@/payload/alerts/credential-alerts'
 import { createFailureLimiter } from '@/lib/rate-limit'
 import { clientIp } from '@/lib/request'
 import { hasMalformedId } from '@/lib/rest-path'
@@ -56,9 +57,40 @@ async function firstRegister(request: Request, context: Context): Promise<Respon
   return restPost(request, context)
 }
 
+// The server sends no email, so a reset link comes from the team page instead of a form anyone can submit.
+const noSelfServiceReset = () =>
+  Response.json({ errors: [{ message: 'كلّم المالك أو مسؤول الفريق يبعتلك رابط تغيير كلمة السر من صفحة الفريق.' }] }, { status: 403 })
+
+async function resetPassword(request: Request, context: Context): Promise<Response> {
+  const response = await restPost(request, context)
+  if (!response.ok) return response
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { user?: { id?: unknown; name?: unknown } } | null
+  const { id, name } = body?.user ?? {}
+  if (typeof id === 'number' && typeof name === 'string') await alertPasswordReset(await getPayload({ config }), { id, name })
+  return response
+}
+
+// Only real accounts reach the bell, so made-up emails can't be used to flood it.
+async function alertLockedAccount(payload: Payload, email: string): Promise<void> {
+  const { docs } = await payload.find({
+    collection: 'users',
+    where: { email: { equals: email } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+    select: { name: true },
+  })
+  if (docs[0]) await alertAccountLocked(payload, docs[0], 'password')
+}
+
 async function post(request: Request, context: Context): Promise<Response> {
   const path = (await context.params).slug.join('/')
   if (path === 'users/first-register') return firstRegister(request, context)
+  if (path === 'users/forgot-password') return noSelfServiceReset()
+  if (path === 'users/reset-password') return resetPassword(request, context)
   if (path !== 'users/login') return restPost(request, context)
 
   const email = (await readEmail(request))?.trim().toLowerCase()
@@ -77,6 +109,7 @@ async function post(request: Request, context: Context): Promise<Response> {
   } else {
     perDevice.failed(device)
     perAccount.failed(email)
+    if (perAccount.blocked(email)) await alertLockedAccount(payload, email)
   }
   await recordPasswordLogin(payload, request.headers, email, response.ok)
   return response
