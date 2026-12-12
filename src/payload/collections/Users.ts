@@ -8,6 +8,7 @@ import { alertCredentialChange, noteCredentialChange } from '../alerts/credentia
 import { alertMemberGrants } from '../alerts/permission-alerts'
 import { confirmOwnCredentials } from '../hooks/confirm-own-credentials'
 import { guardTeamChanges, keepLastOwner } from '../hooks/guard-team-changes'
+import { releaseMember } from '../hooks/release-member'
 
 const nobody: FieldAccess = () => false
 
@@ -55,7 +56,7 @@ export const Users: CollectionConfig = {
     delete: isOwner,
   },
   hooks: {
-    beforeDelete: [keepLastOwner],
+    beforeDelete: [keepLastOwner, releaseMember],
     afterChange: [alertMemberGrants, alertCredentialChange],
     beforeChange: [
       confirmOwnCredentials,
