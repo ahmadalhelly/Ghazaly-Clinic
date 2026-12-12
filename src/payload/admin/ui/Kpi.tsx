@@ -11,17 +11,15 @@ function sparkPath(series: number[]) {
   return { line, area: `${line}L${WIDTH} ${HEIGHT}L0 ${HEIGHT}Z`, last: points.at(-1) ?? [WIDTH, HEIGHT / 2] }
 }
 
-// Series run oldest to newest; the drawing is mirrored so time reads right to left with the page.
+// Series run oldest to newest, left to right, so the latest value sits at the right edge like the trend chart.
 export function Spark({ series }: { series: number[] | null }) {
   const empty = !series || series.length < 2
   const { line, area, last } = sparkPath(empty ? FLAT : series)
   return (
     <svg className="gz-spark" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true" data-empty={empty || undefined}>
-      <g transform={`translate(${WIDTH} 0) scale(-1 1)`}>
-        <path d={empty ? '' : area} />
-        <path d={line} vectorEffect="non-scaling-stroke" />
-        {!empty && <circle cx={last[0]} cy={last[1]} r={2.6} />}
-      </g>
+      <path d={empty ? '' : area} />
+      <path d={line} vectorEffect="non-scaling-stroke" />
+      {!empty && <circle cx={last[0]} cy={last[1]} r={2.6} />}
     </svg>
   )
 }

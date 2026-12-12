@@ -32,10 +32,10 @@ function useWidth<T extends HTMLElement>() {
   return { ref, width }
 }
 
-// Months run right to left with the page, so the oldest point sits at the right edge.
+// The newest month sits at the right edge, where the eye lands first in the Arabic layout.
 function xOf(index: number, count: number, width: number): number {
   const span = width - PAD.side * 2
-  return count < 2 ? width / 2 : width - PAD.side - (index / (count - 1)) * span
+  return count < 2 ? width / 2 : PAD.side + (index / (count - 1)) * span
 }
 
 const bounds = (values: (number | null)[]) => {
@@ -141,7 +141,7 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
           setActive(same ? null : index)
         }}
         onKeyDown={(event) => {
-          const move = event.key === 'ArrowLeft' ? 1 : event.key === 'ArrowRight' ? -1 : 0
+          const move = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
           if (move) setActive((current) => Math.min(months.length - 1, Math.max(0, (current ?? months.length - 1) + move)))
           if (event.key === 'Escape') setActive(null)
         }}
@@ -207,7 +207,7 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
                     point ? <circle key={point.index} className="gz-trend-dot" cx={point.x} cy={point.y} r={point.index === active ? 6 : 4} /> : null,
                   )}
                   {last && active === null && (
-                    <text className="gz-trend-end" x={last.x + 8} y={last.y + (slot === 0 ? -12 : 20)} direction="ltr" textAnchor="start">
+                    <text className="gz-trend-end" x={last.x - 8} y={last.y + (slot === 0 ? -12 : 20)} direction="ltr" textAnchor="end">
                       {formatValue(metric.values[last.index] ?? null, metric.format)}
                     </text>
                   )}
