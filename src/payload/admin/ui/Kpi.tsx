@@ -33,14 +33,20 @@ type Props = {
   note?: string
   series?: number[] | null
   href?: string
+  text?: boolean
 }
 
-export function Kpi({ label, value, delta, note, series = null, href }: Props) {
+export function Kpi({ label, value, delta, note, series = null, href, text }: Props) {
   const body = (
     <>
       <small>{label}</small>
-      <strong className="gz-num" data-empty={value === null || undefined}>
-        {value ?? '—'}
+      <strong
+        className={text ? undefined : 'gz-num'}
+        data-empty={value === null || undefined}
+        data-text={text || undefined}
+        title={value ?? undefined}
+      >
+        <bdi>{value ?? '—'}</bdi>
       </strong>
       {delta ? (
         <span className="gz-delta gz-num" data-tone={delta.tone}>

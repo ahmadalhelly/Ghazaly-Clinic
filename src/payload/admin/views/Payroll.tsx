@@ -13,6 +13,13 @@ import { PayrollSettings } from './payroll/PayrollSettings'
 
 const MONTHS_SHOWN = 6
 
+const SHARED_NOTE = {
+  own: 'بتتقسم حسب شريحة كل واحدة',
+  higher: 'بتتقسم على شريحة الأعلى',
+  lower: 'بتتقسم على شريحة الأقل',
+  each: 'بتتحسب كاملة لكل واحدة',
+}
+
 export async function PayrollView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
   if (!can(req.user, 'payroll')) return <Denied {...props} title="المرتبات والكوميشن" />
@@ -34,7 +41,7 @@ export async function PayrollView(props: AdminViewServerProps) {
         source={months ? 'جداول الحجوزات في نوشن' : 'في انتظار ربط نوشن'}
       />
       {months ? (
-        <PayrollBoard months={months} current={current} />
+        <PayrollBoard months={months} current={current} sharedNote={setup.rules.shared ? SHARED_NOTE[setup.rules.split] : 'متوقفة، مش بتتحسب'} />
       ) : (
         <Empty title="تعذّر قراية الحالات من نوشن">
           {can(req.user, 'integrations') && (

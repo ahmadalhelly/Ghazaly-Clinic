@@ -238,3 +238,36 @@
     display: none;
   }
 }
+
+.gz-honor__tier {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 12px;
+}
+
+.gz-honor__row[data-self] b {
+  color: var(--gz-accent);
+}
+
+.gz-honor__row .gz-grow {
+  min-inline-size: 0;
+  contain: inline-size;
+}
+
+.gz-honor__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.gz-honor__head b {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gz-honor__head small {
+  flex: none;
+  margin-inline-start: auto;
+}

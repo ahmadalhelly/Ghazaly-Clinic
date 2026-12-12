@@ -99,7 +99,7 @@ export async function Overview(props: AdminViewServerProps) {
     <PageBody>
       <Intro eyebrow={greeting(now, name)} title={bookings ? headline(upcoming, waiting) : 'كل حاجة في الموقع والعيادة من هنا'} source={notionNote} />
 
-      {bookings && <CheerStrip req={req} bookings={bookings} today={today} />}
+      <CheerStrip req={req} bookings={bookings} today={today} />
 
       {actions.length > 0 && (
         <div className="gz-actions">
@@ -160,8 +160,8 @@ export async function Overview(props: AdminViewServerProps) {
       </div>
 
       <div className="gz-grid">
-        {bookings && <MyEarnings req={req} bookings={bookings} today={today} />}
-        {bookings && <HonorBoard req={req} bookings={bookings} today={today} />}
+        <MyEarnings req={req} bookings={bookings} today={today} />
+        <HonorBoard req={req} bookings={bookings} today={today} />
 
         <AlertsCard alerts={alerts} />
 

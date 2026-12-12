@@ -191,12 +191,12 @@ export function EditToggle({ help, ...props }: ToggleProps) {
   )
 }
 
-type SegmentProps = Target & { value: string | null | undefined; options: { value: string; label: string }[]; label: string }
+type SegmentProps = Target & { value: string | null | undefined; options: { value: string; label: string }[]; label: string; grid?: boolean }
 
-export function EditSegment({ value, options, label, ...target }: SegmentProps) {
+export function EditSegment({ value, options, label, grid, ...target }: SegmentProps) {
   const [current, setCurrent] = useStaged<string>(target, value ?? options[0]?.value ?? '')
   return (
-    <div className="gz-seg" role="group" aria-label={label}>
+    <div className={grid ? 'gz-seg gz-seg--grid' : 'gz-seg'} role="group" aria-label={label}>
       {options.map((option) => (
         <button key={option.value} type="button" aria-pressed={current === option.value} onClick={() => setCurrent(option.value)}>
           {option.label}

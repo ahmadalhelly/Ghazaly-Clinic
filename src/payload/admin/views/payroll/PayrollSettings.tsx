@@ -34,20 +34,23 @@ export function PayrollSettings({ settings, people }: { settings: Payroll; peopl
         </Card>
 
         <Card
-          title="الكول سنتر والريفيرال"
-          help="حالات الكول سنتر بتتقسم بالتساوي على الفريق. حالات الريفيرال بتتعرف من خانة «نوع الحالة» في نوشن وليها سعر ثابت."
+          title="حالات الشير والريفيرال"
+          help="حالات الشير هي اللي جاية من الكول سنتر، ودي بتاعة الفريق كله. «حالة لكل واحدة» يعني كل واحدة تاخد الحالة كاملة فوق حالاتها، وباقي الاختيارات بتقسم قيمتها بالتساوي. الريفيرال بيتعرف من خانة «نوع الحالة» في نوشن وليه سعر ثابت."
           span={6}
         >
           <div className="gz-fields gz-fields--stack">
+            <EditToggle slug={slug} path="sharedCases" label="احسب حالات الشير" checked={settings.sharedCases !== false} />
             <EditSegment
               slug={slug}
               path="callCenterSplit"
-              label="حساب حالات الكول سنتر"
+              label="حساب حالات الشير"
               value={settings.callCenterSplit}
+              grid
               options={[
-                { value: 'own', label: 'كل واحدة حسب شريحتها' },
-                { value: 'higher', label: 'على شريحة الأعلى' },
-                { value: 'lower', label: 'على شريحة الأقل' },
+                { value: 'own', label: 'حسب شريحتها' },
+                { value: 'each', label: 'حالة لكل واحدة' },
+                { value: 'higher', label: 'شريحة الأعلى' },
+                { value: 'lower', label: 'شريحة الأقل' },
               ]}
             />
             <EditField
@@ -93,6 +96,7 @@ export function PayrollSettings({ settings, people }: { settings: Payroll; peopl
             ]}
             blank={{ user: null, notionName: '', baseSalary: null, whatsapp: '' }}
             addLabel="ضيف حد للفريق"
+            wrap
           />
         </Card>
 
@@ -101,7 +105,7 @@ export function PayrollSettings({ settings, people }: { settings: Payroll; peopl
           help="اللي هيشوفه كل مودريتور في كشفه. السطر المقفول فلوسه بتتجمع في سطر «إضافات تانية» عشان الإجمالي يفضل صح."
           span={6}
         >
-          <EditToggle slug={slug} path="statement.callCenter" label="نصيبهم من الكول سنتر" checked={settings.statement?.callCenter !== false} />
+          <EditToggle slug={slug} path="statement.callCenter" label="نصيبهم من حالات الشير" checked={settings.statement?.callCenter !== false} />
           <EditToggle slug={slug} path="statement.referral" label="حالات الريفيرال" checked={settings.statement?.referral !== false} />
           <EditToggle slug={slug} path="statement.bonus" label="المكافأة" checked={settings.statement?.bonus !== false} />
           <EditToggle slug={slug} path="statement.gift" label="الهدية" checked={settings.statement?.gift !== false} />

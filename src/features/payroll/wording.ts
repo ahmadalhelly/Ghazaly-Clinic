@@ -44,7 +44,7 @@ type Line = { label: string; value: number }
 // A hidden line still gets paid: it is folded into one «other additions» line so the total always matches the real pay.
 export function visibleLines(statement: Statement, lines: Lines): Line[] {
   const optional = [
-    { label: 'نصيبك من الكول سنتر', value: statement.callCenter, shown: lines.callCenter },
+    { label: 'نصيبك من حالات الشير', value: statement.callCenter, shown: lines.callCenter },
     { label: `حالات الريفيرال (${statement.referralCases})`, value: statement.referral, shown: lines.referral },
     { label: 'مكافأة', value: statement.extras.bonus, shown: lines.bonus },
     { label: 'هدية', value: statement.extras.gift, shown: lines.gift },

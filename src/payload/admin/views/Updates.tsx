@@ -71,6 +71,7 @@ export async function UpdatesView(props: AdminViewServerProps) {
   const status = summary(state)
   const locked = Boolean(state.open) || !state.agentReady
   const buildUrl = new Map(state.builds.map((build) => [build.sha, build.url]))
+  const installed = state.current.build?.notes ?? []
 
   return (
     <AdminPage {...props}>
@@ -93,12 +94,23 @@ export async function UpdatesView(props: AdminViewServerProps) {
           <p className="gz-update-status">
             <Pill tone={status.tone}>{status.label}</Pill>
           </p>
-          {state.changes.length > 0 && (
+          {state.changes.length > 0 ? (
             <ul className="gz-changes">
               {state.changes.map((change) => (
                 <li key={change}>{change}</li>
               ))}
             </ul>
+          ) : (
+            installed.length > 0 && (
+              <>
+                <p className="gz-muted">اللي نزل في آخر تحديث:</p>
+                <ul className="gz-changes">
+                  {installed.map((change) => (
+                    <li key={change}>{change}</li>
+                  ))}
+                </ul>
+              </>
+            )
           )}
           <div className="gz-actions">
             <DeployButton kind="update" build={state.newest} disabled={locked}>

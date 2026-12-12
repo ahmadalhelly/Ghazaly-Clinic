@@ -20,15 +20,17 @@ export const Payroll: GlobalConfig = {
         { name: 'price', label: 'سعر الحالة (ج.م)', type: 'number', required: true, min: 0, max: MAX_MONEY },
       ],
     },
+    { name: 'sharedCases', label: 'حالات الشير', type: 'checkbox', defaultValue: true },
     {
       name: 'callCenterSplit',
-      label: 'حساب حالات الكول سنتر',
+      label: 'حساب حالات الشير',
       type: 'select',
       defaultValue: 'own',
       options: [
         { value: 'higher', label: 'على شريحة الأعلى' },
         { value: 'lower', label: 'على شريحة الأقل' },
         { value: 'own', label: 'كل واحد حسب شريحته' },
+        { value: 'each', label: 'حالة كاملة لكل واحد' },
       ],
     },
     { name: 'referralCaseType', label: 'نوع حالة الريفيرال في نوشن', type: 'text', maxLength: 100 },
