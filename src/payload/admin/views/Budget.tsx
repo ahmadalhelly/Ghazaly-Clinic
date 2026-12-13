@@ -18,7 +18,8 @@ export async function BudgetView(props: AdminViewServerProps) {
   if (!can(req.user, 'finance')) return <Denied {...props} title="التقارير المالية" />
 
   const admin = req.payload.config.routes.admin
-  const current = toCairoDate(new Date()).slice(0, 7)
+  const today = toCairoDate(new Date())
+  const current = today.slice(0, 7)
   const window = monthsEnding(current, WINDOW_MONTHS)
   const [loaded, sheetsLoaded, targets] = await Promise.all([
     fromNotion('finance', async () => {
@@ -63,12 +64,16 @@ export async function BudgetView(props: AdminViewServerProps) {
           .filter((row) => inWindow.has(row.month))
           .map(({ month, category, amount, isPaid }) => ({ month, category, amount, isPaid }))}
         funding={finance.funding.filter((row) => inWindow.has(row.month)).map(({ month, amount }) => ({ month, amount }))}
-        bookings={sheets?.map((sheet) => ({ month: sheet.month, tally: tally(sheet.bookings), sources: countSources(sheet.bookings) })) ?? null}
+        bookings={
+          sheets?.map((sheet) => ({ month: sheet.month, tally: tally(sheet.bookings, today), sources: countSources(sheet.bookings) })) ?? null
+        }
         window={window}
         current={current}
         initial={parsePeriod(props.searchParams ?? {}, window)}
         monthlyBudget={targets.monthlyBudget ?? null}
-        aside={<TargetsCard req={req} targets={targets} fields={[{ path: 'monthlyBudget', label: 'الميزانية الشهرية', unit: ' ج.م', max: 100000000 }]} />}
+        aside={
+          <TargetsCard req={req} targets={targets} fields={[{ path: 'monthlyBudget', label: 'الميزانية الشهرية', unit: ' ج.م', max: 100000000 }]} />
+        }
       />
     </AdminPage>
   )

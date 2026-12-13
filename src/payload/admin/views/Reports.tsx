@@ -17,7 +17,8 @@ export async function ReportsView(props: AdminViewServerProps) {
   if (!can(req.user, 'performance')) return <Denied {...props} title="تقارير الأداء" />
 
   const admin = req.payload.config.routes.admin
-  const current = toCairoDate(new Date()).slice(0, 7)
+  const today = toCairoDate(new Date())
+  const current = today.slice(0, 7)
   const window = monthsEnding(current, WINDOW_MONTHS)
   const [loaded, targets] = await Promise.all([loadMonthsBookings(req, window), loadTargets(req)])
   const sheets = dataOf(loaded)
@@ -49,7 +50,7 @@ export async function ReportsView(props: AdminViewServerProps) {
     <AdminPage {...props}>
       {intro}
       <PerformanceBoard
-        stats={sheets.map((sheet) => monthStats(sheet.month, sheet.bookings))}
+        stats={sheets.map((sheet) => monthStats(sheet.month, sheet.bookings, today))}
         window={window}
         current={current}
         initial={parsePeriod(props.searchParams ?? {}, window)}
