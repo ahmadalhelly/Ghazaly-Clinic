@@ -7,6 +7,7 @@ import type { ExpenseFields, FundingFields } from '@/domain/finance'
 import { getEnv } from '@/lib/env'
 
 import { dataSourceOf, notion, retrievePageIn } from './client'
+import { blankRowFor, linkToMonthSummary } from './ledger-rows'
 import {
   fromBookingFields,
   fromBookingStatus,
@@ -100,19 +101,32 @@ export type LedgerSheet = 'expense' | 'funding'
 
 const ledgerSource = (sheet: LedgerSheet) => (sheet === 'expense' ? getEnv().NOTION_EXPENSES_DATA_SOURCE_ID : getEnv().NOTION_FUNDING_DATA_SOURCE_ID)
 
-// Without a page id the row is new; with one, the page is first proven to belong to that sheet.
+// A new entry fills the month's first blank row, as it would be typed by hand, and is linked to the month in
+// «Yearly summary» so it counts in the month's total. With a page id, the page is first proven to belong to that sheet.
+async function saveLedgerRow(
+  sheet: LedgerSheet,
+  properties: unknown,
+  fields: { monthName: string; date: string | null },
+  pageId?: string,
+): Promise<string> {
+  const source = ledgerSource(sheet)
+  if (pageId) {
+    await updatePageIn(source, pageId, properties)
+    return pageId
+  }
+  const target = await blankRowFor(source, fields.monthName)
+  if (target) await updatePageIn(source, target, properties)
+  const saved = target ?? (await createPageIn(source, properties))
+  await linkToMonthSummary(source, saved, fields.monthName, fields.date || null)
+  return saved
+}
+
 export async function saveExpense(fields: ExpenseFields, pageId?: string): Promise<string> {
-  const properties = fromExpenseFields(fields)
-  if (!pageId) return createPageIn(ledgerSource('expense'), properties)
-  await updatePageIn(ledgerSource('expense'), pageId, properties)
-  return pageId
+  return saveLedgerRow('expense', fromExpenseFields(fields), fields, pageId)
 }
 
 export async function saveFunding(fields: FundingFields, pageId?: string): Promise<string> {
-  const properties = fromFundingFields(fields)
-  if (!pageId) return createPageIn(ledgerSource('funding'), properties)
-  await updatePageIn(ledgerSource('funding'), pageId, properties)
-  return pageId
+  return saveLedgerRow('funding', fromFundingFields(fields), fields, pageId)
 }
 
 // Notion keeps the trashed row for 30 days, so a row removed by mistake can be restored from the sheet's trash.
