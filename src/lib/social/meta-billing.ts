@@ -1,7 +1,7 @@
 import type { AdBillingEvent, BillingKind } from '@/domain/ad-billing'
 import { toCairoDate } from '@/lib/dates'
 
-import { graphGet } from './meta'
+import { graphGet, MetaRejectedError } from './meta'
 
 const MAX_PAGES = 10
 
@@ -63,4 +63,17 @@ export async function adAccountBilling(token: string, accountId: string, since: 
     if (!after) break
   }
   return events
+}
+
+export type AdAccountCheck = { accountId: string; name: string | null; problem: 'rejected' | 'unreachable' | null }
+
+// Reads the account's name and one line of its activity, since the billing comparison needs both.
+export async function checkAdAccount(token: string, accountId: string): Promise<AdAccountCheck> {
+  try {
+    const account = await graphGet<{ name?: string }>(token, `act_${accountId}`, { fields: 'name' })
+    await graphGet<Listing>(token, `act_${accountId}/activities`, { fields: 'event_type', limit: '1' })
+    return { accountId, name: account.name ?? null, problem: null }
+  } catch (error) {
+    return { accountId, name: null, problem: error instanceof MetaRejectedError ? 'rejected' : 'unreachable' }
+  }
 }
