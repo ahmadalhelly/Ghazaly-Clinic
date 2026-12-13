@@ -203,8 +203,12 @@ describe('payment fees, split payments and what is compared', () => {
     expect(scopeKinds('auto', false)).toEqual(['charge'])
     expect(scopeKinds('auto', undefined)).toEqual(['funding', 'charge'])
     expect(scopeKinds('funding', false)).toEqual(['funding'])
-    expect(scopeKinds('charge', true)).toEqual(['charge'])
-    expect(scopeKinds('both', true)).toEqual(['funding', 'charge'])
+    expect(scopeKinds('charge', false)).toEqual(['charge'])
+    // A prepaid account's charges are paid from its funds, not by card, so they are never Paid lines.
+    expect(scopeKinds('charge', true)).toEqual([])
+    expect(scopeKinds('both', true)).toEqual(['funding'])
+    expect(scopeKinds('both', false)).toEqual(['funding', 'charge'])
+    expect(scopeKinds('both', undefined)).toEqual(['funding', 'charge'])
   })
 })
 

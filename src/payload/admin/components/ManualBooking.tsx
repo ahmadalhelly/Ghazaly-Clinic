@@ -1,12 +1,13 @@
 'use client'
 
-import { useActionState, useEffect, useRef, useState, useTransition } from 'react'
+import { useActionState, useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import type { BookingChoices } from '@/domain/booking'
 
 import { checkPatient, createManualBooking, type BookingFormState, type PatientCheck, type PatientFill } from '../actions/bookings'
 import { Icon } from '../shell/Icon'
 import { Titled } from '../ui/Help'
+import { SheetLayer } from '../ui/Sheet'
 import { DayPicker } from './DayPicker'
 import { Amount, asOptions, Choice, Notes, type Option } from './booking-fields'
 
@@ -65,12 +66,7 @@ export function ManualBooking({
     if (state?.ok) setOpen(false)
   }, [state])
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  const close = useCallback(() => setOpen(false), [])
 
   return (
     <>
@@ -85,7 +81,7 @@ export function ManualBooking({
         </div>
       )}
       {open && (
-        <div className="gz-sheet-wrap" onClick={(event) => event.target === event.currentTarget && setOpen(false)}>
+        <SheetLayer onClose={close}>
           <form className="gz-sheet gz-sheet--wide" action={action} role="dialog" aria-modal="true" aria-labelledby="manual-booking-title">
             <div className="gz-sheet-head">
               <h3 id="manual-booking-title">حجز يدوي</h3>
@@ -188,7 +184,7 @@ export function ManualBooking({
               {pending ? 'بيتسجل…' : 'سجّل الحجز'}
             </button>
           </form>
-        </div>
+        </SheetLayer>
       )}
     </>
   )

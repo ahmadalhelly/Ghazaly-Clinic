@@ -73,22 +73,15 @@ export function isBlankLedgerRow(row: Partial<ExpenseFields & FundingFields>): b
   return !row.platform && !row.balance && !(row.accounts?.length ?? 0) && !row.method && !row.egp && !row.usd && !row.status && !row.notes?.trim()
 }
 
-export type MonthNet = { month: string; income: Money; spent: Money; net: Money }
+export type LedgerNet = { income: Money; spent: Money; net: Money }
 
-// Notion's yearly summary: the month's income less its expenses, every row counted whether paid or not.
-export function monthlyNet(
-  expenses: Pick<Expense, 'month' | 'amount'>[],
-  funding: Pick<Funding, 'month' | 'amount'>[],
-  months: string[],
-): MonthNet[] {
-  const sum = (rows: { month: string; amount: Money }[], month: string): Money =>
+// Notion's yearly summary for one month (2026-12) or a whole year (2026): income less expenses, every row counted whether paid or not.
+export function ledgerNet(expenses: Pick<Expense, 'month' | 'amount'>[], funding: Pick<Funding, 'month' | 'amount'>[], period: string): LedgerNet {
+  const sum = (rows: { month: string; amount: Money }[]): Money =>
     rows
-      .filter((row) => row.month === month)
+      .filter((row) => row.month.startsWith(period))
       .reduce((total, row) => ({ egp: total.egp + row.amount.egp, usd: total.usd + row.amount.usd }), { egp: 0, usd: 0 })
-  return months.flatMap((month) => {
-    const income = sum(funding, month)
-    const spent = sum(expenses, month)
-    if (!income.egp && !income.usd && !spent.egp && !spent.usd) return []
-    return [{ month, income, spent, net: { egp: income.egp - spent.egp, usd: income.usd - spent.usd } }]
-  })
+  const income = sum(funding)
+  const spent = sum(expenses)
+  return { income, spent, net: { egp: income.egp - spent.egp, usd: income.usd - spent.usd } }
 }

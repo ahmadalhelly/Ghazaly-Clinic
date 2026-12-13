@@ -1102,35 +1102,68 @@
   margin-block-end: 12px;
 }
 
-/* monthly net: Notion's yearly summary, newest month on top */
-.gz-net__month {
+/* ledger summary: what came in, what went out and the net for the chosen month or year */
+.gz-ledger-sum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.gz-ledger-sum > div {
+  min-inline-size: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gz-line2);
+  border-radius: var(--gz-r-sm);
+  background: var(--gz-tile);
+}
+
+.gz-ledger-sum dt {
+  font-size: 12px;
+  color: var(--gz-muted);
+}
+
+.gz-ledger-sum dd {
+  margin: 4px 0 0;
+  font-size: 18px;
   white-space: nowrap;
 }
 
-@media (min-width: 641px) {
-  .gz-net tr[aria-current] td {
-    background: var(--gz-tile);
-  }
-}
-
-.gz-net tr[aria-current] .gz-net__month {
-  color: var(--gz-accent);
-}
-
-.gz-net .gz-num {
-  white-space: nowrap;
-}
-
-.gz-net__usd {
+.gz-ledger-sum small {
   display: block;
   font-size: 11px;
   color: var(--gz-muted);
 }
 
+.gz-ledger-sum [data-tone='ok'] dt,
+.gz-ledger-sum [data-tone='ok'] dd {
+  color: var(--gz-ok);
+}
+
+.gz-ledger-sum [data-tone='danger'] dt,
+.gz-ledger-sum [data-tone='danger'] dd {
+  color: var(--gz-danger);
+}
+
+/* On a phone the three figures are lines, label on one side and amount on the other, so a long amount never gets cut. */
 @media (max-width: 640px) {
-  .gz-table.gz-net td.gz-net__month {
-    inline-size: 100%;
-    font-weight: 500;
+  .gz-ledger-sum {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .gz-ledger-sum > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .gz-ledger-sum dd {
+    margin: 0;
+    font-size: 15px;
+    text-align: end;
   }
 }
 

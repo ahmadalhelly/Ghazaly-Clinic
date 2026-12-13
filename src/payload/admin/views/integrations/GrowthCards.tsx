@@ -96,7 +96,7 @@ export function GrowthCards({ status, integrations, marketing, admin }: Props) {
         name="Meta Ads · الحسابات الإعلانية"
         group="الإعلانات"
         state={metaAdsState(integrations)}
-        text="الشحن والفواتير من الحسابات الإعلانية، ومقارنتها بشيت المصروفات في نوشن في صفحة التقارير المالية."
+        text="الشحن (Funded) والمدفوع بالكارت (Paid) من الحسابات الإعلانية، ومقارنتها بشيت المصروفات في نوشن في صفحة التقارير المالية."
         detail={integrations.metaAdsToken ? 'التوكن محفوظ ومشفر' : 'من Business Settings · System User بصلاحية ads_read'}
         action={<ConnectionTest service="metaAds" />}
       >
@@ -121,7 +121,7 @@ export function GrowthCards({ status, integrations, marketing, admin }: Props) {
         <EditToggle
           slug="integrations"
           path="metaAutoAdd"
-          label="ضيف الشحن والفواتير الناقصة في نوشن لوحدها"
+          label="ضيف الشحن والمدفوع بالكارت الناقص في نوشن لوحده"
           checked={integrations.metaAutoAdd}
           help="سيبها مقفولة لحد ما تراجع الفروقات في صفحة التقارير المالية أول مرة."
         />
