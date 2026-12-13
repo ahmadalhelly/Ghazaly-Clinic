@@ -14,6 +14,7 @@ import {
   fromClosure,
   fromClosureActive,
   fromExpenseFields,
+  fromExpensePatch,
   fromFundingFields,
   fromOutcome,
   withRegistrar,
@@ -117,4 +118,8 @@ export async function saveFunding(fields: FundingFields, pageId?: string): Promi
 // Notion keeps the trashed row for 30 days, so a row removed by mistake can be restored from the sheet's trash.
 export async function trashLedgerRow(sheet: LedgerSheet, pageId: string): Promise<void> {
   await trashPageIn(ledgerSource(sheet), pageId)
+}
+
+export async function patchExpense(pageId: string, patch: Parameters<typeof fromExpensePatch>[0]): Promise<void> {
+  await updatePageIn(ledgerSource('expense'), pageId, fromExpensePatch(patch))
 }

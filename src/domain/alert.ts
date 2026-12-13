@@ -11,6 +11,7 @@ export const ALERT_EVENTS = [
   'accountLocked',
   'credentialsChanged',
   'caseReview',
+  'financeMismatch',
 ] as const
 
 export type AlertEvent = (typeof ALERT_EVENTS)[number]
@@ -36,6 +37,7 @@ export const ALERT_EVENT_LABELS: Record<AlertEvent, string> = {
   accountLocked: 'حساب اتقفل من محاولات غلط',
   credentialsChanged: 'تغيير إيميل أو كلمة سر',
   caseReview: 'حالة متكررة محتاجة مراجعة',
+  financeMismatch: 'فرق بين ميتا ونوشن في المصروفات',
 }
 
 // Nobody is told about a part of the dashboard they can't open. `owner` events go to owners only.
@@ -50,4 +52,5 @@ export const ALERT_EVENT_ACCESS: Record<AlertEvent, Permission | 'owner'> = {
   accountLocked: 'owner',
   credentialsChanged: 'owner',
   caseReview: 'bookings',
+  financeMismatch: 'owner',
 }

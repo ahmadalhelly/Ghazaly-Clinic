@@ -3,9 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
+import { metaKept, metaLink, NOTION_KEPT } from '@/domain/ad-billing'
+import { compareWithMeta, expenseFromEvent, loadMetaSetup } from '@/features/finance/meta-billing'
 import { logger } from '@/lib/logger'
 import { notionRefusal } from '@/lib/notion/client'
-import { saveExpense, saveFunding, trashLedgerRow } from '@/lib/notion/mutations'
+import { patchExpense, saveExpense, saveFunding, trashLedgerRow } from '@/lib/notion/mutations'
 import { getLedgerChoices } from '@/lib/notion/queries'
 
 import { parseExpenseForm, parseFundingForm } from '../data/ledger-input'
@@ -54,6 +56,35 @@ export async function removeLedgerRow(_previous: LedgerFormState, formData: Form
   if (!parsed.success) return { ok: false, error: 'الصف ده مش موجود' }
   return writeToNotion('ledger remove', async () => {
     await trashLedgerRow(parsed.data.sheet, parsed.data.pageId)
+    return { ok: true }
+  })
+}
+
+const resolveInput = z.object({ key: z.string().min(3).max(200), choice: z.enum(['meta', 'notion', 'add', 'remove']) })
+
+const withNote = (notes: string, note: string) => [notes, note].filter(Boolean).join(' · ')
+
+// Only the difference's key comes from the page; what it refers to is worked out again here from Meta and Notion.
+export async function resolveMetaMismatch(_previous: LedgerFormState, formData: FormData): Promise<LedgerFormState> {
+  const { payload } = await requireOwner()
+  const parsed = resolveInput.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { ok: false, error: 'الاختيار ده مش مظبوط' }
+  const { key, choice } = parsed.data
+  return writeToNotion('meta mismatch', async () => {
+    const setup = await loadMetaSetup(payload)
+    if (!setup) return { ok: false, error: 'الحساب الإعلاني مش مربوط' }
+    const mismatch = (await compareWithMeta(setup)).mismatches.find((item) => item.key === key)
+    if (!mismatch) return { ok: true }
+    if (mismatch.kind === 'metaOnly' && choice === 'add') await saveExpense(expenseFromEvent(mismatch.event, mismatch.notionAccount))
+    else if (mismatch.kind === 'amount' && choice === 'meta') {
+      const amount = mismatch.event.currency === 'EGP' ? { egp: mismatch.event.amount } : { usd: mismatch.event.amount }
+      await patchExpense(mismatch.row.notionPageId, { ...amount, notes: withNote(mismatch.row.notes, metaLink(mismatch.event.id)) })
+    } else if (mismatch.kind === 'amount' && choice === 'notion')
+      await patchExpense(mismatch.row.notionPageId, { notes: withNote(mismatch.row.notes, metaKept(mismatch.event.id)) })
+    else if (mismatch.kind === 'notionOnly' && choice === 'notion')
+      await patchExpense(mismatch.row.notionPageId, { notes: withNote(mismatch.row.notes, NOTION_KEPT) })
+    else if (mismatch.kind === 'notionOnly' && choice === 'remove') await trashLedgerRow('expense', mismatch.row.notionPageId)
+    else return { ok: false, error: 'الاختيار ده مش مناسب للفرق ده' }
     return { ok: true }
   })
 }

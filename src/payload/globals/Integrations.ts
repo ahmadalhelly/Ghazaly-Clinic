@@ -68,6 +68,34 @@ export const Integrations: GlobalConfig = {
       'Facebook Page · Access Token',
       'توكن الصفحة بصلاحيات pages_read_engagement و instagram_basic. بيسحب ريلز فيسبوك وإنستجرام المربوط بالصفحة.',
     ),
+    {
+      type: 'collapsible',
+      label: 'ميتا · الحسابات الإعلانية (المصروفات)',
+      admin: {
+        description:
+          'من Business Settings في DM Solutions اعمل System User، واديله الحسابات الإعلانية، واعمل له توكن بصلاحية ads_read. اللوحة بتقرا منه الشحن والفواتير وبتقارنها بشيت المصروفات في نوشن.',
+      },
+      fields: [
+        secretField('metaAdsToken', 'System User · Access Token'),
+        {
+          name: 'metaAdAccounts',
+          label: 'الحسابات المربوطة',
+          type: 'textarea',
+          maxLength: 2000,
+          admin: {
+            description: 'سطر لكل حساب: رقم الحساب الإعلاني = اسمه في عمود @ في نوشن.',
+            placeholder: '1348267979391371 = Ghazaly Clinic EGP2\n2390259507790144 = Ghazaly Clinic EGP\n835702218351153 = EGP ACC',
+          },
+        },
+        {
+          name: 'metaAutoAdd',
+          label: 'ضيف الشحن والفواتير اللي ناقصة في نوشن لوحدها',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { description: 'سيبها مقفولة لحد ما تراجع الفروقات في صفحة التقارير المالية أول مرة.' },
+        },
+      ],
+    },
     secretField('tiktokEventsToken', 'TikTok Events API · Access Token'),
     secretField('googleBusinessToken', 'Google Business Profile · Refresh Token'),
     secretField('paymobApiKey', 'Paymob · API Key', 'المرحلة التانية. ممكن تتحط دلوقتي وما تشتغلش غير لما الدفع يتفعل.'),

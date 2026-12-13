@@ -433,3 +433,12 @@ export function toLedgerChoices(expense: Record<string, LedgerSchemaProperty>, f
     },
   }
 }
+
+// A difference settled from the panel changes only the amount it was about and leaves a note on the row.
+export function fromExpensePatch(patch: { egp?: number | null; usd?: number | null; notes?: string }) {
+  return {
+    ...(patch.egp !== undefined && { 'Value 🇪🇬': { number: patch.egp } }),
+    ...(patch.usd !== undefined && { 'Value 🇺🇸': { number: patch.usd } }),
+    ...(patch.notes !== undefined && { 'Notes 📝': text(patch.notes) }),
+  }
+}
