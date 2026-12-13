@@ -73,7 +73,7 @@ export const Integrations: GlobalConfig = {
       label: 'ميتا · الحسابات الإعلانية (المصروفات)',
       admin: {
         description:
-          'من Business Settings في DM Solutions اعمل System User، واديله الحسابات الإعلانية، واعمل له توكن بصلاحية ads_read. اللوحة بتقرا منه الشحن والمدفوع بالكارت وبتقارنهم بشيت المصروفات في نوشن.',
+          'من Business Settings في DM Solutions اعمل System User، واديله الحسابات الإعلانية، واعمل له توكن بصلاحية ads_read. اللوحة بتقرا منه الشحن والمدفوع بكارت بنكي وبتقارنهم بشيت المصروفات في نوشن.',
       },
       fields: [
         secretField('metaAdsToken', 'System User · Access Token'),
@@ -89,7 +89,7 @@ export const Integrations: GlobalConfig = {
         },
         {
           name: 'metaAutoAdd',
-          label: 'ضيف الشحن والمدفوع بالكارت اللي ناقص في نوشن لوحده',
+          label: 'ضيف الشحن والمدفوع بكارت بنكي اللي ناقص في نوشن لوحده',
           type: 'checkbox',
           defaultValue: false,
           admin: { description: 'سيبها مقفولة لحد ما تراجع الفروقات في صفحة التقارير المالية أول مرة.' },
@@ -100,10 +100,10 @@ export const Integrations: GlobalConfig = {
           type: 'select',
           defaultValue: 'auto',
           options: [
-            { value: 'auto', label: 'حسب نوع الحساب' },
-            { value: 'funding', label: 'الشحن بس (Funded)' },
-            { value: 'charge', label: 'المدفوع بالكارت بس (Paid)' },
-            { value: 'both', label: 'الشحن والمدفوع بالكارت' },
+            { value: 'auto', label: 'حسب طريقة دفع الحساب' },
+            { value: 'funding', label: 'الشحن بس' },
+            { value: 'charge', label: 'المدفوع بكارت بنكي بس' },
+            { value: 'both', label: 'الشحن والمدفوع بكارت بنكي' },
           ],
         },
         {

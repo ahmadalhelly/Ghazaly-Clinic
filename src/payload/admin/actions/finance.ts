@@ -107,13 +107,19 @@ export async function saveMetaCompareSettings(_previous: LedgerFormState, formDa
   const { payload } = await requirePermission('financeEdit')
   const parsed = settingsInput.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { ok: false, error: 'الرسوم لازم رقم من 0 لـ 500 جنيه' }
+  const wanted = { metaBillingScope: parsed.data.scope, metaIgnoreFees: parsed.data.ignoreFees === 'on', metaFeeLimit: parsed.data.feeLimit }
   try {
-    await payload.updateGlobal({
-      slug: 'integrations',
-      data: { metaBillingScope: parsed.data.scope, metaIgnoreFees: parsed.data.ignoreFees === 'on', metaFeeLimit: parsed.data.feeLimit },
-      depth: 0,
-      overrideAccess: true,
-    })
+    await payload.updateGlobal({ slug: 'integrations', data: wanted, depth: 0, overrideAccess: true })
+    // Read back, so a save that didn't stick says so instead of showing «اتحفظ».
+    const saved = await payload.findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true })
+    if (
+      saved.metaBillingScope !== wanted.metaBillingScope ||
+      saved.metaIgnoreFees !== wanted.metaIgnoreFees ||
+      saved.metaFeeLimit !== wanted.metaFeeLimit
+    ) {
+      logger.error('meta compare settings did not stick', { wanted, saved: { scope: saved.metaBillingScope, fees: saved.metaIgnoreFees } })
+      return { ok: false, error: 'الاختيار ما اتحفظش، حاول مرة تانية' }
+    }
   } catch (error) {
     logger.error('meta compare settings failed', { error: String(error) })
     return { ok: false, error: 'تعذّر الحفظ، حاول مرة تانية' }

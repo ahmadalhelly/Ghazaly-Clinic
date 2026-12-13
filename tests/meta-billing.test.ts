@@ -106,6 +106,29 @@ describe('Meta activity parsing', () => {
     expect(parsed).toEqual({ id: '111-tx-9', accountId: '111', kind: 'funding', date: '2026-12-12', amount: 10000, currency: 'EGP' })
   })
 
+  it('keeps a charge only when a bank card paid it and it went through', () => {
+    const charge = (extra: Record<string, unknown>, paidByCard = true) =>
+      parseBillingActivity(
+        '111',
+        'EGP',
+        {
+          event_type: 'ad_account_billing_charge',
+          event_time: '2026-12-11T10:00:00+0000',
+          extra_data: JSON.stringify({ new_value: 500000, currency: 'EGP', transaction_id: 'tx-1', ...extra }),
+        },
+        paidByCard,
+      )
+    expect(charge({ payment_method: 'Credit card' })?.amount).toBe(5000)
+    expect(charge({ payment_method: 'Prepaid funds' })).toBeNull()
+    expect(charge({ payment_option: 'STORED_BALANCE' })).toBeNull()
+    expect(charge({ payment_method: 'Visa', payment_status: 'Failed' })).toBeNull()
+    expect(charge({ payment_method: 'Visa', status: 'completed' })?.kind).toBe('charge')
+    // A record that names no method follows the account's own payment method.
+    expect(charge({})?.kind).toBe('charge')
+    expect(charge({}, false)).toBeNull()
+    expect(charge({ payment_method: 'Mastercard' }, false)?.kind).toBe('charge')
+  })
+
   it('ignores other events and unreadable extra data', () => {
     expect(
       parseBillingActivity('111', 'EGP', { event_type: 'update_ad_set_budget', event_time: '2026-12-11T10:00:00+0000', extra_data: '{}' }),
