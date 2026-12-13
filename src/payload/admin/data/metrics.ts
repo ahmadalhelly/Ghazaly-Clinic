@@ -1,5 +1,6 @@
 import type { Booking, BookingSource } from '@/domain/booking'
 import { addDays } from '@/lib/dates'
+import { cameIn, isDue } from './performance'
 
 export const SOURCE_GROUPS: { label: string; sources: BookingSource[] }[] = [
   { label: 'إعلانات فيسبوك وإنستجرام', sources: ['facebook', 'instagram', 'messenger'] },
@@ -40,10 +41,8 @@ export function changeText(current: number, previous: number): { text: string; t
 }
 
 export function attendanceRate(bookings: Booking[], from: string, today: string): number | null {
-  const due = bookings.filter((booking) => booking.date && booking.date >= from && booking.date < today)
-  const attended = due.filter((booking) => booking.attendance === 'attended').length
-  const missed = due.filter((booking) => booking.attendance === 'noShow').length
-  return attended + missed === 0 ? null : Math.round((attended / (attended + missed)) * 100)
+  const due = bookings.filter((booking) => booking.date && booking.date >= from && isDue(booking, today))
+  return due.length ? Math.round((due.filter(cameIn).length / due.length) * 100) : null
 }
 
 export function sourceSharesFrom(counts: Partial<Record<BookingSource, number>>): { label: string; value: number | null }[] {

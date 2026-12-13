@@ -3,8 +3,10 @@ import type { Booking, BookingSource } from '@/domain/booking'
 export type Tally = {
   bookings: number
   confirmed: number
+  due: number
   attended: number
   noShow: number
+  unrecorded: number
   operations: number
   cancelled: number
 }
@@ -18,27 +20,36 @@ export type ModeratorTally = Tally & { name: string }
 // Per-month counts only: the reports page never sends a patient's booking to the browser.
 export type MonthStats = { month: string; tally: Tally; moderators: ModeratorTally[]; sources: SourceCounts }
 
-const EMPTY: Tally = { bookings: 0, confirmed: 0, attended: 0, noShow: 0, operations: 0, cancelled: 0 }
+const EMPTY: Tally = { bookings: 0, confirmed: 0, due: 0, attended: 0, noShow: 0, unrecorded: 0, operations: 0, cancelled: 0 }
 
 const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : null)
 
 export const UNASSIGNED = 'غير مسجّل'
 
-const cameIn = (booking: Booking) => booking.attendance === 'attended' || booking.outcome === 'done'
+export const cameIn = (booking: Booking) => booking.attendance === 'attended' || booking.outcome === 'done'
 
-export function tally(bookings: Booking[]): Tally {
+// A booking counts toward attendance once its exam day has passed, unless it was cancelled or postponed.
+export const isDue = (booking: Booking, today: string) =>
+  cameIn(booking) ||
+  booking.attendance === 'noShow' ||
+  (booking.status !== 'cancelled' && booking.attendance !== 'postponed' && !!booking.date && booking.date < today)
+
+export function tally(bookings: Booking[], today: string): Tally {
+  const due = bookings.filter((booking) => isDue(booking, today))
   return {
     bookings: bookings.length,
     confirmed: bookings.filter((booking) => booking.status === 'confirmed' || cameIn(booking)).length,
-    attended: bookings.filter(cameIn).length,
-    noShow: bookings.filter((booking) => booking.attendance === 'noShow' && !cameIn(booking)).length,
+    due: due.length,
+    attended: due.filter(cameIn).length,
+    noShow: due.filter((booking) => booking.attendance === 'noShow' && !cameIn(booking)).length,
+    unrecorded: due.filter((booking) => booking.attendance === 'unknown' && !cameIn(booking)).length,
     operations: bookings.filter((booking) => booking.outcome === 'done').length,
     cancelled: bookings.filter((booking) => booking.status === 'cancelled').length,
   }
 }
 
 export function rates(counts: Tally): Rates {
-  return { attendanceRate: percent(counts.attended, counts.attended + counts.noShow), conversionRate: percent(counts.operations, counts.attended) }
+  return { attendanceRate: percent(counts.attended, counts.due), conversionRate: percent(counts.operations, counts.attended) }
 }
 
 export function addTallies(rows: Tally[]): Tally {
@@ -46,8 +57,10 @@ export function addTallies(rows: Tally[]): Tally {
     (sum, row) => ({
       bookings: sum.bookings + row.bookings,
       confirmed: sum.confirmed + row.confirmed,
+      due: sum.due + row.due,
       attended: sum.attended + row.attended,
       noShow: sum.noShow + row.noShow,
+      unrecorded: sum.unrecorded + row.unrecorded,
       operations: sum.operations + row.operations,
       cancelled: sum.cancelled + row.cancelled,
     }),
@@ -67,13 +80,18 @@ export function addSources(rows: SourceCounts[]): SourceCounts {
   return sum
 }
 
-export function monthStats(month: string, bookings: Booking[]): MonthStats {
+export function monthStats(month: string, bookings: Booking[], today: string): MonthStats {
   const groups = new Map<string, Booking[]>()
   for (const booking of bookings) {
     const name = booking.registeredBy?.trim() || UNASSIGNED
     groups.set(name, [...(groups.get(name) ?? []), booking])
   }
-  return { month, tally: tally(bookings), moderators: [...groups].map(([name, own]) => ({ name, ...tally(own) })), sources: countSources(bookings) }
+  return {
+    month,
+    tally: tally(bookings, today),
+    moderators: [...groups].map(([name, own]) => ({ name, ...tally(own, today) })),
+    sources: countSources(bookings),
+  }
 }
 
 export type ModeratorRow = Tally & Rates & { name: string }

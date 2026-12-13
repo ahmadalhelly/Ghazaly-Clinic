@@ -165,7 +165,9 @@ describe('report ranges', () => {
   })
 })
 
-const visit = (fields: Partial<Booking>) => ({ status: 'new', attendance: 'unknown', outcome: 'unknown', source: 'facebook', ...fields }) as Booking
+const TODAY = '2026-12-13'
+const visit = (fields: Partial<Booking>) =>
+  ({ status: 'new', attendance: 'unknown', outcome: 'unknown', source: 'facebook', date: '2026-12-02', ...fields }) as Booking
 
 describe('moderation performance', () => {
   const bookings = [
@@ -177,20 +179,37 @@ describe('moderation performance', () => {
   ]
 
   it('counts attendance and conversion to operations', () => {
-    const counts = tally(bookings)
+    const counts = tally(bookings, TODAY)
     expect(counts).toMatchObject({ bookings: 5, attended: 3, noShow: 1, operations: 2, cancelled: 1 })
     expect(rates(counts)).toEqual({ attendanceRate: 75, conversionRate: 67 })
     expect(addTallies([counts, counts]).bookings).toBe(10)
   })
 
   it('treats a done operation as attended so conversion never passes 100%', () => {
-    const counts = tally([visit({ outcome: 'done' }), visit({ attendance: 'noShow', outcome: 'done' }), visit({ attendance: 'attended' })])
+    const counts = tally([visit({ outcome: 'done' }), visit({ attendance: 'noShow', outcome: 'done' }), visit({ attendance: 'attended' })], TODAY)
     expect(counts).toMatchObject({ attended: 3, noShow: 0, operations: 2 })
     expect(rates(counts)).toEqual({ attendanceRate: 100, conversionRate: 67 })
   })
 
+  it('counts unrecorded past bookings against attendance and skips upcoming or postponed ones', () => {
+    const counts = tally(
+      [
+        visit({ attendance: 'attended' }),
+        visit({ outcome: 'done', date: null }),
+        visit({}),
+        visit({}),
+        visit({ date: '2026-12-20' }),
+        visit({ attendance: 'postponed' }),
+        visit({ status: 'cancelled' }),
+      ],
+      TODAY,
+    )
+    expect(counts).toMatchObject({ bookings: 7, due: 4, attended: 2, unrecorded: 2, noShow: 0, operations: 1 })
+    expect(rates(counts)).toEqual({ attendanceRate: 50, conversionRate: 50 })
+  })
+
   it('ranks moderators by operations and keeps unregistered bookings visible', () => {
-    const rows = byModerator([monthStats('2026-11', bookings.slice(0, 2)), monthStats('2026-12', bookings.slice(2))])
+    const rows = byModerator([monthStats('2026-11', bookings.slice(0, 2), TODAY), monthStats('2026-12', bookings.slice(2), TODAY)])
     expect(rows.map((row) => row.name)).toEqual(['Mariem', 'Ayat', UNASSIGNED])
     expect(rows[0]).toMatchObject({ bookings: 3, operations: 1, attendanceRate: 67, conversionRate: 50 })
   })
