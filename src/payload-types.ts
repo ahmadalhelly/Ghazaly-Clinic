@@ -87,6 +87,7 @@ export interface Config {
     alerts: Alert;
     visits: Visit;
     payslips: Payslip;
+    'payroll-months': PayrollMonth;
     'case-decisions': CaseDecision;
     'staff-presence': StaffPresence;
     'payload-kv': PayloadKv;
@@ -117,6 +118,7 @@ export interface Config {
     alerts: AlertsSelect<false> | AlertsSelect<true>;
     visits: VisitsSelect<false> | VisitsSelect<true>;
     payslips: PayslipsSelect<false> | PayslipsSelect<true>;
+    'payroll-months': PayrollMonthsSelect<false> | PayrollMonthsSelect<true>;
     'case-decisions': CaseDecisionsSelect<false> | CaseDecisionsSelect<true>;
     'staff-presence': StaffPresenceSelect<false> | StaffPresenceSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -924,6 +926,17 @@ export interface Payslip {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payroll-months".
+ */
+export interface PayrollMonth {
+  id: number;
+  month: string;
+  callCenterSplit: 'higher' | 'lower' | 'own' | 'each';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "case-decisions".
  */
 export interface CaseDecision {
@@ -1161,6 +1174,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'payslips';
         value: number | Payslip;
+      } | null)
+    | ({
+        relationTo: 'payroll-months';
+        value: number | PayrollMonth;
       } | null)
     | ({
         relationTo: 'case-decisions';
@@ -1680,6 +1697,16 @@ export interface PayslipsSelect<T extends boolean = true> {
   gift?: T;
   eid?: T;
   announcedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payroll-months_select".
+ */
+export interface PayrollMonthsSelect<T extends boolean = true> {
+  month?: T;
+  callCenterSplit?: T;
   updatedAt?: T;
   createdAt?: T;
 }

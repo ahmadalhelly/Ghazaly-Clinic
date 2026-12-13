@@ -72,7 +72,11 @@ export async function StatsView(props: AdminViewServerProps) {
         <Kpi label="زوار" value={stats.visitors.toLocaleString('en-US')} note={`آخر ${period.label}`} series={series} />
         <Kpi label="مشاهدات الصفحات" value={stats.views.toLocaleString('en-US')} />
         <Kpi label="فتحوا الحجز" value={stats.bookingOpens.toLocaleString('en-US')} note={percent(stats.bookingOpens, stats.visitors) ?? undefined} />
-        <Kpi label="حجزوا من الموقع" value={stats.bookings.toLocaleString('en-US')} note={percent(stats.bookings, stats.visitors) ? `${percent(stats.bookings, stats.visitors)} من الزوار` : undefined} />
+        <Kpi
+          label="حجزوا من الموقع"
+          value={stats.bookings.toLocaleString('en-US')}
+          note={percent(stats.bookings, stats.visitors) ? `${percent(stats.bookings, stats.visitors)} من الزوار` : undefined}
+        />
       </div>
       {empty ? (
         <Card>
@@ -80,7 +84,12 @@ export async function StatsView(props: AdminViewServerProps) {
         </Card>
       ) : (
         <div className="gz-grid">
-          <Card title="جايين منين" help="أول دخول للزائر في اليوم. الحجز بيتنسب لآخر مصدر مش مباشر جه منه في نفس اليوم." meta="زوار · حجوزات" span={6}>
+          <Card
+            title="جايين منين"
+            help="أول دخول للزائر في اليوم. الحجز بيتنسب لآخر مصدر مش مباشر جه منه في نفس اليوم."
+            meta="زوار · حجوزات"
+            span={6}
+          >
             <Bars
               rows={stats.channels.map((row) => ({
                 label: CHANNEL_LABEL[row.channel],

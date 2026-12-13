@@ -50,12 +50,26 @@ function summary(state: SiteUpdateState): { label: string; tone: Tone } {
   return { label: 'الموقع بأحدث نسخة', tone: 'ok' }
 }
 
-function DeployButton({ kind, build, disabled, children }: { kind: Deployment['kind']; build: ImageBuild | null; disabled: boolean; children: string }) {
+function DeployButton({
+  kind,
+  build,
+  disabled,
+  children,
+}: {
+  kind: Deployment['kind']
+  build: ImageBuild | null
+  disabled: boolean
+  children: string
+}) {
   return (
     <form action={requestDeployment}>
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="tag" value={build?.sha ?? ''} />
-      <ConfirmButton className={kind === 'update' ? 'gz-btn gz-btn--book' : 'gz-btn gz-btn--ghost'} confirmLabel="اضغط تاني للتأكيد" disabled={disabled || !build}>
+      <ConfirmButton
+        className={kind === 'update' ? 'gz-btn gz-btn--book' : 'gz-btn gz-btn--ghost'}
+        confirmLabel="اضغط تاني للتأكيد"
+        disabled={disabled || !build}
+      >
         {children}
       </ConfirmButton>
     </form>
@@ -87,10 +101,7 @@ export async function UpdatesView(props: AdminViewServerProps) {
       )}
 
       <div className="gz-grid">
-        <Card
-          title="آخر نسخة جاهزة"
-          action={<RefreshButton label="شوف النسخ الجديدة" pendingLabel="بيدور على GitHub…" />}
-        >
+        <Card title="آخر نسخة جاهزة" action={<RefreshButton label="شوف النسخ الجديدة" pendingLabel="بيدور على GitHub…" />}>
           <p className="gz-update-status">
             <Pill tone={status.tone}>{status.label}</Pill>
           </p>
@@ -125,7 +136,9 @@ export async function UpdatesView(props: AdminViewServerProps) {
               {KIND[state.open.kind]}: {STATUS[state.open.status].label}. الموقع ممكن يقف ثواني وهو بيقوم بالنسخة الجديدة.
             </p>
           )}
-          {state.previous && !state.open && <p className="gz-muted">الرجوع بيرجّع الكود بس. لو النسخة الجديدة غيّرت في شكل البيانات، خد نسخة احتياطية الأول.</p>}
+          {state.previous && !state.open && (
+            <p className="gz-muted">الرجوع بيرجّع الكود بس. لو النسخة الجديدة غيّرت في شكل البيانات، خد نسخة احتياطية الأول.</p>
+          )}
           {!state.agentReady && <p className="gz-notice">السيرفر لسه مش متجهز للتحديث من اللوحة.</p>}
           {state.githubProblem && (
             <form action={saveGithubToken} className="gz-form">

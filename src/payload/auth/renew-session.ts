@@ -14,7 +14,12 @@ function issuedAt(token: string): number | null {
 
 // Sessions expire after a month without use rather than a year after sign-in: a device that opens
 // the dashboard gets a fresh month at most once a day, so the team still signs in only once per device.
-export async function renewedSessionCookie(payload: Payload, user: NonNullable<PayloadRequest['user']>, token: string | undefined, now = Date.now()): Promise<string | null> {
+export async function renewedSessionCookie(
+  payload: Payload,
+  user: NonNullable<PayloadRequest['user']>,
+  token: string | undefined,
+  now = Date.now(),
+): Promise<string | null> {
   const issued = token ? issuedAt(token) : null
   if (issued === null || now - issued < RENEW_AFTER_MS) return null
   const users = payload.collections.users

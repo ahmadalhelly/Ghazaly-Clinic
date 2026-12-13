@@ -136,5 +136,7 @@ function matches(rule: FilterRule, booking: Booking): boolean {
 
 export function applyRules(bookings: Booking[], rules: FilterRule[], match: FilterMatch): Booking[] {
   if (rules.length === 0) return bookings
-  return bookings.filter((booking) => (match === 'any' ? rules.some((rule) => matches(rule, booking)) : rules.every((rule) => matches(rule, booking))))
+  return bookings.filter((booking) =>
+    match === 'any' ? rules.some((rule) => matches(rule, booking)) : rules.every((rule) => matches(rule, booking)),
+  )
 }

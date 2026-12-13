@@ -106,7 +106,10 @@ export async function ActivityView(props: AdminViewServerProps) {
   const entries = await req.payload.find({ collection: 'audit-entries', ...query })
   return (
     <AdminPage {...props}>
-      <Intro title="سجل النشاط" help="مين أضاف أو عدّل أو نشر أو مسح إيه، وإمتى، والخانات اللي اتغيرت. القيم نفسها مش بتتسجل. بيتمسح لوحده بعد سنة." />
+      <Intro
+        title="سجل النشاط"
+        help="مين أضاف أو عدّل أو نشر أو مسح إيه، وإمتى، والخانات اللي اتغيرت. القيم نفسها مش بتتسجل. بيتمسح لوحده بعد سنة."
+      />
       <Card title="التعديلات" action={tabs}>
         {entries.docs.length === 0 ? (
           <Empty title="لسه مفيش تعديلات متسجلة" />

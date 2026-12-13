@@ -106,11 +106,11 @@ export function EditScope({ drafts = false, children }: { drafts?: boolean; chil
   return (
     <ScopeContext.Provider value={value}>
       <CommitContext.Provider value={commit}>
-      <StagedContext.Provider value={snapshot}>
-        <div key={generation} className="gz-scope" data-staged={count > 0 || undefined}>
-          {children}
-        </div>
-      </StagedContext.Provider>
+        <StagedContext.Provider value={snapshot}>
+          <div key={generation} className="gz-scope" data-staged={count > 0 || undefined}>
+            {children}
+          </div>
+        </StagedContext.Provider>
       </CommitContext.Provider>
       {count > 0 &&
         createPortal(

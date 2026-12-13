@@ -31,8 +31,8 @@ export const recoverBookingDrafts: TaskConfig<{ input: object; output: Output }>
     let contacted = 0
     for (const draft of drafts.docs) {
       const message = fillTemplate(notifications.whatsapp?.draftRecovery ?? '', {
-        'الاسم': draft.patientName ?? '',
-        'الفرع': draft.branch ? BRANCH_NAMES[draft.branch] : '',
+        الاسم: draft.patientName ?? '',
+        الفرع: draft.branch ? BRANCH_NAMES[draft.branch] : '',
       })
       const sent = await sendSiteEvent(
         payload,

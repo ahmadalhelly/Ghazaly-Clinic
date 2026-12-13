@@ -11,7 +11,9 @@ const nobody: FieldAccess = () => false
 const issueToken: CollectionBeforeChangeHook<Invite> = async ({ data, operation, req }) => {
   if (req.user && (operation === 'create' || data.role !== undefined)) {
     const roleId = typeof data.role === 'object' && data.role !== null ? data.role.id : data.role
-    const role = roleId ? await req.payload.findByID({ collection: 'roles', id: roleId, depth: 0, overrideAccess: true, req, disableErrors: true }) : null
+    const role = roleId
+      ? await req.payload.findByID({ collection: 'roles', id: roleId, depth: 0, overrideAccess: true, req, disableErrors: true })
+      : null
     if (!role) throw new APIError('اختار دور للدعوة.', 400, undefined, true)
     if (!canGrant(req.user, role.permissions ?? [])) {
       throw new APIError('الدور ده فيه صلاحيات إنت معندكش، فالمالك بس اللي يقدر يعمل دعوة بيه.', 403, undefined, true)
@@ -34,10 +36,22 @@ export const Invites: CollectionConfig = {
     // Optional in the database so deleting a role only closes its invites instead of failing.
     { name: 'role', label: 'الدور', type: 'relationship', relationTo: 'roles' },
     { name: 'maxUses', label: 'عدد مرات الاستخدام', type: 'number', min: 1, max: 100, admin: { description: 'فاضي = من غير حد.' } },
-    { name: 'expiresAt', label: 'تنتهي يوم', type: 'date', admin: { date: { pickerAppearance: 'dayAndTime' }, description: 'فاضي = مالهاش تاريخ انتهاء.' } },
+    {
+      name: 'expiresAt',
+      label: 'تنتهي يوم',
+      type: 'date',
+      admin: { date: { pickerAppearance: 'dayAndTime' }, description: 'فاضي = مالهاش تاريخ انتهاء.' },
+    },
     { name: 'active', label: 'شغالة', type: 'checkbox', defaultValue: true, index: true },
     { name: 'uses', label: 'اتستخدمت', type: 'number', defaultValue: 0, access: { create: nobody, update: nobody }, admin: { readOnly: true } },
-    { name: 'createdBy', label: 'عملها', type: 'relationship', relationTo: 'users', access: { create: nobody, update: nobody }, admin: { readOnly: true } },
+    {
+      name: 'createdBy',
+      label: 'عملها',
+      type: 'relationship',
+      relationTo: 'users',
+      access: { create: nobody, update: nobody },
+      admin: { readOnly: true },
+    },
     { name: 'tokenHash', type: 'text', unique: true, index: true, access: { read: nobody, create: nobody, update: nobody }, admin: { hidden: true } },
     { name: 'sealedToken', type: 'text', access: { read: nobody, create: nobody, update: nobody }, admin: { hidden: true } },
   ],

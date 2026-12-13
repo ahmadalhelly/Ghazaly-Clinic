@@ -7,7 +7,7 @@ import { monthName, money, morningWords, stripText, visibleLines } from '@/featu
 
 import { Celebration, ClapButton } from '../../components/Celebration'
 import { dataOf, loadMonthsBookings } from '../../data/notion'
-import { loadExtras, loadPayrollMonths, loadPayrollSetup, monthCases, type PayrollSetup } from '../../data/payroll'
+import { loadExtras, loadMonthSplits, loadPayrollMonths, loadPayrollSetup, monthCases, monthRules, type PayrollSetup } from '../../data/payroll'
 import { loadCaseDecisions } from '../../data/payroll-cases'
 import { shiftMonth } from '../../data/report-range'
 import { Icon } from '../../shell/Icon'
@@ -23,9 +23,14 @@ const standingsOf = cache(async (req: PayloadRequest, given: Booking[] | null, m
   if (setup.members.length === 0) return null
   const bookings = given ?? dataOf(await loadMonthsBookings(req, [month]))?.[0]?.bookings
   if (!bookings) return null
-  const [extras, decisions] = await Promise.all([loadExtras(req.payload, [month]), loadCaseDecisions(req.payload, [month])])
+  const [extras, decisions, splits] = await Promise.all([
+    loadExtras(req.payload, [month]),
+    loadCaseDecisions(req.payload, [month]),
+    loadMonthSplits(req.payload, [month]),
+  ])
   const cases = monthCases(bookings, setup, decisions)
-  return { setup, ranked: statements(cases, setup.members, setup.rules, extras.get(month)?.extras ?? new Map()) }
+  const rules = monthRules(setup.rules, splits.get(month))
+  return { setup, ranked: statements(cases, setup.members, rules, extras.get(month)?.extras ?? new Map()) }
 })
 
 const isMember = (standings: Standings, id: unknown) => standings.setup.members.some((member) => member.id === id)

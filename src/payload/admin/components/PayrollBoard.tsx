@@ -2,10 +2,10 @@
 
 import { Fragment, useState, useTransition } from 'react'
 
-import type { Extras } from '@/features/payroll/commission'
+import type { CallCenterSplit, Extras } from '@/features/payroll/commission'
 import { money, monthName } from '@/features/payroll/wording'
 
-import { announceMonth, savePayslip } from '../actions/payroll'
+import { announceMonth, saveMonthSplit, savePayslip } from '../actions/payroll'
 import type { CaseLine, MonthPayroll } from '../data/payroll'
 import { formatDay } from '../labels'
 import { Icon } from '../shell/Icon'
@@ -14,7 +14,7 @@ import { Kpi } from '../ui/Kpi'
 import { Empty, Pill } from '../ui/Status'
 import { DuplicateCases } from './DuplicateCases'
 
-type Props = { months: MonthPayroll[]; current: string; sharedNote: string }
+type Props = { months: MonthPayroll[]; current: string; general: CallCenterSplit; sharedOn: boolean }
 
 const EXTRAS: { key: keyof Extras; label: string }[] = [
   { key: 'bonus', label: 'مكافأة' },
@@ -23,6 +23,65 @@ const EXTRAS: { key: keyof Extras; label: string }[] = [
 ]
 
 type Status = { tone: 'ok' | 'danger'; text: string } | null
+
+type SplitOption = { value: CallCenterSplit; label: string; note: string }
+
+const FIRST_SPLIT: SplitOption = { value: 'own', label: 'حسب شريحتها', note: 'بتتقسم حسب شريحة كل واحدة' }
+
+const SPLITS: SplitOption[] = [
+  FIRST_SPLIT,
+  { value: 'each', label: 'حالة لكل واحدة', note: 'بتتحسب كاملة لكل واحدة' },
+  { value: 'higher', label: 'شريحة الأعلى', note: 'بتتقسم على شريحة الأعلى' },
+  { value: 'lower', label: 'شريحة الأقل', note: 'بتتقسم على شريحة الأقل' },
+]
+
+const splitOf = (value: CallCenterSplit) => SPLITS.find((split) => split.value === value) ?? FIRST_SPLIT
+
+// One month's way of splitting the shared cases. The general setting's choice carries a badge, so it is clear
+// that any other pick changes this month only.
+function MonthSplit({ month, split, general }: { month: string; split: CallCenterSplit; general: CallCenterSplit }) {
+  const [current, setCurrent] = useState(split)
+  const [error, setError] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+  const generalLabel = splitOf(general).label
+
+  const pick = (value: CallCenterSplit) => {
+    if (value === current || pending) return
+    const before = current
+    setCurrent(value)
+    setError(null)
+    startTransition(async () => {
+      const result = await saveMonthSplit({ month, split: value })
+      if (!result.ok) {
+        setCurrent(before)
+        setError(result.error)
+      }
+    })
+  }
+
+  return (
+    <div className="gz-month-split">
+      <div className="gz-seg gz-seg--grid" role="group" aria-label={`حساب الشير في ${monthName(month)}`}>
+        {SPLITS.map((option) => (
+          <button key={option.value} type="button" aria-pressed={current === option.value} aria-busy={pending} onClick={() => pick(option.value)}>
+            {option.label}
+            {option.value === general && <small className="gz-seg__badge">العام</small>}
+          </button>
+        ))}
+      </div>
+      <p className="gz-month-split__hint">
+        {current === general
+          ? `الشهر ده ماشي على الاختيار العام «${generalLabel}». لو اخترت غيره، بيتغير للشهر ده بس.`
+          : `الشهر ده متغيّر عن الاختيار العام «${generalLabel}»، والتغيير ده للشهر ده بس. لو رجعت للاختيار اللي عليه «العام»، الشهر بيمشي عليه تاني.`}
+      </p>
+      {error && (
+        <p className="gz-alert" data-tone="danger" role="status">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
 
 const KIND_LABEL: Record<CaseLine['kind'], string | null> = { own: null, referral: 'ريفيرال', shared: 'شير' }
 
@@ -85,7 +144,7 @@ function ExtrasRow({ month, member, initial }: { month: string; member: number; 
   )
 }
 
-export function PayrollBoard({ months, current, sharedNote }: Props) {
+export function PayrollBoard({ months, current, general, sharedOn }: Props) {
   const [selected, setSelected] = useState(current)
   const [opened, setOpened] = useState<number | null>(null)
   const [announcement, setAnnouncement] = useState<Status>(null)
@@ -133,9 +192,15 @@ export function PayrollBoard({ months, current, sharedNote }: Props) {
               text
               note={leader && leader.cases > 0 ? `${leader.cases} حالة · ${money(leader.commission)} كوميشن` : 'مفيش حالات اتقفلت لسه'}
             />
-            <Kpi label="حالات الشير" value={String(month.callCenter)} note={sharedNote} />
+            <Kpi label="حالات الشير" value={String(month.callCenter)} note={sharedOn ? splitOf(month.split).note : 'متوقفة، مش بتتحسب'} />
             <Kpi label="إجمالي المرتبات" value={money(total)} note={`${month.statements.length} في الفريق`} />
           </div>
+
+          {sharedOn && (
+            <Card title="حساب حالات الشير" meta={monthName(month.month)}>
+              <MonthSplit key={`${month.month}-${month.split}`} month={month.month} split={month.split} general={general} />
+            </Card>
+          )}
 
           <Card
             title={`كشف ${monthName(month.month)}`}

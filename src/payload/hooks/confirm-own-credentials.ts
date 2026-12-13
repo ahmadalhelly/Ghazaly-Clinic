@@ -17,7 +17,11 @@ export const confirmOwnCredentials: CollectionBeforeChangeHook<User> = async ({ 
   const changesPassword = typeof incoming.password === 'string' && incoming.password !== ''
   if (!changesEmail && !changesPassword) return rest
 
-  const stored = await req.payload.db.findOne<User & { hash?: string; salt?: string }>({ collection: 'users', where: { id: { equals: originalDoc.id } }, req })
+  const stored = await req.payload.db.findOne<User & { hash?: string; salt?: string }>({
+    collection: 'users',
+    where: { id: { equals: originalDoc.id } },
+    req,
+  })
   if (typeof currentPassword !== 'string' || !stored || !(await matchesPassword(currentPassword, stored))) {
     throw new APIError('اكتب كلمة السر الحالية صح عشان تغيّر الإيميل أو كلمة السر.', 403, undefined, true)
   }

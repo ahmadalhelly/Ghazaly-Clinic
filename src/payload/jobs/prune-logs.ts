@@ -20,7 +20,9 @@ export const pruneLogs: TaskConfig<{ input: object; output: Output }> = {
       payload.delete({ collection: 'audit-entries', where: { createdAt: { less_than: before(365) } }, overrideAccess: true, req }),
     ])
     // Visits pile up by the thousand, so they go in one statement instead of being loaded first.
-    const visits = await (payload.db as unknown as PostgresAdapter).drizzle.execute(sql`delete from visits where created_at < now() - interval '400 days'`)
+    const visits = await (payload.db as unknown as PostgresAdapter).drizzle.execute(
+      sql`delete from visits where created_at < now() - interval '400 days'`,
+    )
     return { output: { removed: batches.reduce((sum, batch) => sum + batch.docs.length, visits.rowCount ?? 0) } }
   },
 }

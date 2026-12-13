@@ -1,0 +1,31 @@
+import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
+
+export async function up({ db }: MigrateUpArgs): Promise<void> {
+  await db.execute(sql`
+   CREATE TYPE "public"."enum_payroll_months_call_center_split" AS ENUM('higher', 'lower', 'own', 'each');
+  CREATE TABLE "payroll_months" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"month" varchar NOT NULL,
+  	"call_center_split" "enum_payroll_months_call_center_split" NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "payroll_months_id" integer;
+  CREATE UNIQUE INDEX "payroll_months_month_idx" ON "payroll_months" USING btree ("month");
+  CREATE INDEX "payroll_months_updated_at_idx" ON "payroll_months" USING btree ("updated_at");
+  CREATE INDEX "payroll_months_created_at_idx" ON "payroll_months" USING btree ("created_at");
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payroll_months_fk" FOREIGN KEY ("payroll_months_id") REFERENCES "public"."payroll_months"("id") ON DELETE cascade ON UPDATE no action;
+  CREATE INDEX "payload_locked_documents_rels_payroll_months_id_idx" ON "payload_locked_documents_rels" USING btree ("payroll_months_id");`)
+}
+
+export async function down({ db }: MigrateDownArgs): Promise<void> {
+  await db.execute(sql`
+   ALTER TABLE "payroll_months" DISABLE ROW LEVEL SECURITY;
+  DROP TABLE "payroll_months" CASCADE;
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_payroll_months_fk";
+  
+  DROP INDEX "payload_locked_documents_rels_payroll_months_id_idx";
+  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "payroll_months_id";
+  DROP TYPE "public"."enum_payroll_months_call_center_split";`)
+}

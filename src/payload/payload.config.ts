@@ -22,6 +22,7 @@ import { LoginEvents } from './collections/LoginEvents'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { CaseDecisions } from './collections/CaseDecisions'
+import { PayrollMonths } from './collections/PayrollMonths'
 import { Payslips } from './collections/Payslips'
 import { ProcedureCategories } from './collections/ProcedureCategories'
 import { Procedures } from './collections/Procedures'
@@ -78,6 +79,7 @@ const tracked = withSecondStep(
       Alerts,
       Visits,
       Payslips,
+      PayrollMonths,
       CaseDecisions,
       StaffPresence,
     ],

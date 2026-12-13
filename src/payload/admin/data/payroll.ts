@@ -4,6 +4,7 @@ import type { Booking } from '@/domain/booking'
 
 import {
   countCases,
+  monthRules,
   statements,
   type CallCenterSplit,
   type Extras,
@@ -36,6 +37,9 @@ export type MonthPayroll = {
   cases: Record<number, CaseLine[]>
   shared: CaseLine[]
   duplicates: Duplicate[]
+  // How this month splits the shared cases, and whether the month picked it or follows the general setting.
+  split: CallCenterSplit
+  splitOwn: boolean
 }
 
 const lineOf = ({ booking, kind }: CountedCase): CaseLine => ({ id: booking.notionPageId, patient: booking.name, date: booking.date, kind })
@@ -47,6 +51,8 @@ export function monthCases(bookings: Booking[], setup: PayrollSetup, decisions: 
 
 const SPLITS: CallCenterSplit[] = ['higher', 'lower', 'own', 'each']
 
+const splitOf = (value: unknown): CallCenterSplit | null => SPLITS.find((split) => split === value) ?? null
+
 type UserRef = number | { id: number; name?: string | null } | null | undefined
 
 const userOf = (ref: UserRef) => (typeof ref === 'object' && ref !== null ? { id: ref.id, name: ref.name ?? '' } : null)
@@ -54,7 +60,7 @@ const userOf = (ref: UserRef) => (typeof ref === 'object' && ref !== null ? { id
 // Read with the server's rights: team members see their own numbers without being able to read the settings.
 export async function loadPayrollSetup(payload: Payload): Promise<PayrollSetup> {
   const doc = await payload.findGlobal({ slug: 'payroll', depth: 1, overrideAccess: true })
-  const split = SPLITS.find((value) => value === doc.callCenterSplit) ?? 'own'
+  const split = splitOf(doc.callCenterSplit) ?? 'own'
   const members = (doc.members ?? []).flatMap((row) => {
     const user = userOf(row.user as UserRef)
     if (!user) return []
@@ -109,11 +115,30 @@ export async function loadExtras(payload: Payload, months: string[]): Promise<Ma
   return byMonth
 }
 
+export { monthRules }
+
+export async function loadMonthSplits(payload: Payload, months: string[]): Promise<Map<string, CallCenterSplit>> {
+  const { docs } = await payload.find({
+    collection: 'payroll-months',
+    where: { month: { in: months } },
+    limit: months.length,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const byMonth = new Map<string, CallCenterSplit>()
+  for (const doc of docs) {
+    const split = splitOf(doc.callCenterSplit)
+    if (split) byMonth.set(doc.month, split)
+  }
+  return byMonth
+}
+
 export async function loadPayrollMonths(req: Pick<PayloadRequest, 'payload'>, setup: PayrollSetup, months: string[]): Promise<MonthPayroll[] | null> {
-  const [loaded, extras, decisions] = await Promise.all([
+  const [loaded, extras, decisions, splits] = await Promise.all([
     loadMonthsBookings(req, months),
     loadExtras(req.payload, months),
     loadCaseDecisions(req.payload, months),
+    loadMonthSplits(req.payload, months),
   ])
   const sheets = dataOf(loaded)
   if (!sheets) return null
@@ -123,14 +148,18 @@ export async function loadPayrollMonths(req: Pick<PayloadRequest, 'payload'>, se
     const saved = extras.get(month)
     const lines = new Map<number, CaseLine[]>(setup.members.map((member) => [member.id, []]))
     for (const counted of cases.counted) if (counted.member !== null) lines.get(counted.member)?.push(lineOf(counted))
+    const own = splits.get(month)
+    const rules = monthRules(setup.rules, own)
     return {
       month,
-      statements: statements(cases, setup.members, setup.rules, saved?.extras ?? new Map()),
+      statements: statements(cases, setup.members, rules, saved?.extras ?? new Map()),
       callCenter: cases.callCenter,
       announced: saved?.announced ?? false,
       cases: Object.fromEntries(lines),
       shared: cases.counted.filter((counted) => counted.kind === 'shared').map(lineOf),
       duplicates: cases.duplicates,
+      split: rules.split,
+      splitOwn: own !== undefined,
     }
   })
 }

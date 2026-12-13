@@ -65,6 +65,11 @@ export function callCenterShares(owns: number[], callCenter: number, rules: Pick
   return owns.map(() => share)
 }
 
+// A month that picked its own split keeps it; any other month follows the general setting.
+export function monthRules(rules: PayrollRules, own: CallCenterSplit | undefined): PayrollRules {
+  return own ? { ...rules, split: own } : rules
+}
+
 export function nextTier(count: number, tiers: Tier[]): { cases: number; price: number } | null {
   const ahead = sortedTiers(tiers).find((tier) => tier.from > count)
   return ahead ? { cases: ahead.from - count, price: ahead.price } : null

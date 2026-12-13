@@ -23,7 +23,13 @@ export async function NoorView(props: AdminViewServerProps) {
       <EditScope>
         <div className="gz-grid">
           <Card title="الإعدادات" span={6}>
-            <EditToggle slug={slug} path="enabledOnSite" label="نور على الموقع" help="زر «عندك سؤال؟» في جميع صفحات الموقع." checked={noor.enabledOnSite} />
+            <EditToggle
+              slug={slug}
+              path="enabledOnSite"
+              label="نور على الموقع"
+              help="زر «عندك سؤال؟» في جميع صفحات الموقع."
+              checked={noor.enabledOnSite}
+            />
             <EditToggle slug={slug} path="canBook" label="نور تحجز مباشرة" help="تعرض أقرب موعد متاح وتسجّل الحجز مباشرة." checked={noor.canBook} />
             <EditToggle
               slug={slug}

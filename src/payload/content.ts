@@ -7,7 +7,9 @@ import { cache } from 'react'
 
 export const getHome = cache(async () => (await getPayload({ config })).findGlobal({ slug: 'home', depth: 1, overrideAccess: false }))
 
-export const getSiteSettings = cache(async () => (await getPayload({ config })).findGlobal({ slug: 'site-settings', depth: 1, overrideAccess: false }))
+export const getSiteSettings = cache(async () =>
+  (await getPayload({ config })).findGlobal({ slug: 'site-settings', depth: 1, overrideAccess: false }),
+)
 
 export const getAppearance = cache(async () => (await getPayload({ config })).findGlobal({ slug: 'appearance', depth: 1, overrideAccess: false }))
 
