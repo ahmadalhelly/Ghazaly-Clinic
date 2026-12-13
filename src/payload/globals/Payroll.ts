@@ -55,7 +55,7 @@ export const Payroll: GlobalConfig = {
       maxRows: 30,
       fields: [
         { name: 'user', type: 'relationship', relationTo: 'users', required: true },
-        { name: 'notionName', label: 'اسمه في خانة Registered By', type: 'text', maxLength: 100 },
+        { name: 'notionName', label: 'اسمه في نوشن', type: 'text', maxLength: 100 },
         { name: 'baseSalary', label: 'المرتب الأساسي (ج.م)', type: 'number', min: 0, max: MAX_MONEY },
         {
           name: 'whatsapp',

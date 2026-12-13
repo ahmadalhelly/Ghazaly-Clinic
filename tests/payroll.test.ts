@@ -63,6 +63,20 @@ describe('payroll commission', () => {
     expect(cases.byMember.get(2)).toEqual({ own: 0, referral: 1 })
   })
 
+  it('pays the case to whoever followed it up, falling back to the registrar when a bot did', () => {
+    const cases = countCases(
+      [
+        booking({ registeredBy: 'Ai Agent', followedUpBy: 'Ayat' }),
+        booking({ registeredBy: 'Ayat', followedUpBy: 'Mariam' }),
+        booking({ followedUpBy: null }),
+      ],
+      members,
+      rules.referralCaseType,
+    )
+    expect(cases.byMember.get(1)).toEqual({ own: 2, referral: 0 })
+    expect(cases.byMember.get(2)).toEqual({ own: 1, referral: 0 })
+  })
+
   it('adds salary, commission, shares, referrals and extras into the total, leader first', () => {
     const cases = {
       byMember: new Map([

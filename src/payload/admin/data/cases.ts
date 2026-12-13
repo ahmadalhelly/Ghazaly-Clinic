@@ -1,4 +1,4 @@
-import type { Booking } from '@/domain/booking'
+import { caseOwner, type Booking } from '@/domain/booking'
 
 import { normalizeText } from '../text-search'
 import type { MonthBookings } from './notion'
@@ -80,10 +80,8 @@ export function distinctBookings(bookings: Booking[]): Booking[] {
 
 type Row = { booking: Booking; month: string }
 
-const followerOf = (booking: Booking) => booking.followedUpBy ?? booking.registeredBy
-
 // An exam counts in the month the patient came in, an operation in the month it was done. A case that never came in
-// lives in its latest month. Each month credits whoever followed the patient up there, since bots register many rows.
+// lives in its latest month. Each month credits whoever followed the patient up there.
 function entries(rows: Row[]): { month: string; entry: CaseEntry }[] {
   const first = rows[0]?.booking
   const last = rows[rows.length - 1]
@@ -97,7 +95,7 @@ function entries(rows: Row[]): { month: string; entry: CaseEntry }[] {
       month: home.month,
       entry: {
         ...home.booking,
-        registeredBy: followerOf(home.booking),
+        registeredBy: caseOwner(home.booking),
         source: first.source,
         attendance: exam ? 'attended' : home.booking.attendance,
         outcome: operatedAtHome ? 'done' : home.booking.outcome === 'done' ? 'unknown' : home.booking.outcome,
@@ -109,7 +107,7 @@ function entries(rows: Row[]): { month: string; entry: CaseEntry }[] {
       month: operation.month,
       entry: {
         ...operation.booking,
-        registeredBy: followerOf(operation.booking),
+        registeredBy: caseOwner(operation.booking),
         source: first.source,
         attendance: 'attended',
         outcome: 'done',

@@ -44,6 +44,9 @@ export type Booking = {
   notionUrl: string | null
 }
 
+// The case belongs to whoever follows the patient up; bots register many rows, so their name never counts.
+export const caseOwner = (booking: Booking): string | null => booking.followedUpBy ?? booking.registeredBy
+
 export type BookingMonth = {
   pageId: string
   key: string
