@@ -3,10 +3,21 @@ import { revalidateTag } from 'next/cache'
 import type { BranchSchedule } from '@/domain/branch'
 import type { BookingFields, BookingStatus, OperationOutcome } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
+import type { ExpenseFields, FundingFields } from '@/domain/finance'
 import { getEnv } from '@/lib/env'
 
 import { dataSourceOf, notion, retrievePageIn } from './client'
-import { fromBookingFields, fromBookingStatus, fromBranchSchedule, fromClosure, fromClosureActive, fromOutcome, withRegistrar } from './mappers'
+import {
+  fromBookingFields,
+  fromBookingStatus,
+  fromBranchSchedule,
+  fromClosure,
+  fromClosureActive,
+  fromExpenseFields,
+  fromFundingFields,
+  fromOutcome,
+  withRegistrar,
+} from './mappers'
 import { NOTION_TAGS } from './queries'
 
 type PageProperties = Parameters<Awaited<ReturnType<typeof notion>>['pages']['update']>[0]['properties']
@@ -69,6 +80,41 @@ export async function updateBooking(bookingsDataSourceId: string, pageId: string
 
 // Notion keeps a trashed page for 30 days, so a copy removed by mistake can still be restored from the sheet's trash.
 export async function trashBooking(bookingsDataSourceId: string, pageId: string): Promise<void> {
-  if (!(await retrievePageIn(pageId, bookingsDataSourceId))) throw new ForeignPageError(pageId)
+  await trashPageIn(bookingsDataSourceId, pageId)
+}
+
+async function trashPageIn(dataSourceId: string, pageId: string): Promise<void> {
+  if (!(await retrievePageIn(pageId, dataSourceId))) throw new ForeignPageError(pageId)
   await (await notion()).pages.update({ page_id: pageId, in_trash: true })
+}
+
+async function createPageIn(dataSourceId: string, properties: unknown): Promise<string> {
+  const page = await (
+    await notion()
+  ).pages.create({ parent: { data_source_id: await dataSourceOf(dataSourceId), type: 'data_source_id' }, properties: properties as PageProperties })
+  return page.id
+}
+
+export type LedgerSheet = 'expense' | 'funding'
+
+const ledgerSource = (sheet: LedgerSheet) => (sheet === 'expense' ? getEnv().NOTION_EXPENSES_DATA_SOURCE_ID : getEnv().NOTION_FUNDING_DATA_SOURCE_ID)
+
+// Without a page id the row is new; with one, the page is first proven to belong to that sheet.
+export async function saveExpense(fields: ExpenseFields, pageId?: string): Promise<string> {
+  const properties = fromExpenseFields(fields)
+  if (!pageId) return createPageIn(ledgerSource('expense'), properties)
+  await updatePageIn(ledgerSource('expense'), pageId, properties)
+  return pageId
+}
+
+export async function saveFunding(fields: FundingFields, pageId?: string): Promise<string> {
+  const properties = fromFundingFields(fields)
+  if (!pageId) return createPageIn(ledgerSource('funding'), properties)
+  await updatePageIn(ledgerSource('funding'), pageId, properties)
+  return pageId
+}
+
+// Notion keeps the trashed row for 30 days, so a row removed by mistake can be restored from the sheet's trash.
+export async function trashLedgerRow(sheet: LedgerSheet, pageId: string): Promise<void> {
+  await trashPageIn(ledgerSource(sheet), pageId)
 }

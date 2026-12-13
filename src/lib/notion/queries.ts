@@ -3,12 +3,21 @@ import { unstable_cache } from 'next/cache'
 import type { BranchSchedule } from '@/domain/branch'
 import type { Booking, BookingChoices } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
-import type { Expense, Funding } from '@/domain/finance'
+import type { ExpenseEntry, FundingEntry, LedgerChoices } from '@/domain/finance'
 import type { ProcedurePrice } from '@/domain/procedure'
 import { getEnv } from '@/lib/env'
 
 import { dataSourceOf, notion, queryAll, retrievePageIn } from './client'
-import { toBooking, toBookingChoices, toBranchSchedule, toClosure, toExpense, toFunding, toProcedurePrice } from './mappers'
+import {
+  toBooking,
+  toBookingChoices,
+  toBranchSchedule,
+  toClosure,
+  toExpenseEntry,
+  toFundingEntry,
+  toLedgerChoices,
+  toProcedurePrice,
+} from './mappers'
 
 export const NOTION_TAGS = {
   schedule: 'notion:schedule',
@@ -65,10 +74,19 @@ export async function getBookingChoices(dataSourceId: string): Promise<BookingCh
 }
 
 // Finance rows are read fresh like bookings: they are private and edited by hand during the month.
-export async function getExpenses(): Promise<Expense[]> {
-  return (await queryAll(getEnv().NOTION_EXPENSES_DATA_SOURCE_ID)).map(toExpense)
+export async function getExpenses(): Promise<ExpenseEntry[]> {
+  return (await queryAll(getEnv().NOTION_EXPENSES_DATA_SOURCE_ID)).map(toExpenseEntry)
 }
 
-export async function getFunding(): Promise<Funding[]> {
-  return (await queryAll(getEnv().NOTION_FUNDING_DATA_SOURCE_ID)).map(toFunding)
+export async function getFunding(): Promise<FundingEntry[]> {
+  return (await queryAll(getEnv().NOTION_FUNDING_DATA_SOURCE_ID)).map(toFundingEntry)
+}
+
+export async function getLedgerChoices(): Promise<LedgerChoices> {
+  const client = await notion()
+  const env = getEnv()
+  const schemaOf = async (id: string) => (await client.dataSources.retrieve({ data_source_id: await dataSourceOf(id) })).properties
+  const [expense, funding] = await Promise.all([schemaOf(env.NOTION_EXPENSES_DATA_SOURCE_ID), schemaOf(env.NOTION_FUNDING_DATA_SOURCE_ID)])
+  type Schema = Parameters<typeof toLedgerChoices>[0]
+  return toLedgerChoices(expense as Schema, funding as Schema)
 }
