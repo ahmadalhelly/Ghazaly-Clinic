@@ -51,7 +51,7 @@ export function FinanceLedger({ expenses, funding, choices, months, current, tod
         </div>
       }
     >
-      <div className="gz-actions">
+      <div className="gz-ledger-bar">
         <div className="gz-seg" role="group" aria-label="الدفتر">
           <button type="button" aria-pressed={sheet === 'expense'} onClick={() => setSheet('expense')}>
             المصروفات
@@ -60,22 +60,19 @@ export function FinanceLedger({ expenses, funding, choices, months, current, tod
             التحويلات
           </button>
         </div>
-        <label className="gz-field">
-          <span>الشهر</span>
-          <select value={month} onChange={(event) => setMonth(event.target.value)}>
-            {[...months].reverse().map((key) => (
-              <option key={key} value={key}>
-                {monthLabel(key)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="gz-chips" role="group" aria-label="الشهر">
+          {[...months].reverse().map((key) => (
+            <button key={key} type="button" className="gz-chip" aria-pressed={key === month} onClick={() => setMonth(key)}>
+              {key === current ? 'الشهر ده' : monthLabel(key)}
+            </button>
+          ))}
+        </div>
       </div>
       {rows.length === 0 ? (
         <Empty title={sheet === 'expense' ? 'مفيش مصروفات متسجلة في الشهر ده' : 'مفيش تحويلات متسجلة في الشهر ده'} />
       ) : (
-        <div className="gz-table-wrap gz-table-wrap--scroll">
-          <table className="gz-table gz-table--scroll">
+        <div className="gz-table-wrap">
+          <table className="gz-table gz-ledger">
             <thead>
               <tr>
                 <th>التاريخ</th>
@@ -85,24 +82,35 @@ export function FinanceLedger({ expenses, funding, choices, months, current, tod
                 <th>المبلغ</th>
                 {sheet === 'expense' && <th>الحالة</th>}
                 <th>ملاحظات</th>
-                <th />
+                <th aria-label="تعديل" />
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row.notionPageId}>
-                  <td dir="ltr">{row.date}</td>
-                  <td>{'platform' in row ? row.platform || '—' : row.balance || '—'}</td>
-                  {'accounts' in row && <td>{row.accounts.join('، ') || '—'}</td>}
-                  <td>{row.method || '—'}</td>
-                  <td className="gz-num">{amountOf(row)}</td>
-                  {'status' in row && (
-                    <td>
-                      <Pill tone={row.isPaid ? 'ok' : 'warn'}>{row.status || '—'}</Pill>
+                  <td className="gz-ledger__date" dir="ltr">
+                    {row.date}
+                  </td>
+                  <td data-label={sheet === 'expense' ? 'البند' : 'نوع الرصيد'}>{'platform' in row ? row.platform || '—' : row.balance || '—'}</td>
+                  {'accounts' in row && <td data-label="الحساب">{row.accounts.join('، ') || '—'}</td>}
+                  {row.method ? <td data-label="الدفع">{row.method}</td> : <td className="gz-ledger__blank">—</td>}
+                  <td className="gz-num gz-ledger__amount">{amountOf(row)}</td>
+                  {'status' in row &&
+                    (row.status ? (
+                      <td>
+                        <Pill tone={row.isPaid ? 'ok' : 'warn'}>{row.status}</Pill>
+                      </td>
+                    ) : (
+                      <td className="gz-ledger__blank">—</td>
+                    ))}
+                  {row.notes ? (
+                    <td className="gz-ledger__notes" data-label="ملاحظات">
+                      {row.notes}
                     </td>
+                  ) : (
+                    <td className="gz-ledger__blank">—</td>
                   )}
-                  <td>{row.notes || '—'}</td>
-                  <td>
+                  <td className="gz-ledger__actions">
                     <div className="gz-actions">
                       <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" onClick={() => setEditing({ sheet, row })}>
                         تعديل

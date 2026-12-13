@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 
-import type { BillingMismatch, LinkedAdAccount } from '@/domain/ad-billing'
+import type { BillingMismatch, BillingRange, LinkedAdAccount } from '@/domain/ad-billing'
 import { amountIn } from '@/domain/ad-billing'
 
 import { resolveMetaMismatch, type LedgerFormState } from '../actions/finance'
@@ -12,7 +12,16 @@ import { Empty, Pill } from '../ui/Status'
 export type MetaBillingState =
   | { state: 'notLinked'; settingsHref: string }
   | { state: 'failed' }
-  | { state: 'ready'; matched: number; mismatches: BillingMismatch[]; failedAccounts: LinkedAdAccount[]; since: string; autoAdd: boolean }
+  | {
+      state: 'ready'
+      matched: number
+      mismatches: BillingMismatch[]
+      failedAccounts: LinkedAdAccount[]
+      partialAccounts: LinkedAdAccount[]
+      range: BillingRange
+      ranges: string[]
+      autoAdd: boolean
+    }
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 const money = (amount: number, currency: string) =>
@@ -48,12 +57,13 @@ const CHOICES: Record<BillingMismatch['kind'], { choice: string; label: string; 
   ],
 }
 
-function MismatchRow({ mismatch }: { mismatch: BillingMismatch }) {
+function MismatchRow({ mismatch, range }: { mismatch: BillingMismatch; range: string }) {
   const [state, action, pending] = useActionState<LedgerFormState, FormData>(resolveMetaMismatch, null)
   const { title, detail } = describe(mismatch)
   return (
     <form className="gz-list-row" action={action} aria-busy={pending || undefined}>
       <input type="hidden" name="key" value={mismatch.key} />
+      <input type="hidden" name="range" value={range} />
       <span className="gz-grow">
         <b>{title}</b>
         <small>{state?.error ?? detail}</small>
@@ -78,7 +88,7 @@ function MismatchRow({ mismatch }: { mismatch: BillingMismatch }) {
 
 export function MetaBillingCard(props: MetaBillingState) {
   const help =
-    'بيقارن الشحن والفواتير في الحسابات الإعلانية المربوطة بصفوف فيسبوك وإنستجرام في شيت المصروفات، آخر 60 يوم. أي قرار هنا بيتكتب في ملاحظات الصف في نوشن.'
+    'بيقارن الشحن والفواتير في الحسابات الإعلانية المربوطة بصفوف فيسبوك وإنستجرام في شيت المصروفات، آخر 60 يوم أو سنة كاملة تختارها. أي قرار هنا بيتكتب في ملاحظات الصف في نوشن.'
   if (props.state === 'notLinked')
     return (
       <Card span={12} id="meta-billing" title="ميتا ونوشن" help={help}>
@@ -95,20 +105,36 @@ export function MetaBillingCard(props: MetaBillingState) {
         <Empty title="تعذّر المقارنة دلوقتي، جرّب تاني بعد شوية" />
       </Card>
     )
-  const { matched, mismatches, failedAccounts, since, autoAdd } = props
+  const { matched, mismatches, failedAccounts, partialAccounts, range, ranges, autoAdd } = props
+  const period = range.key === 'recent' ? `من ${range.since}` : `سنة ${range.key}`
   return (
     <Card
       span={12}
       id="meta-billing"
       title="ميتا ونوشن"
       help={help}
-      meta={`من ${since} · ${matched} متطابق${autoAdd ? ' · الناقص بيتضاف لنوشن لوحده' : ''}`}
+      meta={`${period} · ${matched} متطابق${autoAdd ? ' · الناقص بيتضاف لنوشن لوحده' : ''}`}
       action={<Pill tone={mismatches.length ? 'warn' : 'ok'}>{mismatches.length ? `${mismatches.length} فرق` : 'كله متطابق'}</Pill>}
     >
+      <nav className="gz-chips gz-meta-ranges" aria-label="فترة المقارنة">
+        {ranges.map((key) => (
+          <a key={key} className="gz-chip" href={`?metaRange=${key}#meta-billing`} aria-current={key === range.key || undefined}>
+            {key === 'recent' ? 'آخر 60 يوم' : `سنة ${key}`}
+          </a>
+        ))}
+      </nav>
       {failedAccounts.length > 0 && (
         <p className="gz-alert" data-tone="danger" role="alert">
           <span>
             <b>ميتا رفضت قراية: {failedAccounts.map((account) => account.notionAccount).join('، ')}.</b> راجع إن التوكن ليه صلاحية على الحساب ده.
+          </span>
+        </p>
+      )}
+      {partialAccounts.length > 0 && (
+        <p className="gz-alert" data-tone="warn" role="status">
+          <span>
+            <b>سجل {partialAccounts.map((account) => account.notionAccount).join('، ')} أطول من اللي اتقرا.</b> ممكن يطلع صفوف في نوشن على إنها مش في
+            ميتا وهي موجودة.
           </span>
         </p>
       )}
@@ -117,7 +143,7 @@ export function MetaBillingCard(props: MetaBillingState) {
       ) : (
         <div className="gz-list">
           {mismatches.map((mismatch) => (
-            <MismatchRow key={mismatch.key} mismatch={mismatch} />
+            <MismatchRow key={mismatch.key} mismatch={mismatch} range={range.key} />
           ))}
         </div>
       )}

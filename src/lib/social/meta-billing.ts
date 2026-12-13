@@ -41,17 +41,25 @@ export function parseBillingActivity(accountId: string, currency: string, activi
   }
 }
 
-export async function adAccountBilling(token: string, accountId: string, since: Date): Promise<AdBillingEvent[]> {
+// A whole year can hold thousands of activity lines (every edit is one), so it may read more pages.
+export async function adAccountBilling(
+  token: string,
+  accountId: string,
+  since: Date,
+  until: Date,
+  maxPages = MAX_PAGES,
+): Promise<{ events: AdBillingEvent[]; complete: boolean }> {
   const account = await graphGet<AccountInfo>(token, `act_${accountId}`, { fields: 'currency,is_prepay_account' })
   const currency = account.currency ?? 'EGP'
   // An account whose type can't be read keeps both kinds, so nothing paid is missed.
   const wanted: BillingKind[] = account.is_prepay_account === undefined ? ['funding', 'charge'] : account.is_prepay_account ? ['funding'] : ['charge']
   const events: AdBillingEvent[] = []
   let after: string | undefined
-  for (let page = 0; page < MAX_PAGES; page += 1) {
+  for (let page = 0; page < maxPages; page += 1) {
     const listing = await graphGet<Listing>(token, `act_${accountId}/activities`, {
       fields: 'event_type,event_time,extra_data',
       since: String(Math.floor(since.getTime() / 1000)),
+      until: String(Math.floor(until.getTime() / 1000)),
       limit: '200',
       ...(after ? { after } : {}),
     })
@@ -60,9 +68,9 @@ export async function adAccountBilling(token: string, accountId: string, since: 
       if (event && wanted.includes(event.kind)) events.push(event)
     }
     after = listing.paging?.next ? listing.paging.cursors?.after : undefined
-    if (!after) break
+    if (!after) return { events, complete: true }
   }
-  return events
+  return { events, complete: false }
 }
 
 export type AdAccountCheck = { accountId: string; name: string | null; problem: 'rejected' | 'unreachable' | null }
