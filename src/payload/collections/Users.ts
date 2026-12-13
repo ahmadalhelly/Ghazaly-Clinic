@@ -63,7 +63,7 @@ export const Users: CollectionConfig = {
     group: 'الفريق',
     defaultColumns: ['name', 'email', 'role', 'isOwner'],
     // Pause sits in the same menu as delete, right after it.
-    components: { edit: { editMenuItems: ['@/payload/admin/components/SuspendMemberItem#SuspendMemberItem'] } },
+    components: { edit: { SaveButton: '@/payload/admin/components/MemberActions#MemberActions' } },
   },
   defaultPopulate: { name: true, email: true, role: true, revokedPermissions: true, isOwner: true },
   access: {
@@ -137,7 +137,7 @@ export const Users: CollectionConfig = {
         components: {
           Field: {
             path: '@/payload/admin/components/PermissionPicker#PermissionPicker',
-            clientProps: { pickedTitle: 'المسحوبة منه', restTitle: 'باقية معاه' },
+            clientProps: { pickedTitle: 'المسحوبة منه', restTitle: 'باقية معاه', fromRole: true },
           },
         },
       },

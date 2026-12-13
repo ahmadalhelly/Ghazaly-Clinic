@@ -99,3 +99,23 @@ export async function setMemberSuspended(raw: unknown): Promise<SuspendResult> {
     return { error: error instanceof Refused ? error.message : 'ما اتحفظش، جرّب تاني' }
   }
 }
+
+// Deleting goes through the same rules as Payload's own delete (who may delete users), plus: never your own account.
+export async function deleteMember(raw: unknown): Promise<SuspendResult> {
+  const parsed = member.safeParse(raw)
+  if (!parsed.success) return { error: 'البيانات اللي اتبعتت مش مظبوطة' }
+  try {
+    const { payload, user, target } = await manageableMember(parsed.data.id)
+    if (target.id === user.id) return { error: 'مينفعش تحذف حسابك انت' }
+    await payload.delete({ collection: 'users', id: target.id, overrideAccess: false, user })
+    await notifyTeam(payload, 'credentialsChanged', {
+      title: `اتحذف حساب ${target.name} من حساب ${user.name}`,
+      link: '/admin/team',
+      except: user.id,
+    })
+    revalidatePath(`${payload.config.routes.admin}/team`)
+    return { ok: true }
+  } catch (error) {
+    return { error: error instanceof Refused ? error.message : 'ما اتحذفش، جرّب تاني' }
+  }
+}

@@ -155,6 +155,16 @@
   background: var(--gz-danger-soft);
 }
 
+.gz-btn--warn {
+  border-color: var(--gz-warn);
+  background: transparent;
+  color: var(--gz-warn);
+}
+
+.gz-btn--warn:hover {
+  background: var(--gz-warn-soft);
+}
+
 .gz-btn--sm {
   min-block-size: 32px;
   padding: 0 12px;

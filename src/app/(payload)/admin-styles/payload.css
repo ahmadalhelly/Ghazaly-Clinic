@@ -294,3 +294,16 @@ html[dir='rtl' i] .btn--withPopup .popup-button {
 .popup__caret {
   display: none;
 }
+
+/* The member page's pause and delete sit next to "حفظ" (MemberActions), so the menu's own delete is hidden there. */
+.gz-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.collection-edit--users #action-delete {
+  display: none;
+}

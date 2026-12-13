@@ -1,10 +1,11 @@
 'use client'
 
-import { FieldDescription, FieldError, FieldLabel, useField } from '@payloadcms/ui'
+import { FieldDescription, FieldError, FieldLabel, useConfig, useField, useFormFields } from '@payloadcms/ui'
 import type { SelectFieldClientProps } from 'payload'
-import { useState, type DragEvent } from 'react'
+import { useEffect, useState, type DragEvent } from 'react'
 
-type Props = SelectFieldClientProps & { pickedTitle?: string; restTitle?: string }
+// `fromRole`: the choices are only what the member's role gives (for permissions taken from one member).
+type Props = SelectFieldClientProps & { pickedTitle?: string; restTitle?: string; fromRole?: boolean }
 type Item = { value: string; label: string }
 type Side = 'rest' | 'picked'
 
@@ -19,18 +20,50 @@ function labelOf(label: unknown, value: string): string {
   return value
 }
 
+// The permissions of the role picked in the same form, read again whenever the role changes. Null while no role is picked.
+function useRolePermissions(enabled: boolean): Set<string> | null {
+  const { config } = useConfig()
+  const role = useFormFields(([fields]) => fields.role?.value)
+  const id = role && typeof role === 'object' && 'id' in role ? (role as { id: unknown }).id : role
+  const key = enabled && (typeof id === 'string' || typeof id === 'number') ? String(id) : null
+  const [found, setFound] = useState<{ key: string; permissions: Set<string> } | null>(null)
+
+  useEffect(() => {
+    if (!key) return
+    const controller = new AbortController()
+    fetch(`${config.serverURL}${config.routes.api}/roles/${encodeURIComponent(key)}?depth=0`, {
+      credentials: 'include',
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((doc: { permissions?: unknown } | null) => {
+        const list = Array.isArray(doc?.permissions) ? doc.permissions.filter((item): item is string => typeof item === 'string') : []
+        setFound({ key, permissions: new Set(list) })
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [key, config.serverURL, config.routes.api])
+
+  if (!key) return null
+  return found?.key === key ? found.permissions : new Set()
+}
+
 // A many-choice field shown as two boxes: what's left on one side, what's given on the other. On a computer a permission
 // can be dragged from one box to the other; anywhere, a tap or Enter on it moves it across, which is how a phone uses it.
-export function PermissionPicker({ field, path, pickedTitle = 'الممنوحة', restTitle = 'المتاحة' }: Props) {
+export function PermissionPicker({ field, path, pickedTitle = 'الممنوحة', restTitle = 'المتاحة', fromRole = false }: Props) {
   const { value, setValue, showError, disabled } = useField<string[]>({ potentiallyStalePath: path })
   const readOnly = disabled || Boolean(field.admin?.readOnly)
   const [over, setOver] = useState<Side | null>(null)
-  const items: Item[] = (field.options ?? []).map((option) =>
-    typeof option === 'string'
-      ? { value: option, label: option }
-      : { value: String(option.value), label: labelOf(option.label, String(option.value)) },
-  )
+  const roleGives = useRolePermissions(fromRole)
   const picked = new Set(Array.isArray(value) ? value : [])
+  const items: Item[] = (field.options ?? [])
+    .map((option) =>
+      typeof option === 'string'
+        ? { value: option, label: option }
+        : { value: String(option.value), label: labelOf(option.label, String(option.value)) },
+    )
+    // A permission already taken away stays visible even if the role no longer has it, so it can be given back.
+    .filter((item) => !fromRole || roleGives?.has(item.value) || picked.has(item.value))
   const description = field.admin?.description
 
   // The saved list keeps the options' own order, so the same choices always read the same way.
@@ -121,6 +154,7 @@ export function PermissionPicker({ field, path, pickedTitle = 'الممنوحة'
   return (
     <div className="field-type gz-pick">
       <FieldLabel label={field.label} path={path} required={field.required} />
+      {fromRole && roleGives === null && <p className="gz-muted">اختار دور للعضو الأول عشان تظهر صلاحياته هنا.</p>}
       <div className="gz-pick__boxes">
         {box('picked')}
         {box('rest')}
