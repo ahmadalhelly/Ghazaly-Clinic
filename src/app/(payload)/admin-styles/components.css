@@ -1757,6 +1757,13 @@ a.gz-alert:hover {
   block-size: 38px;
 }
 
+/* Four short choices sit in one row on a wide screen and in two rows on a phone. */
+@media (min-width: 641px) {
+  .gz-month-split .gz-seg--grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .gz-month-split__hint {
   margin: 0;
   color: var(--gz-muted);
