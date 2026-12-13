@@ -1303,3 +1303,8 @@
     justify-content: flex-start;
   }
 }
+
+/* Five choices in two columns: the last one takes the whole row instead of sitting alone. */
+.gz-period-default .gz-seg--grid button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
