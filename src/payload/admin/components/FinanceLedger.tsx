@@ -21,6 +21,7 @@ import { SheetLayer } from '../ui/Sheet'
 import { Empty, Pill } from '../ui/Status'
 import { asOptions, Choice } from './booking-fields'
 import { ConfirmButton } from './ConfirmButton'
+import { Select } from '../ui/Select'
 
 type Sheet = 'expense' | 'funding'
 
@@ -253,13 +254,13 @@ function LedgerSheet({
           </label>
           <label className="gz-field">
             <span>شهر الحساب</span>
-            <select name="monthName" value={monthName} onChange={(event) => setMonthName(event.target.value)}>
-              {LEDGER_MONTHS.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <Select
+              name="monthName"
+              value={monthName}
+              title="الشهر"
+              options={LEDGER_MONTHS.map((name) => ({ value: name, label: name }))}
+              onChange={setMonthName}
+            />
           </label>
         </div>
         {sheet === 'expense' ? (

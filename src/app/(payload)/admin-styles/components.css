@@ -1375,6 +1375,41 @@ a.gz-alert:hover {
   white-space: normal;
 }
 
+/* A member's permissions, one small box each; long names wrap inside their box and the boxes wrap onto new lines. */
+.gz-perm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-inline-size: 520px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gz-perm-chips li {
+  max-inline-size: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--gz-line);
+  border-radius: 8px;
+  background: var(--gz-tile);
+  color: var(--gz-ink);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.gz-perm-chips[data-tone='revoked'] li {
+  border-color: transparent;
+  background: var(--gz-danger-soft);
+  color: var(--gz-danger);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.gz-table-note + .gz-perm-chips {
+  margin-block-start: 4px;
+}
+
 .gz-table-note {
   display: block;
   margin-block-start: 4px;
@@ -1822,4 +1857,403 @@ a.gz-alert:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* The dashboard's own drop-down (ui/Select.tsx). The closed box looks like the text boxes around it. */
+.gz-select,
+.gz-field > .gz-select {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  font-size: 14px;
+  color: var(--gz-ink);
+}
+
+.gz-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--gz-line);
+  border-radius: var(--gz-r-sm);
+  background: var(--gz-field);
+  color: var(--gz-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  outline: 0;
+  transition: border-color 0.3s;
+}
+
+.gz-select__trigger:focus-visible,
+.gz-select[data-open] .gz-select__trigger {
+  border-color: var(--gz-accent);
+}
+
+.gz-select__trigger:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.gz-select__value {
+  overflow: hidden;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gz-select__value[data-empty] {
+  color: var(--gz-muted);
+}
+
+.gz-select__chevron {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition: transform 0.2s;
+}
+
+.gz-select[data-open] .gz-select__chevron {
+  transform: rotate(180deg);
+}
+
+/* Carries the value for forms and the browser's own "fill this in" check; never seen or tabbed to. */
+.gz-select > select.gz-select__native {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: 1px;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Smaller boxes keep their own look: the rule row, status pills and the case choice. */
+.gz-rule .gz-select__trigger {
+  min-block-size: 38px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.gz-select__trigger.gz-status-select,
+.gz-select__trigger.gz-duplicate__choice {
+  min-block-size: 0;
+  gap: 4px;
+}
+
+.gz-select__trigger.gz-status-select:not([data-tone]) {
+  background: var(--gz-tile);
+}
+
+.gz-select__trigger.gz-status-select {
+  inline-size: auto;
+  block-size: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--gz-pill);
+  font-size: 12px;
+}
+
+.gz-select__trigger.gz-duplicate__choice {
+  inline-size: auto;
+  block-size: 32px;
+  padding: 0 12px;
+  border-radius: var(--gz-pill);
+  background: var(--gz-tile);
+}
+
+.gz-select:has(.gz-status-select),
+.gz-select:has(.gz-duplicate__choice) {
+  display: inline-block;
+}
+
+/* The open list sits above sheets and cards. Its glass is nearly solid, so the text under it never shows through. */
+.gz-select-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  pointer-events: none;
+}
+
+.gz-select-pop {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--gz-glass-line);
+  border-radius: var(--gz-r-sm);
+  background: var(--gz-sheet);
+  box-shadow: var(--gz-shadow);
+  backdrop-filter: blur(var(--gz-glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--gz-glass-blur)) saturate(1.4);
+  color: var(--gz-ink);
+  pointer-events: auto;
+  animation: gz-select-in 0.14s ease-out;
+}
+
+.gz-select-pop__list {
+  flex: 1;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  outline: 0;
+  scrollbar-width: thin;
+}
+
+.gz-select-pop__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-block-size: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.gz-select-pop__option span {
+  overflow-wrap: anywhere;
+}
+
+.gz-select-pop__option[data-active] {
+  background: var(--gz-tile);
+}
+
+.gz-select-pop__option[aria-selected='true'] {
+  color: var(--gz-accent);
+  font-weight: 600;
+}
+
+.gz-select-pop__option[aria-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.gz-select-pop__option svg {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gz-select-pop__title {
+  padding: 14px 18px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gz-muted);
+}
+
+/* On a phone the list rises from the bottom, at most 60% of the screen, with the page dimmed above it to tap away. */
+.gz-select-layer[data-phone] {
+  pointer-events: auto;
+}
+
+.gz-select-layer__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--gz-scrim);
+  animation: gz-select-fade 0.18s ease-out;
+}
+
+.gz-select-layer[data-phone] .gz-select-pop {
+  inset-inline: 8px;
+  inset-block-end: calc(8px + env(safe-area-inset-bottom));
+  max-block-size: 60dvh;
+  border-radius: 22px;
+  animation: gz-select-rise 0.2s ease-out;
+}
+
+.gz-select-layer[data-phone] .gz-select-pop__option {
+  min-block-size: 48px;
+  font-size: 15px;
+}
+
+@keyframes gz-select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes gz-select-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes gz-select-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gz-select-pop,
+  .gz-select-layer__scrim {
+    animation: none;
+  }
+}
+
+/* Two boxes for a role's permissions (PermissionPicker): given on one side, left on the other. Side by side on a computer,
+   one above the other on a phone. Each permission is its own box that wraps its words and moves across on a tap or a drag. */
+.gz-pick__boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gz-pick-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-block-size: 140px;
+  padding: 12px;
+  border: 1px dashed var(--gz-line);
+  border-radius: var(--gz-r-sm);
+  background: var(--gz-field);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.gz-pick-box[data-side='picked'] {
+  border-style: solid;
+  border-color: var(--gz-accent-soft);
+}
+
+.gz-pick-box[data-over] {
+  border-color: var(--gz-accent);
+  background: var(--gz-accent-soft);
+}
+
+.gz-pick-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.gz-pick-box__all {
+  padding: 2px 10px;
+  border: 0;
+  border-radius: var(--gz-pill);
+  background: var(--gz-tile);
+  color: var(--gz-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.gz-pick-box__empty {
+  margin: auto 0;
+  color: var(--gz-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.gz-pick-box__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gz-pick-box__list li {
+  max-inline-size: 100%;
+}
+
+.gz-pick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
+  min-block-size: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--gz-line);
+  border-radius: 8px;
+  background: var(--gz-tile);
+  color: var(--gz-ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: start;
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.gz-pick-chip span {
+  overflow-wrap: anywhere;
+}
+
+.gz-pick-box[data-side='picked'] .gz-pick-chip {
+  border-color: transparent;
+  background: var(--gz-accent-soft);
+}
+
+.gz-pick-chip:active {
+  cursor: grabbing;
+}
+
+.gz-pick-chip:focus-visible {
+  outline: 2px solid var(--gz-accent);
+  outline-offset: 1px;
+}
+
+.gz-pick-chip:disabled {
+  cursor: default;
+}
+
+.gz-pick-chip svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.gz-pick-chip:disabled svg {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .gz-pick__boxes {
+    grid-template-columns: 1fr;
+  }
+
+  .gz-pick-box {
+    min-block-size: 0;
+  }
+
+  .gz-pick-chip {
+    min-block-size: 40px;
+    font-size: 14px;
+  }
 }

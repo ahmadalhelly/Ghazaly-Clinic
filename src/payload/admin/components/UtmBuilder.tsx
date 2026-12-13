@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Select } from '../ui/Select'
 
 type Props = { siteUrl: string; pages: { path: string; label: string }[] }
 
@@ -35,13 +36,7 @@ export function UtmBuilder({ siteUrl, pages }: Props) {
       <div className="gz-fields">
         <label className="gz-field">
           <span>الصفحة</span>
-          <select value={path} onChange={(event) => setPath(event.target.value)}>
-            {pages.map((page) => (
-              <option key={page.path} value={page.path}>
-                {page.label}
-              </option>
-            ))}
-          </select>
+          <Select value={path} options={pages.map((page) => ({ value: page.path, label: page.label }))} onChange={setPath} />
         </label>
         <label className="gz-field">
           <span>المصدر</span>

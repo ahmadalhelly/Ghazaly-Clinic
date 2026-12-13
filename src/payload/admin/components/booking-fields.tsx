@@ -1,3 +1,5 @@
+import { Select } from '../ui/Select'
+
 export type Option = { value: string; label: string }
 
 export const asOptions = (names: string[]): Option[] => names.map((name) => ({ value: name, label: name }))
@@ -21,14 +23,7 @@ export function Choice({
   return (
     <label className="gz-field">
       <span>{label}</span>
-      <select name={name} defaultValue={current}>
-        {blank !== null && <option value="">{blank}</option>}
-        {all.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <Select name={name} defaultValue={current} title={label} options={blank !== null ? [{ value: '', label: blank }, ...all] : all} />
     </label>
   )
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 import { monthLabel, periodQuery, shiftMonth, SPANS, type Period } from '../data/report-range'
+import { Select } from '../ui/Select'
 
 type Props = { period: Period; current: string; months: string[]; onChange: (period: Period) => void }
 
@@ -24,13 +25,7 @@ export function PeriodBar({ period, current, months, onChange }: Props) {
   const monthSelect = (label: string, value: string, set: (month: string) => void) => (
     <label className="gz-field gz-period__month">
       <span>{label}</span>
-      <select value={value} onChange={(event) => set(event.target.value)}>
-        {newestFirst.map((month) => (
-          <option key={month} value={month}>
-            {monthLabel(month)}
-          </option>
-        ))}
-      </select>
+      <Select value={value} title={label} options={newestFirst.map((month) => ({ value: month, label: monthLabel(month) }))} onChange={set} />
     </label>
   )
 

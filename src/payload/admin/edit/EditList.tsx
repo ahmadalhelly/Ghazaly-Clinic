@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import type { GlobalChange } from '../actions/globals'
 import { Icon } from '../shell/Icon'
 import { useStage } from './EditScope'
+import { Select } from '../ui/Select'
 
 type Cell = string | number | boolean | null
 export type ListRow = { id?: string | null } & Record<string, Cell | undefined>
@@ -110,24 +111,15 @@ export function EditList({ slug, path, rows, columns, blank, addLabel, removable
                 )
               if (column.kind === 'choice')
                 return (
-                  <select
+                  <Select
                     key={column.name}
-                    className={wrap ? 'gz-input' : 'gz-input gz-item__grow'}
+                    wrapClassName={wrap ? undefined : 'gz-item__grow'}
                     aria-label={column.label}
-                    value={value === null ? '' : String(value)}
-                    onChange={(event) =>
-                      update(index, column.name, column.options.find((option) => String(option.value) === event.target.value)?.value ?? null)
-                    }
-                  >
-                    <option value="" disabled>
-                      {column.label}
-                    </option>
-                    {column.options.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder={column.label}
+                    value={value === null || value === undefined ? '' : String(value)}
+                    options={column.options.map((option) => ({ value: String(option.value), label: option.label }))}
+                    onChange={(picked) => update(index, column.name, column.options.find((option) => String(option.value) === picked)?.value ?? null)}
+                  />
                 )
               const numeric = column.kind === 'number'
               return (

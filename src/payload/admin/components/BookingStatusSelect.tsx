@@ -6,6 +6,7 @@ import type { BookingStatus } from '@/domain/booking'
 
 import { changeBookingStatus } from '../actions/bookings'
 import type { Tone } from '../ui/Status'
+import { Select } from '../ui/Select'
 
 type Props = {
   bookingId: string
@@ -25,21 +26,16 @@ export function BookingStatusSelect({ bookingId, month, status, options }: Props
       <input type="hidden" name="bookingId" value={bookingId} />
       <input type="hidden" name="month" value={month} />
       <input type="hidden" name="notify" value="on" />
-      <select
+      <Select
         name="status"
         className="gz-status-select"
         data-tone={tone}
         defaultValue={status}
         disabled={pending}
         aria-label="حالة الحجز"
+        options={options}
         onChange={() => form.current?.requestSubmit()}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      />
     </form>
   )
 }

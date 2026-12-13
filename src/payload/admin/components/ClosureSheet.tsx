@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { addClosure } from '../actions/schedule'
 import { Icon } from '../shell/Icon'
 import { SheetLayer } from '../ui/Sheet'
+import { Select } from '../ui/Select'
 
 type Props = { branches: { value: string; label: string }[]; today: string; openOnLoad?: boolean }
 
@@ -53,13 +54,7 @@ export function ClosureSheet({ branches, today, openOnLoad = false }: Props) {
             </div>
             <label className="gz-field">
               <span>الفرع</span>
-              <select name="branch" defaultValue="all">
-                {branches.map((branch) => (
-                  <option key={branch.value} value={branch.value}>
-                    {branch.label}
-                  </option>
-                ))}
-              </select>
+              <Select name="branch" defaultValue="all" title="الفرع" options={branches} />
             </label>
             <button type="submit" className="gz-btn gz-btn--book">
               اقفل اليوم

@@ -4,19 +4,13 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import type { Booking } from '@/domain/booking'
 
-import {
-  applyRules,
-  encodeRule,
-  FILTER_OPERATORS,
-  type FilterField,
-  type FilterMatch,
-  type FilterRule,
-} from '../booking-filters'
+import { applyRules, encodeRule, FILTER_OPERATORS, type FilterField, type FilterMatch, type FilterRule } from '../booking-filters'
 import { Icon } from '../shell/Icon'
 import { Titled } from '../ui/Help'
 import { matchesClient } from '../text-search'
 import { ClientSearch } from './ClientSearch'
 import { Empty } from '../ui/Status'
+import { Select } from '../ui/Select'
 
 type Quick = { key: string; label: string }
 
@@ -59,7 +53,17 @@ function syncAddress({ period, search, quick, rules, match }: Address) {
   window.history.replaceState(window.history.state, '', url)
 }
 
-function RuleRow({ rule, fields, onChange, onRemove }: { rule: FilterRule; fields: FilterField[]; onChange: (rule: FilterRule) => void; onRemove: () => void }) {
+function RuleRow({
+  rule,
+  fields,
+  onChange,
+  onRemove,
+}: {
+  rule: FilterRule
+  fields: FilterField[]
+  onChange: (rule: FilterRule) => void
+  onRemove: () => void
+}) {
   const field = fields.find((item) => item.key === rule.field) ?? fields[0]
   if (!field) return null
   const operators = FILTER_OPERATORS[field.kind]
@@ -67,37 +71,30 @@ function RuleRow({ rule, fields, onChange, onRemove }: { rule: FilterRule; field
 
   return (
     <div className="gz-rule">
-      <select
+      <Select
         aria-label="العمود"
         value={field.key}
-        onChange={(event) => {
-          const next = fields.find((item) => item.key === event.target.value)
+        options={fields.map((item) => ({ value: item.key, label: item.label }))}
+        onChange={(value) => {
+          const next = fields.find((item) => item.key === value)
           if (next) onChange({ field: next.key, op: FILTER_OPERATORS[next.kind][0]?.value ?? '', value: '' })
         }}
-      >
-        {fields.map((item) => (
-          <option key={item.key} value={item.key}>
-            {item.label}
-          </option>
-        ))}
-      </select>
-      <select aria-label="الشرط" value={operator?.value} onChange={(event) => onChange({ ...rule, field: field.key, op: event.target.value })}>
-        {operators.map((item) => (
-          <option key={item.value} value={item.value}>
-            {item.label}
-          </option>
-        ))}
-      </select>
+      />
+      <Select
+        aria-label="الشرط"
+        value={operator?.value}
+        options={operators}
+        onChange={(value) => onChange({ ...rule, field: field.key, op: value })}
+      />
       {operator?.needsValue &&
         (field.kind === 'choice' ? (
-          <select aria-label="القيمة" value={rule.value} onChange={(event) => onChange({ ...rule, field: field.key, op: operator.value, value: event.target.value })}>
-            <option value="">اختر…</option>
-            {field.options?.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+          <Select
+            aria-label="القيمة"
+            placeholder="اختر…"
+            value={rule.value}
+            options={field.options ?? []}
+            onChange={(value) => onChange({ ...rule, field: field.key, op: operator.value, value })}
+          />
         ) : (
           <input
             aria-label="القيمة"
@@ -126,7 +123,15 @@ export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle
   const [open, setOpen] = useState(initial.rules.length > 0)
   const [search, setSearch] = useState(initial.search)
 
-  const ready = useMemo(() => rules.filter((rule) => !FILTER_OPERATORS[fields.find((item) => item.key === rule.field)?.kind ?? 'text'].find((item) => item.value === rule.op)?.needsValue || rule.value.trim() !== ''), [rules, fields])
+  const ready = useMemo(
+    () =>
+      rules.filter(
+        (rule) =>
+          !FILTER_OPERATORS[fields.find((item) => item.key === rule.field)?.kind ?? 'text'].find((item) => item.value === rule.op)?.needsValue ||
+          rule.value.trim() !== '',
+      ),
+    [rules, fields],
+  )
   const filtered = useMemo(
     () =>
       applyRules(bookings, ready, match).filter(
@@ -142,7 +147,10 @@ export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle
   )
   const visible = chip ? filtered.filter((booking) => quickMatch(chip, booking)) : filtered
 
-  useEffect(() => syncAddress({ period: periods.length > 0 ? periodKey : 'week', search, quick: chip, rules: ready, match }), [periods, periodKey, search, chip, ready, match])
+  useEffect(
+    () => syncAddress({ period: periods.length > 0 ? periodKey : 'week', search, quick: chip, rules: ready, match }),
+    [periods, periodKey, search, chip, ready, match],
+  )
 
   const addRule = () => {
     const first = fields[0]
@@ -179,7 +187,13 @@ export function BookingTable({ bookings, cells, heads, fields, quick, monthTitle
           الكل <span className="gz-n gz-num">{filtered.length}</span>
         </button>
         {quick.map((item) => (
-          <button key={item.key} type="button" className="gz-chip" aria-current={chip === item.key || undefined} onClick={() => setChip(chip === item.key ? null : item.key)}>
+          <button
+            key={item.key}
+            type="button"
+            className="gz-chip"
+            aria-current={chip === item.key || undefined}
+            onClick={() => setChip(chip === item.key ? null : item.key)}
+          >
             {item.label} <span className="gz-n gz-num">{filtered.filter((booking) => quickMatch(item.key, booking)).length}</span>
           </button>
         ))}

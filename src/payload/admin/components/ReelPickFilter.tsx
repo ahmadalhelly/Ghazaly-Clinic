@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } fro
 
 import { matchesReelFilter, type ReelFilter } from '@/features/reels/reel-filter'
 import type { ReelPlatform } from '@/lib/social/platforms'
+import { Select } from '../ui/Select'
 
 type Props = { initial: ReelFilter; total: number }
 
@@ -65,11 +66,16 @@ export function ReelPickFilter({ initial, total }: Props) {
       </label>
       <label className="gz-field">
         <span>المنصة</span>
-        <select value={filter.platform ?? ''} onChange={set('platform')}>
-          <option value="">الكل</option>
-          <option value="facebook">فيسبوك</option>
-          <option value="instagram">إنستجرام</option>
-        </select>
+        <Select
+          value={filter.platform ?? ''}
+          title="المنصة"
+          options={[
+            { value: '', label: 'الكل' },
+            { value: 'facebook', label: 'فيسبوك' },
+            { value: 'instagram', label: 'إنستجرام' },
+          ]}
+          onChange={(value) => setFilter((current) => ({ ...current, platform: (value || undefined) as ReelFilter['platform'] }))}
+        />
       </label>
       <label className="gz-field">
         <span>من</span>

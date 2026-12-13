@@ -8,6 +8,7 @@ import { SOURCE_LABEL } from '../labels'
 import { Card } from '../ui/Card'
 import { Pill } from '../ui/Status'
 import { ConfirmButton } from './ConfirmButton'
+import { Select } from '../ui/Select'
 
 type Props = { month: string; duplicates: Duplicate[]; members: { id: number; name: string }[] }
 
@@ -36,22 +37,17 @@ function DuplicateRow({ month, duplicate, members }: { month: string; duplicate:
       <div className="gz-duplicate__head">
         <b className="gz-grow">{duplicate.patient}</b>
         {shared ? (
-          <select
+          <Select
             className="gz-duplicate__choice"
             aria-label="طريقة حساب الحالة"
             value={current}
             disabled={pending}
-            onChange={(event) => {
-              const picked = options.find((option) => option.value === event.target.value)
+            options={options}
+            onChange={(value) => {
+              const picked = options.find((option) => option.value === value)
               if (picked) run(() => decideDuplicate({ month, key: duplicate.key, choice: picked.choice, member: picked.member }))
             }}
-          >
-            {options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          />
         ) : (
           <Pill tone="neutral">نفس المودريتور، اتحسبت مرة</Pill>
         )}
