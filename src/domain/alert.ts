@@ -52,5 +52,5 @@ export const ALERT_EVENT_ACCESS: Record<AlertEvent, Permission | 'owner'> = {
   accountLocked: 'owner',
   credentialsChanged: 'owner',
   caseReview: 'bookings',
-  financeMismatch: 'owner',
+  financeMismatch: 'financeEdit',
 }

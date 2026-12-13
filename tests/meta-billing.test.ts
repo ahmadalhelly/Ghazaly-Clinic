@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest'
 import {
   billingRange,
   billingRanges,
+  billingView,
+  periodOf,
   metaKept,
   metaLink,
   NOTION_KEPT,
   parseLinkedAccounts,
   reconcile,
+  scopeKinds,
   type AdBillingEvent,
   type LedgerRow,
 } from '@/domain/ad-billing'
@@ -40,7 +43,7 @@ describe('linked ad accounts', () => {
 describe('Meta and Notion comparison', () => {
   it('matches a top-up to the Notion row of the same amount a day apart', () => {
     const result = reconcile({ ...base, accounts, events: [event('e1', '2026-12-12', 10000)], rows: [row('r1', '2026-12-11', 10000)] })
-    expect(result).toEqual({ matched: 1, mismatches: [] })
+    expect(result).toMatchObject({ matched: 1, mismatches: [] })
   })
 
   it('reports a top-up missing in Notion, a different amount and a row Meta does not show', () => {
@@ -64,7 +67,7 @@ describe('Meta and Notion comparison', () => {
         row('r3', '2026-11-25', 9000, metaLink('e3')),
       ],
     })
-    expect(result).toEqual({ matched: 2, mismatches: [] })
+    expect(result).toMatchObject({ matched: 2, mismatches: [] })
   })
 
   it('leaves out other platforms, other accounts and rows still within Meta’s delay', () => {
@@ -133,5 +136,86 @@ describe('comparison period', () => {
     })
     expect(result.matched).toBe(1)
     expect(result.mismatches.map((item) => item.key)).toEqual(['notionOnly:r-late'])
+  })
+})
+
+describe('payment fees, split payments and what is compared', () => {
+  const fees = { ignore: true, limit: 20 }
+
+  it('reads a small EGP gap as the payment provider’s fee only when asked', () => {
+    const input = { ...base, accounts, events: [event('e1', '2026-12-01', 15000)], rows: [row('r1', '2026-12-01', 15002)] }
+    expect(reconcile({ ...input, fees }).mismatches).toEqual([])
+    expect(reconcile(input).mismatches.map((item) => item.key)).toEqual(['amount:e1'])
+    expect(reconcile({ ...input, rows: [row('r1', '2026-12-01', 15040)], fees }).mismatches.map((item) => item.key)).toEqual(['amount:e1'])
+  })
+
+  it('counts two payments on one day that add up to one Notion row as a match', () => {
+    const result = reconcile({
+      ...base,
+      accounts,
+      events: [event('e1', '2026-12-05', 5000), event('e2', '2026-12-05', 1000), event('e3', '2026-12-05', 300)],
+      rows: [row('r1', '2026-12-05', 6000)],
+    })
+    expect(result.matched).toBe(1)
+    expect(result.mismatches.map((item) => item.key)).toEqual(['metaOnly:e3'])
+  })
+
+  it('adds up a split payment with its fee', () => {
+    const result = reconcile({
+      ...base,
+      accounts,
+      fees,
+      events: [event('e1', '2026-12-05', 5000), event('e2', '2026-12-06', 1000)],
+      rows: [row('r1', '2026-12-05', 6004)],
+    })
+    expect(result).toMatchObject({ matched: 1, mismatches: [] })
+  })
+
+  it('prefers a single payment of the same amount over a group', () => {
+    const result = reconcile({
+      ...base,
+      accounts,
+      events: [event('e1', '2026-12-05', 6000), event('e2', '2026-12-05', 5000), event('e3', '2026-12-05', 1000)],
+      rows: [row('r1', '2026-12-05', 6000), row('r2', '2026-12-05', 6000)],
+    })
+    expect(result).toMatchObject({ matched: 2, mismatches: [] })
+  })
+
+  it('reads top-ups, invoices or both as chosen, and by account type otherwise', () => {
+    expect(scopeKinds('auto', true)).toEqual(['funding'])
+    expect(scopeKinds('auto', false)).toEqual(['charge'])
+    expect(scopeKinds('auto', undefined)).toEqual(['funding', 'charge'])
+    expect(scopeKinds('funding', false)).toEqual(['funding'])
+    expect(scopeKinds('charge', true)).toEqual(['charge'])
+    expect(scopeKinds('both', true)).toEqual(['funding', 'charge'])
+  })
+})
+
+describe('periods in the comparison table', () => {
+  it('names a week by its Saturday and a month by its year and month', () => {
+    expect(periodOf('2026-12-13', 'week')).toBe('2026-12-12')
+    expect(periodOf('2026-12-12', 'week')).toBe('2026-12-12')
+    expect(periodOf('2026-12-18', 'week')).toBe('2026-12-12')
+    expect(periodOf('2026-12-13', 'month')).toBe('2026-12')
+    expect(periodOf('2026-12-13', 'day')).toBe('2026-12-13')
+  })
+
+  it('opens a year by month and the last 60 days by week, unless chosen', () => {
+    expect(billingView(null, billingRange('2026', '2026-12-13'))).toBe('month')
+    expect(billingView(undefined, billingRange(null, '2026-12-13'))).toBe('week')
+    expect(billingView('day', billingRange('2026', '2026-12-13'))).toBe('day')
+  })
+
+  it('adds up each side by day', () => {
+    const result = reconcile({
+      ...base,
+      accounts,
+      events: [event('e1', '2026-12-05', 5000), event('e2', '2026-12-05', 1000)],
+      rows: [row('r1', '2026-12-05', 6000), row('r2', '2026-12-07', 300)],
+    })
+    expect(result.days).toEqual([
+      { date: '2026-12-05', currency: 'EGP', meta: 6000, notion: 6000 },
+      { date: '2026-12-07', currency: 'EGP', meta: 0, notion: 300 },
+    ])
   })
 })

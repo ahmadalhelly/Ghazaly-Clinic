@@ -1,4 +1,4 @@
-import type { AdBillingEvent, BillingKind } from '@/domain/ad-billing'
+import { scopeKinds, type AdBillingEvent, type BillingKind, type BillingScope } from '@/domain/ad-billing'
 import { toCairoDate } from '@/lib/dates'
 
 import { graphGet, MetaRejectedError } from './meta'
@@ -48,11 +48,11 @@ export async function adAccountBilling(
   since: Date,
   until: Date,
   maxPages = MAX_PAGES,
+  scope: BillingScope = 'auto',
 ): Promise<{ events: AdBillingEvent[]; complete: boolean }> {
   const account = await graphGet<AccountInfo>(token, `act_${accountId}`, { fields: 'currency,is_prepay_account' })
   const currency = account.currency ?? 'EGP'
-  // An account whose type can't be read keeps both kinds, so nothing paid is missed.
-  const wanted: BillingKind[] = account.is_prepay_account === undefined ? ['funding', 'charge'] : account.is_prepay_account ? ['funding'] : ['charge']
+  const wanted: BillingKind[] = scopeKinds(scope, account.is_prepay_account)
   const events: AdBillingEvent[] = []
   let after: string | undefined
   for (let page = 0; page < maxPages; page += 1) {

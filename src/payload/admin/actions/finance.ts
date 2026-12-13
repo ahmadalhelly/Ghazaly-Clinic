@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
-import { metaKept, metaLink, NOTION_KEPT } from '@/domain/ad-billing'
+import { BILLING_SCOPES, metaKept, metaLink, NOTION_KEPT } from '@/domain/ad-billing'
 import { compareWithMeta, expenseFromEvent, loadMetaSetup } from '@/features/finance/meta-billing'
 import { logger } from '@/lib/logger'
 import { notionRefusal } from '@/lib/notion/client'
@@ -11,7 +11,7 @@ import { patchExpense, saveExpense, saveFunding, trashLedgerRow } from '@/lib/no
 import { getLedgerChoices } from '@/lib/notion/queries'
 
 import { parseExpenseForm, parseFundingForm } from '../data/ledger-input'
-import { requireOwner } from '../session'
+import { requirePermission } from '../session'
 
 export type LedgerFormState = { ok: boolean; error?: string } | null
 
@@ -27,9 +27,9 @@ async function writeToNotion(what: string, run: () => Promise<LedgerFormState>):
   }
 }
 
-// Finance numbers change only from the owner's account; everyone else with the finance view reads them.
+// Finance numbers change only from accounts the owner gave the edit permission; everyone else with the finance view reads them.
 export async function saveExpenseRow(_previous: LedgerFormState, formData: FormData): Promise<LedgerFormState> {
-  await requireOwner()
+  await requirePermission('financeEdit')
   return writeToNotion('expense save', async () => {
     const parsed = parseExpenseForm(formData, (await getLedgerChoices()).expense)
     if (!parsed.ok) return parsed
@@ -39,7 +39,7 @@ export async function saveExpenseRow(_previous: LedgerFormState, formData: FormD
 }
 
 export async function saveFundingRow(_previous: LedgerFormState, formData: FormData): Promise<LedgerFormState> {
-  await requireOwner()
+  await requirePermission('financeEdit')
   return writeToNotion('funding save', async () => {
     const parsed = parseFundingForm(formData, (await getLedgerChoices()).funding)
     if (!parsed.ok) return parsed
@@ -51,7 +51,7 @@ export async function saveFundingRow(_previous: LedgerFormState, formData: FormD
 const removeInput = z.object({ sheet: z.enum(['expense', 'funding']), pageId: z.string().uuid() })
 
 export async function removeLedgerRow(_previous: LedgerFormState, formData: FormData): Promise<LedgerFormState> {
-  await requireOwner()
+  await requirePermission('financeEdit')
   const parsed = removeInput.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { ok: false, error: 'الصف ده مش موجود' }
   return writeToNotion('ledger remove', async () => {
@@ -73,7 +73,7 @@ const withNote = (notes: string, note: string) => [notes, note].filter(Boolean).
 
 // Only the difference's key comes from the page; what it refers to is worked out again here from Meta and Notion.
 export async function resolveMetaMismatch(_previous: LedgerFormState, formData: FormData): Promise<LedgerFormState> {
-  const { payload } = await requireOwner()
+  const { payload } = await requirePermission('financeEdit')
   const parsed = resolveInput.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { ok: false, error: 'الاختيار ده مش مظبوط' }
   const { key, choice, range } = parsed.data
@@ -94,4 +94,30 @@ export async function resolveMetaMismatch(_previous: LedgerFormState, formData: 
     else return { ok: false, error: 'الاختيار ده مش مناسب للفرق ده' }
     return { ok: true }
   })
+}
+
+const settingsInput = z.object({
+  scope: z.enum(BILLING_SCOPES),
+  ignoreFees: z.literal('on').optional(),
+  feeLimit: z.coerce.number().min(0).max(500),
+})
+
+// How Meta is compared is saved once, so the page and the hourly check read the same way.
+export async function saveMetaCompareSettings(_previous: LedgerFormState, formData: FormData): Promise<LedgerFormState> {
+  const { payload } = await requirePermission('financeEdit')
+  const parsed = settingsInput.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { ok: false, error: 'الرسوم لازم رقم من 0 لـ 500 جنيه' }
+  try {
+    await payload.updateGlobal({
+      slug: 'integrations',
+      data: { metaBillingScope: parsed.data.scope, metaIgnoreFees: parsed.data.ignoreFees === 'on', metaFeeLimit: parsed.data.feeLimit },
+      depth: 0,
+      overrideAccess: true,
+    })
+  } catch (error) {
+    logger.error('meta compare settings failed', { error: String(error) })
+    return { ok: false, error: 'تعذّر الحفظ، حاول مرة تانية' }
+  }
+  revalidatePath('/admin/budget')
+  return { ok: true }
 }

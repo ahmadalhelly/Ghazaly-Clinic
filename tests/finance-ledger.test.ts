@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { LedgerChoices } from '@/domain/finance'
+import { isBlankLedgerRow, monthlyNet, type LedgerChoices } from '@/domain/finance'
 import { fromExpenseFields, fromFundingFields, toExpenseEntry, toFundingEntry, toLedgerChoices } from '@/lib/notion/mappers'
 import type { NotionPage } from '@/lib/notion/read-property'
 import { parseExpenseForm, parseFundingForm } from '@/payload/admin/data/ledger-input'
@@ -178,5 +178,29 @@ describe('finance ledger form input', () => {
     expect(parseExpenseForm(form({ ...invoice, egp: '-5' }), choices.expense).ok).toBe(false)
     expect(parseExpenseForm(form({ ...invoice, pageId: 'not-a-page' }), choices.expense).ok).toBe(false)
     expect(parseExpenseForm(form({ ...invoice, monthName: 'December' }), choices.expense).ok).toBe(false)
+  })
+})
+
+describe('ledger summary', () => {
+  it('leaves out a row with nothing but its date', () => {
+    expect(isBlankLedgerRow({ date: '2026-01-04', platform: '', accounts: [], method: '', egp: null, usd: null, status: '', notes: '' })).toBe(true)
+    expect(isBlankLedgerRow({ date: '2026-01-04', platform: '', accounts: [], method: '', egp: 50, usd: null, status: '', notes: '' })).toBe(false)
+  })
+
+  it('works out each month’s income less its expenses, as Notion does', () => {
+    const money = (egp: number, usd = 0) => ({ egp, usd })
+    expect(
+      monthlyNet(
+        [
+          { month: '2026-11', amount: money(9000) },
+          { month: '2026-12', amount: money(4000, 10) },
+        ],
+        [{ month: '2026-12', amount: money(3000) }],
+        ['2026-10', '2026-11', '2026-12'],
+      ),
+    ).toEqual([
+      { month: '2026-11', income: money(0), spent: money(9000), net: money(-9000) },
+      { month: '2026-12', income: money(3000), spent: money(4000, 10), net: money(-1000, -10) },
+    ])
   })
 })

@@ -3,13 +3,18 @@ import { createHash } from 'node:crypto'
 import type { Payload } from 'payload'
 
 import {
+  BILLING_SCOPES,
   billingRange,
+  DEFAULT_FEE_LIMIT,
   metaLink,
   parseLinkedAccounts,
   reconcile,
   type AdBillingEvent,
   type BillingMismatch,
   type BillingRange,
+  type BillingScope,
+  type DayTotal,
+  type FeeRule,
   type LinkedAdAccount,
 } from '@/domain/ad-billing'
 import { LEDGER_MONTHS, type ExpenseFields } from '@/domain/finance'
@@ -23,21 +28,32 @@ import { notifyTeam } from '@/payload/alerts/notify-team'
 const DAY = 86_400_000
 const YEAR_PAGES = 60
 
-export type MetaSetup = { token: string; accounts: LinkedAdAccount[]; autoAdd: boolean }
+export type MetaSetup = { token: string; accounts: LinkedAdAccount[]; autoAdd: boolean; scope: BillingScope; fees: FeeRule }
 
 export type MetaComparison = {
   matched: number
   mismatches: BillingMismatch[]
+  days: DayTotal[]
   failedAccounts: LinkedAdAccount[]
   partialAccounts: LinkedAdAccount[]
   range: BillingRange
+  scope: BillingScope
+  fees: FeeRule
 }
 
 export async function loadMetaSetup(payload: Payload): Promise<MetaSetup | null> {
   const settings = await payload.findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true, context: { revealSecrets: true } })
   const accounts = parseLinkedAccounts(settings.metaAdAccounts ?? '')
   if (!settings.metaAdsToken || accounts.length === 0) return null
-  return { token: settings.metaAdsToken, accounts, autoAdd: settings.metaAutoAdd === true }
+  const scope = BILLING_SCOPES.find((value) => value === settings.metaBillingScope) ?? 'auto'
+  const limit = typeof settings.metaFeeLimit === 'number' && settings.metaFeeLimit >= 0 ? settings.metaFeeLimit : DEFAULT_FEE_LIMIT
+  return {
+    token: settings.metaAdsToken,
+    accounts,
+    autoAdd: settings.metaAutoAdd === true,
+    scope,
+    fees: { ignore: settings.metaIgnoreFees !== false, limit },
+  }
 }
 
 // An account Meta refuses is left out of the comparison, so its Notion rows aren't all reported as missing.
@@ -51,7 +67,7 @@ export async function compareWithMeta(setup: MetaSetup, rangeKey?: string | null
   const results = await Promise.all(
     setup.accounts.map(async (account) => {
       try {
-        return { account, ...(await adAccountBilling(setup.token, account.accountId, from, to, pages)) }
+        return { account, ...(await adAccountBilling(setup.token, account.accountId, from, to, pages, setup.scope)) }
       } catch (error) {
         logger.warn('meta billing read failed', { account: account.accountId, error: String(error) })
         return { account, events: null, complete: false }
@@ -62,10 +78,12 @@ export async function compareWithMeta(setup: MetaSetup, rangeKey?: string | null
   const events = results.flatMap((result) => result.events ?? [])
   const rows = await getExpenses()
   return {
-    ...reconcile({ events, rows, accounts: readable, since: range.since, until: range.until, today }),
+    ...reconcile({ events, rows, accounts: readable, since: range.since, until: range.until, today, fees: setup.fees }),
     failedAccounts: results.filter((result) => !result.events).map((result) => result.account),
     partialAccounts: results.filter((result) => result.events && !result.complete).map((result) => result.account),
     range,
+    scope: setup.scope,
+    fees: setup.fees,
   }
 }
 

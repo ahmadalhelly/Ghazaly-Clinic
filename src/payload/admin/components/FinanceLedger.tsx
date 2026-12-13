@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react'
 
-import { LEDGER_MONTHS, type ExpenseEntry, type FundingEntry, type LedgerChoices, type LedgerMonth } from '@/domain/finance'
+import { isBlankLedgerRow, LEDGER_MONTHS, type ExpenseEntry, type FundingEntry, type LedgerChoices, type LedgerMonth } from '@/domain/finance'
 
 import { removeLedgerRow, saveExpenseRow, saveFundingRow, type LedgerFormState } from '../actions/finance'
 import { monthLabel } from '../data/report-range'
@@ -31,13 +31,15 @@ export function FinanceLedger({ expenses, funding, choices, months, current, tod
   const [sheet, setSheet] = useState<Sheet>('expense')
   const [month, setMonth] = useState(current)
   const [editing, setEditing] = useState<Editing>(null)
-  const rows = (sheet === 'expense' ? expenses : funding).filter((row) => row.month === month).sort((a, b) => b.date.localeCompare(a.date))
+  const rows = (sheet === 'expense' ? expenses : funding)
+    .filter((row) => row.month === month && !isBlankLedgerRow(row))
+    .sort((a, b) => b.date.localeCompare(a.date))
 
   return (
     <Card
       span={12}
       title="دفتر المصروفات والتحويلات"
-      help="نفس صفوف نوشن. أي إضافة أو تعديل أو حذف هنا بيتكتب في نوشن على طول، والتعديل متاح لحساب المالك بس."
+      help="نفس صفوف نوشن. أي إضافة أو تعديل أو حذف هنا بيتكتب في نوشن على طول، والتعديل متاح للمالك ولمن أعطاه صلاحية تعديل الأرقام المالية. الصفوف الفاضية اللي مفيهاش غير تاريخ مش بتظهر."
       action={
         <div className="gz-actions">
           <button type="button" className="gz-btn gz-btn--book gz-btn--sm" onClick={() => setEditing({ sheet: 'expense', row: null })}>
