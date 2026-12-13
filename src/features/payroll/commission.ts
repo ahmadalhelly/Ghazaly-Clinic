@@ -1,4 +1,4 @@
-import type { Booking } from '@/domain/booking'
+import { caseOwner, type Booking } from '@/domain/booking'
 
 export type Tier = { from: number; price: number }
 
@@ -79,7 +79,7 @@ export function countCases(bookings: Booking[], members: Member[], referralCaseT
   let callCenter = 0
   for (const booking of bookings) {
     if (booking.outcome !== 'done') continue
-    const counts = byMember.get(owner.get(nameKey(booking.registeredBy ?? '')) ?? -1)
+    const counts = byMember.get(owner.get(nameKey(caseOwner(booking) ?? '')) ?? -1)
     if (referral && booking.caseType && nameKey(booking.caseType) === referral) {
       if (counts) counts.referral += 1
     } else if (booking.source === 'callCenter') {

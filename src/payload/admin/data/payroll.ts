@@ -10,6 +10,7 @@ import {
   type Statement,
 } from '@/features/payroll/commission'
 
+import { distinctBookings } from './cases'
 import { dataOf, loadMonthsBookings } from './notion'
 
 export type StatementLines = { callCenter: boolean; referral: boolean; bonus: boolean; gift: boolean; eid: boolean }
@@ -93,7 +94,7 @@ export async function loadPayrollMonths(req: Pick<PayloadRequest, 'payload'>, se
   if (!sheets) return null
   return months.map((month) => {
     const bookings = sheets.find((sheet) => sheet.month === month)?.bookings ?? []
-    const cases = countCases(bookings, setup.members, setup.rules.referralCaseType)
+    const cases = countCases(distinctBookings(bookings), setup.members, setup.rules.referralCaseType)
     const saved = extras.get(month)
     return {
       month,

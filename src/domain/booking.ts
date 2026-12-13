@@ -39,9 +39,13 @@ export type Booking = {
   transferProofs: Attachment[]
   registeredBy: string | null
   lastEditedBy: string | null
+  followedUpBy: string | null
   lastEditedAt: string | null
   notionUrl: string | null
 }
+
+// The case belongs to whoever follows the patient up; bots register many rows, so their name never counts.
+export const caseOwner = (booking: Booking): string | null => booking.followedUpBy ?? booking.registeredBy
 
 export type BookingMonth = {
   pageId: string

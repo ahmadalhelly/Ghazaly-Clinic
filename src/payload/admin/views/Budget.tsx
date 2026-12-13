@@ -5,6 +5,7 @@ import { getExpenses, getFunding } from '@/lib/notion/queries'
 
 import { can } from '../../access/permissions'
 import { BudgetBoard } from '../components/BudgetBoard'
+import { mergeCases } from '../data/cases'
 import { dataOf, fromNotion, loadMonthsBookings } from '../data/notion'
 import { countSources, tally } from '../data/performance'
 import { monthsEnding, parsePeriod, WINDOW_MONTHS } from '../data/report-range'
@@ -30,7 +31,8 @@ export async function BudgetView(props: AdminViewServerProps) {
     loadTargets(req),
   ])
   const finance = dataOf(loaded)
-  const sheets = dataOf(sheetsLoaded)
+  const booked = dataOf(sheetsLoaded)
+  const sheets = booked && mergeCases(booked)
 
   const intro = (
     <Intro

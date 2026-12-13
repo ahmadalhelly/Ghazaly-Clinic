@@ -75,7 +75,7 @@ export function PayrollSettings({ settings, people }: { settings: Payroll; peopl
 
         <Card
           title="فريق الكوميشن"
-          help="اختار الحساب، واكتب اسمه زي ما هو في خانة «Registered By» في نوشن، ومرتبه الأساسي، ورقم الواتساب لو عايز توصله رسالة آخر الشهر."
+          help="اختار الحساب، واكتب اسمه زي ما هو في نوشن («Followed-up By»، ولو بوت «Registered By»)، ومرتبه الأساسي، ورقم الواتساب لو عايز توصله رسالة آخر الشهر."
           span={12}
         >
           <EditList

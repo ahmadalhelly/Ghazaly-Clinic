@@ -331,6 +331,7 @@ export interface Role {
         | 'updateReady'
         | 'accountLocked'
         | 'credentialsChanged'
+        | 'caseReview'
       )[]
     | null;
   updatedAt: string;
@@ -831,6 +832,7 @@ export interface Alert {
     | 'updateReady'
     | 'accountLocked'
     | 'credentialsChanged'
+    | 'caseReview'
     | 'permissionsGranted'
     | 'monthAchievement';
   title: string;

@@ -84,7 +84,7 @@ export function readMentionedDate(page: NotionPage, name: string): string | null
   return property.title.find((part) => part.mention?.type === 'date')?.mention?.date?.start ?? null
 }
 
-export function readPeople(page: NotionPage, name: string): string[] {
+export function readPeople(page: NotionPage, name: string, options: { skipBots?: boolean } = {}): string[] {
   const property = get(page, name)
   if (!property) return []
   const users =
@@ -95,7 +95,9 @@ export function readPeople(page: NotionPage, name: string): string[] {
         : property.type === 'created_by' && 'created_by' in property
           ? [property.created_by]
           : []
-  return users.flatMap((user) => user.name ?? [])
+  return users
+    .filter((user) => !options.skipBots || !('type' in user) || user.type !== 'bot')
+    .flatMap((user) => ('name' in user ? (user.name ?? []) : []))
 }
 
 export function readFiles(page: NotionPage, name: string): { name: string; url: string }[] {

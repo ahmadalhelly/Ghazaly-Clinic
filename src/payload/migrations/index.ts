@@ -23,6 +23,7 @@ import * as migration_20261212_092726_security_alerts from './20261212_092726_se
 import * as migration_20261212_093914_staff_presence from './20261212_093914_staff_presence';
 import * as migration_20261212_094000_presence_for_presets from './20261212_094000_presence_for_presets';
 import * as migration_20261212_100542_staff_photo from './20261212_100542_staff_photo';
+import * as migration_20261213_133322_case_review_alert from './20261213_133322_case_review_alert';
 
 export const migrations = [
   {
@@ -148,6 +149,11 @@ export const migrations = [
   {
     up: migration_20261212_100542_staff_photo.up,
     down: migration_20261212_100542_staff_photo.down,
-    name: '20261212_100542_staff_photo'
+    name: '20261212_100542_staff_photo',
+  },
+  {
+    up: migration_20261213_133322_case_review_alert.up,
+    down: migration_20261213_133322_case_review_alert.down,
+    name: '20261213_133322_case_review_alert'
   },
 ];

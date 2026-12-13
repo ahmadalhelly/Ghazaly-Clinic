@@ -174,6 +174,7 @@ export function toBooking(page: NotionPage): Booking {
     transferProofs: readFiles(page, 'سكرين التحويل'),
     registeredBy: readPeople(page, 'Registered By')[0] ?? null,
     lastEditedBy: readPeople(page, 'Followed-up By')[0] ?? null,
+    followedUpBy: readPeople(page, 'Followed-up By', { skipBots: true })[0] ?? null,
     lastEditedAt: page.last_edited_time ?? null,
     notionUrl: page.url ?? null,
   }
