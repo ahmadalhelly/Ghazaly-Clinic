@@ -18,10 +18,8 @@ export type Rates = { attendanceRate: number | null; conversionRate: number | nu
 
 export type SourceCounts = Partial<Record<BookingSource, number>>
 
-export type CaseState = 'operated' | 'attended' | 'noShow' | 'postponed' | 'cancelled' | 'waiting'
-
-// Only what the list under each moderator shows: no phone or notes leave the server.
-export type ReportCase = { id: string; patient: string; date: string | null; state: CaseState; carriedOver: boolean }
+// The operations listed under each moderator: no phone or notes leave the server.
+export type ReportCase = { id: string; patient: string; date: string | null; carriedOver: boolean }
 
 export type ModeratorTally = Tally & { name: string; cases: ReportCase[] }
 
@@ -88,19 +86,10 @@ export function addSources(rows: SourceCounts[]): SourceCounts {
   return sum
 }
 
-function stateOf(entry: CaseEntry): CaseState {
-  if (entry.outcome === 'done') return 'operated'
-  if (cameIn(entry)) return 'attended'
-  if (entry.status === 'cancelled') return 'cancelled'
-  if (entry.attendance === 'noShow' || entry.attendance === 'postponed') return entry.attendance
-  return 'waiting'
-}
-
 const reportCase = (entry: CaseEntry): ReportCase => ({
   id: entry.notionPageId,
   patient: entry.name,
   date: entry.date,
-  state: stateOf(entry),
   carriedOver: entry.carriedOver === true,
 })
 
@@ -113,7 +102,11 @@ export function monthStats(month: string, bookings: CaseEntry[], today: string):
   return {
     month,
     tally: tally(bookings, today),
-    moderators: [...groups].map(([name, own]) => ({ name, ...tally(own, today), cases: own.map(reportCase) })),
+    moderators: [...groups].map(([name, own]) => ({
+      name,
+      ...tally(own, today),
+      cases: own.filter((entry) => entry.outcome === 'done').map(reportCase),
+    })),
     sources: countSources(bookings),
   }
 }

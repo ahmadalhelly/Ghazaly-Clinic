@@ -4,17 +4,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 
 import { TrendChart, type TrendMetric } from '../charts/TrendChart'
 import { sourceSharesFrom } from '../data/metrics'
-import {
-  addSources,
-  addTallies,
-  byModerator,
-  rates,
-  UNASSIGNED,
-  type CaseState,
-  type MonthStats,
-  type ReportCase,
-  type Tally,
-} from '../data/performance'
+import { addSources, addTallies, byModerator, rates, UNASSIGNED, type MonthStats, type ReportCase, type Tally } from '../data/performance'
 import {
   againstTarget,
   baseMonth,
@@ -31,7 +21,7 @@ import { Card } from '../ui/Card'
 import { Kpi } from '../ui/Kpi'
 import { formatDay } from '../labels'
 import { Icon } from '../shell/Icon'
-import { Empty, Pill, type Tone } from '../ui/Status'
+import { Empty, Pill } from '../ui/Status'
 import { PeriodBar } from './PeriodBar'
 
 type Targets = { monthlyBookings: number | null; attendanceRate: number | null; monthlyOperations: number | null }
@@ -45,23 +35,14 @@ type Props = {
   aside: ReactNode
 }
 
-const STATE: Record<CaseState, { label: string; tone: Tone }> = {
-  operated: { label: 'عملت العملية', tone: 'ok' },
-  attended: { label: 'حضرت الفحص', tone: 'info' },
-  noShow: { label: 'محضرتش', tone: 'danger' },
-  postponed: { label: 'أجّلت', tone: 'warn' },
-  cancelled: { label: 'لغت', tone: 'neutral' },
-  waiting: { label: 'لسه', tone: 'neutral' },
-}
-
 function ModeratorCases({ cases }: { cases: ReportCase[] }) {
-  if (cases.length === 0) return <p className="gz-muted">مفيش حالات في المدة دي.</p>
+  if (cases.length === 0) return <p className="gz-muted">مفيش عمليات في المدة دي.</p>
   return (
     <ol className="gz-case-list">
       {cases.map((item) => (
         <li key={`${item.id}-${item.carriedOver}`}>
           <span className="gz-grow">{item.patient}</span>
-          <Pill tone={STATE[item.state].tone}>{item.carriedOver ? 'عملية من فحص شهر قبله' : STATE[item.state].label}</Pill>
+          {item.carriedOver && <Pill tone="info">فحصها في شهر قبله</Pill>}
           {item.date && <small className="gz-num">{formatDay(item.date)}</small>}
         </li>
       ))}
