@@ -11,7 +11,7 @@ import { Empty } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 import { PayrollSettings } from './payroll/PayrollSettings'
 
-const MONTHS_SHOWN = 6
+const MONTHS_SHOWN = 12
 
 const SHARED_NOTE = {
   own: 'بتتقسم حسب شريحة كل واحدة',
