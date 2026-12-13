@@ -1036,3 +1036,68 @@
 .gz-period__month {
   min-inline-size: 170px;
 }
+
+/* finance ledger: sheet switch and a sideways strip of months above the rows */
+.gz-ledger-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-inline-size: 0;
+  margin-block-end: 8px;
+}
+
+.gz-ledger-bar > .gz-chips {
+  align-self: stretch;
+}
+
+.gz-ledger__date,
+.gz-ledger__amount {
+  white-space: nowrap;
+}
+
+.gz-ledger__blank {
+  color: var(--gz-muted);
+}
+
+.gz-ledger__notes {
+  max-inline-size: 260px;
+  color: var(--gz-ink2);
+}
+
+.gz-ledger__actions .gz-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .gz-table.gz-ledger td.gz-ledger__blank {
+    display: none;
+  }
+
+  .gz-table.gz-ledger td.gz-ledger__date {
+    color: var(--gz-muted);
+    font-size: 12px;
+  }
+
+  .gz-table.gz-ledger td.gz-ledger__amount {
+    font-size: 15px;
+  }
+
+  .gz-table.gz-ledger td.gz-ledger__notes {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  .gz-table.gz-ledger td.gz-ledger__actions {
+    inline-size: 100%;
+  }
+
+  .gz-ledger__actions .gz-actions {
+    justify-content: flex-start;
+  }
+}
+
+.gz-meta-ranges {
+  margin-block-end: 12px;
+}

@@ -40,7 +40,14 @@ function RailGroup({ link, pathname }: { link: NavLink; pathname: string }) {
   const id = `gz-rail-${link.href.replace(/[^a-z0-9]/gi, '-')}`
   return (
     <div className="gz-rail__group" data-open={open || undefined}>
-      <button type="button" className="gz-rail__link" aria-expanded={open} aria-controls={id} data-current={current || undefined} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className="gz-rail__link"
+        aria-expanded={open}
+        aria-controls={id}
+        data-current={current || undefined}
+        onClick={() => setOpen(!open)}
+      >
         <Icon name={link.icon} />
         <span className="gz-rail__label">{link.label}</span>
         {link.count && !open ? <span className="gz-rail__count">{link.count}</span> : null}
@@ -50,6 +57,7 @@ function RailGroup({ link, pathname }: { link: NavLink; pathname: string }) {
         {link.tabs.map((tab) => (
           <li key={tab.href}>
             <a href={tab.href} aria-current={isCurrentTab(tab, pathname) ? 'page' : undefined}>
+              <Icon name={tab.icon} />
               {tab.label}
               {tab.count ? <span className="gz-rail__count">{tab.count}</span> : null}
             </a>
