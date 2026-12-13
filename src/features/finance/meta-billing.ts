@@ -3,13 +3,19 @@ import { createHash } from 'node:crypto'
 import type { Payload } from 'payload'
 
 import {
+  BILLING_SCOPES,
   billingRange,
+  isYearRange,
+  DEFAULT_FEE_LIMIT,
   metaLink,
   parseLinkedAccounts,
   reconcile,
   type AdBillingEvent,
   type BillingMismatch,
   type BillingRange,
+  type BillingScope,
+  type DayTotal,
+  type FeeRule,
   type LinkedAdAccount,
 } from '@/domain/ad-billing'
 import { LEDGER_MONTHS, type ExpenseFields } from '@/domain/finance'
@@ -22,36 +28,48 @@ import { notifyTeam } from '@/payload/alerts/notify-team'
 
 const DAY = 86_400_000
 const YEAR_PAGES = 60
+const EDGE_DAYS = 4
 
-export type MetaSetup = { token: string; accounts: LinkedAdAccount[]; autoAdd: boolean }
+export type MetaSetup = { token: string; accounts: LinkedAdAccount[]; autoAdd: boolean; scope: BillingScope; fees: FeeRule }
 
 export type MetaComparison = {
   matched: number
   mismatches: BillingMismatch[]
+  days: DayTotal[]
   failedAccounts: LinkedAdAccount[]
   partialAccounts: LinkedAdAccount[]
   range: BillingRange
+  scope: BillingScope
+  fees: FeeRule
 }
 
 export async function loadMetaSetup(payload: Payload): Promise<MetaSetup | null> {
   const settings = await payload.findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true, context: { revealSecrets: true } })
   const accounts = parseLinkedAccounts(settings.metaAdAccounts ?? '')
   if (!settings.metaAdsToken || accounts.length === 0) return null
-  return { token: settings.metaAdsToken, accounts, autoAdd: settings.metaAutoAdd === true }
+  const scope = BILLING_SCOPES.find((value) => value === settings.metaBillingScope) ?? 'auto'
+  const limit = typeof settings.metaFeeLimit === 'number' && settings.metaFeeLimit >= 0 ? settings.metaFeeLimit : DEFAULT_FEE_LIMIT
+  return {
+    token: settings.metaAdsToken,
+    accounts,
+    autoAdd: settings.metaAutoAdd === true,
+    scope,
+    fees: { ignore: settings.metaIgnoreFees !== false, limit },
+  }
 }
 
 // An account Meta refuses is left out of the comparison, so its Notion rows aren't all reported as missing.
 export async function compareWithMeta(setup: MetaSetup, rangeKey?: string | null): Promise<MetaComparison> {
   const today = toCairoDate(new Date())
   const range = billingRange(rangeKey, today)
-  // A day either side covers the hour Cairo's clock moves in summer; events are then cut to the range by their Cairo date.
-  const from = new Date(Date.parse(range.since) - DAY)
-  const to = new Date(Math.min(Date.now(), Date.parse(range.until) + 2 * DAY))
-  const pages = range.key === 'recent' ? undefined : YEAR_PAGES
+  // A few days either side are read too, so a payment near the period's edge still finds its row.
+  const from = new Date(Date.parse(range.since) - EDGE_DAYS * DAY)
+  const to = new Date(Math.min(Date.now(), Date.parse(range.until) + (EDGE_DAYS + 1) * DAY))
+  const pages = isYearRange(range) ? YEAR_PAGES : undefined
   const results = await Promise.all(
     setup.accounts.map(async (account) => {
       try {
-        return { account, ...(await adAccountBilling(setup.token, account.accountId, from, to, pages)) }
+        return { account, ...(await adAccountBilling(setup.token, account.accountId, from, to, pages, setup.scope)) }
       } catch (error) {
         logger.warn('meta billing read failed', { account: account.accountId, error: String(error) })
         return { account, events: null, complete: false }
@@ -62,10 +80,12 @@ export async function compareWithMeta(setup: MetaSetup, rangeKey?: string | null
   const events = results.flatMap((result) => result.events ?? [])
   const rows = await getExpenses()
   return {
-    ...reconcile({ events, rows, accounts: readable, since: range.since, until: range.until, today }),
+    ...reconcile({ events, rows, accounts: readable, since: range.since, until: range.until, today, fees: setup.fees }),
     failedAccounts: results.filter((result) => !result.events).map((result) => result.account),
     partialAccounts: results.filter((result) => result.events && !result.complete).map((result) => result.account),
     range,
+    scope: setup.scope,
+    fees: setup.fees,
   }
 }
 
@@ -107,7 +127,7 @@ async function alertOwner(payload: Payload, open: BillingMismatch[]): Promise<vo
 export async function syncMetaBilling(payload: Payload): Promise<{ added: number; open: number }> {
   const setup = await loadMetaSetup(payload)
   if (!setup) return { added: 0, open: 0 }
-  const { mismatches } = await compareWithMeta(setup)
+  const { mismatches } = await compareWithMeta(setup, 'recent')
   let added = 0
   const open: BillingMismatch[] = []
   for (const mismatch of mismatches) {

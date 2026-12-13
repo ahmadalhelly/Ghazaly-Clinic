@@ -1,15 +1,17 @@
 import type { AdminViewServerProps } from 'payload'
 
-import { billingRanges } from '@/domain/ad-billing'
+import { billingRanges, billingView } from '@/domain/ad-billing'
+import { monthlyNet } from '@/domain/finance'
 import { compareWithMeta, loadMetaSetup } from '@/features/finance/meta-billing'
 import { toCairoDate } from '@/lib/dates'
 import { logger } from '@/lib/logger'
 import { getExpenses, getFunding, getLedgerChoices } from '@/lib/notion/queries'
 
-import { can, isOwnerUser } from '../../access/permissions'
+import { can } from '../../access/permissions'
 import { BudgetBoard } from '../components/BudgetBoard'
 import { FinanceLedger } from '../components/FinanceLedger'
 import { MetaBillingCard, type MetaBillingState } from '../components/MetaBillingCard'
+import { MonthlyNet } from '../components/MonthlyNet'
 import { mergeCases } from '../data/cases'
 import { dataOf, fromNotion, loadMonthsBookings } from '../data/notion'
 import { countSources, tally } from '../data/performance'
@@ -27,15 +29,16 @@ export async function BudgetView(props: AdminViewServerProps) {
   const today = toCairoDate(new Date())
   const current = today.slice(0, 7)
   const window = monthsEnding(current, WINDOW_MONTHS)
-  const owner = isOwnerUser(req.user)
+  const editor = can(req.user, 'financeEdit')
+  const settingsHref = can(req.user, 'integrations') ? `${admin}/integrations` : null
   const [loaded, sheetsLoaded, targets, meta] = await Promise.all([
     fromNotion('finance', async () => {
-      const [expenses, funding, choices] = await Promise.all([getExpenses(), getFunding(), owner ? getLedgerChoices() : null])
+      const [expenses, funding, choices] = await Promise.all([getExpenses(), getFunding(), editor ? getLedgerChoices() : null])
       return { expenses, funding, choices }
     }),
     loadMonthsBookings(req, window),
     loadTargets(req),
-    owner ? metaBilling(req.payload, `${admin}/integrations`, props.searchParams?.metaRange) : null,
+    editor ? metaBilling(req.payload, settingsHref, props.searchParams?.metaRange, props.searchParams?.metaView) : null,
   ])
   const finance = dataOf(loaded)
   const booked = dataOf(sheetsLoaded)
@@ -84,6 +87,7 @@ export async function BudgetView(props: AdminViewServerProps) {
           <TargetsCard req={req} targets={targets} fields={[{ path: 'monthlyBudget', label: 'الميزانية الشهرية', unit: ' ج.م', max: 100000000 }]} />
         }
       />
+      <MonthlyNet rows={monthlyNet(finance.expenses, finance.funding, window)} current={current} />
       {finance.choices && (
         <FinanceLedger
           expenses={finance.expenses.filter((row) => inWindow.has(row.month))}
@@ -99,12 +103,24 @@ export async function BudgetView(props: AdminViewServerProps) {
   )
 }
 
-async function metaBilling(payload: Parameters<typeof loadMetaSetup>[0], settingsHref: string, rangeParam: unknown): Promise<MetaBillingState> {
+async function metaBilling(
+  payload: Parameters<typeof loadMetaSetup>[0],
+  settingsHref: string | null,
+  rangeParam: unknown,
+  viewParam: unknown,
+): Promise<MetaBillingState> {
   const rangeKey = typeof rangeParam === 'string' ? rangeParam : null
   try {
     const setup = await loadMetaSetup(payload)
     if (!setup) return { state: 'notLinked', settingsHref }
-    return { state: 'ready', ...(await compareWithMeta(setup, rangeKey)), autoAdd: setup.autoAdd, ranges: billingRanges(toCairoDate(new Date())) }
+    const comparison = await compareWithMeta(setup, rangeKey)
+    return {
+      state: 'ready',
+      ...comparison,
+      view: billingView(typeof viewParam === 'string' ? viewParam : null, comparison.range),
+      autoAdd: setup.autoAdd,
+      ranges: billingRanges(toCairoDate(new Date())),
+    }
   } catch (error) {
     logger.warn('meta billing comparison failed', { error: String(error) })
     return { state: 'failed' }
