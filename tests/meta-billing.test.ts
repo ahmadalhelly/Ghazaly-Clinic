@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { metaKept, metaLink, NOTION_KEPT, parseLinkedAccounts, reconcile, type AdBillingEvent, type LedgerRow } from '@/domain/ad-billing'
+import {
+  billingRange,
+  billingRanges,
+  metaKept,
+  metaLink,
+  NOTION_KEPT,
+  parseLinkedAccounts,
+  reconcile,
+  type AdBillingEvent,
+  type LedgerRow,
+} from '@/domain/ad-billing'
 import { parseBillingActivity } from '@/lib/social/meta-billing'
 
 const accounts = [{ accountId: '111', notionAccount: 'Ghazaly Clinic EGP2' }]
@@ -100,5 +110,28 @@ describe('Meta activity parsing', () => {
     expect(
       parseBillingActivity('111', 'EGP', { event_type: 'ad_account_billing_charge', event_time: '2026-12-11T10:00:00+0000', extra_data: 'oops' }),
     ).toBeNull()
+  })
+})
+
+describe('comparison period', () => {
+  it('offers the last 60 days, this year and last year', () => {
+    expect(billingRanges('2026-12-13')).toEqual(['recent', '2026', '2025'])
+    expect(billingRange(null, '2026-12-13')).toEqual({ key: 'recent', since: '2026-10-14', until: '2026-12-13' })
+    expect(billingRange('2025', '2026-12-13')).toEqual({ key: '2025', since: '2025-01-01', until: '2025-12-31' })
+    expect(billingRange('2026', '2026-12-13')).toEqual({ key: '2026', since: '2026-01-01', until: '2026-12-13' })
+    expect(billingRange('2019', '2026-12-13').key).toBe('recent')
+  })
+
+  it('compares a past year only inside that year, up to its last day', () => {
+    const result = reconcile({
+      accounts,
+      since: '2025-01-01',
+      until: '2025-12-31',
+      today: '2026-12-13',
+      events: [event('in', '2025-06-01', 500), event('after', '2026-01-03', 700)],
+      rows: [row('r-in', '2025-06-01', 500), row('r-late', '2025-12-30', 900), row('r-next', '2026-01-03', 700)],
+    })
+    expect(result.matched).toBe(1)
+    expect(result.mismatches.map((item) => item.key)).toEqual(['notionOnly:r-late'])
   })
 })

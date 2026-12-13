@@ -60,7 +60,14 @@ export async function removeLedgerRow(_previous: LedgerFormState, formData: Form
   })
 }
 
-const resolveInput = z.object({ key: z.string().min(3).max(200), choice: z.enum(['meta', 'notion', 'add', 'remove']) })
+const resolveInput = z.object({
+  key: z.string().min(3).max(200),
+  choice: z.enum(['meta', 'notion', 'add', 'remove']),
+  range: z
+    .string()
+    .regex(/^(recent|\d{4})$/)
+    .optional(),
+})
 
 const withNote = (notes: string, note: string) => [notes, note].filter(Boolean).join(' · ')
 
@@ -69,11 +76,11 @@ export async function resolveMetaMismatch(_previous: LedgerFormState, formData: 
   const { payload } = await requireOwner()
   const parsed = resolveInput.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { ok: false, error: 'الاختيار ده مش مظبوط' }
-  const { key, choice } = parsed.data
+  const { key, choice, range } = parsed.data
   return writeToNotion('meta mismatch', async () => {
     const setup = await loadMetaSetup(payload)
     if (!setup) return { ok: false, error: 'الحساب الإعلاني مش مربوط' }
-    const mismatch = (await compareWithMeta(setup)).mismatches.find((item) => item.key === key)
+    const mismatch = (await compareWithMeta(setup, range)).mismatches.find((item) => item.key === key)
     if (!mismatch) return { ok: true }
     if (mismatch.kind === 'metaOnly' && choice === 'add') await saveExpense(expenseFromEvent(mismatch.event, mismatch.notionAccount))
     else if (mismatch.kind === 'amount' && choice === 'meta') {

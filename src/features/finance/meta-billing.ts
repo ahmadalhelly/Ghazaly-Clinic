@@ -2,7 +2,16 @@ import { createHash } from 'node:crypto'
 
 import type { Payload } from 'payload'
 
-import { parseLinkedAccounts, reconcile, type AdBillingEvent, type BillingMismatch, type LinkedAdAccount, metaLink } from '@/domain/ad-billing'
+import {
+  billingRange,
+  metaLink,
+  parseLinkedAccounts,
+  reconcile,
+  type AdBillingEvent,
+  type BillingMismatch,
+  type BillingRange,
+  type LinkedAdAccount,
+} from '@/domain/ad-billing'
 import { LEDGER_MONTHS, type ExpenseFields } from '@/domain/finance'
 import { toCairoDate } from '@/lib/dates'
 import { logger } from '@/lib/logger'
@@ -11,12 +20,18 @@ import { getExpenses } from '@/lib/notion/queries'
 import { adAccountBilling } from '@/lib/social/meta-billing'
 import { notifyTeam } from '@/payload/alerts/notify-team'
 
-const SYNC_DAYS = 60
 const DAY = 86_400_000
+const YEAR_PAGES = 60
 
 export type MetaSetup = { token: string; accounts: LinkedAdAccount[]; autoAdd: boolean }
 
-export type MetaComparison = { matched: number; mismatches: BillingMismatch[]; failedAccounts: LinkedAdAccount[]; since: string }
+export type MetaComparison = {
+  matched: number
+  mismatches: BillingMismatch[]
+  failedAccounts: LinkedAdAccount[]
+  partialAccounts: LinkedAdAccount[]
+  range: BillingRange
+}
 
 export async function loadMetaSetup(payload: Payload): Promise<MetaSetup | null> {
   const settings = await payload.findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true, context: { revealSecrets: true } })
@@ -26,24 +41,32 @@ export async function loadMetaSetup(payload: Payload): Promise<MetaSetup | null>
 }
 
 // An account Meta refuses is left out of the comparison, so its Notion rows aren't all reported as missing.
-export async function compareWithMeta(setup: MetaSetup): Promise<MetaComparison> {
-  const now = new Date()
-  const today = toCairoDate(now)
-  const since = toCairoDate(new Date(now.getTime() - SYNC_DAYS * DAY))
+export async function compareWithMeta(setup: MetaSetup, rangeKey?: string | null): Promise<MetaComparison> {
+  const today = toCairoDate(new Date())
+  const range = billingRange(rangeKey, today)
+  // A day either side covers the hour Cairo's clock moves in summer; events are then cut to the range by their Cairo date.
+  const from = new Date(Date.parse(range.since) - DAY)
+  const to = new Date(Math.min(Date.now(), Date.parse(range.until) + 2 * DAY))
+  const pages = range.key === 'recent' ? undefined : YEAR_PAGES
   const results = await Promise.all(
     setup.accounts.map(async (account) => {
       try {
-        return { account, events: await adAccountBilling(setup.token, account.accountId, new Date(now.getTime() - SYNC_DAYS * DAY)) }
+        return { account, ...(await adAccountBilling(setup.token, account.accountId, from, to, pages)) }
       } catch (error) {
         logger.warn('meta billing read failed', { account: account.accountId, error: String(error) })
-        return { account, events: null }
+        return { account, events: null, complete: false }
       }
     }),
   )
   const readable = results.flatMap((result) => (result.events ? [result.account] : []))
   const events = results.flatMap((result) => result.events ?? [])
   const rows = await getExpenses()
-  return { ...reconcile({ events, rows, accounts: readable, since, today }), failedAccounts: results.filter((result) => !result.events).map((result) => result.account), since }
+  return {
+    ...reconcile({ events, rows, accounts: readable, since: range.since, until: range.until, today }),
+    failedAccounts: results.filter((result) => !result.events).map((result) => result.account),
+    partialAccounts: results.filter((result) => result.events && !result.complete).map((result) => result.account),
+    range,
+  }
 }
 
 export function expenseFromEvent(event: AdBillingEvent, notionAccount: string): ExpenseFields {
@@ -66,7 +89,12 @@ export function expenseFromEvent(event: AdBillingEvent, notionAccount: string): 
 async function alertOwner(payload: Payload, open: BillingMismatch[]): Promise<void> {
   if (open.length === 0) return
   const digest = createHash('sha1')
-    .update(open.map((mismatch) => mismatch.key).sort().join('|'))
+    .update(
+      open
+        .map((mismatch) => mismatch.key)
+        .sort()
+        .join('|'),
+    )
     .digest('hex')
     .slice(0, 12)
   const link = `/admin/budget?meta=${digest}#meta-billing`

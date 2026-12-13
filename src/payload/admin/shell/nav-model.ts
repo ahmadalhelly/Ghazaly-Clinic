@@ -4,7 +4,7 @@ import { can, canAny, isOwnerUser, isReportsOnly } from '../../access/permission
 import type { IconName } from './Icon'
 import { HUBS, pathOf, type Target } from './nav-entries'
 
-export type NavTab = { href: string; label: string; also: string[]; count?: number; keywords: string[] }
+export type NavTab = { href: string; label: string; icon: IconName; also: string[]; count?: number; keywords: string[] }
 export type NavLink = { href: string; label: string; short: string; icon: IconName; exact: boolean; also: string[]; count?: number; tabs: NavTab[] }
 
 export type Access = { adminRoute: string; permissions: SanitizedPermissions; user: PayloadRequest['user'] }
@@ -28,6 +28,7 @@ export function buildNav(access: Access, counts: Partial<Record<string, number>>
             {
               href: pathOf(entry, access.adminRoute),
               label: entry.label,
+              icon: entry.icon,
               also: (entry.related ?? []).map((screen) => pathOf(screen, access.adminRoute)),
               count: counts[pathOf(entry, '')],
               keywords: entry.keywords ?? [],

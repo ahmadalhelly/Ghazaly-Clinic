@@ -1,5 +1,6 @@
 import type { AdminViewServerProps } from 'payload'
 
+import { billingRanges } from '@/domain/ad-billing'
 import { compareWithMeta, loadMetaSetup } from '@/features/finance/meta-billing'
 import { toCairoDate } from '@/lib/dates'
 import { logger } from '@/lib/logger'
@@ -34,7 +35,7 @@ export async function BudgetView(props: AdminViewServerProps) {
     }),
     loadMonthsBookings(req, window),
     loadTargets(req),
-    owner ? metaBilling(req.payload, `${admin}/integrations`) : null,
+    owner ? metaBilling(req.payload, `${admin}/integrations`, props.searchParams?.metaRange) : null,
   ])
   const finance = dataOf(loaded)
   const booked = dataOf(sheetsLoaded)
@@ -98,11 +99,12 @@ export async function BudgetView(props: AdminViewServerProps) {
   )
 }
 
-async function metaBilling(payload: Parameters<typeof loadMetaSetup>[0], settingsHref: string): Promise<MetaBillingState> {
+async function metaBilling(payload: Parameters<typeof loadMetaSetup>[0], settingsHref: string, rangeParam: unknown): Promise<MetaBillingState> {
+  const rangeKey = typeof rangeParam === 'string' ? rangeParam : null
   try {
     const setup = await loadMetaSetup(payload)
     if (!setup) return { state: 'notLinked', settingsHref }
-    return { state: 'ready', ...(await compareWithMeta(setup)), autoAdd: setup.autoAdd }
+    return { state: 'ready', ...(await compareWithMeta(setup, rangeKey)), autoAdd: setup.autoAdd, ranges: billingRanges(toCairoDate(new Date())) }
   } catch (error) {
     logger.warn('meta billing comparison failed', { error: String(error) })
     return { state: 'failed' }
