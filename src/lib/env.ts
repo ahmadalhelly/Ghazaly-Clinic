@@ -11,6 +11,8 @@ const schema = z.object({
   NOTION_BOOKING_MONTHS_DATA_SOURCE_ID: z.string().uuid().default('2def0339-5721-81cd-a4cd-000bba10dff4'),
   NOTION_EXPENSES_DATA_SOURCE_ID: z.string().uuid().default('2def0339-5721-815a-91df-000ba30d9bf3'),
   NOTION_FUNDING_DATA_SOURCE_ID: z.string().uuid().default('2def0339-5721-816e-b9e2-000b1a2eafb4'),
+  // «Yearly summary»: each month's row sums the expense and income rows linked to it.
+  NOTION_SUMMARY_DATA_SOURCE_ID: z.string().uuid().default('2def0339-5721-8191-918a-000ba159df5c'),
   N8N_WEBHOOK_BASE: z.string().url().optional().catch(undefined),
   N8N_WEBHOOK_SECRET: z.string().min(16).optional().catch(undefined),
   // Only on a fresh install: the one email allowed to create the first (owner) account. Unset closes first sign-up.
@@ -18,15 +20,29 @@ const schema = z.object({
   // Sent by deploy/backup.sh to record the nightly backup. Unset means the report endpoint is off.
   BACKUP_REPORT_SECRET: z.string().min(32).optional(),
   // Baked into the image at build time; tells the update page which commit is running.
-  APP_VERSION: z.string().regex(/^[0-9a-f]{40}$/).optional().catch(undefined),
+  APP_VERSION: z
+    .string()
+    .regex(/^[0-9a-f]{40}$/)
+    .optional()
+    .catch(undefined),
   // Shared with deploy/update.sh on the host, which pulls the version the owner picked. Unset means updates from the dashboard are off.
   DEPLOY_AGENT_SECRET: z.string().min(32).optional().catch(undefined),
   // SHA-256 of the key that signs the Android app, comma separated when the key is rotated.
   ANDROID_CERT_SHA256: z
     .string()
     .optional()
-    .transform((value) => value?.split(',').map((entry) => entry.trim().toUpperCase()).filter(Boolean))
-    .pipe(z.array(z.string().regex(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)).min(1).optional())
+    .transform((value) =>
+      value
+        ?.split(',')
+        .map((entry) => entry.trim().toUpperCase())
+        .filter(Boolean),
+    )
+    .pipe(
+      z
+        .array(z.string().regex(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/))
+        .min(1)
+        .optional(),
+    )
     .catch(undefined),
 })
 
