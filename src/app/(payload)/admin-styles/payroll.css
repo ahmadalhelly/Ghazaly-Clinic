@@ -217,6 +217,31 @@
   font-size: 18px;
 }
 
+.gz-statement__note,
+.gz-share-month__hint {
+  margin: 0;
+  color: var(--gz-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.gz-share-month {
+  display: grid;
+  gap: 8px;
+}
+
+.gz-share-month .gz-seg--grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gz-share-month .gz-seg--grid button {
+  padding-inline: 8px;
+}
+
+.gz-share-month .gz-seg--grid button[aria-busy='true'] {
+  cursor: progress;
+}
+
 .gz-payroll-extras {
   display: flex;
   flex-wrap: wrap;

@@ -1,4 +1,4 @@
-import { nextTier, type Statement, type Tier } from './commission'
+import { nextTier, type CallCenterSplit, type Statement, type Tier } from './commission'
 
 export type Lines = { callCenter: boolean; referral: boolean; bonus: boolean; gift: boolean; eid: boolean }
 
@@ -9,6 +9,16 @@ export function monthName(month: string): string {
 }
 
 export const money = (value: number) => `${Math.round(value).toLocaleString('en-US')} ج.م`
+
+export const SPLIT_NAMES: Record<CallCenterSplit, string> = {
+  own: 'مناصفة',
+  each: 'حالة مستقلة',
+  higher: 'شريحة الأعلى',
+  lower: 'شريحة الأقل',
+}
+
+// Told to each member next to her numbers, so she knows how the month counted the shared cases.
+export const shareMethodLine = (split: CallCenterSplit) => `طريقة احتساب حالات الشير: ${SPLIT_NAMES[split]}`
 
 const MORNING_WORDS = [
   'صباح الفل! النهارده يومك، كل مكالمة ممكن تبقى حالة جديدة',
@@ -59,10 +69,16 @@ export function visibleLines(statement: Statement, lines: Lines): Line[] {
   ]
 }
 
-export function achievementText(statement: Statement, lines: Lines, month: string, leader: boolean): string {
+export function achievementText(statement: Statement, lines: Lines, month: string, leader: boolean, shareMethod: string | null = null): string {
   const opening = leader
     ? `عاااش يا ${statement.member.name}! إنتي بطلة ${monthName(month)}`
     : `برافو يا ${statement.member.name} على شغلك في ${monthName(month)}`
   const details = visibleLines(statement, lines).map((line) => `- ${line.label}: ${money(line.value)}`)
-  return [opening, `قفلتي ${statement.cases} حالة الشهر ده.`, ...details, `الإجمالي: ${money(statement.total)}`].join('\n')
+  return [
+    opening,
+    `قفلتي ${statement.cases} حالة الشهر ده.`,
+    ...details,
+    `الإجمالي: ${money(statement.total)}`,
+    ...(shareMethod ? [shareMethod] : []),
+  ].join('\n')
 }

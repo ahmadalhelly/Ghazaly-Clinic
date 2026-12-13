@@ -1,6 +1,7 @@
 import type { Payroll } from '@/payload-types'
 
-import { EditField, EditSegment, EditToggle } from '../../edit/fields'
+import { MonthSplitField } from '../../components/PayrollMonth'
+import { EditField, EditToggle } from '../../edit/fields'
 import { EditList } from '../../edit/EditList'
 import { EditScope } from '../../edit/EditScope'
 import { Card } from '../../ui/Card'
@@ -35,24 +36,12 @@ export function PayrollSettings({ settings, people }: { settings: Payroll; peopl
 
         <Card
           title="حالات الشير والريفيرال"
-          help="حالات الشير هي اللي جاية من الكول سنتر، ودي بتاعة الفريق كله. «حالة لكل واحدة» يعني كل واحدة تاخد الحالة كاملة فوق حالاتها، وباقي الاختيارات بتقسم قيمتها بالتساوي. ده الاختيار العام لكل الشهور، وكل شهر تقدر تغيّره لوحده من كارت «حساب حالات الشير» فوق. الريفيرال بيتعرف من خانة «نوع الحالة» في نوشن وليه سعر ثابت."
+          help="حالات الشير هي اللي جاية من الكول سنتر، ودي بتاعة الفريق كله. «مناصفة» هي الافتراضي لكل الشهور، وبتقسم قيمة الحالة بالتساوي. «حالة مستقلة» يعني كل واحدة تاخد الحالة كاملة فوق حالاتها، و«شريحة الأعلى» بتقسمها على شريحة اللي حالاتها أكتر. الاختيار بيتطبق على الشهر اللي فاتحه فوق بس. الريفيرال بيتعرف من خانة «نوع الحالة» في نوشن وليه سعر ثابت."
           span={6}
         >
           <div className="gz-fields gz-fields--stack">
             <EditToggle slug={slug} path="sharedCases" label="احسب حالات الشير" checked={settings.sharedCases !== false} />
-            <EditSegment
-              slug={slug}
-              path="callCenterSplit"
-              label="حساب حالات الشير (الاختيار العام)"
-              value={settings.callCenterSplit}
-              grid
-              options={[
-                { value: 'own', label: 'حسب شريحتها' },
-                { value: 'each', label: 'حالة لكل واحدة' },
-                { value: 'higher', label: 'شريحة الأعلى' },
-                { value: 'lower', label: 'شريحة الأقل' },
-              ]}
-            />
+            {settings.sharedCases !== false && <MonthSplitField />}
             <EditField
               slug={slug}
               path="referralCaseType"

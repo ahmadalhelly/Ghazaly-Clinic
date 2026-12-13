@@ -2,8 +2,8 @@ import type { PayloadRequest } from 'payload'
 import { cache } from 'react'
 
 import type { Booking } from '@/domain/booking'
-import { nextTier, priceOfCase, statements, type Statement } from '@/features/payroll/commission'
-import { monthName, money, morningWords, stripText, visibleLines } from '@/features/payroll/wording'
+import { nextTier, priceOfCase, statements, type PayrollRules, type Statement } from '@/features/payroll/commission'
+import { monthName, money, morningWords, shareMethodLine, stripText, visibleLines } from '@/features/payroll/wording'
 
 import { Celebration, ClapButton } from '../../components/Celebration'
 import { dataOf, loadMonthsBookings } from '../../data/notion'
@@ -15,7 +15,7 @@ import { Card } from '../../ui/Card'
 import { FitText } from '../../ui/FitText'
 import { HonorCard } from './HonorCard'
 
-type Standings = { setup: PayrollSetup; ranked: Statement[] }
+type Standings = { setup: PayrollSetup; rules: PayrollRules; ranked: Statement[] }
 
 // Staff without the bookings permission still see the board, so the month is read with the server's rights here.
 const standingsOf = cache(async (req: PayloadRequest, given: Booking[] | null, month: string): Promise<Standings | null> => {
@@ -30,7 +30,7 @@ const standingsOf = cache(async (req: PayloadRequest, given: Booking[] | null, m
   ])
   const cases = monthCases(bookings, setup, decisions)
   const rules = monthRules(setup.rules, splits.get(month))
-  return { setup, ranked: statements(cases, setup.members, rules, extras.get(month)?.extras ?? new Map()) }
+  return { setup, rules, ranked: statements(cases, setup.members, rules, extras.get(month)?.extras ?? new Map()) }
 })
 
 const isMember = (standings: Standings, id: unknown) => standings.setup.members.some((member) => member.id === id)
@@ -121,6 +121,7 @@ export async function MyEarnings({ req, bookings, today }: Props) {
             <b className="gz-grow">الإجمالي لحد دلوقتي</b>
             <b className="gz-num">{money(own.total)}</b>
           </div>
+          {setup.rules.shared && <p className="gz-statement__note">{shareMethodLine(standings.rules.split)}</p>}
         </div>
       </Card>
       {setup.cheers && <Celebration day={today} words={morningWords(today, own.member.id)} achievement={achievement} />}
@@ -150,6 +151,7 @@ async function announcedMonth(req: PayloadRequest, setup: PayrollSetup, month: s
       `${own.cases} حالة`,
       ...visibleLines(own, setup.lines).map((line) => `${line.label}: ${money(line.value)}`),
       `الإجمالي: ${money(own.total)}`,
+      ...(setup.rules.shared && result ? [shareMethodLine(result.split)] : []),
     ],
   }
 }

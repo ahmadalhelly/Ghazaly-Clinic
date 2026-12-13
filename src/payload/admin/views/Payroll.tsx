@@ -4,6 +4,7 @@ import { toCairoDate } from '@/lib/dates'
 
 import { can } from '../../access/permissions'
 import { PayrollBoard } from '../components/PayrollBoard'
+import { PayrollMonthProvider } from '../components/PayrollMonth'
 import { loadPayrollMonths, loadPayrollSetup } from '../data/payroll'
 import { monthsEnding } from '../data/report-range'
 import { Intro } from '../ui/Intro'
@@ -26,25 +27,29 @@ export async function PayrollView(props: AdminViewServerProps) {
     req.payload.find({ collection: 'users', limit: 200, depth: 0, sort: 'name', overrideAccess: true, select: { name: true } }),
   ])
 
+  const splits = Object.fromEntries((months ?? []).filter((row) => row.splitOwn).map((row) => [row.month, row.split]))
+
   return (
     <AdminPage {...props}>
-      <Intro
-        title="المرتبات والكوميشن"
-        help="الكوميشن بيتحسب لوحده من الحالات اللي اتعملت في شيت نوشن لكل مودريتور، حسب الشرايح اللي بتحددها تحت. إنت بس بتكتب المرتب والمكافآت."
-        source={months ? 'جداول الحجوزات في نوشن' : 'في انتظار ربط نوشن'}
-      />
-      {months ? (
-        <PayrollBoard months={months} current={current} general={setup.rules.split} sharedOn={setup.rules.shared} />
-      ) : (
-        <Empty title="تعذّر قراية الحالات من نوشن">
-          {can(req.user, 'integrations') && (
-            <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
-              ربط نوشن
-            </a>
-          )}
-        </Empty>
-      )}
-      <PayrollSettings settings={settings} people={team.docs.map((user) => ({ value: user.id, label: user.name }))} />
+      <PayrollMonthProvider current={current} splits={splits}>
+        <Intro
+          title="المرتبات والكوميشن"
+          help="الكوميشن بيتحسب لوحده من الحالات اللي اتعملت في شيت نوشن لكل مودريتور، حسب الشرايح اللي بتحددها تحت. إنت بس بتكتب المرتب والمكافآت."
+          source={months ? 'جداول الحجوزات في نوشن' : 'في انتظار ربط نوشن'}
+        />
+        {months ? (
+          <PayrollBoard months={months} current={current} sharedOn={setup.rules.shared} />
+        ) : (
+          <Empty title="تعذّر قراية الحالات من نوشن">
+            {can(req.user, 'integrations') && (
+              <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/integrations`}>
+                ربط نوشن
+              </a>
+            )}
+          </Empty>
+        )}
+        <PayrollSettings settings={settings} people={team.docs.map((user) => ({ value: user.id, label: user.name }))} />
+      </PayrollMonthProvider>
     </AdminPage>
   )
 }

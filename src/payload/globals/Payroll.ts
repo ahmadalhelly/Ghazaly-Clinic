@@ -27,10 +27,10 @@ export const Payroll: GlobalConfig = {
       type: 'select',
       defaultValue: 'own',
       options: [
-        { value: 'higher', label: 'على شريحة الأعلى' },
+        { value: 'higher', label: 'شريحة الأعلى' },
         { value: 'lower', label: 'على شريحة الأقل' },
-        { value: 'own', label: 'كل واحد حسب شريحته' },
-        { value: 'each', label: 'حالة كاملة لكل واحد' },
+        { value: 'own', label: 'مناصفة' },
+        { value: 'each', label: 'حالة مستقلة' },
       ],
     },
     { name: 'referralCaseType', label: 'نوع حالة الريفيرال في نوشن', type: 'text', maxLength: 100 },

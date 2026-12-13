@@ -5,13 +5,13 @@ import type { Payload } from 'payload'
 import { z } from 'zod'
 
 import { sendSiteEvent } from '@/features/booking/n8n-client'
-import type { CallCenterSplit } from '@/features/payroll/commission'
-import { achievementText, monthName } from '@/features/payroll/wording'
+import { DEFAULT_SPLIT, type CallCenterSplit } from '@/features/payroll/commission'
+import { achievementText, monthName, shareMethodLine } from '@/features/payroll/wording'
 import { logger } from '@/lib/logger'
 import { trashBooking } from '@/lib/notion/mutations'
 
 import { findMonth } from '../data/notion'
-import { loadExtras, loadPayrollMonths, loadPayrollSetup } from '../data/payroll'
+import { loadPayrollMonths, loadPayrollSetup } from '../data/payroll'
 import { CASE_CHOICES } from '../data/payroll-cases'
 import { requirePermission } from '../session'
 
@@ -45,7 +45,7 @@ export async function savePayslip(raw: unknown): Promise<PayrollResult> {
   return { ok: true }
 }
 
-const splitInput = z.object({ month: MONTH, split: z.enum(['higher', 'lower', 'own', 'each']) })
+const splitInput = z.object({ month: MONTH, split: z.enum(['own', 'each', 'higher']) })
 
 async function storeMonthSplit(payload: Payload, month: string, split: CallCenterSplit | null) {
   const existing = await payload.find({ collection: 'payroll-months', where: { month: { equals: month } }, limit: 1, depth: 0, overrideAccess: true })
@@ -59,17 +59,15 @@ async function storeMonthSplit(payload: Payload, month: string, split: CallCente
   }
 }
 
-// Picks how one month splits its shared cases. Picking the general setting's choice lets the month follow it again,
-// unless the month was already announced: then it keeps what it was announced with.
+// Picks how one month splits its shared cases; picking «مناصفة» lets the month go back to the default.
 export async function saveMonthSplit(raw: unknown): Promise<PayrollResult> {
   const parsed = splitInput.safeParse(raw)
   if (!parsed.success) return { ok: false, error: 'الاختيار مش مظبوط' }
   const { payload } = await requirePermission('payroll')
   const { month, split } = parsed.data
-  const [setup, extras] = await Promise.all([loadPayrollSetup(payload), loadExtras(payload, [month])])
-  const announced = extras.get(month)?.announced ?? false
-  await storeMonthSplit(payload, month, split === setup.rules.split && !announced ? null : split)
+  await storeMonthSplit(payload, month, split === DEFAULT_SPLIT ? null : split)
   revalidatePath('/admin/payroll')
+  revalidatePath('/admin')
   return { ok: true }
 }
 
@@ -84,14 +82,13 @@ export async function announceMonth(raw: unknown): Promise<PayrollResult> {
 
   const [result] = (await loadPayrollMonths({ payload }, setup, [month])) ?? []
   if (!result) return { ok: false, error: 'تعذّر قراية شيت الشهر من نوشن' }
-  // Once announced, the month keeps the split it was announced with, even if the general setting changes later.
-  if (!result.splitOwn) await storeMonthSplit(payload, month, result.split)
 
   const now = new Date().toISOString()
   let messages = 0
   for (const [rank, statement] of result.statements.entries()) {
     const member = setup.members.find((row) => row.id === statement.member.id)
-    const text = achievementText(statement, setup.lines, month, rank === 0 && statement.cases > 0)
+    const shareMethod = setup.rules.shared ? shareMethodLine(result.split) : null
+    const text = achievementText(statement, setup.lines, month, rank === 0 && statement.cases > 0, shareMethod)
     await payload.create({
       collection: 'alerts',
       data: {

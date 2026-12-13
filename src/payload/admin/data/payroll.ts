@@ -4,6 +4,7 @@ import type { Booking } from '@/domain/booking'
 
 import {
   countCases,
+  DEFAULT_SPLIT,
   monthRules,
   statements,
   type CallCenterSplit,
@@ -37,7 +38,7 @@ export type MonthPayroll = {
   cases: Record<number, CaseLine[]>
   shared: CaseLine[]
   duplicates: Duplicate[]
-  // How this month splits the shared cases, and whether the month picked it or follows the general setting.
+  // How this month splits the shared cases, and whether the month picked it or splits in half by default.
   split: CallCenterSplit
   splitOwn: boolean
 }
@@ -60,7 +61,6 @@ const userOf = (ref: UserRef) => (typeof ref === 'object' && ref !== null ? { id
 // Read with the server's rights: team members see their own numbers without being able to read the settings.
 export async function loadPayrollSetup(payload: Payload): Promise<PayrollSetup> {
   const doc = await payload.findGlobal({ slug: 'payroll', depth: 1, overrideAccess: true })
-  const split = splitOf(doc.callCenterSplit) ?? 'own'
   const members = (doc.members ?? []).flatMap((row) => {
     const user = userOf(row.user as UserRef)
     if (!user) return []
@@ -78,7 +78,7 @@ export async function loadPayrollSetup(payload: Payload): Promise<PayrollSetup> 
     rules: {
       tiers: (doc.tiers ?? []).map((tier) => ({ from: tier.from, price: tier.price })),
       shared: doc.sharedCases !== false,
-      split,
+      split: DEFAULT_SPLIT,
       referralCaseType: doc.referralCaseType?.trim() || null,
       referralPrice: doc.referralPrice ?? 0,
     },
