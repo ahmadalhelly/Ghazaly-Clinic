@@ -103,7 +103,7 @@ export function PayrollBoard({ months, current, sharedNote }: Props) {
 
   return (
     <>
-      <div className="gz-chips" role="group" aria-label="الشهر">
+      <div className="gz-chips gz-chips--wrap" role="group" aria-label="الشهر">
         {[...months].reverse().map((row) => (
           <button
             key={row.month}
