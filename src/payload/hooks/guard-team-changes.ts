@@ -50,6 +50,13 @@ export const guardTeamChanges: CollectionBeforeChangeHook<User> = async ({ data,
   if (roleChanged && !canGrant(actor, await permissionsOf(req, data.role))) {
     throw refuse('الدور ده فيه صلاحيات إنت معندكش، فالمالك بس اللي يقدر يديه.')
   }
+
+  // A permission added for one member is handed out just like a role is: only by someone who holds it.
+  const had = new Set(originalDoc?.extraPermissions ?? [])
+  const added = (data.extraPermissions ?? []).filter((permission) => !had.has(permission))
+  if (added.length > 0 && !canGrant(actor, added)) {
+    throw refuse('فيه صلاحية زيادة إنت معندكش، فالمالك بس اللي يقدر يديها.')
+  }
   return data
 }
 

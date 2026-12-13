@@ -7,6 +7,7 @@ import type { Booking, BookingChoices } from '@/domain/booking'
 import { editBooking, type BookingFormState } from '../actions/bookings'
 import { Icon } from '../shell/Icon'
 import { Amount, asOptions, Choice, Notes, type Option } from './booking-fields'
+import { DateField } from './DateField'
 
 export type EditorOptions = {
   statuses: Option[]
@@ -47,10 +48,7 @@ export function BookingEditor({ booking, month, choices, options, showPhone, clo
             <input name="phone" dir="ltr" inputMode="tel" pattern="\+?[0-9 ]{8,18}" defaultValue={booking.phone} autoComplete="off" />
           </label>
         )}
-        <label className="gz-field">
-          <span>تاريخ الفحص</span>
-          <input name="date" type="date" dir="ltr" defaultValue={booking.date?.slice(0, 10) ?? ''} />
-        </label>
+        <DateField label="تاريخ الفحص" name="date" defaultValue={booking.date?.slice(0, 10) ?? ''} />
         <Choice name="dayLabel" label="اليوم / الفرع" options={asOptions(choices.days)} defaultValue={booking.dayLabel} />
         <Choice name="mode" label="الفحص" options={options.modes} defaultValue={booking.mode} />
         <Choice name="status" label="حالة الحجز" options={options.statuses} defaultValue={booking.status} blank={null} />

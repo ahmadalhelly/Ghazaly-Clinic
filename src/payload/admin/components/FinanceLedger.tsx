@@ -22,6 +22,7 @@ import { Empty, Pill } from '../ui/Status'
 import { asOptions, Choice } from './booking-fields'
 import { ConfirmButton } from './ConfirmButton'
 import { Select } from '../ui/Select'
+import { DateField } from './DateField'
 
 type Sheet = 'expense' | 'funding'
 
@@ -238,20 +239,16 @@ function LedgerSheet({
         </div>
         <input type="hidden" name="pageId" value={row?.notionPageId ?? ''} />
         <div className="gz-fields">
-          <label className="gz-field">
-            <span>{sheet === 'expense' ? 'تاريخ الدفع' : 'تاريخ التحويل'}</span>
-            <input
-              type="date"
-              name="date"
-              dir="ltr"
-              required
-              value={date}
-              onChange={(event) => {
-                setDate(event.target.value)
-                if (event.target.value) setMonthName(monthOfDate(event.target.value))
-              }}
-            />
-          </label>
+          <DateField
+            label={sheet === 'expense' ? 'تاريخ الدفع' : 'تاريخ التحويل'}
+            name="date"
+            required
+            value={date}
+            onChange={(day) => {
+              setDate(day)
+              if (day) setMonthName(monthOfDate(day))
+            }}
+          />
           <label className="gz-field">
             <span>شهر الحساب</span>
             <Select

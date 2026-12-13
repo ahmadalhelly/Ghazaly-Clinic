@@ -63,9 +63,9 @@ export const Users: CollectionConfig = {
     group: 'الفريق',
     defaultColumns: ['name', 'email', 'role', 'isOwner'],
     // Pause sits in the same menu as delete, right after it.
-    components: { edit: { editMenuItems: ['@/payload/admin/components/SuspendMemberItem#SuspendMemberItem'] } },
+    components: { edit: { SaveButton: '@/payload/admin/components/MemberActions#MemberActions' } },
   },
-  defaultPopulate: { name: true, email: true, role: true, revokedPermissions: true, isOwner: true },
+  defaultPopulate: { name: true, email: true, role: true, revokedPermissions: true, extraPermissions: true, isOwner: true },
   access: {
     read: ({ req }) => (req.user ? (allow('team')({ req }) ? true : { id: { equals: req.user.id } }) : false),
     create: allow('team'),
@@ -137,7 +137,25 @@ export const Users: CollectionConfig = {
         components: {
           Field: {
             path: '@/payload/admin/components/PermissionPicker#PermissionPicker',
-            clientProps: { pickedTitle: 'المسحوبة منه', restTitle: 'باقية معاه' },
+            clientProps: { pickedTitle: 'المسحوبة منه', restTitle: 'باقية معاه', fromRole: true },
+          },
+        },
+      },
+    },
+    {
+      // What this one member gets on top of their role, without changing the role for the rest of the team.
+      name: 'extraPermissions',
+      label: 'صلاحيات زيادة على الدور',
+      type: 'select',
+      hasMany: true,
+      options: PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] })),
+      access: { create: assignRole, update: assignRole },
+      admin: {
+        description: 'تتضاف لهذا العضو فقط فوق صلاحيات دوره، ويبقى الدور كما هو لبقية الفريق.',
+        components: {
+          Field: {
+            path: '@/payload/admin/components/PermissionPicker#PermissionPicker',
+            clientProps: { pickedTitle: 'متضافة له', restTitle: 'ممكن تضيفها', beyondRole: true },
           },
         },
       },

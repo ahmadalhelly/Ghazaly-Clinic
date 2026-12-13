@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } fro
 import { matchesReelFilter, type ReelFilter } from '@/features/reels/reel-filter'
 import type { ReelPlatform } from '@/lib/social/platforms'
 import { Select } from '../ui/Select'
+import { DateField } from './DateField'
 
 type Props = { initial: ReelFilter; total: number }
 
@@ -77,14 +78,18 @@ export function ReelPickFilter({ initial, total }: Props) {
           onChange={(value) => setFilter((current) => ({ ...current, platform: (value || undefined) as ReelFilter['platform'] }))}
         />
       </label>
-      <label className="gz-field">
-        <span>من</span>
-        <input type="date" value={filter.from ?? ''} onChange={set('from')} />
-      </label>
-      <label className="gz-field">
-        <span>لحد</span>
-        <input type="date" value={filter.to ?? ''} onChange={set('to')} />
-      </label>
+      <DateField
+        label="من"
+        value={filter.from ?? ''}
+        max={filter.to}
+        onChange={(day) => setFilter((current) => ({ ...current, from: day || undefined }))}
+      />
+      <DateField
+        label="لحد"
+        value={filter.to ?? ''}
+        min={filter.from}
+        onChange={(day) => setFilter((current) => ({ ...current, to: day || undefined }))}
+      />
       <output className="gz-reel-filter__count" aria-live="polite">
         {shown === 0 ? 'مفيش ريلز بالفلتر ده' : `${shown} من ${total} ريل`}
       </output>

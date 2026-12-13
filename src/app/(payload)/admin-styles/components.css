@@ -155,6 +155,16 @@
   background: var(--gz-danger-soft);
 }
 
+.gz-btn--warn {
+  border-color: var(--gz-warn);
+  background: transparent;
+  color: var(--gz-warn);
+}
+
+.gz-btn--warn:hover {
+  background: var(--gz-warn-soft);
+}
+
 .gz-btn--sm {
   min-block-size: 32px;
   padding: 0 12px;
@@ -1398,6 +1408,12 @@ a.gz-alert:hover {
   overflow-wrap: anywhere;
 }
 
+.gz-perm-chips[data-tone='extra'] li {
+  border-color: transparent;
+  background: var(--gz-accent-soft);
+  color: var(--gz-accent);
+}
+
 .gz-perm-chips[data-tone='revoked'] li {
   border-color: transparent;
   background: var(--gz-danger-soft);
@@ -2256,4 +2272,55 @@ a.gz-alert:hover {
     min-block-size: 40px;
     font-size: 14px;
   }
+}
+
+/* The date box (DateField) shares the manual booking's day grid; these add what a free date needs. */
+.gz-datefield {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.gz-daypick__value span[data-empty] {
+  color: var(--gz-muted);
+}
+
+.gz-daypick__grid button[data-today]:not([aria-pressed='true']) {
+  border-color: var(--gz-accent);
+}
+
+.gz-daypick__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+.gz-daypick__foot:empty {
+  display: none;
+}
+
+/* In a filter row the box is narrow, so the month opens as a floating glass panel over the rows below. */
+.gz-rule .gz-datefield {
+  position: relative;
+}
+
+.gz-rule .gz-daypick__value {
+  min-block-size: 38px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.gz-rule .gz-daypick {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 40;
+  inline-size: min(320px, calc(100vw - 32px));
+  border-color: var(--gz-glass-line);
+  background: var(--gz-sheet);
+  box-shadow: var(--gz-shadow);
+  backdrop-filter: blur(var(--gz-glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--gz-glass-blur)) saturate(1.4);
 }

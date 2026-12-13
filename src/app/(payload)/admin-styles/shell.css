@@ -506,6 +506,10 @@
     opacity: 1;
   }
 
+  .gz-tabbar {
+    display: none;
+  }
+
   .template-default__nav-toggler-wrapper,
   .app-header__mobile-nav-toggler,
   .app-header .step-nav__home {

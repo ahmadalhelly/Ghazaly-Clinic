@@ -11,6 +11,7 @@ import { matchesClient } from '../text-search'
 import { ClientSearch } from './ClientSearch'
 import { Empty } from '../ui/Status'
 import { Select } from '../ui/Select'
+import { DateField } from './DateField'
 
 type Quick = { key: string; label: string }
 
@@ -95,10 +96,16 @@ function RuleRow({
             options={field.options ?? []}
             onChange={(value) => onChange({ ...rule, field: field.key, op: operator.value, value })}
           />
+        ) : field.kind === 'date' ? (
+          <DateField
+            aria-label="القيمة"
+            value={rule.value}
+            onChange={(value) => onChange({ ...rule, field: field.key, op: operator.value, value })}
+          />
         ) : (
           <input
             aria-label="القيمة"
-            type={field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'search'}
+            type={field.kind === 'number' ? 'number' : 'search'}
             dir={field.kind === 'text' ? undefined : 'ltr'}
             value={rule.value}
             maxLength={120}
