@@ -14,7 +14,7 @@ import {
   type AdBillingEvent,
   type LedgerRow,
 } from '@/domain/ad-billing'
-import { parseBillingActivity } from '@/lib/social/meta-billing'
+import { isUnsureCharge, parseBillingActivity, parseTransaction, type Transaction } from '@/lib/social/meta-billing'
 
 const accounts = [{ accountId: '111', notionAccount: 'Ghazaly Clinic EGP2' }]
 const base = { since: '2026-10-15', today: '2026-12-13' }
@@ -106,27 +106,43 @@ describe('Meta activity parsing', () => {
     expect(parsed).toEqual({ id: '111-tx-9', accountId: '111', kind: 'funding', date: '2026-12-12', amount: 10000, currency: 'EGP' })
   })
 
-  it('keeps a charge only when a bank card paid it and it went through', () => {
-    const charge = (extra: Record<string, unknown>, paidByCard = true) =>
-      parseBillingActivity(
-        '111',
-        'EGP',
-        {
-          event_type: 'ad_account_billing_charge',
-          event_time: '2026-12-11T10:00:00+0000',
-          extra_data: JSON.stringify({ new_value: 500000, currency: 'EGP', transaction_id: 'tx-1', ...extra }),
-        },
-        paidByCard,
-      )
+  it('keeps a charge only when its record says a bank card paid it and it went through', () => {
+    const charge = (extra: Record<string, unknown>) =>
+      parseBillingActivity('111', 'EGP', {
+        event_type: 'ad_account_billing_charge',
+        event_time: '2026-12-11T10:00:00+0000',
+        extra_data: JSON.stringify({ new_value: 500000, currency: 'EGP', transaction_id: 'tx-1', ...extra }),
+      })
     expect(charge({ payment_method: 'Credit card' })?.amount).toBe(5000)
     expect(charge({ payment_method: 'Prepaid funds' })).toBeNull()
     expect(charge({ payment_option: 'STORED_BALANCE' })).toBeNull()
     expect(charge({ payment_method: 'Visa', payment_status: 'Failed' })).toBeNull()
     expect(charge({ payment_method: 'Visa', status: 'completed' })?.kind).toBe('charge')
-    // A record that names no method follows the account's own payment method.
-    expect(charge({})?.kind).toBe('charge')
-    expect(charge({}, false)).toBeNull()
-    expect(charge({ payment_method: 'Mastercard' }, false)?.kind).toBe('charge')
+    // A charge that names no method may have come out of the balance, so it is left out and flagged.
+    expect(charge({})).toBeNull()
+    expect(isUnsureCharge({ event_type: 'ad_account_billing_charge', event_time: '2026-12-11T10:00:00+0000', extra_data: '{"new_value":1}' })).toBe(
+      true,
+    )
+    expect(isUnsureCharge({ event_type: 'funding_event_successful', event_time: '2026-12-11T10:00:00+0000', extra_data: '{}' })).toBe(false)
+  })
+
+  it('reads card charges from the payment history and leaves out balance, failed and top-up lines', () => {
+    const line = (extra: Partial<Transaction>) =>
+      parseTransaction('111', 'EGP', {
+        id: 'p-1',
+        time: 1765447200,
+        amount: { amount: '5000.00', amount_in_hundredths: '500000', currency: 'EGP' },
+        status: 'completed',
+        payment_option: 'credit_card',
+        charge_type: 'threshold',
+        ...extra,
+      })
+    expect(line({})).toEqual({ id: '111-p-1', accountId: '111', kind: 'charge', date: '2025-12-11', amount: 5000, currency: 'EGP' })
+    expect(line({ payment_option: 'stored_balance' })).toBeNull()
+    expect(line({ payment_option: undefined })).toBeNull()
+    expect(line({ status: 'failed' })).toBeNull()
+    expect(line({ status: undefined })).toBeNull()
+    expect(line({ charge_type: 'prepay_funding' })).toBeNull()
   })
 
   it('ignores other events and unreadable extra data', () => {
