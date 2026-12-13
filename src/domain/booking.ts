@@ -39,6 +39,7 @@ export type Booking = {
   transferProofs: Attachment[]
   registeredBy: string | null
   lastEditedBy: string | null
+  followedUpBy: string | null
   lastEditedAt: string | null
   notionUrl: string | null
 }

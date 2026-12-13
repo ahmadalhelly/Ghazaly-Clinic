@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 
 import { announceNewBuild, claimNextDeployment } from '@/features/site-update/deploy-queue'
 import { logger } from '@/lib/logger'
+import { flagLookAlikeCases } from '@/payload/alerts/case-review'
 import { getEnv } from '@/lib/env'
 import { matchesSecret } from '@/lib/shared-secret'
 
@@ -14,6 +15,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const payload = await getPayload({ config })
   await announceNewBuild(payload).catch(() => logger.warn('could not check GitHub for a new build'))
+  await flagLookAlikeCases(payload).catch(() => logger.warn('could not check bookings for look-alike cases'))
   const next = await claimNextDeployment(payload)
   if (!next) return new Response(null, { status: 204 })
   return new Response(`${next.id} ${next.tag}\n`, { status: 200, headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' } })

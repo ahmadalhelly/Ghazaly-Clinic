@@ -1,6 +1,17 @@
 import type { Permission } from './permission'
 
-export const ALERT_EVENTS = ['bookingRequested', 'inviteJoined', 'backupSucceeded', 'backupFailed', 'maintenanceChanged', 'siteUpdated', 'updateReady', 'accountLocked', 'credentialsChanged'] as const
+export const ALERT_EVENTS = [
+  'bookingRequested',
+  'inviteJoined',
+  'backupSucceeded',
+  'backupFailed',
+  'maintenanceChanged',
+  'siteUpdated',
+  'updateReady',
+  'accountLocked',
+  'credentialsChanged',
+  'caseReview',
+] as const
 
 export type AlertEvent = (typeof ALERT_EVENTS)[number]
 
@@ -24,6 +35,7 @@ export const ALERT_EVENT_LABELS: Record<AlertEvent, string> = {
   updateReady: 'نسخة جديدة جاهزة للتحديث',
   accountLocked: 'حساب اتقفل من محاولات غلط',
   credentialsChanged: 'تغيير إيميل أو كلمة سر',
+  caseReview: 'حالة متكررة محتاجة مراجعة',
 }
 
 // Nobody is told about a part of the dashboard they can't open. `owner` events go to owners only.
@@ -37,4 +49,5 @@ export const ALERT_EVENT_ACCESS: Record<AlertEvent, Permission | 'owner'> = {
   updateReady: 'owner',
   accountLocked: 'owner',
   credentialsChanged: 'owner',
+  caseReview: 'bookings',
 }

@@ -6,6 +6,7 @@ import { countCases, nextTier, priceOfCase, statements, type Statement } from '@
 import { monthName, money, morningWords, stripText, visibleLines } from '@/features/payroll/wording'
 
 import { Celebration, ClapButton } from '../../components/Celebration'
+import { distinctBookings } from '../../data/cases'
 import { dataOf, loadMonthsBookings } from '../../data/notion'
 import { loadExtras, loadPayrollMonths, loadPayrollSetup, type PayrollSetup } from '../../data/payroll'
 import { shiftMonth } from '../../data/report-range'
@@ -23,7 +24,7 @@ const standingsOf = cache(async (req: PayloadRequest, given: Booking[] | null, m
   const bookings = given ?? dataOf(await loadMonthsBookings(req, [month]))?.[0]?.bookings
   if (!bookings) return null
   const extras = await loadExtras(req.payload, [month])
-  const cases = countCases(bookings, setup.members, setup.rules.referralCaseType)
+  const cases = countCases(distinctBookings(bookings), setup.members, setup.rules.referralCaseType)
   return { setup, ranked: statements(cases, setup.members, setup.rules, extras.get(month)?.extras ?? new Map()) }
 })
 

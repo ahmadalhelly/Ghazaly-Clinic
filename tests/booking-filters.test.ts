@@ -27,6 +27,7 @@ function booking(change: Partial<Booking>): Booking {
     transferProofs: [],
     registeredBy: null,
     lastEditedBy: null,
+    followedUpBy: null,
     lastEditedAt: null,
     notionUrl: null,
     ...change,
