@@ -38,7 +38,7 @@ async function rejection(path: string, response: Response): Promise<MetaRejected
   return new MetaRejectedError(path, code, reason)
 }
 
-async function graphGet<T>(token: string, path: string, params: Record<string, string>): Promise<T> {
+export async function graphGet<T>(token: string, path: string, params: Record<string, string>): Promise<T> {
   const url = new URL(`${GRAPH}/${path}`)
   for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value)
   const response = await fetch(url, {
@@ -187,7 +187,8 @@ async function withViews(token: string, reels: SocialReel[]): Promise<PageReelsL
       try {
         reel.views = await reelViews(token, reel.platform, reel.key.slice(reel.platform.length + 1))
       } catch (error) {
-        if (error instanceof MetaRejectedError) problems.set(reel.platform, { platform: reel.platform, missingPermission: error.missingPermission, reason: error.reason })
+        if (error instanceof MetaRejectedError)
+          problems.set(reel.platform, { platform: reel.platform, missingPermission: error.missingPermission, reason: error.reason })
       }
     }
   }

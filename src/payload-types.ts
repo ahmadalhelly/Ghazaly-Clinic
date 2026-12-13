@@ -171,6 +171,7 @@ export interface Config {
       recoverBookingDrafts: TaskRecoverBookingDrafts;
       expireConsents: TaskExpireConsents;
       pruneLogs: TaskPruneLogs;
+      syncMetaBilling: TaskSyncMetaBilling;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -334,6 +335,7 @@ export interface Role {
         | 'accountLocked'
         | 'credentialsChanged'
         | 'caseReview'
+        | 'financeMismatch'
       )[]
     | null;
   updatedAt: string;
@@ -835,6 +837,7 @@ export interface Alert {
     | 'accountLocked'
     | 'credentialsChanged'
     | 'caseReview'
+    | 'financeMismatch'
     | 'permissionsGranted'
     | 'monthAchievement';
   title: string;
@@ -983,7 +986,13 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'recoverBookingDrafts' | 'expireConsents' | 'pruneLogs' | 'schedulePublish';
+        taskSlug:
+          | 'inline'
+          | 'recoverBookingDrafts'
+          | 'expireConsents'
+          | 'pruneLogs'
+          | 'syncMetaBilling'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1016,7 +1025,9 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'recoverBookingDrafts' | 'expireConsents' | 'pruneLogs' | 'schedulePublish') | null;
+  taskSlug?:
+    | ('inline' | 'recoverBookingDrafts' | 'expireConsents' | 'pruneLogs' | 'syncMetaBilling' | 'schedulePublish')
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -2144,6 +2155,18 @@ export interface Integration {
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
    */
+  metaAdsToken?: string | null;
+  /**
+   * سطر لكل حساب: رقم الحساب الإعلاني = اسمه في عمود @ في نوشن.
+   */
+  metaAdAccounts?: string | null;
+  /**
+   * سيبها مقفولة لحد ما تراجع الفروقات في صفحة التقارير المالية أول مرة.
+   */
+  metaAutoAdd?: boolean | null;
+  /**
+   * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
+   */
   tiktokEventsToken?: string | null;
   /**
    * اتحفظ متشفر. اكتب قيمة جديدة عشان تغيره، أو سيبه زي ما هو.
@@ -2608,6 +2631,9 @@ export interface IntegrationsSelect<T extends boolean = true> {
   googleSignInEnabled?: T;
   metaConversionsToken?: T;
   metaPageToken?: T;
+  metaAdsToken?: T;
+  metaAdAccounts?: T;
+  metaAutoAdd?: T;
   tiktokEventsToken?: T;
   googleBusinessToken?: T;
   paymobApiKey?: T;
@@ -2756,6 +2782,17 @@ export interface TaskPruneLogs {
   input?: unknown;
   output: {
     removed: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSyncMetaBilling".
+ */
+export interface TaskSyncMetaBilling {
+  input?: unknown;
+  output: {
+    added: number;
+    open: number;
   };
 }
 /**

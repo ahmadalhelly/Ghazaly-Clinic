@@ -12,7 +12,19 @@ import type {
   PaymentMethod,
 } from '@/domain/booking'
 import type { Closure } from '@/domain/closure'
-import type { Expense, ExpenseCategory, Funding, Money } from '@/domain/finance'
+import {
+  LEDGER_MONTHS,
+  type Expense,
+  type ExpenseCategory,
+  type ExpenseEntry,
+  type ExpenseFields,
+  type Funding,
+  type FundingEntry,
+  type FundingFields,
+  type LedgerChoices,
+  type LedgerMonth,
+  type Money,
+} from '@/domain/finance'
 import type { ProcedurePrice } from '@/domain/procedure'
 import { toCairoDate } from '@/lib/dates'
 
@@ -180,7 +192,8 @@ export function toBooking(page: NotionPage): Booking {
   }
 }
 
-const invert = <T extends string>(names: Record<string, T>) => Object.fromEntries(Object.entries(names).map(([name, value]) => [value, name])) as Partial<Record<T, string>>
+const invert = <T extends string>(names: Record<string, T>) =>
+  Object.fromEntries(Object.entries(names).map(([name, value]) => [value, name])) as Partial<Record<T, string>>
 
 const ATTENDANCE_NAME = invert(ATTENDANCE_BY_NAME)
 const FOLLOW_UP_NAME = invert(FOLLOW_UP_BY_NAME)
@@ -273,7 +286,7 @@ export function monthKeyOf(page: NotionPage): string {
   return day.slice(0, 7)
 }
 
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTH_NAMES: readonly string[] = LEDGER_MONTHS
 
 // The finance sheets label each row with a month name only; the year comes from the row's date.
 // A December salary paid in early January still belongs to December of the previous year.
@@ -319,5 +332,113 @@ export function toFunding(page: NotionPage): Funding {
     month: accountingMonth(page, 'Transfer date'),
     amount: readMoney(page),
     isCarriedOver: readOption(page, 'Balance? 🧾') === 'رصيد مرحل',
+  }
+}
+
+const isLedgerMonth = (name: string | null): name is LedgerMonth => LEDGER_MONTHS.some((month) => month === name)
+
+function ledgerMonthOf(page: NotionPage, date: string): LedgerMonth {
+  const labelled = readOption(page, 'Month')
+  return isLedgerMonth(labelled) ? labelled : (LEDGER_MONTHS[Number(date.slice(5, 7)) - 1] ?? 'Jan')
+}
+
+function readDay(page: NotionPage, property: string): string {
+  return (readDate(page, property)?.start ?? toCairoDate(new Date(page.created_time))).slice(0, 10)
+}
+
+export function toExpenseEntry(page: NotionPage): ExpenseEntry {
+  const date = readDay(page, 'Payment Date')
+  return {
+    ...toExpense(page),
+    monthName: ledgerMonthOf(page, date),
+    date,
+    platform: readOption(page, 'Platform') ?? '',
+    status: readOption(page, 'Status') ?? '',
+    method: readOption(page, 'Payment Method 💳 ') ?? '',
+    egp: readNumber(page, 'Value 🇪🇬'),
+    usd: readNumber(page, 'Value 🇺🇸'),
+    currency: readOption(page, 'Currency💲') ?? '',
+    accounts: readOptions(page, '@'),
+    notes: readText(page, 'Notes 📝'),
+  }
+}
+
+export function toFundingEntry(page: NotionPage): FundingEntry {
+  const date = readDay(page, 'Transfer date')
+  return {
+    ...toFunding(page),
+    monthName: ledgerMonthOf(page, date),
+    date,
+    balance: readOption(page, 'Balance? 🧾') ?? '',
+    method: readOption(page, 'Payment method 💳') ?? '',
+    egp: readNumber(page, 'Value 🇪🇬'),
+    usd: readNumber(page, 'Value 🇺🇸'),
+    currency: readOption(page, 'Currency 💲') ?? '',
+    notes: readText(page, 'Notes'),
+  }
+}
+
+// The sheets title every row with its month name, as the rows typed by hand do.
+function sharedColumns(fields: Pick<ExpenseFields, 'monthName' | 'egp' | 'usd'>) {
+  return {
+    month: { title: [{ text: { content: fields.monthName } }] },
+    Month: select(fields.monthName),
+    'Value 🇪🇬': { number: fields.egp },
+    'Value 🇺🇸': { number: fields.usd },
+  }
+}
+
+export function fromExpenseFields(fields: ExpenseFields) {
+  return {
+    ...sharedColumns(fields),
+    'Payment Date': { date: { start: fields.date } },
+    Platform: select(fields.platform),
+    Status: select(fields.status),
+    'Payment Method 💳 ': select(fields.method),
+    'Currency💲': select(fields.currency),
+    '@': { multi_select: fields.accounts.map((name) => ({ name })) },
+    'Notes 📝': text(fields.notes),
+  }
+}
+
+export function fromFundingFields(fields: FundingFields) {
+  return {
+    ...sharedColumns(fields),
+    'Transfer date': { date: { start: fields.date } },
+    'Balance? 🧾': select(fields.balance),
+    'Payment method 💳': select(fields.method),
+    'Currency 💲': select(fields.currency),
+    Notes: text(fields.notes),
+  }
+}
+
+const anyOptionsOf = (schema: Record<string, LedgerSchemaProperty>, name: string) =>
+  (schema[name]?.select ?? schema[name]?.multi_select)?.options.map((option) => option.name) ?? []
+
+type LedgerSchemaProperty = { type: string; select?: { options: { name: string }[] }; multi_select?: { options: { name: string }[] } }
+
+export function toLedgerChoices(expense: Record<string, LedgerSchemaProperty>, funding: Record<string, LedgerSchemaProperty>): LedgerChoices {
+  return {
+    expense: {
+      platforms: anyOptionsOf(expense, 'Platform'),
+      statuses: anyOptionsOf(expense, 'Status'),
+      methods: anyOptionsOf(expense, 'Payment Method 💳 '),
+      currencies: anyOptionsOf(expense, 'Currency💲'),
+      accounts: anyOptionsOf(expense, '@'),
+    },
+    funding: {
+      balances: anyOptionsOf(funding, 'Balance? 🧾'),
+      methods: anyOptionsOf(funding, 'Payment method 💳'),
+      currencies: anyOptionsOf(funding, 'Currency 💲'),
+    },
+  }
+}
+
+// A difference settled from the panel changes only the amount it was about and leaves a note on the row.
+export function fromExpensePatch(patch: { egp?: number | null; usd?: number | null; notes?: string }) {
+  return {
+    ...(patch.egp !== undefined && { 'Value 🇪🇬': { number: patch.egp } }),
+    ...(patch.usd !== undefined && { 'Value 🇺🇸': { number: patch.usd } }),
+    ...(patch.notes !== undefined && { 'Notes 📝': text(patch.notes) }),
   }
 }

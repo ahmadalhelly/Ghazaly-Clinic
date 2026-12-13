@@ -48,6 +48,7 @@ import { SiteUpdate } from './globals/SiteUpdate'
 import { expireConsents } from './jobs/expire-consents'
 import { recoverBookingDrafts } from './jobs/recover-booking-drafts'
 import { pruneLogs } from './jobs/prune-logs'
+import { syncMetaBillingTask } from './jobs/sync-meta-billing'
 import { withAuditTrail } from './hooks/record-change'
 import { migrations } from './migrations'
 import { seedFreshInstall } from './seed/site-content'
@@ -56,8 +57,45 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnv()
 const tracked = withSecondStep(
   withAuditTrail({
-    collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits, Payslips, CaseDecisions, StaffPresence],
-    globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark, ReportTargets, Payroll],
+    collections: [
+      Users,
+      Roles,
+      Invites,
+      Procedures,
+      ProcedureCategories,
+      CaseStudies,
+      Reels,
+      SiteSections,
+      Pages,
+      Articles,
+      Faqs,
+      Media,
+      BookingDrafts,
+      BackupRuns,
+      Deployments,
+      LoginEvents,
+      AuditEntries,
+      Alerts,
+      Visits,
+      Payslips,
+      CaseDecisions,
+      StaffPresence,
+    ],
+    globals: [
+      Home,
+      SiteSettings,
+      Appearance,
+      Noor,
+      Marketing,
+      Notifications,
+      BookingSettings,
+      Integrations,
+      SiteUpdate,
+      Security,
+      Watermark,
+      ReportTargets,
+      Payroll,
+    ],
   }),
 )
 const view = (file: string, name: string) => `@/payload/admin/views/${file}#${name}`
@@ -138,7 +176,7 @@ export default buildConfig({
   },
 
   jobs: {
-    tasks: [recoverBookingDrafts, expireConsents, pruneLogs],
+    tasks: [recoverBookingDrafts, expireConsents, pruneLogs, syncMetaBillingTask],
     autoRun: [
       { cron: '*/10 * * * *', queue: 'frequent' },
       { cron: '15 3 * * *', queue: 'daily' },

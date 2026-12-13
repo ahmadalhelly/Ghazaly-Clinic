@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+
+import { metaKept, metaLink, NOTION_KEPT, parseLinkedAccounts, reconcile, type AdBillingEvent, type LedgerRow } from '@/domain/ad-billing'
+import { parseBillingActivity } from '@/lib/social/meta-billing'
+
+const accounts = [{ accountId: '111', notionAccount: 'Ghazaly Clinic EGP2' }]
+const base = { since: '2026-10-15', today: '2026-12-13' }
+
+const event = (id: string, date: string, amount: number): AdBillingEvent => ({ id, accountId: '111', kind: 'funding', date, amount, currency: 'EGP' })
+
+const row = (id: string, date: string, egp: number, notes = ''): LedgerRow => ({
+  notionPageId: id,
+  date,
+  platform: 'Facebook',
+  egp,
+  usd: null,
+  accounts: ['Ghazaly Clinic EGP2'],
+  notes,
+})
+
+describe('linked ad accounts', () => {
+  it('reads one account per line and skips anything else', () => {
+    expect(parseLinkedAccounts('act_111 = Ghazaly Clinic EGP2\n  222=EGP ACC  \nhello\n= x')).toEqual([
+      { accountId: '111', notionAccount: 'Ghazaly Clinic EGP2' },
+      { accountId: '222', notionAccount: 'EGP ACC' },
+    ])
+  })
+})
+
+describe('Meta and Notion comparison', () => {
+  it('matches a top-up to the Notion row of the same amount a day apart', () => {
+    const result = reconcile({ ...base, accounts, events: [event('e1', '2026-12-12', 10000)], rows: [row('r1', '2026-12-11', 10000)] })
+    expect(result).toEqual({ matched: 1, mismatches: [] })
+  })
+
+  it('reports a top-up missing in Notion, a different amount and a row Meta does not show', () => {
+    const result = reconcile({
+      ...base,
+      accounts,
+      events: [event('e1', '2026-12-01', 20000), event('e2', '2026-11-20', 5000)],
+      rows: [row('r1', '2026-12-02', 15000), row('r2', '2026-11-05', 7000)],
+    })
+    expect(result.mismatches.map((mismatch) => mismatch.key).sort()).toEqual(['amount:e1', 'metaOnly:e2', 'notionOnly:r2'])
+  })
+
+  it('keeps the owner’s decisions written in the row notes', () => {
+    const result = reconcile({
+      ...base,
+      accounts,
+      events: [event('e1', '2026-12-01', 20000), event('e3', '2026-11-01', 9000)],
+      rows: [
+        row('r1', '2026-12-02', 15000, metaKept('e1')),
+        row('r2', '2026-11-05', 7000, NOTION_KEPT),
+        row('r3', '2026-11-25', 9000, metaLink('e3')),
+      ],
+    })
+    expect(result).toEqual({ matched: 2, mismatches: [] })
+  })
+
+  it('leaves out other platforms, other accounts and rows still within Meta’s delay', () => {
+    const result = reconcile({
+      ...base,
+      accounts,
+      events: [],
+      rows: [
+        { ...row('r1', '2026-12-01', 100), platform: 'Tiktok' },
+        { ...row('r2', '2026-12-01', 100), accounts: ['Mariem'] },
+        row('r3', '2026-12-12', 100),
+      ],
+    })
+    expect(result.mismatches).toEqual([])
+  })
+
+  it('uses a Notion row for one payment only', () => {
+    const result = reconcile({
+      ...base,
+      accounts,
+      events: [event('e1', '2026-12-01', 500), event('e2', '2026-12-02', 500)],
+      rows: [row('r1', '2026-12-01', 500)],
+    })
+    expect(result.matched).toBe(1)
+    expect(result.mismatches.map((mismatch) => mismatch.key)).toEqual(['metaOnly:e2'])
+  })
+})
+
+describe('Meta activity parsing', () => {
+  it('reads a funding event in minor units and the clinic day', () => {
+    const parsed = parseBillingActivity('111', 'EGP', {
+      event_type: 'funding_event_successful',
+      event_time: '2026-12-11T23:30:00+0000',
+      extra_data: JSON.stringify({ amount: 1000000, currency: 'EGP', transaction_id: 'tx-9' }),
+    })
+    expect(parsed).toEqual({ id: '111-tx-9', accountId: '111', kind: 'funding', date: '2026-12-12', amount: 10000, currency: 'EGP' })
+  })
+
+  it('ignores other events and unreadable extra data', () => {
+    expect(
+      parseBillingActivity('111', 'EGP', { event_type: 'update_ad_set_budget', event_time: '2026-12-11T10:00:00+0000', extra_data: '{}' }),
+    ).toBeNull()
+    expect(
+      parseBillingActivity('111', 'EGP', { event_type: 'ad_account_billing_charge', event_time: '2026-12-11T10:00:00+0000', extra_data: 'oops' }),
+    ).toBeNull()
+  })
+})
