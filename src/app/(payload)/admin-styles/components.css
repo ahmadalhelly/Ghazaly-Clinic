@@ -1115,6 +1115,11 @@ a.gz-alert:hover {
   animation: gz-rise 0.4s var(--gz-ease);
 }
 
+/* The sheet scrolls as a whole; a row that clips its own overflow would otherwise be squeezed flat. */
+.gz-sheet > * {
+  flex-shrink: 0;
+}
+
 .gz-sheet-head {
   display: flex;
   align-items: center;
