@@ -9,7 +9,7 @@ import { BOOKING_COLUMNS, BOOKING_COLUMNS_COOKIE, parseBookingColumns } from '..
 import { BookingTable } from '../components/BookingTable'
 import { ColumnPicker } from '../components/ColumnPicker'
 import { decodeRules, filterFields } from '../booking-filters'
-import { BookingDetails } from '../components/BookingDetails'
+import { BookingFacts, notionLink } from '../components/BookingDetails'
 import { BookingEditor } from '../components/BookingEditor'
 import { ManualBooking } from '../components/ManualBooking'
 import { dataOf, fromNotion, loadMonthSheet } from '../data/notion'
@@ -33,7 +33,6 @@ export async function BookingsView(props: AdminViewServerProps) {
   const params = props.searchParams ?? {}
   const canSeePhones = can(req.user, 'patientData')
   const shown = parseBookingColumns((await cookies()).get(BOOKING_COLUMNS_COOKIE)?.value)
-  const editing = params.edit === '1'
 
   const [loaded, loadedSchedules, loadedClosures] = await Promise.all([
     loadMonthSheet(req, typeof params.month === 'string' ? params.month : null),
@@ -65,13 +64,12 @@ export async function BookingsView(props: AdminViewServerProps) {
   const range = { first: today, last: addDays(today, HORIZON_DAYS - 1) }
   const manualBranches = branchCalendars(schedules, closures, today)
 
-  const pageHref = (change: { whole?: boolean; month?: string | null; booking?: string | null; edit?: boolean }) => {
+  const pageHref = (change: { whole?: boolean; month?: string | null; booking?: string | null }) => {
     const query = new URLSearchParams()
     const monthKey = change.month === undefined ? month?.key : change.month
     if (monthKey && monthKey !== months[0]?.key) query.set('month', monthKey)
     if (change.whole ?? (isLatest && wholeMonth)) query.set('show', 'all')
     if (change.booking) query.set('booking', change.booking)
-    if (change.booking && change.edit) query.set('edit', '1')
     const text = query.toString()
     return text ? `?${text}` : '?'
   }
@@ -129,23 +127,18 @@ export async function BookingsView(props: AdminViewServerProps) {
           title={<bdi>{selected.name || 'بدون اسم'}</bdi>}
           help="جميع بيانات الحجز كما هي في Notion، وأي تعديل هنا يُحفظ في Notion مباشرة."
         >
-          {editing ? (
-            <BookingEditor
-              booking={selected}
-              month={month?.key ?? ''}
-              choices={choices}
-              options={EDITOR_OPTIONS}
-              showPhone={canSeePhones}
-              doneHref={`${pageHref({ booking: selected.notionPageId })}#booking`}
-            />
-          ) : (
-            <BookingDetails
-              booking={selected}
-              showPhone={canSeePhones}
-              closeHref={pageHref({})}
-              editHref={`${pageHref({ booking: selected.notionPageId, edit: true })}#booking`}
-            />
-          )}
+          <BookingEditor
+            key={selected.notionPageId}
+            booking={selected}
+            month={month?.key ?? ''}
+            choices={choices}
+            options={EDITOR_OPTIONS}
+            showPhone={canSeePhones}
+            closeHref={pageHref({})}
+            notionUrl={notionLink(selected)}
+          >
+            <BookingFacts booking={selected} showPhone={canSeePhones} />
+          </BookingEditor>
         </Card>
       )}
 
