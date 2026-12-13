@@ -240,6 +240,32 @@ export interface User {
       )[]
     | null;
   /**
+   * تتضاف لهذا العضو فقط فوق صلاحيات دوره، ويبقى الدور كما هو لبقية الفريق.
+   */
+  extraPermissions?:
+    | (
+        | 'bookings'
+        | 'patientData'
+        | 'content'
+        | 'publish'
+        | 'schedule'
+        | 'appearance'
+        | 'noor'
+        | 'marketing'
+        | 'notifications'
+        | 'integrations'
+        | 'team'
+        | 'settings'
+        | 'backups'
+        | 'performance'
+        | 'finance'
+        | 'financeEdit'
+        | 'reportsManage'
+        | 'payroll'
+        | 'presence'
+      )[]
+    | null;
+  /**
    * مش بيقدر يدخل اللوحة لحد ما تشغّله تاني من قايمة النقط التلاتة.
    */
   suspended?: boolean | null;
@@ -1197,6 +1223,7 @@ export interface UsersSelect<T extends boolean = true> {
   photoAt?: T;
   role?: T;
   revokedPermissions?: T;
+  extraPermissions?: T;
   suspended?: T;
   isOwner?: T;
   twoFactor?:

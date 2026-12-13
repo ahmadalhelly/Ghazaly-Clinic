@@ -1408,6 +1408,12 @@ a.gz-alert:hover {
   overflow-wrap: anywhere;
 }
 
+.gz-perm-chips[data-tone='extra'] li {
+  border-color: transparent;
+  background: var(--gz-accent-soft);
+  color: var(--gz-accent);
+}
+
 .gz-perm-chips[data-tone='revoked'] li {
   border-color: transparent;
   background: var(--gz-danger-soft);

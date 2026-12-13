@@ -23,15 +23,17 @@ import { Intro } from '../ui/Intro'
 import { Avatar, Empty, Pill } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 
-function scopeOf(role: Role | null, owner: boolean, revoked: readonly Permission[] = []): string[] {
+function scopeOf(role: Role | null, owner: boolean, revoked: readonly Permission[] = [], extra: readonly Permission[] = []): string[] {
   if (owner) return ['كل الصلاحيات', 'تحديث الموقع', 'إدارة الملاك']
-  const granted = effectivePermissions({ role, revokedPermissions: [...revoked] }).filter((permission) => PERMISSIONS.includes(permission))
+  const granted = effectivePermissions({ role, revokedPermissions: [...revoked], extraPermissions: [...extra] }).filter((permission) =>
+    PERMISSIONS.includes(permission),
+  )
   if (granted.length === 0) return ['لا توجد صلاحيات']
   return granted.map((permission) => PERMISSION_LABELS[permission])
 }
 
 // Each permission sits in its own small box, so a long list reads one item at a time and wraps on a phone.
-function PermissionChips({ labels, tone }: { labels: string[]; tone?: 'revoked' }) {
+function PermissionChips({ labels, tone }: { labels: string[]; tone?: 'revoked' | 'extra' }) {
   return (
     <ul className="gz-perm-chips" data-tone={tone}>
       {labels.map((label) => (
@@ -121,7 +123,15 @@ export async function TeamView(props: AdminViewServerProps) {
                       </div>
                     </td>
                     <td>
-                      <PermissionChips labels={scopeOf(role, Boolean(member.isOwner), member.revokedPermissions ?? [])} />
+                      <PermissionChips
+                        labels={scopeOf(role, Boolean(member.isOwner), member.revokedPermissions ?? [], member.extraPermissions ?? [])}
+                      />
+                      {!member.isOwner && (member.extraPermissions?.length ?? 0) > 0 && (
+                        <>
+                          <small className="gz-table-note">زيادة على دوره:</small>
+                          <PermissionChips tone="extra" labels={(member.extraPermissions ?? []).map((permission) => PERMISSION_LABELS[permission])} />
+                        </>
+                      )}
                       {!member.isOwner && (member.revokedPermissions?.length ?? 0) > 0 && (
                         <>
                           <small className="gz-table-note">مسحوب منه:</small>

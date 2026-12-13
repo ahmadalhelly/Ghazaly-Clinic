@@ -5,7 +5,8 @@ import type { SelectFieldClientProps } from 'payload'
 import { useEffect, useState, type DragEvent } from 'react'
 
 // `fromRole`: the choices are only what the member's role gives (for permissions taken from one member).
-type Props = SelectFieldClientProps & { pickedTitle?: string; restTitle?: string; fromRole?: boolean }
+// `beyondRole`: the choices are only what the role doesn't give (for permissions added to one member).
+type Props = SelectFieldClientProps & { pickedTitle?: string; restTitle?: string; fromRole?: boolean; beyondRole?: boolean }
 type Item = { value: string; label: string }
 type Side = 'rest' | 'picked'
 
@@ -50,11 +51,12 @@ function useRolePermissions(enabled: boolean): Set<string> | null {
 
 // A many-choice field shown as two boxes: what's left on one side, what's given on the other. On a computer a permission
 // can be dragged from one box to the other; anywhere, a tap or Enter on it moves it across, which is how a phone uses it.
-export function PermissionPicker({ field, path, pickedTitle = 'الممنوحة', restTitle = 'المتاحة', fromRole = false }: Props) {
+export function PermissionPicker({ field, path, pickedTitle = 'الممنوحة', restTitle = 'المتاحة', fromRole = false, beyondRole = false }: Props) {
   const { value, setValue, showError, disabled } = useField<string[]>({ potentiallyStalePath: path })
   const readOnly = disabled || Boolean(field.admin?.readOnly)
   const [over, setOver] = useState<Side | null>(null)
-  const roleGives = useRolePermissions(fromRole)
+  const byRole = fromRole || beyondRole
+  const roleGives = useRolePermissions(byRole)
   const picked = new Set(Array.isArray(value) ? value : [])
   const items: Item[] = (field.options ?? [])
     .map((option) =>
@@ -62,8 +64,12 @@ export function PermissionPicker({ field, path, pickedTitle = 'الممنوحة'
         ? { value: option, label: option }
         : { value: String(option.value), label: labelOf(option.label, String(option.value)) },
     )
-    // A permission already taken away stays visible even if the role no longer has it, so it can be given back.
-    .filter((item) => !fromRole || roleGives?.has(item.value) || picked.has(item.value))
+    // A choice already made stays visible even if the role changed under it, so it can be undone.
+    .filter((item) => {
+      if (picked.has(item.value) || !byRole) return true
+      if (roleGives === null) return false
+      return fromRole ? roleGives.has(item.value) : !roleGives.has(item.value)
+    })
   const description = field.admin?.description
 
   // The saved list keeps the options' own order, so the same choices always read the same way.
@@ -154,7 +160,7 @@ export function PermissionPicker({ field, path, pickedTitle = 'الممنوحة'
   return (
     <div className="field-type gz-pick">
       <FieldLabel label={field.label} path={path} required={field.required} />
-      {fromRole && roleGives === null && <p className="gz-muted">اختار دور للعضو الأول عشان تظهر صلاحياته هنا.</p>}
+      {byRole && roleGives === null && <p className="gz-muted">اختار دور للعضو الأول عشان تظهر صلاحياته هنا.</p>}
       <div className="gz-pick__boxes">
         {box('picked')}
         {box('rest')}

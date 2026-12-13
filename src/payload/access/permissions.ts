@@ -6,6 +6,7 @@ type StaffUser = {
   isOwner?: boolean | null
   role?: { permissions?: Permission[] | null } | number | string | null
   revokedPermissions?: Permission[] | null
+  extraPermissions?: Permission[] | null
   suspended?: boolean | null
 }
 
@@ -16,11 +17,13 @@ function asStaff(user: PayloadRequest['user']): StaffUser | null {
   return staff.suspended ? null : staff
 }
 
-// A member gets their role's permissions minus the ones taken from them personally.
+// A member gets their role's permissions minus the ones taken from them personally, plus the ones added for them alone.
+// A member with no role holds nothing, extras included, so deleting a role still shuts its members out.
 export function effectivePermissions(member: StaffUser): Permission[] {
   if (typeof member.role !== 'object' || member.role === null) return []
   const revoked = new Set(member.revokedPermissions ?? [])
-  return (member.role.permissions ?? []).filter((permission) => !revoked.has(permission))
+  const held = new Set([...(member.role.permissions ?? []), ...(member.extraPermissions ?? [])])
+  return [...held].filter((permission) => !revoked.has(permission))
 }
 
 // The role relation is populated on the auth user (depth 1 via `defaultPopulate` on users),
@@ -55,7 +58,7 @@ export function canGrant(user: PayloadRequest['user'], permissions: readonly Per
   return permissions.every((permission) => own.has(permission))
 }
 
-type Member = { id: number | string; isOwner?: boolean | null } & Pick<StaffUser, 'role' | 'revokedPermissions'>
+type Member = { id: number | string; isOwner?: boolean | null } & Pick<StaffUser, 'role' | 'revokedPermissions' | 'extraPermissions'>
 
 // Owners manage everyone. A team manager manages the rest of the team, but never an owner,
 // another manager or themselves, and nobody holding access the manager couldn't hand out.

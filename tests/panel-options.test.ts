@@ -70,6 +70,20 @@ describe('permissions taken from one member', () => {
   it('gives nothing without a role', () => {
     expect(effectivePermissions({ role: null, revokedPermissions: [] })).toEqual([])
   })
+
+  it('adds the permissions given to one member on top of the role', () => {
+    expect(
+      effectivePermissions({
+        role: { permissions: ['bookings', 'content'] },
+        revokedPermissions: ['content'],
+        extraPermissions: ['finance', 'bookings'],
+      }),
+    ).toEqual(['bookings', 'finance'])
+  })
+
+  it('gives no extras without a role', () => {
+    expect(effectivePermissions({ role: null, extraPermissions: ['finance'] })).toEqual([])
+  })
 })
 
 describe('booking table columns', () => {
