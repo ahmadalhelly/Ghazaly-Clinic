@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from 'reac
 
 import type { BookingChoices } from '@/domain/booking'
 
-import { checkPatient, createManualBooking, type BookingFormState, type PatientCheck } from '../actions/bookings'
+import { checkPatient, createManualBooking, type BookingFormState, type PatientCheck, type PatientFill } from '../actions/bookings'
 import { Icon } from '../shell/Icon'
 import { Titled } from '../ui/Help'
 import { DayPicker } from './DayPicker'
@@ -43,6 +43,16 @@ export function ManualBooking({
   const [checking, startCheck] = useTransition()
   const nameRef = useRef<HTMLInputElement>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
+
+  const refill = (fill: PatientFill) => {
+    const form = nameRef.current?.form
+    if (!form) return
+    for (const [field, value] of Object.entries(fill)) {
+      const control = form.elements.namedItem(field)
+      if ((control instanceof HTMLInputElement || control instanceof HTMLSelectElement) && value) control.value = value
+    }
+    setFound(null)
+  }
 
   const check = () => {
     const phone = phoneRef.current?.value ?? ''
@@ -105,13 +115,19 @@ export function ManualBooking({
               </label>
             </div>
             {found && (
-              <p className="gz-alert" data-tone={found.by === 'phone' ? 'danger' : 'info'} role="status">
+              <p className="gz-alert" data-tone={found.blocked ? 'danger' : 'info'} role="status">
                 <Icon name="alert" />
                 <span>
                   <b>{found.text}</b>
                   <small>
-                    {found.by === 'phone' ? 'مينفعش تتسجل تاني بنفس الرقم. ' : ''}
-                    <a href={found.editHref}>عاوز تحدّث التسجيل؟</a>
+                    {found.blocked && 'مينفعش يتسجل تاني في نفس الشهر. '}
+                    {found.fill ? (
+                      <button type="button" className="gz-link-btn" onClick={() => found.fill && refill(found.fill)}>
+                        إعادة تسجيل؟ هات بياناته
+                      </button>
+                    ) : (
+                      <a href={found.editHref}>عاوز تحدّث التسجيل؟</a>
+                    )}
                   </small>
                 </span>
               </p>
@@ -167,7 +183,7 @@ export function ManualBooking({
             <button
               type="submit"
               className="gz-btn gz-btn--book"
-              disabled={pending || checking || found?.by === 'phone' || !connected || !branch?.open.length}
+              disabled={pending || checking || found?.blocked || !connected || !branch?.open.length}
             >
               {pending ? 'بيتسجل…' : 'سجّل الحجز'}
             </button>

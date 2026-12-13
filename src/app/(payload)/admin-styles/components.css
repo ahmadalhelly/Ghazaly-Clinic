@@ -1737,3 +1737,14 @@ a.gz-alert:hover {
 .gz-team-now__rail {
   scroll-padding-inline: 2px;
 }
+
+.gz-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

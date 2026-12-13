@@ -167,9 +167,16 @@ async function existingPatient(payload: Payload, wanted: { phone: string; name: 
 const registeredAs = (match: PatientMatch) =>
   `«${match.booking.name}»${caseOwner(match.booking) ? ` مع ${caseOwner(match.booking)}` : ''} في شيت ${monthLabel(match.month)}`
 
-export type PatientCheck = { by: 'phone' | 'name'; text: string; editHref: string } | null
+export type PatientFill = Pick<Booking, 'name' | 'caseType' | 'procedure' | 'source' | 'country'>
+
+export type PatientCheck = { by: 'phone' | 'name'; blocked: boolean; text: string; editHref: string; fill: PatientFill | null } | null
 
 const checkInput = z.object({ phone: z.string().max(40), name: z.string().max(80) })
+
+// A phone already in the sheet the booking goes to is refused; one from an earlier month is a returning patient.
+async function isThisMonth(payload: Payload, match: PatientMatch): Promise<boolean> {
+  return (await findMonth(payload))?.key === match.month
+}
 
 // Asked while the form is being filled, so the moderator sees the old registration before saving a second one.
 export async function checkPatient(raw: unknown): Promise<PatientCheck> {
@@ -178,11 +185,20 @@ export async function checkPatient(raw: unknown): Promise<PatientCheck> {
   const { payload } = await requirePermission('bookings')
   const match = await existingPatient(payload, parsed.data)
   if (!match) return null
+  const blocked = match.by === 'phone' && (await isThisMonth(payload, match))
   const query = new URLSearchParams({ month: match.month, show: 'all', booking: match.booking.notionPageId, edit: '1' })
+  const { name, caseType, procedure, source, country } = match.booking
   return {
     by: match.by,
-    text: match.by === 'phone' ? `الرقم ده متسجل قبل كده باسم ${registeredAs(match)}` : `في حالة بنفس الاسم ${registeredAs(match)}`,
+    blocked,
+    text:
+      match.by === 'name'
+        ? `في حالة بنفس الاسم ${registeredAs(match)}`
+        : blocked
+          ? `الرقم ده متسجل الشهر ده باسم ${registeredAs(match)}`
+          : `الرقم ده اتسجل قبل كده باسم ${registeredAs(match)}`,
     editHref: `/admin/bookings?${query}`,
+    fill: match.by === 'phone' && !blocked ? { name, caseType, procedure, source, country } : null,
   }
 }
 
@@ -193,8 +209,8 @@ async function saveManualBooking(payload: Payload, user: StaffUser, formData: Fo
   const { notify, branch, ...input } = parsed.data
   if (!(await isOpenDay(branch, input.date))) return { ok: false, error: 'اليوم المختار ليس من أيام الحجز في هذا الفرع' }
   const existing = await existingPatient(payload, input)
-  if (existing?.by === 'phone')
-    return { ok: false, error: `الرقم ده متسجل قبل كده باسم ${registeredAs(existing)}. حدّث التسجيل الموجود بدل ما تضيف واحد جديد.` }
+  if (existing?.by === 'phone' && (await isThisMonth(payload, existing)))
+    return { ok: false, error: `الرقم ده متسجل الشهر ده باسم ${registeredAs(existing)}. حدّث التسجيل الموجود بدل ما تضيف واحد جديد.` }
   const month = await findMonth(payload)
   if (!month) return { ok: false, error: 'لم يتم العثور على شيت حجوزات الشهر في Notion' }
   if (outsideChoices(await getBookingChoices(month.dataSourceId), input)) return { ok: false, error: 'أحد الاختيارات غير موجود في شيت Notion' }
@@ -260,7 +276,7 @@ async function saveBookingEdit(payload: Payload, user: StaffUser, formData: Form
   const nextPhone = can(user, 'patientData') && phone !== undefined ? phone.replace(/\s+/g, '') : booking.phone
   if (nextPhone !== booking.phone) {
     const existing = await existingPatient(payload, { phone: nextPhone, name: '' }, bookingId)
-    if (existing) return { ok: false, error: `الرقم ده متسجل قبل كده باسم ${registeredAs(existing)}` }
+    if (existing?.month === month.key) return { ok: false, error: `الرقم ده متسجل في نفس الشهر باسم ${registeredAs(existing)}` }
   }
   await updateBooking(month.dataSourceId, bookingId, { ...input, phone: nextPhone })
   revalidatePath('/admin/bookings')
