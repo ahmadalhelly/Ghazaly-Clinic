@@ -4,6 +4,7 @@ import { toCairoDate } from '@/lib/dates'
 
 import { can } from '../../access/permissions'
 import { PerformanceBoard } from '../components/PerformanceBoard'
+import { mergeCases } from '../data/cases'
 import { dataOf, loadMonthsBookings } from '../data/notion'
 import { monthStats } from '../data/performance'
 import { monthsEnding, parsePeriod, WINDOW_MONTHS } from '../data/report-range'
@@ -21,7 +22,8 @@ export async function ReportsView(props: AdminViewServerProps) {
   const current = today.slice(0, 7)
   const window = monthsEnding(current, WINDOW_MONTHS)
   const [loaded, targets] = await Promise.all([loadMonthsBookings(req, window), loadTargets(req)])
-  const sheets = dataOf(loaded)
+  const booked = dataOf(loaded)
+  const sheets = booked && mergeCases(booked)
 
   const intro = (
     <Intro

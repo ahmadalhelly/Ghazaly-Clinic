@@ -1,5 +1,8 @@
 import type { Booking, BookingSource } from '@/domain/booking'
 
+// A carried-over entry is an operation done this month for a patient whose exam was counted in an earlier month.
+export type CaseEntry = Booking & { carriedOver?: true }
+
 export type Tally = {
   bookings: number
   confirmed: number
@@ -34,7 +37,8 @@ export const isDue = (booking: Booking, today: string) =>
   booking.attendance === 'noShow' ||
   (booking.status !== 'cancelled' && booking.attendance !== 'postponed' && !!booking.date && booking.date < today)
 
-export function tally(bookings: Booking[], today: string): Tally {
+export function tally(entries: CaseEntry[], today: string): Tally {
+  const bookings = entries.filter((entry) => !entry.carriedOver)
   const due = bookings.filter((booking) => isDue(booking, today))
   return {
     bookings: bookings.length,
@@ -43,7 +47,7 @@ export function tally(bookings: Booking[], today: string): Tally {
     attended: due.filter(cameIn).length,
     noShow: due.filter((booking) => booking.attendance === 'noShow' && !cameIn(booking)).length,
     unrecorded: due.filter((booking) => booking.attendance === 'unknown' && !cameIn(booking)).length,
-    operations: bookings.filter((booking) => booking.outcome === 'done').length,
+    operations: entries.filter((entry) => entry.outcome === 'done').length,
     cancelled: bookings.filter((booking) => booking.status === 'cancelled').length,
   }
 }
@@ -68,9 +72,9 @@ export function addTallies(rows: Tally[]): Tally {
   )
 }
 
-export function countSources(bookings: Booking[]): SourceCounts {
+export function countSources(entries: CaseEntry[]): SourceCounts {
   const counts: SourceCounts = {}
-  for (const booking of bookings) counts[booking.source] = (counts[booking.source] ?? 0) + 1
+  for (const booking of entries.filter((entry) => !entry.carriedOver)) counts[booking.source] = (counts[booking.source] ?? 0) + 1
   return counts
 }
 
@@ -80,8 +84,8 @@ export function addSources(rows: SourceCounts[]): SourceCounts {
   return sum
 }
 
-export function monthStats(month: string, bookings: Booking[], today: string): MonthStats {
-  const groups = new Map<string, Booking[]>()
+export function monthStats(month: string, bookings: CaseEntry[], today: string): MonthStats {
+  const groups = new Map<string, CaseEntry[]>()
   for (const booking of bookings) {
     const name = booking.registeredBy?.trim() || UNASSIGNED
     groups.set(name, [...(groups.get(name) ?? []), booking])
