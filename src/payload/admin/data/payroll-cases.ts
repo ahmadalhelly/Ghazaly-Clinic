@@ -76,3 +76,27 @@ export async function loadCaseDecisions(payload: Payload, months: string[]): Pro
     ]),
   )
 }
+
+export type DuplicateSummary = { key: string; month: string; patient: string; copies: Omit<DuplicateCopy, 'id'>[]; counting: string }
+
+// What the commission page decided for each duplicate, in words, so the moderators can read it without the controls.
+export function summarizeDuplicates(month: string, duplicates: Duplicate[], members: Pick<Member, 'id' | 'name'>[]): DuplicateSummary[] {
+  return duplicates.map((duplicate) => {
+    const shared = new Set(duplicate.copies.map((copy) => copy.owner)).size > 1
+    const member = members.find((row) => row.id === duplicate.decision.member)
+    const counting = !shared
+      ? 'نفس المودريتور، اتحسبت مرة'
+      : duplicate.decision.choice === 'exclude'
+        ? 'متتحسبش في الكوميشن'
+        : duplicate.decision.choice === 'member' && member
+          ? `اتحسبت لـ ${member.name}`
+          : 'شير بين الفريق'
+    return {
+      key: duplicate.key,
+      month,
+      patient: duplicate.patient,
+      copies: duplicate.copies.map(({ owner, source, done }) => ({ owner, source, done })),
+      counting,
+    }
+  })
+}
