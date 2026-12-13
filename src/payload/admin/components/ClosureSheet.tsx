@@ -6,6 +6,7 @@ import { addClosure } from '../actions/schedule'
 import { Icon } from '../shell/Icon'
 import { SheetLayer } from '../ui/Sheet'
 import { Select } from '../ui/Select'
+import { DateField } from './DateField'
 
 type Props = { branches: { value: string; label: string }[]; today: string; openOnLoad?: boolean }
 
@@ -43,14 +44,8 @@ export function ClosureSheet({ branches, today, openOnLoad = false }: Props) {
               <input name="reason" required minLength={2} maxLength={120} placeholder="إجازة رسمية، مؤتمر…" />
             </label>
             <div className="gz-fields">
-              <label className="gz-field">
-                <span>من</span>
-                <input type="date" name="from" required min={today} />
-              </label>
-              <label className="gz-field">
-                <span>لحد (اختياري)</span>
-                <input type="date" name="to" min={today} />
-              </label>
+              <DateField label="من" name="from" required min={today} />
+              <DateField label="لحد (اختياري)" name="to" min={today} />
             </div>
             <label className="gz-field">
               <span>الفرع</span>

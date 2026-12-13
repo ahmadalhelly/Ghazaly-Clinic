@@ -149,7 +149,7 @@ export function ManualBooking({
             <div className="gz-fields">
               <Choice name="caseType" label="نوع الحالة" options={asOptions(choices.caseTypes)} />
               <Choice name="procedure" label="الإجراء" options={asOptions(choices.procedures)} />
-              <Choice name="source" label="المنصة" options={sources} defaultValue="callCenter" blank={null} />
+              <Choice name="source" label="المنصة" options={sources} defaultValue="website" blank={null} />
               <Choice
                 name="country"
                 label="الدولة"
