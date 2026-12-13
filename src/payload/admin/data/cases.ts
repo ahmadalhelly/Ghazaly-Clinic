@@ -70,12 +70,9 @@ function groupCases<T extends { booking: Booking }>(rows: T[]): T[][] {
   return groups.filter((group) => group.length)
 }
 
-// One row per patient inside a single sheet, keeping the row that records the operation when there is one.
-export function distinctBookings(bookings: Booking[]): Booking[] {
-  return groupCases(bookings.map((booking) => ({ booking }))).flatMap((group) => {
-    const kept = group.find((row) => row.booking.outcome === 'done') ?? group[group.length - 1]
-    return kept ? [kept.booking] : []
-  })
+// The rows of one sheet grouped by patient, in sheet order.
+export function caseGroups(bookings: Booking[]): Booking[][] {
+  return groupCases(bookings.map((booking) => ({ booking }))).map((group) => group.map((row) => row.booking))
 }
 
 type Row = { booking: Booking; month: string }
@@ -124,4 +121,20 @@ export function mergeCases(sheets: MonthBookings[]): { month: string; bookings: 
   const rows = sheets.flatMap((sheet) => sheet.bookings.map((booking) => ({ booking, month: sheet.month })))
   const placed = groupCases(rows).flatMap((group) => entries(group.sort((a, b) => (order.get(a.month) ?? 0) - (order.get(b.month) ?? 0))))
   return sheets.map((sheet) => ({ month: sheet.month, bookings: placed.filter((row) => row.month === sheet.month).map((row) => row.entry) }))
+}
+
+export type PatientMatch = { booking: Booking; month: string; by: 'phone' | 'name' }
+
+// Newest sheet first: the phone decides, and a full name is only a hint when no phone matched.
+export function findPatient(sheets: MonthBookings[], wanted: { phone: string; name: string }, except?: string): PatientMatch | null {
+  const phones = phoneKeys(wanted.phone)
+  const name = nameKey(wanted.name)
+  const rows = [...sheets]
+    .reverse()
+    .flatMap((sheet) => [...sheet.bookings].reverse().map((booking) => ({ booking, month: sheet.month })))
+    .filter((row) => row.booking.notionPageId !== except)
+  const byPhone = phones.length ? rows.find((row) => phoneKeys(row.booking.phone).some((key) => phones.includes(key))) : undefined
+  if (byPhone) return { ...byPhone, by: 'phone' }
+  const byName = name.includes(' ') ? rows.find((row) => nameKey(row.booking.name) === name) : undefined
+  return byName ? { ...byName, by: 'name' } : null
 }

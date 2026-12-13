@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Booking } from '@/domain/booking'
-import { distinctBookings, lookAlikePairs, mergeCases, nameKey, phoneKeys } from '@/payload/admin/data/cases'
+import { caseGroups, findPatient, lookAlikePairs, mergeCases, nameKey, phoneKeys } from '@/payload/admin/data/cases'
 import { tally } from '@/payload/admin/data/performance'
 
 const TODAY = '2026-12-13'
@@ -60,15 +60,14 @@ describe('patient cases across monthly sheets', () => {
     expect(result['2026-12']).toMatchObject({ bookings: 1, attended: 1, operations: 1 })
   })
 
-  it('merges repeated rows inside one sheet and keeps the one with the operation', () => {
+  it('groups repeated rows of one patient inside a sheet', () => {
     const bookings = [
       row({ phone: '01000000007', name: 'سارة  محمد احمد', attendance: 'noShow' }),
       row({ phone: '+20 100 000 0007', outcome: 'done' }),
       row({ phone: '' }),
       row({ phone: '' }),
     ]
-    expect(distinctBookings(bookings)).toHaveLength(3)
-    expect(distinctBookings(bookings).filter((booking) => booking.outcome === 'done')).toHaveLength(1)
+    expect(caseGroups(bookings).map((group) => group.length)).toEqual([2, 1, 1])
   })
 
   it('flags rows that share only a phone or only a full name', () => {
@@ -82,5 +81,21 @@ describe('patient cases across monthly sheets', () => {
     ])
     expect(pairs.map((pair) => pair.match)).toEqual(['samePhone', 'sameName'])
     expect(nameKey('أحمد  عبد الرحمن علي')).toBe('احمد عبدالرحمن')
+  })
+})
+
+describe('finding an earlier registration', () => {
+  const sheets = [
+    { month: '2026-11', bookings: [row({ notionPageId: 'old', name: 'منى علي حسن', phone: '+20 100 000 0030' })] },
+    { month: '2026-12', bookings: [row({ notionPageId: 'new', name: 'هالة سمير', phone: '01000000031' })] },
+  ]
+
+  it('matches the phone first, whatever spaces or country code it was typed with', () => {
+    expect(findPatient(sheets, { phone: '0100 000 0030', name: 'اسم تاني' })).toMatchObject({ by: 'phone', month: '2026-11' })
+  })
+
+  it('falls back to a full name, and skips the booking being edited', () => {
+    expect(findPatient(sheets, { phone: '01000000099', name: 'هالة  سمير' })).toMatchObject({ by: 'name' })
+    expect(findPatient(sheets, { phone: '01000000031', name: '' }, 'new')).toBeNull()
   })
 })

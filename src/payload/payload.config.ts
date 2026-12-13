@@ -21,6 +21,7 @@ import { Invites } from './collections/Invites'
 import { LoginEvents } from './collections/LoginEvents'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { CaseDecisions } from './collections/CaseDecisions'
 import { Payslips } from './collections/Payslips'
 import { ProcedureCategories } from './collections/ProcedureCategories'
 import { Procedures } from './collections/Procedures'
@@ -55,7 +56,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnv()
 const tracked = withSecondStep(
   withAuditTrail({
-    collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits, Payslips, StaffPresence],
+    collections: [Users, Roles, Invites, Procedures, ProcedureCategories, CaseStudies, Reels, SiteSections, Pages, Articles, Faqs, Media, BookingDrafts, BackupRuns, Deployments, LoginEvents, AuditEntries, Alerts, Visits, Payslips, CaseDecisions, StaffPresence],
     globals: [Home, SiteSettings, Appearance, Noor, Marketing, Notifications, BookingSettings, Integrations, SiteUpdate, Security, Watermark, ReportTargets, Payroll],
   }),
 )

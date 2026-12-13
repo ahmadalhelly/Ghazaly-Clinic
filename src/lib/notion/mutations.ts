@@ -66,3 +66,9 @@ export async function createBooking(bookingsDataSourceId: string, fields: Bookin
 export async function updateBooking(bookingsDataSourceId: string, pageId: string, fields: BookingFields): Promise<void> {
   await updatePageIn(bookingsDataSourceId, pageId, fromBookingFields(fields))
 }
+
+// Notion keeps a trashed page for 30 days, so a copy removed by mistake can still be restored from the sheet's trash.
+export async function trashBooking(bookingsDataSourceId: string, pageId: string): Promise<void> {
+  if (!(await retrievePageIn(pageId, bookingsDataSourceId))) throw new ForeignPageError(pageId)
+  await (await notion()).pages.update({ page_id: pageId, in_trash: true })
+}

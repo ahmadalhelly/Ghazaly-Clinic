@@ -1,5 +1,7 @@
 import type { Payload, PayloadRequest } from 'payload'
 
+import type { Booking } from '@/domain/booking'
+
 import {
   countCases,
   statements,
@@ -8,10 +10,12 @@ import {
   type Member,
   type PayrollRules,
   type Statement,
+  type CaseKind,
+  type CountedCase,
 } from '@/features/payroll/commission'
 
-import { distinctBookings } from './cases'
 import { dataOf, loadMonthsBookings } from './notion'
+import { loadCaseDecisions, resolveDuplicates, type CaseDecision, type Duplicate } from './payroll-cases'
 
 export type StatementLines = { callCenter: boolean; referral: boolean; bonus: boolean; gift: boolean; eid: boolean }
 
@@ -22,7 +26,24 @@ export type PayrollSetup = {
   cheers: boolean
 }
 
-export type MonthPayroll = { month: string; statements: Statement[]; callCenter: number; announced: boolean }
+export type CaseLine = { id: string; patient: string; date: string | null; kind: CaseKind }
+
+export type MonthPayroll = {
+  month: string
+  statements: Statement[]
+  callCenter: number
+  announced: boolean
+  cases: Record<number, CaseLine[]>
+  shared: CaseLine[]
+  duplicates: Duplicate[]
+}
+
+const lineOf = ({ booking, kind }: CountedCase): CaseLine => ({ id: booking.notionPageId, patient: booking.name, date: booking.date, kind })
+
+export function monthCases(bookings: Booking[], setup: PayrollSetup, decisions: Map<string, CaseDecision>) {
+  const resolved = resolveDuplicates(bookings, setup.members, decisions)
+  return { ...countCases(resolved.bookings, setup.members, setup.rules.referralCaseType), duplicates: resolved.duplicates }
+}
 
 const SPLITS: CallCenterSplit[] = ['higher', 'lower', 'own', 'each']
 
@@ -89,18 +110,27 @@ export async function loadExtras(payload: Payload, months: string[]): Promise<Ma
 }
 
 export async function loadPayrollMonths(req: Pick<PayloadRequest, 'payload'>, setup: PayrollSetup, months: string[]): Promise<MonthPayroll[] | null> {
-  const [loaded, extras] = await Promise.all([loadMonthsBookings(req, months), loadExtras(req.payload, months)])
+  const [loaded, extras, decisions] = await Promise.all([
+    loadMonthsBookings(req, months),
+    loadExtras(req.payload, months),
+    loadCaseDecisions(req.payload, months),
+  ])
   const sheets = dataOf(loaded)
   if (!sheets) return null
   return months.map((month) => {
     const bookings = sheets.find((sheet) => sheet.month === month)?.bookings ?? []
-    const cases = countCases(distinctBookings(bookings), setup.members, setup.rules.referralCaseType)
+    const cases = monthCases(bookings, setup, decisions)
     const saved = extras.get(month)
+    const lines = new Map<number, CaseLine[]>(setup.members.map((member) => [member.id, []]))
+    for (const counted of cases.counted) if (counted.member !== null) lines.get(counted.member)?.push(lineOf(counted))
     return {
       month,
       statements: statements(cases, setup.members, setup.rules, saved?.extras ?? new Map()),
       callCenter: cases.callCenter,
       announced: saved?.announced ?? false,
+      cases: Object.fromEntries(lines),
+      shared: cases.counted.filter((counted) => counted.kind === 'shared').map(lineOf),
+      duplicates: cases.duplicates,
     }
   })
 }

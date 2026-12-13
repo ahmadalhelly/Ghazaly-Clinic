@@ -1,16 +1,18 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { Fragment, useState, useTransition } from 'react'
 
 import type { Extras } from '@/features/payroll/commission'
 import { money, monthName } from '@/features/payroll/wording'
 
 import { announceMonth, savePayslip } from '../actions/payroll'
-import type { MonthPayroll } from '../data/payroll'
+import type { CaseLine, MonthPayroll } from '../data/payroll'
+import { formatDay } from '../labels'
 import { Icon } from '../shell/Icon'
 import { Card } from '../ui/Card'
 import { Kpi } from '../ui/Kpi'
 import { Empty, Pill } from '../ui/Status'
+import { DuplicateCases } from './DuplicateCases'
 
 type Props = { months: MonthPayroll[]; current: string; sharedNote: string }
 
@@ -21,6 +23,23 @@ const EXTRAS: { key: keyof Extras; label: string }[] = [
 ]
 
 type Status = { tone: 'ok' | 'danger'; text: string } | null
+
+const KIND_LABEL: Record<CaseLine['kind'], string | null> = { own: null, referral: 'ريفيرال', shared: 'شير' }
+
+function CaseList({ cases }: { cases: CaseLine[] }) {
+  if (cases.length === 0) return <p className="gz-muted">مفيش حالات اتحسبت.</p>
+  return (
+    <ol className="gz-case-list">
+      {cases.map((line) => (
+        <li key={line.id}>
+          <span className="gz-grow">{line.patient}</span>
+          {KIND_LABEL[line.kind] && <Pill tone="info">{KIND_LABEL[line.kind]}</Pill>}
+          {line.date && <small className="gz-num">{formatDay(line.date)}</small>}
+        </li>
+      ))}
+    </ol>
+  )
+}
 
 function ExtrasRow({ month, member, initial }: { month: string; member: number; initial: Extras }) {
   const [values, setValues] = useState(initial)
@@ -68,6 +87,7 @@ function ExtrasRow({ month, member, initial }: { month: string; member: number; 
 
 export function PayrollBoard({ months, current, sharedNote }: Props) {
   const [selected, setSelected] = useState(current)
+  const [opened, setOpened] = useState<number | null>(null)
   const [announcement, setAnnouncement] = useState<Status>(null)
   const [announcing, startAnnounce] = useTransition()
   const month = months.find((row) => row.month === selected) ?? months[months.length - 1]
@@ -150,37 +170,63 @@ export function PayrollBoard({ months, current, sharedNote }: Props) {
                 </thead>
                 <tbody>
                   {month.statements.map((row, rank) => (
-                    <tr key={row.member.id}>
-                      <td>
-                        {row.member.name} {rank === 0 && row.cases > 0 && <Pill tone="gold">الأولى</Pill>}
-                      </td>
-                      <td className="gz-num" data-label="حالات">
-                        {row.cases}
-                      </td>
-                      <td className="gz-num" data-label="الكوميشن">
-                        {money(row.commission)}
-                      </td>
-                      <td className="gz-num" data-label="الشير">
-                        {money(row.callCenter)}
-                      </td>
-                      <td className="gz-num" data-label="الريفيرال">
-                        {row.referralCases > 0 ? `${money(row.referral)} (${row.referralCases})` : '—'}
-                      </td>
-                      <td className="gz-num" data-label="المرتب">
-                        {money(row.salary)}
-                      </td>
-                      <td className="gz-num" data-label="الإضافات">
-                        {money(row.extras.bonus + row.extras.gift + row.extras.eid)}
-                      </td>
-                      <td className="gz-num" data-label="الإجمالي">
-                        <b>{money(row.total)}</b>
-                      </td>
-                    </tr>
+                    <Fragment key={row.member.id}>
+                      <tr>
+                        <td>
+                          <button
+                            type="button"
+                            className="gz-case-toggle"
+                            aria-expanded={opened === row.member.id}
+                            onClick={() => setOpened(opened === row.member.id ? null : row.member.id)}
+                          >
+                            <Icon name={opened === row.member.id ? 'up' : 'down'} />
+                            {row.member.name}
+                          </button>{' '}
+                          {rank === 0 && row.cases > 0 && <Pill tone="gold">الأولى</Pill>}
+                        </td>
+                        <td className="gz-num" data-label="حالات">
+                          {row.cases}
+                        </td>
+                        <td className="gz-num" data-label="الكوميشن">
+                          {money(row.commission)}
+                        </td>
+                        <td className="gz-num" data-label="الشير">
+                          {money(row.callCenter)}
+                        </td>
+                        <td className="gz-num" data-label="الريفيرال">
+                          {row.referralCases > 0 ? `${money(row.referral)} (${row.referralCases})` : '—'}
+                        </td>
+                        <td className="gz-num" data-label="المرتب">
+                          {money(row.salary)}
+                        </td>
+                        <td className="gz-num" data-label="الإضافات">
+                          {money(row.extras.bonus + row.extras.gift + row.extras.eid)}
+                        </td>
+                        <td className="gz-num" data-label="الإجمالي">
+                          <b>{money(row.total)}</b>
+                        </td>
+                      </tr>
+                      {opened === row.member.id && (
+                        <tr className="gz-case-row">
+                          <td colSpan={8}>
+                            <CaseList cases={month.cases[row.member.id] ?? []} />
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
             </div>
+            {month.shared.length > 0 && (
+              <details className="gz-case-shared">
+                <summary>حالات الشير ({month.shared.length})</summary>
+                <CaseList cases={month.shared} />
+              </details>
+            )}
           </Card>
+
+          <DuplicateCases month={month.month} duplicates={month.duplicates} members={month.statements.map((row) => row.member)} />
 
           <Card title="المكافآت والهدايا والعيديات" meta={monthName(month.month)}>
             <div className="gz-list">
