@@ -2,13 +2,13 @@ import type { PayloadRequest } from 'payload'
 import { cache } from 'react'
 
 import type { Booking } from '@/domain/booking'
-import { countCases, nextTier, priceOfCase, statements, type Statement } from '@/features/payroll/commission'
+import { nextTier, priceOfCase, statements, type Statement } from '@/features/payroll/commission'
 import { monthName, money, morningWords, stripText, visibleLines } from '@/features/payroll/wording'
 
 import { Celebration, ClapButton } from '../../components/Celebration'
-import { distinctBookings } from '../../data/cases'
 import { dataOf, loadMonthsBookings } from '../../data/notion'
-import { loadExtras, loadPayrollMonths, loadPayrollSetup, type PayrollSetup } from '../../data/payroll'
+import { loadExtras, loadPayrollMonths, loadPayrollSetup, monthCases, type PayrollSetup } from '../../data/payroll'
+import { loadCaseDecisions } from '../../data/payroll-cases'
 import { shiftMonth } from '../../data/report-range'
 import { Icon } from '../../shell/Icon'
 import { Card } from '../../ui/Card'
@@ -23,8 +23,8 @@ const standingsOf = cache(async (req: PayloadRequest, given: Booking[] | null, m
   if (setup.members.length === 0) return null
   const bookings = given ?? dataOf(await loadMonthsBookings(req, [month]))?.[0]?.bookings
   if (!bookings) return null
-  const extras = await loadExtras(req.payload, [month])
-  const cases = countCases(distinctBookings(bookings), setup.members, setup.rules.referralCaseType)
+  const [extras, decisions] = await Promise.all([loadExtras(req.payload, [month]), loadCaseDecisions(req.payload, [month])])
+  const cases = monthCases(bookings, setup, decisions)
   return { setup, ranked: statements(cases, setup.members, setup.rules, extras.get(month)?.extras ?? new Map()) }
 })
 

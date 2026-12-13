@@ -18,9 +18,13 @@ export type Rates = { attendanceRate: number | null; conversionRate: number | nu
 
 export type SourceCounts = Partial<Record<BookingSource, number>>
 
-export type ModeratorTally = Tally & { name: string }
+export type CaseState = 'operated' | 'attended' | 'noShow' | 'postponed' | 'cancelled' | 'waiting'
 
-// Per-month counts only: the reports page never sends a patient's booking to the browser.
+// Only what the list under each moderator shows: no phone or notes leave the server.
+export type ReportCase = { id: string; patient: string; date: string | null; state: CaseState; carriedOver: boolean }
+
+export type ModeratorTally = Tally & { name: string; cases: ReportCase[] }
+
 export type MonthStats = { month: string; tally: Tally; moderators: ModeratorTally[]; sources: SourceCounts }
 
 const EMPTY: Tally = { bookings: 0, confirmed: 0, due: 0, attended: 0, noShow: 0, unrecorded: 0, operations: 0, cancelled: 0 }
@@ -84,6 +88,22 @@ export function addSources(rows: SourceCounts[]): SourceCounts {
   return sum
 }
 
+function stateOf(entry: CaseEntry): CaseState {
+  if (entry.outcome === 'done') return 'operated'
+  if (cameIn(entry)) return 'attended'
+  if (entry.status === 'cancelled') return 'cancelled'
+  if (entry.attendance === 'noShow' || entry.attendance === 'postponed') return entry.attendance
+  return 'waiting'
+}
+
+const reportCase = (entry: CaseEntry): ReportCase => ({
+  id: entry.notionPageId,
+  patient: entry.name,
+  date: entry.date,
+  state: stateOf(entry),
+  carriedOver: entry.carriedOver === true,
+})
+
 export function monthStats(month: string, bookings: CaseEntry[], today: string): MonthStats {
   const groups = new Map<string, CaseEntry[]>()
   for (const booking of bookings) {
@@ -93,20 +113,20 @@ export function monthStats(month: string, bookings: CaseEntry[], today: string):
   return {
     month,
     tally: tally(bookings, today),
-    moderators: [...groups].map(([name, own]) => ({ name, ...tally(own, today) })),
+    moderators: [...groups].map(([name, own]) => ({ name, ...tally(own, today), cases: own.map(reportCase) })),
     sources: countSources(bookings),
   }
 }
 
-export type ModeratorRow = Tally & Rates & { name: string }
+export type ModeratorRow = Tally & Rates & { name: string; cases: ReportCase[] }
 
 export function byModerator(stats: MonthStats[]): ModeratorRow[] {
-  const groups = new Map<string, Tally[]>()
+  const groups = new Map<string, ModeratorTally[]>()
   for (const row of stats.flatMap((month) => month.moderators)) groups.set(row.name, [...(groups.get(row.name) ?? []), row])
   return [...groups]
     .map(([name, rows]) => {
       const counts = addTallies(rows)
-      return { name, ...counts, ...rates(counts) }
+      return { name, ...counts, ...rates(counts), cases: rows.flatMap((row) => row.cases) }
     })
     .sort((a, b) => b.operations - a.operations || b.bookings - a.bookings)
 }

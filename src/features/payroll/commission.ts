@@ -70,28 +70,42 @@ export function nextTier(count: number, tiers: Tier[]): { cases: number; price: 
   return ahead ? { cases: ahead.from - count, price: ahead.price } : null
 }
 
-export type MonthCases = { byMember: Map<number, CaseCounts>; callCenter: number }
+export type CaseKind = 'own' | 'referral' | 'shared'
+
+export type CountedCase = { booking: Booking; kind: CaseKind; member: number | null }
+
+export type MonthCases = { byMember: Map<number, CaseCounts>; callCenter: number; counted: CountedCase[] }
 
 export function countCases(bookings: Booking[], members: Member[], referralCaseType: string | null): MonthCases {
   const owner = new Map(members.map((member) => [nameKey(member.notionName || member.name), member.id]))
   const byMember = new Map<number, CaseCounts>(members.map((member) => [member.id, { own: 0, referral: 0 }]))
   const referral = referralCaseType ? nameKey(referralCaseType) : null
+  const counted: CountedCase[] = []
   let callCenter = 0
   for (const booking of bookings) {
     if (booking.outcome !== 'done') continue
-    const counts = byMember.get(owner.get(nameKey(caseOwner(booking) ?? '')) ?? -1)
+    const member = owner.get(nameKey(caseOwner(booking) ?? '')) ?? null
+    const counts = member === null ? undefined : byMember.get(member)
     if (referral && booking.caseType && nameKey(booking.caseType) === referral) {
       if (counts) counts.referral += 1
+      counted.push({ booking, kind: 'referral', member })
     } else if (booking.source === 'callCenter') {
       callCenter += 1
-    } else if (counts) {
-      counts.own += 1
+      counted.push({ booking, kind: 'shared', member: null })
+    } else {
+      if (counts) counts.own += 1
+      counted.push({ booking, kind: 'own', member })
     }
   }
-  return { byMember, callCenter }
+  return { byMember, callCenter, counted }
 }
 
-export function statements(cases: MonthCases, members: Member[], rules: PayrollRules, extras: Map<number, Extras>): Statement[] {
+export function statements(
+  cases: Pick<MonthCases, 'byMember' | 'callCenter'>,
+  members: Member[],
+  rules: PayrollRules,
+  extras: Map<number, Extras>,
+): Statement[] {
   const owns = members.map((member) => cases.byMember.get(member.id)?.own ?? 0)
   const shares = callCenterShares(owns, cases.callCenter, rules)
   return members

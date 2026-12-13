@@ -1,10 +1,20 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 
 import { TrendChart, type TrendMetric } from '../charts/TrendChart'
 import { sourceSharesFrom } from '../data/metrics'
-import { addSources, addTallies, byModerator, rates, UNASSIGNED, type MonthStats, type Tally } from '../data/performance'
+import {
+  addSources,
+  addTallies,
+  byModerator,
+  rates,
+  UNASSIGNED,
+  type CaseState,
+  type MonthStats,
+  type ReportCase,
+  type Tally,
+} from '../data/performance'
 import {
   againstTarget,
   baseMonth,
@@ -19,7 +29,9 @@ import {
 import { Bars } from '../ui/Bars'
 import { Card } from '../ui/Card'
 import { Kpi } from '../ui/Kpi'
-import { Empty } from '../ui/Status'
+import { formatDay } from '../labels'
+import { Icon } from '../shell/Icon'
+import { Empty, Pill, type Tone } from '../ui/Status'
 import { PeriodBar } from './PeriodBar'
 
 type Targets = { monthlyBookings: number | null; attendanceRate: number | null; monthlyOperations: number | null }
@@ -33,11 +45,36 @@ type Props = {
   aside: ReactNode
 }
 
+const STATE: Record<CaseState, { label: string; tone: Tone }> = {
+  operated: { label: 'عملت العملية', tone: 'ok' },
+  attended: { label: 'حضرت الفحص', tone: 'info' },
+  noShow: { label: 'محضرتش', tone: 'danger' },
+  postponed: { label: 'أجّلت', tone: 'warn' },
+  cancelled: { label: 'لغت', tone: 'neutral' },
+  waiting: { label: 'لسه', tone: 'neutral' },
+}
+
+function ModeratorCases({ cases }: { cases: ReportCase[] }) {
+  if (cases.length === 0) return <p className="gz-muted">مفيش حالات في المدة دي.</p>
+  return (
+    <ol className="gz-case-list">
+      {cases.map((item) => (
+        <li key={`${item.id}-${item.carriedOver}`}>
+          <span className="gz-grow">{item.patient}</span>
+          <Pill tone={STATE[item.state].tone}>{item.carriedOver ? 'عملية من فحص شهر قبله' : STATE[item.state].label}</Pill>
+          {item.date && <small className="gz-num">{formatDay(item.date)}</small>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 const percentText = (value: number | null) => (value === null ? null : `${value}%`)
 const count = (value: number) => value.toLocaleString('en-US')
 
 export function PerformanceBoard({ stats, window, current, initial, targets, aside }: Props) {
   const [period, setPeriod] = useState(initial)
+  const [opened, setOpened] = useState<string | null>(null)
   const byMonth = new Map(stats.map((row) => [row.month, row]))
   const statsOf = (months: string[]) => months.flatMap((month) => byMonth.get(month) ?? [])
 
@@ -120,14 +157,33 @@ export function PerformanceBoard({ stats, window, current, initial, targets, asi
                 </thead>
                 <tbody>
                   {moderators.map((row) => (
-                    <tr key={row.name}>
-                      <th scope="row">{row.name === UNASSIGNED ? <span className="gz-muted">{row.name}</span> : row.name}</th>
-                      <td className="gz-num">{count(row.bookings)}</td>
-                      <td className="gz-num">{count(row.attended)}</td>
-                      <td className="gz-num">{count(row.operations)}</td>
-                      <td className="gz-num">{percentText(row.attendanceRate) ?? '—'}</td>
-                      <td className="gz-num gz-team-rate">{percentText(row.conversionRate) ?? '—'}</td>
-                    </tr>
+                    <Fragment key={row.name}>
+                      <tr>
+                        <th scope="row">
+                          <button
+                            type="button"
+                            className="gz-case-toggle"
+                            aria-expanded={opened === row.name}
+                            onClick={() => setOpened(opened === row.name ? null : row.name)}
+                          >
+                            <Icon name={opened === row.name ? 'up' : 'down'} />
+                            {row.name === UNASSIGNED ? <span className="gz-muted">{row.name}</span> : row.name}
+                          </button>
+                        </th>
+                        <td className="gz-num">{count(row.bookings)}</td>
+                        <td className="gz-num">{count(row.attended)}</td>
+                        <td className="gz-num">{count(row.operations)}</td>
+                        <td className="gz-num">{percentText(row.attendanceRate) ?? '—'}</td>
+                        <td className="gz-num gz-team-rate">{percentText(row.conversionRate) ?? '—'}</td>
+                      </tr>
+                      {opened === row.name && (
+                        <tr className="gz-case-row">
+                          <td colSpan={6}>
+                            <ModeratorCases cases={row.cases} />
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
