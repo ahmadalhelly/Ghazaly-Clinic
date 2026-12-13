@@ -1184,6 +1184,13 @@
   min-block-size: 42px;
 }
 
+/* What the chosen comparison counts, on its own line under the controls. */
+.gz-meta-settings__hint {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--gz-muted);
+}
+
 .gz-meta-settings > .gz-meta-settings__limit {
   min-inline-size: 0;
   inline-size: 120px;
@@ -1295,4 +1302,9 @@
     flex-wrap: wrap;
     justify-content: flex-start;
   }
+}
+
+/* Five choices in two columns: the last one takes the whole row instead of sitting alone. */
+.gz-period-default .gz-seg--grid button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }

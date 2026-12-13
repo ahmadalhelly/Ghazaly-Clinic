@@ -13,7 +13,7 @@ import { monthsEnding, parsePeriod, WINDOW_MONTHS } from '../data/report-range'
 import { Intro } from '../ui/Intro'
 import { Empty } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
-import { loadTargets, TargetsCard } from './report-parts'
+import { DefaultPeriodCard, loadTargets, TargetsCard } from './report-parts'
 
 export async function ReportsView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
@@ -65,22 +65,25 @@ export async function ReportsView(props: AdminViewServerProps) {
         )}
         window={window}
         current={current}
-        initial={parsePeriod(props.searchParams ?? {}, window)}
+        initial={parsePeriod(props.searchParams ?? {}, window, targets.defaultPeriod)}
         targets={{
           monthlyBookings: targets.monthlyBookings ?? null,
           attendanceRate: targets.attendanceRate ?? null,
           monthlyOperations: targets.monthlyOperations ?? null,
         }}
         aside={
-          <TargetsCard
-            req={req}
-            targets={targets}
-            fields={[
-              { path: 'monthlyBookings', label: 'الحجوزات شهريًا', unit: '', max: 100000 },
-              { path: 'attendanceRate', label: 'نسبة الحضور', unit: '%', max: 100 },
-              { path: 'monthlyOperations', label: 'العمليات شهريًا', unit: '', max: 100000 },
-            ]}
-          />
+          <>
+            <TargetsCard
+              req={req}
+              targets={targets}
+              fields={[
+                { path: 'monthlyBookings', label: 'الحجوزات شهريًا', unit: '', max: 100000 },
+                { path: 'attendanceRate', label: 'نسبة الحضور', unit: '%', max: 100 },
+                { path: 'monthlyOperations', label: 'العمليات شهريًا', unit: '', max: 100000 },
+              ]}
+            />
+            <DefaultPeriodCard req={req} targets={targets} />
+          </>
         }
       />
     </AdminPage>

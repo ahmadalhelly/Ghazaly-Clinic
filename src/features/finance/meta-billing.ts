@@ -101,7 +101,7 @@ export function expenseFromEvent(event: AdBillingEvent, notionAccount: string): 
     usd: dollars ? event.amount : null,
     currency: dollars ? '$' : 'EGP',
     accounts: [notionAccount],
-    notes: `${event.kind === 'funding' ? 'شحن رصيد' : 'مدفوع بالكارت'} أضيف من Meta · ${metaLink(event.id)}`,
+    notes: `${event.kind === 'funding' ? 'شحن رصيد' : 'مدفوع بكارت بنكي'} أضيف من Meta · ${metaLink(event.id)}`,
   }
 }
 

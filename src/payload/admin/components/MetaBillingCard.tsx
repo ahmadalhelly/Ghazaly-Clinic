@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 
 import {
   amountIn,
@@ -47,10 +47,18 @@ const money = (amount: number, currency: string) =>
   currency === 'EGP' ? `${number.format(amount)} ج.م` : `${number.format(amount)} ${currency === 'USD' ? '$' : currency}`
 
 const SCOPE_LABEL: Record<BillingScope, string> = {
-  auto: 'حسب نوع الحساب',
-  funding: 'الشحن بس (Funded)',
-  charge: 'المدفوع بالكارت بس (Paid)',
-  both: 'الشحن والمدفوع بالكارت',
+  auto: 'حسب طريقة دفع الحساب',
+  funding: 'الشحن بس',
+  charge: 'المدفوع بكارت بنكي بس',
+  both: 'الشحن والمدفوع بكارت بنكي',
+}
+
+// What each choice compares, in a line under the form.
+const SCOPE_HINT: Record<BillingScope, string> = {
+  auto: 'الحساب المشحون مسبقًا بيتقارن شحنه، والحساب اللي بيدفع بكارت بيتقارن المدفوع منه بالكارت.',
+  funding: 'الفلوس اللي اتشحنت في رصيد الحسابات بس.',
+  charge: 'اللي اتدفع بكارت بنكي وحالته ناجحة بس. اللي اتدفع من رصيد الشحن مش بيتحسب.',
+  both: 'الشحن، واللي اتدفع بكارت بنكي وحالته ناجحة.',
 }
 
 const rangeLabel = (key: string) => (/^\d{4}$/.test(key) ? `سنة ${key}` : key === 'recent' ? 'آخر 60 يوم' : monthLabel(key))
@@ -149,7 +157,7 @@ function MismatchRow({ mismatch, range }: { mismatch: BillingMismatch; range: st
     <tr>
       <td className="gz-meta-table__kind">
         <Pill tone={KIND[mismatch.kind].tone}>{KIND[mismatch.kind].label}</Pill>
-        {event && <small>{event.kind === 'funding' ? 'شحن رصيد' : 'مدفوع بالكارت'}</small>}
+        {event && <small>{event.kind === 'funding' ? 'شحن رصيد' : 'مدفوع بكارت'}</small>}
       </td>
       <td data-label="الحساب">{mismatch.notionAccount}</td>
       {event ? (
@@ -203,13 +211,18 @@ function MismatchRow({ mismatch, range }: { mismatch: BillingMismatch; range: st
   )
 }
 
+// The choices are held here, so they stay as picked after saving; React would otherwise reset the form to the values it
+// opened with, and the old choice would show again as if the save hadn't worked.
 function CompareSettings({ scope, fees }: { scope: BillingScope; fees: FeeRule }) {
   const [state, action, pending] = useActionState<LedgerFormState, FormData>(saveMetaCompareSettings, null)
+  const [picked, setPicked] = useState<BillingScope>(scope)
+  const [ignore, setIgnore] = useState(fees.ignore)
+  const [limit, setLimit] = useState(String(fees.limit))
   return (
     <form className="gz-meta-settings" action={action} aria-busy={pending || undefined}>
       <label className="gz-field">
         <span>إيه اللي يتقارن من ميتا</span>
-        <select name="scope" defaultValue={scope}>
+        <select name="scope" value={picked} onChange={(event) => setPicked(event.target.value as BillingScope)}>
           {BILLING_SCOPES.map((value) => (
             <option key={value} value={value}>
               {SCOPE_LABEL[value]}
@@ -218,12 +231,22 @@ function CompareSettings({ scope, fees }: { scope: BillingScope; fees: FeeRule }
         </select>
       </label>
       <label className="gz-columns__item gz-meta-settings__fees">
-        <input type="checkbox" className="gz-check" name="ignoreFees" defaultChecked={fees.ignore} />
+        <input type="checkbox" className="gz-check" name="ignoreFees" checked={ignore} onChange={(event) => setIgnore(event.target.checked)} />
         تجاهل رسوم الدفع
       </label>
       <label className="gz-field gz-meta-settings__limit">
         <span>لحد كام جنيه</span>
-        <input type="number" name="feeLimit" inputMode="numeric" min={0} max={500} step={1} className="gz-num" defaultValue={fees.limit} />
+        <input
+          type="number"
+          name="feeLimit"
+          inputMode="numeric"
+          min={0}
+          max={500}
+          step={1}
+          className="gz-num"
+          value={limit}
+          onChange={(event) => setLimit(event.target.value)}
+        />
       </label>
       <button type="submit" className="gz-btn gz-btn--ghost gz-btn--sm" disabled={pending}>
         {pending ? 'جارٍ الحفظ…' : 'احفظ وقارن'}
@@ -233,13 +256,14 @@ function CompareSettings({ scope, fees }: { scope: BillingScope; fees: FeeRule }
           {state.ok ? 'اتحفظ' : state.error}
         </small>
       )}
+      <small className="gz-meta-settings__hint">{SCOPE_HINT[picked]}</small>
     </form>
   )
 }
 
 export function MetaBillingCard(props: MetaBillingState) {
   const help =
-    'بيقارن الشحن (Funded) أو المدفوع بالكارت (Paid) في الحسابات الإعلانية المربوطة بصفوف فيسبوك وإنستجرام في شيت المصروفات، شهر بشهر أو سنة كاملة تختارها. كذا دفعة في نفس اليوم مجموعها زي صف واحد في نوشن بتتحسب متطابقة، وفرق الرسوم الصغير بيتجاهل لو مفعّل. أي قرار هنا بيتكتب في ملاحظات الصف في نوشن.'
+    'بيقارن الشحن أو المدفوع بكارت بنكي (الناجح بس) في الحسابات الإعلانية المربوطة بصفوف فيسبوك وإنستجرام في شيت المصروفات، شهر بشهر أو سنة كاملة تختارها. كذا دفعة في نفس اليوم مجموعها زي صف واحد في نوشن بتتحسب متطابقة، وفرق الرسوم الصغير بيتجاهل لو مفعّل. أي قرار هنا بيتكتب في ملاحظات الصف في نوشن.'
   if (props.state === 'notLinked')
     return (
       <Card span={12} id="meta-billing" title="ميتا ونوشن" help={help}>

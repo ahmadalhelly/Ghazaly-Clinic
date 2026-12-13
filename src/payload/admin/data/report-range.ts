@@ -9,6 +9,17 @@ export const SPANS = [
   { count: 12, label: 'سنة' },
 ] as const
 
+// What a report opens on when its address names no period. The owner picks it from the reports page.
+export const DEFAULT_PERIODS = [
+  { value: '1', label: 'هذا الشهر' },
+  { value: 'last', label: 'الشهر اللي فات' },
+  { value: '3', label: '3 شهور' },
+  { value: '6', label: '6 شهور' },
+  { value: '12', label: 'سنة' },
+] as const
+
+export type DefaultPeriod = (typeof DEFAULT_PERIODS)[number]['value']
+
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
 export function shiftMonth(month: string, delta: number): string {
@@ -20,13 +31,22 @@ export function monthsEnding(last: string, count: number): string[] {
   return Array.from({ length: count }, (_, index) => shiftMonth(last, index - count + 1))
 }
 
-const inWindow = (value: unknown, window: readonly string[]): value is string => typeof value === 'string' && MONTH.test(value) && window.includes(value)
+const inWindow = (value: unknown, window: readonly string[]): value is string =>
+  typeof value === 'string' && MONTH.test(value) && window.includes(value)
 
-export function parsePeriod(params: Record<string, string | string[] | undefined>, window: readonly string[]): Period {
+// `window` ends with the current month.
+export function defaultPeriod(choice: string | null | undefined, window: readonly string[]): Period {
+  const current = window.at(-1)
+  if (choice === 'last' && current) return { kind: 'month', month: shiftMonth(current, -1) }
+  const span = SPANS.find((item) => String(item.count) === choice)
+  return { kind: 'span', count: span?.count ?? 1 }
+}
+
+export function parsePeriod(params: Record<string, string | string[] | undefined>, window: readonly string[], fallback?: string | null): Period {
   const { period, month, against } = params
   if (inWindow(month, window)) return inWindow(against, window) && against !== month ? { kind: 'compare', month, against } : { kind: 'month', month }
   const span = SPANS.find((item) => String(item.count) === period)
-  return { kind: 'span', count: span?.count ?? 3 }
+  return span ? { kind: 'span', count: span.count } : defaultPeriod(fallback, window)
 }
 
 export function periodQuery(period: Period): string {
@@ -70,9 +90,17 @@ export function periodLabel(period: Period, current: string): string {
 }
 
 // Percent change of `value` against `base`, as the KPI delta line shows it.
-export function change(value: number | null, base: number | null, against: string, rising: 'good' | 'bad' = 'good'): { text: string; tone?: 'up' | 'down' } | undefined {
+export function change(
+  value: number | null,
+  base: number | null,
+  against: string,
+  rising: 'good' | 'bad' = 'good',
+): { text: string; tone?: 'up' | 'down' } | undefined {
   if (value === null || base === null) return undefined
-  if (base === 0) return value === 0 ? { text: `زي ${shortMonthLabel(against)}` } : { text: `جديد عن ${shortMonthLabel(against)}`, tone: rising === 'good' ? 'up' : 'down' }
+  if (base === 0)
+    return value === 0
+      ? { text: `زي ${shortMonthLabel(against)}` }
+      : { text: `جديد عن ${shortMonthLabel(against)}`, tone: rising === 'good' ? 'up' : 'down' }
   const share = Math.round(((value - base) / Math.abs(base)) * 100)
   const better = rising === 'good' ? share > 0 : share < 0
   return { text: `${share > 0 ? '+' : ''}${share}% عن ${shortMonthLabel(against)}`, tone: share === 0 ? undefined : better ? 'up' : 'down' }

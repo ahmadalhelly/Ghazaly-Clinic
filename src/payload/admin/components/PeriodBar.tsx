@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { monthLabel, periodQuery, shiftMonth, SPANS, type Period } from '../data/report-range'
 
@@ -11,7 +11,13 @@ export function PeriodBar({ period, current, months, onChange }: Props) {
   const newestFirst = [...months].reverse()
   const isLast = period.kind === 'month' && period.month === previous
 
+  // The address names a period only once someone picks one, so a reload of a fresh page keeps the saved default.
+  const first = useRef(true)
   useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
     window.history.replaceState(window.history.state, '', periodQuery(period))
   }, [period])
 
@@ -32,7 +38,13 @@ export function PeriodBar({ period, current, months, onChange }: Props) {
     <div className="gz-period">
       <div className="gz-chips" role="group" aria-label="المدة">
         {SPANS.slice(0, 1).map((span) => (
-          <button key={span.count} type="button" className="gz-chip" aria-pressed={period.kind === 'span' && period.count === 1} onClick={() => onChange({ kind: 'span', count: 1 })}>
+          <button
+            key={span.count}
+            type="button"
+            className="gz-chip"
+            aria-pressed={period.kind === 'span' && period.count === 1}
+            onClick={() => onChange({ kind: 'span', count: 1 })}
+          >
             {span.label}
           </button>
         ))}
@@ -62,7 +74,13 @@ export function PeriodBar({ period, current, months, onChange }: Props) {
           type="button"
           className="gz-chip"
           aria-pressed={period.kind === 'compare'}
-          onClick={() => onChange({ kind: 'compare', month: period.kind === 'span' ? current : period.month, against: shiftMonth(period.kind === 'span' ? current : period.month, -1) })}
+          onClick={() =>
+            onChange({
+              kind: 'compare',
+              month: period.kind === 'span' ? current : period.month,
+              against: shiftMonth(period.kind === 'span' ? current : period.month, -1),
+            })
+          }
         >
           قارن شهرين
         </button>

@@ -138,11 +138,15 @@ describe('report ranges', () => {
   it('accepts only offered spans and months inside the loaded window', () => {
     const window = monthsEnding('2026-12', 13)
     expect(parsePeriod({ period: '12' }, window)).toEqual({ kind: 'span', count: 12 })
-    expect(parsePeriod({ period: '5' }, window)).toEqual({ kind: 'span', count: 3 })
+    expect(parsePeriod({ period: '5' }, window)).toEqual({ kind: 'span', count: 1 })
     expect(parsePeriod({ month: '2026-11' }, window)).toEqual({ kind: 'month', month: '2026-11' })
     expect(parsePeriod({ month: '2026-11', against: '2026-10' }, window)).toEqual({ kind: 'compare', month: '2026-11', against: '2026-10' })
-    expect(parsePeriod({ month: '2024-01' }, window)).toEqual({ kind: 'span', count: 3 })
+    expect(parsePeriod({ month: '2024-01' }, window)).toEqual({ kind: 'span', count: 1 })
     expect(parsePeriod({ month: '2026-11', against: '2026-11' }, window)).toEqual({ kind: 'month', month: '2026-11' })
+    expect(parsePeriod({}, window)).toEqual({ kind: 'span', count: 1 })
+    expect(parsePeriod({}, window, '6')).toEqual({ kind: 'span', count: 6 })
+    expect(parsePeriod({}, window, 'last')).toEqual({ kind: 'month', month: shiftMonth(window.at(-1) ?? '', -1) })
+    expect(parsePeriod({ period: '3' }, window, '12')).toEqual({ kind: 'span', count: 3 })
   })
 
   it('shows half a year of trend around a single month or a comparison', () => {

@@ -2222,6 +2222,7 @@ export interface ReportTarget {
   monthlyBookings?: number | null
   attendanceRate?: number | null
   monthlyOperations?: number | null
+  defaultPeriod?: ('1' | 'last' | '3' | '6' | '12') | null
   monthlyBudget?: number | null
   updatedAt?: string | null
   createdAt?: string | null
@@ -2672,6 +2673,7 @@ export interface ReportTargetsSelect<T extends boolean = true> {
   monthlyBookings?: T
   attendanceRate?: T
   monthlyOperations?: T
+  defaultPeriod?: T
   monthlyBudget?: T
   updatedAt?: T
   createdAt?: T

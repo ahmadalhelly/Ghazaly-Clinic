@@ -13,10 +13,39 @@ const KIND_BY_EVENT: Record<string, BillingKind> = {
 type Activity = { event_type?: string; event_time?: string; extra_data?: string }
 type Listing = { data?: Activity[]; paging?: { cursors?: { after?: string }; next?: string } }
 type AccountInfo = { currency?: string; is_prepay_account?: boolean }
+type FundingSource = { funding_source_details?: { type?: number } }
+
+// Meta's payment method types; 1 is a bank or credit card.
+const CARD_SOURCE = 1
+
+// How a charge was paid, when its own record says: a card, or money already in the account's balance.
+type PaidWith = 'card' | 'balance' | null
+
+const CARD_WORDS = /credit|debit|card|visa|mastercard|meeza/i
+const BALANCE_WORDS = /prepa|stored_balance|balance|fund|ad_credit|coupon/i
+const FAILED_WORDS = /fail|declin|pending|cancel|refund/i
+
+function paidWith(extra: Record<string, unknown>): PaidWith {
+  const hint = ['payment_method', 'payment_option', 'funding_source', 'funding_source_type', 'payment_method_type', 'credential_type']
+    .map((key) => extra[key])
+    .find((value) => typeof value === 'string' && value !== '')
+  if (typeof hint !== 'string') return null
+  if (BALANCE_WORDS.test(hint)) return 'balance'
+  if (CARD_WORDS.test(hint)) return 'card'
+  return null
+}
+
+// A charge whose record names a status counts only when that status is a success.
+function succeeded(extra: Record<string, unknown>): boolean {
+  const status = ['payment_status', 'status'].map((key) => extra[key]).find((value) => typeof value === 'string')
+  return typeof status !== 'string' || !FAILED_WORDS.test(status)
+}
 
 // Meta documents extra_data only as a JSON string, so the amount is read from the keys it has been seen to use.
 // Like the account's own balance fields, the number is in the smallest unit of the currency (piastres, cents).
-export function parseBillingActivity(accountId: string, currency: string, activity: Activity): AdBillingEvent | null {
+// A charge is kept only when it was paid by a bank card and succeeded: one its record says was paid from the balance, or
+// that failed, is dropped, and one that says nothing follows the account's own payment method (paidByCard).
+export function parseBillingActivity(accountId: string, currency: string, activity: Activity, paidByCard = true): AdBillingEvent | null {
   const kind = KIND_BY_EVENT[activity.event_type ?? '']
   if (!kind || !activity.event_time) return null
   let extra: Record<string, unknown> = {}
@@ -25,6 +54,10 @@ export function parseBillingActivity(accountId: string, currency: string, activi
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) extra = parsed as Record<string, unknown>
   } catch {
     return null
+  }
+  if (kind === 'charge') {
+    const method = paidWith(extra)
+    if (!succeeded(extra) || method === 'balance' || (method === null && !paidByCard)) return null
   }
   const raw = ['amount', 'new_value', 'charge_amount', 'value'].map((key) => Number(extra[key])).find((value) => Number.isFinite(value) && value > 0)
   if (raw === undefined) return null
@@ -53,6 +86,7 @@ export async function adAccountBilling(
   const account = await graphGet<AccountInfo>(token, `act_${accountId}`, { fields: 'currency,is_prepay_account' })
   const currency = account.currency ?? 'EGP'
   const wanted: BillingKind[] = scopeKinds(scope, account.is_prepay_account)
+  const paidByCard = wanted.includes('charge') ? await accountPaysByCard(token, accountId, account.is_prepay_account) : false
   const events: AdBillingEvent[] = []
   let after: string | undefined
   for (let page = 0; page < maxPages; page += 1) {
@@ -64,13 +98,26 @@ export async function adAccountBilling(
       ...(after ? { after } : {}),
     })
     for (const activity of listing.data ?? []) {
-      const event = parseBillingActivity(accountId, currency, activity)
+      const event = parseBillingActivity(accountId, currency, activity, paidByCard)
       if (event && wanted.includes(event.kind)) events.push(event)
     }
     after = listing.paging?.next ? listing.paging.cursors?.after : undefined
     if (!after) return { events, complete: true }
   }
   return { events, complete: false }
+}
+
+// Reading the payment method needs more than read access on some tokens; without it, a prepaid account is taken to pay from
+// its balance and any other account by card.
+async function accountPaysByCard(token: string, accountId: string, prepaid: boolean | undefined): Promise<boolean> {
+  try {
+    const source = await graphGet<FundingSource>(token, `act_${accountId}`, { fields: 'funding_source_details' })
+    const type = source.funding_source_details?.type
+    if (typeof type === 'number') return type === CARD_SOURCE
+  } catch {
+    // Falls through to the account's type below.
+  }
+  return prepaid !== true
 }
 
 export type AdAccountCheck = { accountId: string; name: string | null; problem: 'rejected' | 'unreachable' | null }

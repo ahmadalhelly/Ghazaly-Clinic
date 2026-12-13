@@ -17,7 +17,7 @@ import { monthsEnding, parsePeriod, WINDOW_MONTHS } from '../data/report-range'
 import { Intro } from '../ui/Intro'
 import { Empty } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
-import { loadTargets, TargetsCard } from './report-parts'
+import { DefaultPeriodCard, loadTargets, TargetsCard } from './report-parts'
 
 export async function BudgetView(props: AdminViewServerProps) {
   const { req } = props.initPageResult
@@ -84,10 +84,13 @@ export async function BudgetView(props: AdminViewServerProps) {
         }
         window={window}
         current={current}
-        initial={parsePeriod(props.searchParams ?? {}, window)}
+        initial={parsePeriod(props.searchParams ?? {}, window, targets.defaultPeriod)}
         monthlyBudget={targets.monthlyBudget ?? null}
         aside={
-          <TargetsCard req={req} targets={targets} fields={[{ path: 'monthlyBudget', label: 'الميزانية الشهرية', unit: ' ج.م', max: 100000000 }]} />
+          <>
+            <TargetsCard req={req} targets={targets} fields={[{ path: 'monthlyBudget', label: 'الميزانية الشهرية', unit: ' ج.م', max: 100000000 }]} />
+            <DefaultPeriodCard req={req} targets={targets} />
+          </>
         }
       />
       {finance.choices && (

@@ -1,7 +1,8 @@
 import type { PayloadRequest } from 'payload'
 
 import { can } from '../../access/permissions'
-import { EditField } from '../edit/fields'
+import { DEFAULT_PERIODS } from '../data/report-range'
+import { EditField, EditSegment } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
 import { Card } from '../ui/Card'
 
@@ -10,6 +11,7 @@ export type Targets = {
   attendanceRate?: number | null
   monthlyOperations?: number | null
   monthlyBudget?: number | null
+  defaultPeriod?: string | null
 }
 
 export async function loadTargets(req: PayloadRequest): Promise<Targets> {
@@ -49,6 +51,27 @@ export function TargetsCard({ req, targets, fields }: { req: PayloadRequest; tar
           ))}
         </div>
       )}
+    </Card>
+  )
+}
+
+// Only those who set the targets choose what the reports open on; everyone else just gets it.
+export function DefaultPeriodCard({ req, targets }: { req: PayloadRequest; targets: Targets }) {
+  if (!can(req.user, 'reportsManage')) return null
+  return (
+    <Card title="الفترة الافتراضية" help="التقارير المالية وتقارير الأداء بتفتح على الفترة دي لحد ما تختار غيرها من شريط المدة.">
+      <EditScope>
+        <div className="gz-period-default">
+          <EditSegment
+            slug="report-targets"
+            path="defaultPeriod"
+            label="الفترة الافتراضية"
+            value={targets.defaultPeriod ?? '1'}
+            options={DEFAULT_PERIODS.map(({ value, label }) => ({ value, label }))}
+            grid
+          />
+        </div>
+      </EditScope>
     </Card>
   )
 }
