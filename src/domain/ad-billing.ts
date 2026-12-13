@@ -53,20 +53,37 @@ const EXACT = 0.49
 const tolerance = (currency: string, fees?: FeeRule) => (fees?.ignore && currency === 'EGP' ? Math.max(EXACT, fees.limit) : EXACT)
 const within = (a: number, b: number, allowed: number) => Math.abs(a - b) <= allowed + 1e-6
 
-// The comparison covers the last 60 days by default, or a whole calendar year (this one or last) when asked.
+// The page compares one calendar month at a time (this month first) or a whole year; the hourly check reads the last 60 days.
 export type BillingRange = { key: string; since: string; until: string }
 
+const MONTH_CHOICES = 12
+
+const nextMonthStart = (month: string) => shiftDay(`${month}-01`, 31).slice(0, 7) + '-01'
+
+// The last twelve months, newest first, then this year and last year.
 export function billingRanges(today: string): string[] {
+  const months: string[] = []
+  let month = today.slice(0, 7)
+  for (let index = 0; index < MONTH_CHOICES; index += 1) {
+    months.push(month)
+    month = shiftDay(`${month}-01`, -1).slice(0, 7)
+  }
   const year = Number(today.slice(0, 4))
-  return ['recent', String(year), String(year - 1)]
+  return [...months, String(year), String(year - 1)]
 }
 
 export function billingRange(key: string | null | undefined, today: string): BillingRange {
-  if (key && key !== 'recent' && billingRanges(today).includes(key)) {
-    return { key, since: `${key}-01-01`, until: key === today.slice(0, 4) ? today : `${key}-12-31` }
+  const cap = (day: string) => (day < today ? day : today)
+  if (key === 'recent') return { key, since: shiftDay(today, -RECENT_DAYS), until: today }
+  if (key && billingRanges(today).includes(key)) {
+    if (/^\d{4}$/.test(key)) return { key, since: `${key}-01-01`, until: cap(`${key}-12-31`) }
+    return { key, since: `${key}-01`, until: cap(shiftDay(nextMonthStart(key), -1)) }
   }
-  return { key: 'recent', since: shiftDay(today, -RECENT_DAYS), until: today }
+  const month = today.slice(0, 7)
+  return { key: month, since: `${month}-01`, until: today }
 }
+
+export const isYearRange = (range: BillingRange) => /^\d{4}$/.test(range.key)
 
 // The differences are shown a day, a week (Saturday to Friday, as the clinic's week runs) or a month at a time.
 export const BILLING_VIEWS = ['day', 'week', 'month'] as const
@@ -74,7 +91,7 @@ export type BillingView = (typeof BILLING_VIEWS)[number]
 
 export function billingView(key: string | null | undefined, range: BillingRange): BillingView {
   const chosen = BILLING_VIEWS.find((view) => view === key)
-  return chosen ?? (range.key === 'recent' ? 'week' : 'month')
+  return chosen ?? (isYearRange(range) ? 'month' : 'week')
 }
 
 // Saturday is day 6 in UTC; a week is named by its Saturday.
@@ -154,13 +171,15 @@ export function reconcile({ events, rows, accounts, since, today, until = today,
 } {
   const nameOf = new Map(accounts.map((account) => [account.accountId, account.notionAccount]))
   const linkedNames = new Set(nameOf.values())
+  // Payments a few days either side of the period are read too, so one near its edge still finds its row; only what falls inside is reported.
+  const from = shiftDay(since, -SAME_PAYMENT_DAYS)
+  const to = shiftDay(until, SAME_PAYMENT_DAYS)
+  const inside = (day: string) => day >= since && day <= until
   const adRows = rows
-    .filter(
-      (row) => row.date >= since && row.date <= until && AD_PLATFORMS.includes(row.platform) && row.accounts.some((name) => linkedNames.has(name)),
-    )
+    .filter((row) => row.date >= from && row.date <= to && AD_PLATFORMS.includes(row.platform) && row.accounts.some((name) => linkedNames.has(name)))
     .sort((a, b) => a.date.localeCompare(b.date))
   const inRange = events
-    .filter((item) => item.date >= since && item.date <= until && nameOf.has(item.accountId))
+    .filter((item) => item.date >= from && item.date <= to && nameOf.has(item.accountId))
     .sort((a, b) => a.date.localeCompare(b.date))
   const accountOf = (event: AdBillingEvent) => nameOf.get(event.accountId) ?? ''
   const usedRows = new Set<string>()
@@ -183,7 +202,7 @@ export function reconcile({ events, rows, accounts, since, today, until = today,
     if (!row) continue
     take(event, row)
     const allowed = tolerance(event.currency, fees)
-    if (within(amountIn(row, event.currency), event.amount, allowed) || row.notes.includes(metaKept(event.id))) matched += 1
+    if (within(amountIn(row, event.currency), event.amount, allowed) || row.notes.includes(metaKept(event.id))) matched += inside(row.date) ? 1 : 0
     else mismatches.push({ key: `amount:${event.id}`, kind: 'amount', event, row, notionAccount: accountOf(event) })
   }
 
@@ -197,7 +216,7 @@ export function reconcile({ events, rows, accounts, since, today, until = today,
     )
     if (!row) continue
     take(event, row)
-    matched += 1
+    matched += inside(row.date) ? 1 : 0
   }
 
   // 3. Several payments that add up to one row, the same day first.
@@ -211,7 +230,7 @@ export function reconcile({ events, rows, accounts, since, today, until = today,
       if (!group) continue
       for (const event of group) usedEvents.add(event.id)
       usedRows.add(row.notionPageId)
-      matched += 1
+      matched += inside(row.date) ? 1 : 0
       break
     }
   }
@@ -229,15 +248,19 @@ export function reconcile({ events, rows, accounts, since, today, until = today,
     } else mismatches.push({ key: `metaOnly:${event.id}`, kind: 'metaOnly', event, notionAccount: accountOf(event) })
   }
 
-  // 5. What's left of Notion, except rows Meta may not show yet and rows whose payment could fall just before the range.
+  // 5. What's left of Notion, except rows Meta may not show yet.
   const lagged = shiftDay(today, -META_LAG_DAYS)
   const settled = lagged < until ? lagged : until
-  const windowStart = shiftDay(since, SAME_PAYMENT_DAYS)
   for (const row of adRows) {
-    if (usedRows.has(row.notionPageId) || row.notes.includes(NOTION_KEPT) || row.date > settled || row.date < windowStart) continue
+    if (usedRows.has(row.notionPageId) || row.notes.includes(NOTION_KEPT) || row.date > settled || row.date < since) continue
     const notionAccount = row.accounts.find((name) => linkedNames.has(name)) ?? ''
     mismatches.push({ key: `notionOnly:${row.notionPageId}`, kind: 'notionOnly', row, notionAccount })
   }
-  mismatches.sort((a, b) => mismatchDate(b).localeCompare(mismatchDate(a)))
-  return { matched, mismatches, days: dayTotals(inRange, adRows) }
+  const shown = mismatches.filter((mismatch) => inside(mismatchDate(mismatch)))
+  shown.sort((a, b) => mismatchDate(b).localeCompare(mismatchDate(a)))
+  const days = dayTotals(
+    inRange.filter((event) => inside(event.date)),
+    adRows.filter((row) => inside(row.date)),
+  )
+  return { matched, mismatches: shown, days }
 }

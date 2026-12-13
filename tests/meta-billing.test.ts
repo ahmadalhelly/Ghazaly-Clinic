@@ -117,12 +117,29 @@ describe('Meta activity parsing', () => {
 })
 
 describe('comparison period', () => {
-  it('offers the last 60 days, this year and last year', () => {
-    expect(billingRanges('2026-12-13')).toEqual(['recent', '2026', '2025'])
-    expect(billingRange(null, '2026-12-13')).toEqual({ key: 'recent', since: '2026-10-14', until: '2026-12-13' })
+  it('offers the last twelve months, this year and last year, opening on this month', () => {
+    const ranges = billingRanges('2026-12-13')
+    expect(ranges.slice(0, 3)).toEqual(['2026-12', '2026-11', '2026-10'])
+    expect(ranges.slice(-3)).toEqual(['2026-01', '2026', '2025'])
+    expect(billingRange(null, '2026-12-13')).toEqual({ key: '2026-12', since: '2026-12-01', until: '2026-12-13' })
+    expect(billingRange('2026-02', '2026-12-13')).toEqual({ key: '2026-02', since: '2026-02-01', until: '2026-02-28' })
     expect(billingRange('2025', '2026-12-13')).toEqual({ key: '2025', since: '2025-01-01', until: '2025-12-31' })
     expect(billingRange('2026', '2026-12-13')).toEqual({ key: '2026', since: '2026-01-01', until: '2026-12-13' })
-    expect(billingRange('2019', '2026-12-13').key).toBe('recent')
+    expect(billingRange('recent', '2026-12-13')).toEqual({ key: 'recent', since: '2026-10-14', until: '2026-12-13' })
+    expect(billingRange('2019', '2026-12-13').key).toBe('2026-12')
+  })
+
+  it('matches a payment just before the month to a row inside it, and reports only what falls inside', () => {
+    const result = reconcile({
+      accounts,
+      since: '2026-11-01',
+      until: '2026-11-30',
+      today: '2026-12-13',
+      events: [event('edge', '2026-10-31', 4000), event('out', '2026-10-20', 900)],
+      rows: [row('r-edge', '2026-11-01', 4000), row('r-early', '2026-11-02', 300)],
+    })
+    expect(result.matched).toBe(1)
+    expect(result.mismatches.map((item) => item.key)).toEqual(['notionOnly:r-early'])
   })
 
   it('compares a past year only inside that year, up to its last day', () => {
@@ -200,9 +217,10 @@ describe('periods in the comparison table', () => {
     expect(periodOf('2026-12-13', 'day')).toBe('2026-12-13')
   })
 
-  it('opens a year by month and the last 60 days by week, unless chosen', () => {
+  it('opens a year by month and a month by week, unless chosen', () => {
     expect(billingView(null, billingRange('2026', '2026-12-13'))).toBe('month')
     expect(billingView(undefined, billingRange(null, '2026-12-13'))).toBe('week')
+    expect(billingView(undefined, billingRange('2026-03', '2026-12-13'))).toBe('week')
     expect(billingView('day', billingRange('2026', '2026-12-13'))).toBe('day')
   })
 

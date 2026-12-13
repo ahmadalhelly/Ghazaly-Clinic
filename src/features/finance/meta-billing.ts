@@ -5,6 +5,7 @@ import type { Payload } from 'payload'
 import {
   BILLING_SCOPES,
   billingRange,
+  isYearRange,
   DEFAULT_FEE_LIMIT,
   metaLink,
   parseLinkedAccounts,
@@ -27,6 +28,7 @@ import { notifyTeam } from '@/payload/alerts/notify-team'
 
 const DAY = 86_400_000
 const YEAR_PAGES = 60
+const EDGE_DAYS = 4
 
 export type MetaSetup = { token: string; accounts: LinkedAdAccount[]; autoAdd: boolean; scope: BillingScope; fees: FeeRule }
 
@@ -60,10 +62,10 @@ export async function loadMetaSetup(payload: Payload): Promise<MetaSetup | null>
 export async function compareWithMeta(setup: MetaSetup, rangeKey?: string | null): Promise<MetaComparison> {
   const today = toCairoDate(new Date())
   const range = billingRange(rangeKey, today)
-  // A day either side covers the hour Cairo's clock moves in summer; events are then cut to the range by their Cairo date.
-  const from = new Date(Date.parse(range.since) - DAY)
-  const to = new Date(Math.min(Date.now(), Date.parse(range.until) + 2 * DAY))
-  const pages = range.key === 'recent' ? undefined : YEAR_PAGES
+  // A few days either side are read too, so a payment near the period's edge still finds its row.
+  const from = new Date(Date.parse(range.since) - EDGE_DAYS * DAY)
+  const to = new Date(Math.min(Date.now(), Date.parse(range.until) + (EDGE_DAYS + 1) * DAY))
+  const pages = isYearRange(range) ? YEAR_PAGES : undefined
   const results = await Promise.all(
     setup.accounts.map(async (account) => {
       try {
@@ -125,7 +127,7 @@ async function alertOwner(payload: Payload, open: BillingMismatch[]): Promise<vo
 export async function syncMetaBilling(payload: Payload): Promise<{ added: number; open: number }> {
   const setup = await loadMetaSetup(payload)
   if (!setup) return { added: 0, open: 0 }
-  const { mismatches } = await compareWithMeta(setup)
+  const { mismatches } = await compareWithMeta(setup, 'recent')
   let added = 0
   const open: BillingMismatch[] = []
   for (const mismatch of mismatches) {

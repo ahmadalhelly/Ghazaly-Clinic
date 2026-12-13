@@ -53,6 +53,8 @@ const SCOPE_LABEL: Record<BillingScope, string> = {
   both: 'الشحن والفواتير',
 }
 
+const rangeLabel = (key: string) => (/^\d{4}$/.test(key) ? `سنة ${key}` : key === 'recent' ? 'آخر 60 يوم' : monthLabel(key))
+
 const VIEW_LABEL: Record<BillingView, string> = { day: 'يومي', week: 'أسبوعي', month: 'شهري' }
 
 function periodLabel(key: string, view: BillingView): string {
@@ -237,7 +239,7 @@ function CompareSettings({ scope, fees }: { scope: BillingScope; fees: FeeRule }
 
 export function MetaBillingCard(props: MetaBillingState) {
   const help =
-    'بيقارن الشحن أو الفواتير في الحسابات الإعلانية المربوطة بصفوف فيسبوك وإنستجرام في شيت المصروفات، آخر 60 يوم أو سنة كاملة تختارها. كذا دفعة في نفس اليوم مجموعها زي صف واحد في نوشن بتتحسب متطابقة، وفرق الرسوم الصغير بيتجاهل لو مفعّل. أي قرار هنا بيتكتب في ملاحظات الصف في نوشن.'
+    'بيقارن الشحن أو الفواتير في الحسابات الإعلانية المربوطة بصفوف فيسبوك وإنستجرام في شيت المصروفات، شهر بشهر أو سنة كاملة تختارها. كذا دفعة في نفس اليوم مجموعها زي صف واحد في نوشن بتتحسب متطابقة، وفرق الرسوم الصغير بيتجاهل لو مفعّل. أي قرار هنا بيتكتب في ملاحظات الصف في نوشن.'
   if (props.state === 'notLinked')
     return (
       <Card span={12} id="meta-billing" title="ميتا ونوشن" help={help}>
@@ -257,7 +259,7 @@ export function MetaBillingCard(props: MetaBillingState) {
       </Card>
     )
   const { matched, mismatches, days, view, failedAccounts, partialAccounts, range, ranges, autoAdd, scope, fees } = props
-  const period = range.key === 'recent' ? `من ${range.since}` : `سنة ${range.key}`
+  const period = rangeLabel(range.key)
   return (
     <Card
       span={12}
@@ -270,7 +272,7 @@ export function MetaBillingCard(props: MetaBillingState) {
       <nav className="gz-chips gz-meta-ranges" aria-label="فترة المقارنة">
         {ranges.map((key) => (
           <a key={key} className="gz-chip" href={`?metaRange=${key}#meta-billing`} aria-current={key === range.key || undefined}>
-            {key === 'recent' ? 'آخر 60 يوم' : `سنة ${key}`}
+            {key === ranges[0] ? 'الشهر ده' : rangeLabel(key)}
           </a>
         ))}
       </nav>

@@ -65,7 +65,7 @@ const resolveInput = z.object({
   choice: z.enum(['meta', 'notion', 'add', 'remove']),
   range: z
     .string()
-    .regex(/^(recent|\d{4})$/)
+    .regex(/^(recent|\d{4}|\d{4}-\d{2})$/)
     .optional(),
 })
 
