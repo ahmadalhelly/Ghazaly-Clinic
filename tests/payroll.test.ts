@@ -11,7 +11,7 @@ import {
   type Member,
   type PayrollRules,
 } from '@/features/payroll/commission'
-import { stripText, visibleLines } from '@/features/payroll/wording'
+import { achievementText, shareMethodLine, stripText, visibleLines } from '@/features/payroll/wording'
 
 const tiers = [
   { from: 1, price: 350 },
@@ -142,5 +142,15 @@ describe('payroll wording', () => {
     const own = statements(cases, members, monthRules(rules, 'each'), new Map())
     expect(general.map((row) => row.callCenter)).toEqual([650, 650])
     expect(own.map((row) => row.callCenter)).toEqual([1300, 900])
+  })
+
+  it('tells each member how the month counted the shared cases', () => {
+    expect(shareMethodLine('own')).toBe('طريقة احتساب حالات الشير: مناصفة')
+    expect(shareMethodLine('each')).toBe('طريقة احتساب حالات الشير: حالة مستقلة')
+    const [row] = statements({ byMember: new Map([[1, { own: 2, referral: 0 }]]), callCenter: 0 }, members, rules, new Map())
+    if (!row) throw new Error('no statement')
+    const lines = { callCenter: true, referral: true, bonus: true, gift: true, eid: true }
+    expect(achievementText(row, lines, '2026-11', false, shareMethodLine('higher')).split('\n').at(-1)).toBe('طريقة احتساب حالات الشير: شريحة الأعلى')
+    expect(achievementText(row, lines, '2026-11', false)).not.toContain('طريقة احتساب')
   })
 })

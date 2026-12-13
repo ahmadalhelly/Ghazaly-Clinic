@@ -4,7 +4,7 @@ import { allow } from '../access/permissions'
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
-// A month that keeps its own way of splitting the shared cases; a month with no row follows the general setting.
+// A month that keeps its own way of splitting the shared cases; a month with no row splits them in half.
 export const PayrollMonths: CollectionConfig = {
   slug: 'payroll-months',
   labels: { singular: 'إعداد شهر', plural: 'إعدادات الشهور' },
@@ -24,10 +24,10 @@ export const PayrollMonths: CollectionConfig = {
       type: 'select',
       required: true,
       options: [
-        { value: 'higher', label: 'على شريحة الأعلى' },
+        { value: 'higher', label: 'شريحة الأعلى' },
         { value: 'lower', label: 'على شريحة الأقل' },
-        { value: 'own', label: 'كل واحد حسب شريحته' },
-        { value: 'each', label: 'حالة كاملة لكل واحد' },
+        { value: 'own', label: 'مناصفة' },
+        { value: 'each', label: 'حالة مستقلة' },
       ],
     },
   ],

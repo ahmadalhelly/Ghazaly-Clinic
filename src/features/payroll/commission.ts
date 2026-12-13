@@ -4,6 +4,9 @@ export type Tier = { from: number; price: number }
 
 export type CallCenterSplit = 'higher' | 'lower' | 'own' | 'each'
 
+// Every month splits the shared cases in half unless that month picks another way.
+export const DEFAULT_SPLIT: CallCenterSplit = 'own'
+
 export type PayrollRules = {
   tiers: Tier[]
   shared: boolean
@@ -65,7 +68,7 @@ export function callCenterShares(owns: number[], callCenter: number, rules: Pick
   return owns.map(() => share)
 }
 
-// A month that picked its own split keeps it; any other month follows the general setting.
+// A month that picked its own split keeps it; any other month splits in half.
 export function monthRules(rules: PayrollRules, own: CallCenterSplit | undefined): PayrollRules {
   return own ? { ...rules, split: own } : rules
 }
