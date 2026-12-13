@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isBlankLedgerRow, monthlyNet, type LedgerChoices } from '@/domain/finance'
+import { isBlankLedgerRow, ledgerNet, type LedgerChoices } from '@/domain/finance'
 import { fromExpenseFields, fromFundingFields, toExpenseEntry, toFundingEntry, toLedgerChoices } from '@/lib/notion/mappers'
 import type { NotionPage } from '@/lib/notion/read-property'
 import { parseExpenseForm, parseFundingForm } from '@/payload/admin/data/ledger-input'
@@ -187,20 +187,16 @@ describe('ledger summary', () => {
     expect(isBlankLedgerRow({ date: '2026-01-04', platform: '', accounts: [], method: '', egp: 50, usd: null, status: '', notes: '' })).toBe(false)
   })
 
-  it('works out each month’s income less its expenses, as Notion does', () => {
+  it('works out a month’s or a whole year’s income less its expenses, as Notion does', () => {
     const money = (egp: number, usd = 0) => ({ egp, usd })
-    expect(
-      monthlyNet(
-        [
-          { month: '2026-11', amount: money(9000) },
-          { month: '2026-12', amount: money(4000, 10) },
-        ],
-        [{ month: '2026-12', amount: money(3000) }],
-        ['2026-10', '2026-11', '2026-12'],
-      ),
-    ).toEqual([
-      { month: '2026-11', income: money(0), spent: money(9000), net: money(-9000) },
-      { month: '2026-12', income: money(3000), spent: money(4000, 10), net: money(-1000, -10) },
-    ])
+    const expenses = [
+      { month: '2025-12', amount: money(500) },
+      { month: '2026-11', amount: money(9000) },
+      { month: '2026-12', amount: money(4000, 10) },
+    ]
+    const funding = [{ month: '2026-12', amount: money(3000) }]
+    expect(ledgerNet(expenses, funding, '2026-12')).toEqual({ income: money(3000), spent: money(4000, 10), net: money(-1000, -10) })
+    expect(ledgerNet(expenses, funding, '2026')).toEqual({ income: money(3000), spent: money(13000, 10), net: money(-10000, -10) })
+    expect(ledgerNet(expenses, funding, '2026-10')).toEqual({ income: money(0), spent: money(0), net: money(0) })
   })
 })

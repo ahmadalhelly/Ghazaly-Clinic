@@ -196,6 +196,62 @@
   transition: border-color 0.3s;
 }
 
+/* A tick box inside a field keeps its own size; the text-box look above would stretch it into a wide empty square. */
+.gz-field input[type='checkbox'],
+.gz-field input[type='radio'] {
+  inline-size: 20px;
+  block-size: 20px;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* A group of fields drops the browser's frame and lines its caption up with the other labels. */
+fieldset.gz-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.gz-field > legend {
+  margin-block-end: 6px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--gz-muted);
+}
+
+/* Several choices that can all be on, as rounded buttons that wrap to the next line. */
+.gz-pick__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gz-pick__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  max-inline-size: 100%;
+  padding: 0 14px;
+  border: 1px solid var(--gz-line);
+  border-radius: 999px;
+  background: var(--gz-field);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.gz-pick__item span {
+  overflow-wrap: anywhere;
+}
+
+.gz-pick__item:has(:checked) {
+  border-color: var(--gz-accent);
+  background: var(--gz-tile);
+}
+
 .gz-field textarea {
   min-block-size: 84px;
   line-height: 1.8;
@@ -321,6 +377,15 @@
 
 .gz-chips::-webkit-scrollbar {
   display: none;
+}
+
+/* On a wide screen a long strip wraps onto a second line, so no chip sits hidden past the card's edge. */
+@media (min-width: 641px) {
+  .gz-chips.gz-chips--wrap {
+    flex-wrap: wrap;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
 }
 
 .gz-chip {
@@ -1319,6 +1384,11 @@ a.gz-alert:hover {
 
 .gz-sheet--wide {
   max-inline-size: 640px;
+}
+
+/* The ledger's sheet has room for three fields a row on a wide screen, so it isn't one long column to scroll. */
+.gz-sheet--ledger {
+  max-inline-size: 760px;
 }
 
 .gz-columns {

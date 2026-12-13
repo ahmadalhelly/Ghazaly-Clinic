@@ -1,21 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { addClosure } from '../actions/schedule'
 import { Icon } from '../shell/Icon'
+import { SheetLayer } from '../ui/Sheet'
 
 type Props = { branches: { value: string; label: string }[]; today: string; openOnLoad?: boolean }
 
 export function ClosureSheet({ branches, today, openOnLoad = false }: Props) {
   const [open, setOpen] = useState(openOnLoad)
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  const close = useCallback(() => setOpen(false), [])
 
   return (
     <>
@@ -24,7 +20,7 @@ export function ClosureSheet({ branches, today, openOnLoad = false }: Props) {
         اقفل يوم
       </button>
       {open && (
-        <div className="gz-sheet-wrap" onClick={(event) => event.target === event.currentTarget && setOpen(false)}>
+        <SheetLayer onClose={close}>
           <form
             className="gz-sheet"
             role="dialog"
@@ -69,7 +65,7 @@ export function ClosureSheet({ branches, today, openOnLoad = false }: Props) {
               اقفل اليوم
             </button>
           </form>
-        </div>
+        </SheetLayer>
       )}
     </>
   )

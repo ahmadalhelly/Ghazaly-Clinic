@@ -1,7 +1,6 @@
 import type { AdminViewServerProps } from 'payload'
 
 import { billingRanges, billingView } from '@/domain/ad-billing'
-import { monthlyNet } from '@/domain/finance'
 import { compareWithMeta, loadMetaSetup } from '@/features/finance/meta-billing'
 import { toCairoDate } from '@/lib/dates'
 import { logger } from '@/lib/logger'
@@ -11,7 +10,6 @@ import { can } from '../../access/permissions'
 import { BudgetBoard } from '../components/BudgetBoard'
 import { FinanceLedger } from '../components/FinanceLedger'
 import { MetaBillingCard, type MetaBillingState } from '../components/MetaBillingCard'
-import { MonthlyNet } from '../components/MonthlyNet'
 import { mergeCases } from '../data/cases'
 import { dataOf, fromNotion, loadMonthsBookings } from '../data/notion'
 import { countSources, tally } from '../data/performance'
@@ -68,6 +66,11 @@ export async function BudgetView(props: AdminViewServerProps) {
   }
 
   const inWindow = new Set(window)
+  // The ledger also offers this year and last year whole, so it gets their rows beyond the 13-month window.
+  const year = Number(current.slice(0, 4))
+  const hasRows = (key: string) => [...finance.expenses, ...finance.funding].some((row) => row.month.startsWith(key))
+  const ledgerYears = [String(year), String(year - 1)].filter((key, index) => index === 0 || hasRows(key))
+  const inLedger = (month: string) => inWindow.has(month) || ledgerYears.includes(month.slice(0, 4))
   return (
     <AdminPage {...props}>
       {intro}
@@ -87,13 +90,13 @@ export async function BudgetView(props: AdminViewServerProps) {
           <TargetsCard req={req} targets={targets} fields={[{ path: 'monthlyBudget', label: 'الميزانية الشهرية', unit: ' ج.م', max: 100000000 }]} />
         }
       />
-      <MonthlyNet rows={monthlyNet(finance.expenses, finance.funding, window)} current={current} />
       {finance.choices && (
         <FinanceLedger
-          expenses={finance.expenses.filter((row) => inWindow.has(row.month))}
-          funding={finance.funding.filter((row) => inWindow.has(row.month))}
+          expenses={finance.expenses.filter((row) => inLedger(row.month))}
+          funding={finance.funding.filter((row) => inLedger(row.month))}
           choices={finance.choices}
           months={window}
+          years={ledgerYears}
           current={current}
           today={today}
         />

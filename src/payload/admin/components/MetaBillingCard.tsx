@@ -49,8 +49,8 @@ const money = (amount: number, currency: string) =>
 const SCOPE_LABEL: Record<BillingScope, string> = {
   auto: 'حسب نوع الحساب',
   funding: 'الشحن بس (Funded)',
-  charge: 'الفواتير بس (Paid)',
-  both: 'الشحن والفواتير',
+  charge: 'المدفوع بالكارت بس (Paid)',
+  both: 'الشحن والمدفوع بالكارت',
 }
 
 const rangeLabel = (key: string) => (/^\d{4}$/.test(key) ? `سنة ${key}` : key === 'recent' ? 'آخر 60 يوم' : monthLabel(key))
@@ -149,7 +149,7 @@ function MismatchRow({ mismatch, range }: { mismatch: BillingMismatch; range: st
     <tr>
       <td className="gz-meta-table__kind">
         <Pill tone={KIND[mismatch.kind].tone}>{KIND[mismatch.kind].label}</Pill>
-        {event && <small>{event.kind === 'funding' ? 'شحن رصيد' : 'فاتورة'}</small>}
+        {event && <small>{event.kind === 'funding' ? 'شحن رصيد' : 'مدفوع بالكارت'}</small>}
       </td>
       <td data-label="الحساب">{mismatch.notionAccount}</td>
       {event ? (
@@ -239,7 +239,7 @@ function CompareSettings({ scope, fees }: { scope: BillingScope; fees: FeeRule }
 
 export function MetaBillingCard(props: MetaBillingState) {
   const help =
-    'بيقارن الشحن أو الفواتير في الحسابات الإعلانية المربوطة بصفوف فيسبوك وإنستجرام في شيت المصروفات، شهر بشهر أو سنة كاملة تختارها. كذا دفعة في نفس اليوم مجموعها زي صف واحد في نوشن بتتحسب متطابقة، وفرق الرسوم الصغير بيتجاهل لو مفعّل. أي قرار هنا بيتكتب في ملاحظات الصف في نوشن.'
+    'بيقارن الشحن (Funded) أو المدفوع بالكارت (Paid) في الحسابات الإعلانية المربوطة بصفوف فيسبوك وإنستجرام في شيت المصروفات، شهر بشهر أو سنة كاملة تختارها. كذا دفعة في نفس اليوم مجموعها زي صف واحد في نوشن بتتحسب متطابقة، وفرق الرسوم الصغير بيتجاهل لو مفعّل. أي قرار هنا بيتكتب في ملاحظات الصف في نوشن.'
   if (props.state === 'notLinked')
     return (
       <Card span={12} id="meta-billing" title="ميتا ونوشن" help={help}>
@@ -269,7 +269,7 @@ export function MetaBillingCard(props: MetaBillingState) {
       meta={`${period} · ${SCOPE_LABEL[scope]} · ${matched} متطابق${fees.ignore ? ` · بتجاهل رسوم لحد ${number.format(fees.limit)} ج.م` : ''}${autoAdd ? ' · الناقص بيتضاف لنوشن لوحده' : ''}`}
       action={<Pill tone={mismatches.length ? 'warn' : 'ok'}>{mismatches.length ? `${mismatches.length} فرق` : 'كله متطابق'}</Pill>}
     >
-      <nav className="gz-chips gz-meta-ranges" aria-label="فترة المقارنة">
+      <nav className="gz-chips gz-chips--wrap gz-meta-ranges" aria-label="فترة المقارنة">
         {ranges.map((key) => (
           <a key={key} className="gz-chip" href={`?metaRange=${key}#meta-billing`} aria-current={key === range.key || undefined}>
             {key === ranges[0] ? 'الشهر ده' : rangeLabel(key)}

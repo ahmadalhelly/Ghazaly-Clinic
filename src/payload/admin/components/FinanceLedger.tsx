@@ -1,20 +1,38 @@
 'use client'
 
-import { useActionState, useEffect, useState } from 'react'
+import { useActionState, useCallback, useEffect, useState } from 'react'
 
-import { isBlankLedgerRow, LEDGER_MONTHS, type ExpenseEntry, type FundingEntry, type LedgerChoices, type LedgerMonth } from '@/domain/finance'
+import {
+  isBlankLedgerRow,
+  LEDGER_MONTHS,
+  ledgerNet,
+  type ExpenseEntry,
+  type FundingEntry,
+  type LedgerChoices,
+  type LedgerMonth,
+  type LedgerNet,
+} from '@/domain/finance'
 
 import { removeLedgerRow, saveExpenseRow, saveFundingRow, type LedgerFormState } from '../actions/finance'
 import { monthLabel } from '../data/report-range'
 import { Icon } from '../shell/Icon'
 import { Card } from '../ui/Card'
+import { SheetLayer } from '../ui/Sheet'
 import { Empty, Pill } from '../ui/Status'
 import { asOptions, Choice } from './booking-fields'
 import { ConfirmButton } from './ConfirmButton'
 
 type Sheet = 'expense' | 'funding'
 
-type Props = { expenses: ExpenseEntry[]; funding: FundingEntry[]; choices: LedgerChoices; months: string[]; current: string; today: string }
+type Props = {
+  expenses: ExpenseEntry[]
+  funding: FundingEntry[]
+  choices: LedgerChoices
+  months: string[]
+  years: string[]
+  current: string
+  today: string
+}
 
 type Editing = { sheet: Sheet; row: ExpenseEntry | FundingEntry | null } | null
 
@@ -27,19 +45,22 @@ function amountOf(row: { egp: number | null; usd: number | null }): string {
 
 const monthOfDate = (date: string): LedgerMonth => LEDGER_MONTHS[Number(date.slice(5, 7)) - 1] ?? 'Jan'
 
-export function FinanceLedger({ expenses, funding, choices, months, current, today }: Props) {
+export function FinanceLedger({ expenses, funding, choices, months, years, current, today }: Props) {
   const [sheet, setSheet] = useState<Sheet>('expense')
-  const [month, setMonth] = useState(current)
+  // A month (2026-12) or a whole year (2026); a month's key starts with its year, so one test picks the rows of either.
+  const [period, setPeriod] = useState(current)
   const [editing, setEditing] = useState<Editing>(null)
+  const close = useCallback(() => setEditing(null), [])
+  const isYear = period.length === 4
   const rows = (sheet === 'expense' ? expenses : funding)
-    .filter((row) => row.month === month && !isBlankLedgerRow(row))
+    .filter((row) => row.month.startsWith(period) && !isBlankLedgerRow(row))
     .sort((a, b) => b.date.localeCompare(a.date))
 
   return (
     <Card
       span={12}
       title="دفتر المصروفات والتحويلات"
-      help="نفس صفوف نوشن. أي إضافة أو تعديل أو حذف هنا بيتكتب في نوشن على طول، والتعديل متاح للمالك ولمن أعطاه صلاحية تعديل الأرقام المالية. الصفوف الفاضية اللي مفيهاش غير تاريخ مش بتظهر."
+      help="نفس صفوف نوشن. أي إضافة أو تعديل أو حذف هنا بيتكتب في نوشن على طول، والتعديل متاح للمالك ولمن أعطاه صلاحية تعديل الأرقام المالية. فوق الجدول الوارد والمصروف والصافي للشهر أو السنة اللي تختارها، زي الملخص السنوي في نوشن، المدفوع وغير المدفوع. الصفوف الفاضية اللي مفيهاش غير تاريخ مش بتظهر."
       action={
         <div className="gz-actions">
           <button type="button" className="gz-btn gz-btn--book gz-btn--sm" onClick={() => setEditing({ sheet: 'expense', row: null })}>
@@ -62,16 +83,22 @@ export function FinanceLedger({ expenses, funding, choices, months, current, tod
             التحويلات
           </button>
         </div>
-        <div className="gz-chips" role="group" aria-label="الشهر">
+        <div className="gz-chips gz-chips--wrap" role="group" aria-label="الفترة">
           {[...months].reverse().map((key) => (
-            <button key={key} type="button" className="gz-chip" aria-pressed={key === month} onClick={() => setMonth(key)}>
+            <button key={key} type="button" className="gz-chip" aria-pressed={key === period} onClick={() => setPeriod(key)}>
               {key === current ? 'الشهر ده' : monthLabel(key)}
+            </button>
+          ))}
+          {years.map((key) => (
+            <button key={key} type="button" className="gz-chip" aria-pressed={key === period} onClick={() => setPeriod(key)}>
+              سنة {key} كلها
             </button>
           ))}
         </div>
       </div>
+      <LedgerSummary net={ledgerNet(expenses, funding, period)} isYear={isYear} />
       {rows.length === 0 ? (
-        <Empty title={sheet === 'expense' ? 'مفيش مصروفات متسجلة في الشهر ده' : 'مفيش تحويلات متسجلة في الشهر ده'} />
+        <Empty title={`${sheet === 'expense' ? 'مفيش مصروفات متسجلة' : 'مفيش تحويلات متسجلة'} ${isYear ? 'في السنة دي' : 'في الشهر ده'}`} />
       ) : (
         <div className="gz-table-wrap">
           <table className="gz-table gz-ledger">
@@ -126,8 +153,40 @@ export function FinanceLedger({ expenses, funding, choices, months, current, tod
           </table>
         </div>
       )}
-      {editing && <LedgerSheet editing={editing} choices={choices} today={today} onClose={() => setEditing(null)} />}
+      {editing && <LedgerSheet editing={editing} choices={choices} today={today} onClose={close} />}
     </Card>
+  )
+}
+
+const pounds = (egp: number) => `${number.format(egp)} ج.م`
+
+// Notion's yearly summary for the chosen month or year: what came in, what went out, and the net as credit or debit.
+function LedgerSummary({ net, isYear }: { net: LedgerNet; isYear: boolean }) {
+  const credit = net.net.egp >= 0
+  return (
+    <dl className="gz-ledger-sum" aria-label={isYear ? 'صافي السنة' : 'صافي الشهر'}>
+      <div>
+        <dt>الوارد</dt>
+        <dd className="gz-num">
+          {pounds(net.income.egp)}
+          {net.income.usd ? <small>{number.format(net.income.usd)} $</small> : null}
+        </dd>
+      </div>
+      <div>
+        <dt>المصروف</dt>
+        <dd className="gz-num">
+          {pounds(net.spent.egp)}
+          {net.spent.usd ? <small>{number.format(net.spent.usd)} $</small> : null}
+        </dd>
+      </div>
+      <div data-tone={credit ? 'ok' : 'danger'}>
+        <dt>{credit ? 'دائن' : 'مدين'}</dt>
+        <dd className="gz-num">
+          {pounds(Math.abs(net.net.egp))}
+          {net.net.usd ? <small>{number.format(net.net.usd)} $</small> : null}
+        </dd>
+      </div>
+    </dl>
   )
 }
 
@@ -167,15 +226,9 @@ function LedgerSheet({
     if (state?.ok) onClose()
   }, [state, onClose])
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
   return (
-    <div className="gz-sheet-wrap" onClick={(event) => event.target === event.currentTarget && onClose()}>
-      <form className="gz-sheet" role="dialog" aria-modal="true" aria-labelledby="ledger-title" action={action}>
+    <SheetLayer onClose={onClose}>
+      <form className="gz-sheet gz-sheet--wide gz-sheet--ledger" role="dialog" aria-modal="true" aria-labelledby="ledger-title" action={action}>
         <div className="gz-sheet-head">
           <h3 id="ledger-title">{title}</h3>
           <button type="button" className="gz-icon-btn" aria-label="اقفل" onClick={onClose}>
@@ -244,14 +297,22 @@ function LedgerSheet({
           />
         </div>
         {sheet === 'expense' && (
-          <fieldset className="gz-field">
-            <span>الحساب (@)</span>
-            {choices.expense.accounts.map((name) => (
-              <label key={name} className="gz-columns__item">
-                <input type="checkbox" className="gz-check" name="accounts" value={name} defaultChecked={expense?.accounts.includes(name) ?? false} />
-                {name}
-              </label>
-            ))}
+          <fieldset className="gz-field gz-pick">
+            <legend>الحساب (@)</legend>
+            <div className="gz-pick__list">
+              {choices.expense.accounts.map((name) => (
+                <label key={name} className="gz-pick__item">
+                  <input
+                    type="checkbox"
+                    className="gz-check"
+                    name="accounts"
+                    value={name}
+                    defaultChecked={expense?.accounts.includes(name) ?? false}
+                  />
+                  <span dir="auto">{name}</span>
+                </label>
+              ))}
+            </div>
           </fieldset>
         )}
         <label className="gz-field">
@@ -270,6 +331,6 @@ function LedgerSheet({
           {pending ? 'جارٍ الحفظ…' : 'حفظ في نوشن'}
         </button>
       </form>
-    </div>
+    </SheetLayer>
   )
 }

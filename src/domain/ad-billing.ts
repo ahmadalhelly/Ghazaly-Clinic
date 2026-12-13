@@ -1,6 +1,6 @@
 import type { ExpenseEntry } from './finance'
 
-// Prepaid accounts (funded by Fawry or InstaPay) show money added to the balance; card accounts show paid invoices.
+// Prepaid accounts (funded by Fawry or InstaPay) show money added to the balance (Funded); card accounts show card charges (Paid).
 export type BillingKind = 'funding' | 'charge'
 
 export type AdBillingEvent = { id: string; accountId: string; kind: BillingKind; date: string; amount: number; currency: string }
@@ -37,11 +37,14 @@ export const amountIn = (row: Pick<LedgerRow, 'egp' | 'usd'>, currency: string) 
 export const BILLING_SCOPES = ['auto', 'funding', 'charge', 'both'] as const
 export type BillingScope = (typeof BILLING_SCOPES)[number]
 
+// A charge counts only as a "Paid" line in Meta's payment history, a card charged. A prepaid account's charges come out of
+// money it was already funded with, so they are left out: that money is compared once, as its top-up.
 export function scopeKinds(scope: BillingScope, prepaid: boolean | undefined): BillingKind[] {
   if (scope === 'funding') return ['funding']
-  if (scope === 'charge') return ['charge']
+  if (scope === 'charge') return prepaid ? [] : ['charge']
+  if (scope === 'both') return prepaid ? ['funding'] : ['funding', 'charge']
   // An account whose type can't be read keeps both kinds, so nothing paid is missed.
-  if (scope === 'both' || prepaid === undefined) return ['funding', 'charge']
+  if (prepaid === undefined) return ['funding', 'charge']
   return prepaid ? ['funding'] : ['charge']
 }
 
