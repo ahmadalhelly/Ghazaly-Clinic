@@ -23,6 +23,7 @@ import { resolveMetaMismatch, saveMetaCompareSettings, type LedgerFormState } fr
 import { monthLabel } from '../data/report-range'
 import { Card } from '../ui/Card'
 import { Empty, Pill, type Tone } from '../ui/Status'
+import { Select } from '../ui/Select'
 
 export type MetaBillingState =
   | { state: 'notLinked'; settingsHref: string | null }
@@ -35,6 +36,7 @@ export type MetaBillingState =
       view: BillingView
       failedAccounts: LinkedAdAccount[]
       partialAccounts: LinkedAdAccount[]
+      unsureAccounts: LinkedAdAccount[]
       range: BillingRange
       ranges: string[]
       autoAdd: boolean
@@ -222,13 +224,13 @@ function CompareSettings({ scope, fees }: { scope: BillingScope; fees: FeeRule }
     <form className="gz-meta-settings" action={action} aria-busy={pending || undefined}>
       <label className="gz-field">
         <span>إيه اللي يتقارن من ميتا</span>
-        <select name="scope" value={picked} onChange={(event) => setPicked(event.target.value as BillingScope)}>
-          {BILLING_SCOPES.map((value) => (
-            <option key={value} value={value}>
-              {SCOPE_LABEL[value]}
-            </option>
-          ))}
-        </select>
+        <Select
+          name="scope"
+          value={picked}
+          title="تقارن إيه"
+          options={BILLING_SCOPES.map((value) => ({ value, label: SCOPE_LABEL[value] }))}
+          onChange={(value) => setPicked(value as BillingScope)}
+        />
       </label>
       <label className="gz-columns__item gz-meta-settings__fees">
         <input type="checkbox" className="gz-check" name="ignoreFees" checked={ignore} onChange={(event) => setIgnore(event.target.checked)} />
@@ -282,7 +284,7 @@ export function MetaBillingCard(props: MetaBillingState) {
         <Empty title="تعذّر المقارنة دلوقتي، جرّب تاني بعد شوية" />
       </Card>
     )
-  const { matched, mismatches, days, view, failedAccounts, partialAccounts, range, ranges, autoAdd, scope, fees } = props
+  const { matched, mismatches, days, view, failedAccounts, partialAccounts, unsureAccounts, range, ranges, autoAdd, scope, fees } = props
   const period = rangeLabel(range.key)
   return (
     <Card
@@ -320,6 +322,14 @@ export function MetaBillingCard(props: MetaBillingState) {
           <span>
             <b>سجل {partialAccounts.map((account) => account.notionAccount).join('، ')} أطول من اللي اتقرا.</b> ممكن يطلع صفوف في نوشن على إنها مش في
             ميتا وهي موجودة.
+          </span>
+        </p>
+      )}
+      {unsureAccounts.length > 0 && (
+        <p className="gz-alert" data-tone="warn" role="status">
+          <span>
+            <b>ميتا مش بتقول في سجل {unsureAccounts.map((account) => account.notionAccount).join('، ')} الفاتورة اتدفعت بالكارت ولا من الرصيد.</b>{' '}
+            عشان كده فواتيره مش داخلة في المقارنة، والشحن بس هو اللي داخل.
           </span>
         </p>
       )}

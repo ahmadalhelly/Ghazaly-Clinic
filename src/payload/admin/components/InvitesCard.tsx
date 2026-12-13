@@ -7,6 +7,7 @@ import { Card } from '../ui/Card'
 import { Empty, Pill, type Tone } from '../ui/Status'
 import { ConfirmButton } from './ConfirmButton'
 import { CopyLink } from './CopyLink'
+import { Select } from '../ui/Select'
 
 const STATE: Record<InviteState, { label: string; tone: Tone }> = {
   open: { label: 'شغالة', tone: 'ok' },
@@ -46,16 +47,13 @@ export function InvitesCard({ invites, roles, notice }: Props) {
           </label>
           <label>
             الدور
-            <select name="role" required defaultValue="">
-              <option value="" disabled>
-                اختار
-              </option>
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              name="role"
+              required
+              placeholder="اختار"
+              title="الدور"
+              options={roles.map((role) => ({ value: String(role.id), label: role.name }))}
+            />
           </label>
           <label>
             كام مرة (فاضي = من غير حد)

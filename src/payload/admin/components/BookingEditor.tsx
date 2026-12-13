@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { type ReactNode, useActionState } from 'react'
 
 import type { Booking, BookingChoices } from '@/domain/booking'
 
@@ -18,9 +18,18 @@ export type EditorOptions = {
   modes: Option[]
 }
 
-type Props = { booking: Booking; month: string; choices: BookingChoices; options: EditorOptions; showPhone: boolean; doneHref: string }
+type Props = {
+  booking: Booking
+  month: string
+  choices: BookingChoices
+  options: EditorOptions
+  showPhone: boolean
+  closeHref: string
+  notionUrl: string | null
+  children?: ReactNode
+}
 
-export function BookingEditor({ booking, month, choices, options, showPhone, doneHref }: Props) {
+export function BookingEditor({ booking, month, choices, options, showPhone, closeHref, notionUrl, children }: Props) {
   const [state, action, pending] = useActionState<BookingFormState, FormData>(editBooking, null)
 
   return (
@@ -56,6 +65,7 @@ export function BookingEditor({ booking, month, choices, options, showPhone, don
         <Amount defaultValue={booking.transferAmount} />
       </div>
       <Notes defaultValue={booking.notes} />
+      {children}
       {state?.error && (
         <p className="gz-alert" data-tone="danger" role="alert">
           <Icon name="alert" />
@@ -76,8 +86,14 @@ export function BookingEditor({ booking, month, choices, options, showPhone, don
         <button type="submit" className="gz-btn gz-btn--book gz-btn--sm" disabled={pending}>
           {pending ? 'جارٍ الحفظ…' : 'حفظ في Notion'}
         </button>
-        <a className="gz-btn gz-btn--ghost gz-btn--sm" href={doneHref}>
-          رجوع للتفاصيل
+        {notionUrl && (
+          <a className="gz-btn gz-btn--ghost gz-btn--sm" href={notionUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="link" />
+            افتح في نوشن
+          </a>
+        )}
+        <a className="gz-btn gz-btn--ghost gz-btn--sm" href={closeHref}>
+          قفل التفاصيل
         </a>
       </div>
     </form>

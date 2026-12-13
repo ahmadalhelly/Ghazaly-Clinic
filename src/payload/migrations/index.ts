@@ -28,6 +28,7 @@ import * as migration_20261213_145355_case_decisions from './20261213_145355_cas
 import * as migration_20261213_164717_meta_billing from './20261213_164717_meta_billing'
 import * as migration_20261213_173405_meta_compare from './20261213_173405_meta_compare'
 import * as migration_20261213_192938_report_default_period from './20261213_192938_report_default_period'
+import * as migration_20261213_200751_member_suspend from './20261213_200751_member_suspend'
 
 export const migrations = [
   {
@@ -179,5 +180,10 @@ export const migrations = [
     up: migration_20261213_192938_report_default_period.up,
     down: migration_20261213_192938_report_default_period.down,
     name: '20261213_192938_report_default_period',
+  },
+  {
+    up: migration_20261213_200751_member_suspend.up,
+    down: migration_20261213_200751_member_suspend.down,
+    name: '20261213_200751_member_suspend',
   },
 ]

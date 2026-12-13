@@ -2,20 +2,7 @@ import type { ReactNode } from 'react'
 
 import type { Booking } from '@/domain/booking'
 
-import {
-  ATTENDANCE_LABEL,
-  BRANCH_LABEL,
-  FOLLOW_UP_LABEL,
-  formatDateTime,
-  formatDay,
-  OUTCOME_LABEL,
-  PAYMENT_LABEL,
-  SOURCE_LABEL,
-  STATUS_LABEL,
-} from '../labels'
-import { Icon } from '../shell/Icon'
-
-const money = new Intl.NumberFormat('ar-EG-u-nu-latn', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 })
+import { formatDateTime } from '../labels'
 
 const NOTION_HOSTS = new Set(['www.notion.so', 'notion.so', 'app.notion.com'])
 
@@ -40,26 +27,13 @@ function safeFileUrl(url: string): string | null {
 
 type Row = [label: string, value: ReactNode]
 
-type Props = { booking: Booking; showPhone: boolean; closeHref: string; editHref: string }
+type Props = { booking: Booking; showPhone: boolean }
 
-export function BookingDetails({ booking, showPhone, closeHref, editHref }: Props) {
-  const notionUrl = safeNotionUrl(booking.notionUrl)
+// What the booking form can't change: the transfer screenshots and who registered and last touched it. Shown under the form,
+// which opens ready to edit as soon as a booking is picked.
+export function BookingFacts({ booking, showPhone }: Props) {
   const proofs = showPhone ? booking.transferProofs.flatMap((file) => (safeFileUrl(file.url) ? [file] : [])) : []
   const rows: Row[] = [
-    ['الموبايل', showPhone ? <bdi className="gz-ltr">{booking.phone || '—'}</bdi> : 'مخفي'],
-    ['تاريخ الفحص', booking.date ? formatDay(booking.date) : ''],
-    ['اليوم / الفرع', booking.dayLabel ?? (booking.branch ? BRANCH_LABEL[booking.branch] : '')],
-    ['الفحص', booking.mode === 'online' ? 'أونلاين' : booking.mode === 'clinic' ? 'في العيادة' : ''],
-    ['حالة الحجز', STATUS_LABEL[booking.status]],
-    ['حضر الفحص؟', ATTENDANCE_LABEL[booking.attendance]],
-    ['تمت العملية؟', OUTCOME_LABEL[booking.outcome]],
-    ['تمت المتابعة؟', FOLLOW_UP_LABEL[booking.followUp]],
-    ['نوع الحالة', booking.caseType ?? ''],
-    ['الإجراء', booking.procedure ?? ''],
-    ['المنصة', booking.source === 'unknown' ? '' : SOURCE_LABEL[booking.source]],
-    ['الدولة', booking.country ?? ''],
-    ['طريقة الدفع', PAYMENT_LABEL[booking.payment]],
-    ['قيمة التحويل', booking.transferAmount === null ? '' : money.format(booking.transferAmount)],
     [
       'سكرين التحويل',
       proofs.length > 0 &&
@@ -75,35 +49,17 @@ export function BookingDetails({ booking, showPhone, closeHref, editHref }: Prop
   ]
 
   return (
-    <div className="gz-booking">
-      <dl className="gz-props">
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value || <span className="gz-muted">—</span>}</dd>
-          </div>
-        ))}
-      </dl>
-      {booking.notes && (
-        <div className="gz-booking__notes">
-          <b>NOTES</b>
-          <p>{booking.notes}</p>
+    <dl className="gz-props gz-booking__facts">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value || <span className="gz-muted">—</span>}</dd>
         </div>
-      )}
-      <div className="gz-actions">
-        <a className="gz-btn gz-btn--book gz-btn--sm" href={editHref}>
-          تعديل البيانات
-        </a>
-        {notionUrl && (
-          <a className="gz-btn gz-btn--ghost gz-btn--sm" href={notionUrl} target="_blank" rel="noopener noreferrer">
-            <Icon name="link" />
-            افتح في نوشن
-          </a>
-        )}
-        <a className="gz-btn gz-btn--ghost gz-btn--sm" href={closeHref}>
-          قفل التفاصيل
-        </a>
-      </div>
-    </div>
+      ))}
+    </dl>
   )
+}
+
+export function notionLink(booking: Booking): string | null {
+  return safeNotionUrl(booking.notionUrl)
 }

@@ -10,7 +10,7 @@
   gap: 12px;
 }
 
-.gz-trend-pick [data-slot] > span::before {
+.gz-trend-pick [data-slot] > span:not(.gz-select)::before {
   display: inline-block;
   inline-size: 14px;
   block-size: 2px;
@@ -20,7 +20,7 @@
   content: '';
 }
 
-.gz-trend-pick [data-slot='2'] > span::before {
+.gz-trend-pick [data-slot='2'] > span:not(.gz-select)::before {
   background: var(--gz-series-2);
 }
 

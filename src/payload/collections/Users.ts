@@ -9,6 +9,7 @@ import { alertMemberGrants } from '../alerts/permission-alerts'
 import { confirmOwnCredentials } from '../hooks/confirm-own-credentials'
 import { guardTeamChanges, guardTeamDelete } from '../hooks/guard-team-changes'
 import { releaseMember } from '../hooks/release-member'
+import { endSuspendedSessions, refuseSuspendedLogin } from '../hooks/suspend-member'
 
 const nobody: FieldAccess = () => false
 
@@ -57,7 +58,13 @@ export const Users: CollectionConfig = {
     // Lax keeps the session when the panel is opened from a link in WhatsApp or the app, and still withholds it from cross-site posts.
     cookies: { sameSite: 'Lax', secure: getEnv().SITE_URL.startsWith('https://') },
   },
-  admin: { useAsTitle: 'name', group: 'الفريق', defaultColumns: ['name', 'email', 'role', 'isOwner'] },
+  admin: {
+    useAsTitle: 'name',
+    group: 'الفريق',
+    defaultColumns: ['name', 'email', 'role', 'isOwner'],
+    // Pause sits in the same menu as delete, right after it.
+    components: { edit: { editMenuItems: ['@/payload/admin/components/SuspendMemberItem#SuspendMemberItem'] } },
+  },
   defaultPopulate: { name: true, email: true, role: true, revokedPermissions: true, isOwner: true },
   access: {
     read: ({ req }) => (req.user ? (allow('team')({ req }) ? true : { id: { equals: req.user.id } }) : false),
@@ -67,7 +74,8 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeDelete: [guardTeamDelete, releaseMember],
-    afterChange: [alertMemberGrants, alertCredentialChange],
+    beforeLogin: [refuseSuspendedLogin],
+    afterChange: [alertMemberGrants, alertCredentialChange, endSuspendedSessions],
     beforeChange: [
       confirmOwnCredentials,
       guardTeamChanges,
@@ -124,7 +132,29 @@ export const Users: CollectionConfig = {
       hasMany: true,
       options: PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] })),
       access: { create: assignRole, update: assignRole },
-      admin: { description: 'تُستثنى هذه الصلاحيات لهذا العضو فقط، ويبقى الدور كما هو لبقية الفريق.' },
+      admin: {
+        description: 'تُستثنى هذه الصلاحيات لهذا العضو فقط، ويبقى الدور كما هو لبقية الفريق.',
+        components: {
+          Field: {
+            path: '@/payload/admin/components/PermissionPicker#PermissionPicker',
+            clientProps: { pickedTitle: 'المسحوبة منه', restTitle: 'باقية معاه' },
+          },
+        },
+      },
+    },
+    {
+      // A paused member keeps their account, payslips and history, but can't sign in until they're turned back on.
+      name: 'suspended',
+      label: 'الحساب موقوف',
+      type: 'checkbox',
+      defaultValue: false,
+      access: { create: nobody, update: assignRole },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => data?.suspended === true,
+        description: 'مش بيقدر يدخل اللوحة لحد ما تشغّله تاني من قايمة النقط التلاتة.',
+      },
     },
     {
       name: 'isOwner',

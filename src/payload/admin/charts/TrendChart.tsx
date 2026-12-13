@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { formatTick, formatValue, niceScale, scaleWithSteps, type MetricFormat } from './format'
+import { Select } from '../ui/Select'
 
 export type TrendMetric = { key: string; label: string; format: MetricFormat; values: (number | null)[] }
 
@@ -66,7 +67,9 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
   const [pinned, setPinned] = useState(false)
   const tip = useRef<HTMLDivElement>(null)
   const [tipWidth, setTipWidth] = useState(0)
-  const chosen = keys.map((key) => metrics.find((metric) => metric.key === key) ?? metrics[0]).filter((metric): metric is TrendMetric => Boolean(metric))
+  const chosen = keys
+    .map((key) => metrics.find((metric) => metric.key === key) ?? metrics[0])
+    .filter((metric): metric is TrendMetric => Boolean(metric))
 
   useLayoutEffect(() => {
     if (active !== null && tip.current) setTipWidth(tip.current.offsetWidth)
@@ -113,17 +116,13 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
         {(['قارن مؤشر', 'مع مؤشر'] as const).map((label, slot) => (
           <label key={label} className="gz-field" data-slot={slot + 1}>
             <span>{label}</span>
-            <select
+            <Select
               id={`${id}-${slot}`}
               value={keys[slot]}
-              onChange={(event) => setKeys((current) => (slot === 0 ? [event.target.value, current[1]] : [current[0], event.target.value]))}
-            >
-              {metrics.map((metric) => (
-                <option key={metric.key} value={metric.key}>
-                  {metric.label}
-                </option>
-              ))}
-            </select>
+              title={label}
+              options={metrics.map((metric) => ({ value: metric.key, label: metric.label }))}
+              onChange={(value) => setKeys((current) => (slot === 0 ? [value, current[1]] : [current[0], value]))}
+            />
           </label>
         ))}
       </div>
@@ -202,7 +201,9 @@ export function TrendChart({ months, labels, metrics, initial, highlight = [] }:
               />
             )}
             {chosen.map((metric, slot) => {
-              const points = metric.values.map((value, index) => (value === null ? null : { x: xOf(index, months.length, width), y: yOf(value, slot), index }))
+              const points = metric.values.map((value, index) =>
+                value === null ? null : { x: xOf(index, months.length, width), y: yOf(value, slot), index },
+              )
               const last = [...points].reverse().find(Boolean)
               return (
                 <g key={`${slot}-${metric.key}`} className="gz-trend-series" data-slot={slot + 1}>

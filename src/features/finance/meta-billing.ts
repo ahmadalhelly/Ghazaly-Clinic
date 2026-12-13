@@ -38,6 +38,8 @@ export type MetaComparison = {
   days: DayTotal[]
   failedAccounts: LinkedAdAccount[]
   partialAccounts: LinkedAdAccount[]
+  // Accounts whose card charges Meta lists without a payment method, so they were left out.
+  unsureAccounts: LinkedAdAccount[]
   range: BillingRange
   scope: BillingScope
   fees: FeeRule
@@ -72,7 +74,7 @@ export async function compareWithMeta(setup: MetaSetup, rangeKey?: string | null
         return { account, ...(await adAccountBilling(setup.token, account.accountId, from, to, pages, setup.scope)) }
       } catch (error) {
         logger.warn('meta billing read failed', { account: account.accountId, error: String(error) })
-        return { account, events: null, complete: false }
+        return { account, events: null, complete: false, unsureCharges: 0 }
       }
     }),
   )
@@ -83,6 +85,7 @@ export async function compareWithMeta(setup: MetaSetup, rangeKey?: string | null
     ...reconcile({ events, rows, accounts: readable, since: range.since, until: range.until, today, fees: setup.fees }),
     failedAccounts: results.filter((result) => !result.events).map((result) => result.account),
     partialAccounts: results.filter((result) => result.events && !result.complete).map((result) => result.account),
+    unsureAccounts: results.filter((result) => result.unsureCharges > 0).map((result) => result.account),
     range,
     scope: setup.scope,
     fees: setup.fees,

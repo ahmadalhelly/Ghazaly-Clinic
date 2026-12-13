@@ -1308,3 +1308,8 @@
 .gz-period-default .gz-seg--grid button:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
+
+/* The few facts the booking form can't change, under its fields. */
+.gz-booking__facts {
+  margin-block: 14px 4px;
+}
