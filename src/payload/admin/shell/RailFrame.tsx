@@ -72,9 +72,12 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
   const { hydrated, navOpen, navRef, setNavOpen, shouldAnimate } = useNav()
   const { breakpoints } = useWindowInfo()
   const pathname = usePathname()
-  // The rail is pinned on wide screens; only phones and tablets open and close it.
+  // The rail is pinned on wide screens by the stylesheet; only phones and tablets open and close it. The screen size is
+  // only known after the page has drawn once, so until then the rail is never marked open: marking it open first made the
+  // drawer flash in and slide away on every page load on a phone.
   const drawer = breakpoints.m
-  const open = navOpen || !drawer
+  const [closedOnce, setClosedOnce] = useState(false)
+  const open = Boolean(drawer) && closedOnce && Boolean(navOpen)
   const aside = useRef<HTMLElement>(null)
   useDrawerSwipe(aside, Boolean(drawer), Boolean(navOpen), setNavOpen)
 
@@ -82,7 +85,9 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
 
   useEffect(() => {
     setQuery('')
-    if (drawer) setNavOpen(false)
+    if (!drawer) return
+    setNavOpen(false)
+    setClosedOnce(true)
   }, [pathname, drawer, setNavOpen])
 
   useEffect(() => {
@@ -95,8 +100,8 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
 
   return (
     <>
-      {drawer && navOpen && <button type="button" className="gz-scrim" aria-label="اقفل القائمة" onClick={() => setNavOpen(false)} />}
-      <aside ref={aside} className={classes.filter(Boolean).join(' ')} inert={!open} aria-label="القائمة الرئيسية">
+      {open && <button type="button" className="gz-scrim" aria-label="اقفل القائمة" onClick={() => setNavOpen(false)} />}
+      <aside ref={aside} className={classes.filter(Boolean).join(' ')} inert={Boolean(drawer) && !open} aria-label="القائمة الرئيسية">
         <div className="nav__scroll gz-rail__scroll" ref={navRef}>
           <div className="gz-rail__top">
             {brand}
@@ -130,7 +135,7 @@ export function RailFrame({ links, me, brand, accountHref, logoutHref }: Props) 
           </div>
         </div>
       </aside>
-      {drawer && <TabBar links={links} />}
+      <TabBar links={links} />
     </>
   )
 }
