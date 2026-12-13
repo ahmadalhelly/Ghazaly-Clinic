@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Booking } from '@/domain/booking'
 import type { Member } from '@/features/payroll/commission'
-import { duplicateKey, resolveDuplicates, type CaseDecision } from '@/payload/admin/data/payroll-cases'
+import { duplicateKey, resolveDuplicates, summarizeDuplicates, type CaseDecision } from '@/payload/admin/data/payroll-cases'
 
 const members: Member[] = [
   { id: 1, name: 'Mariam', notionName: 'Marim Mohamed', baseSalary: 0 },
@@ -47,5 +47,29 @@ describe('patients entered twice in one sheet', () => {
     const result = resolveDuplicates([copy({ outcome: 'unknown' }), copy({})], members, new Map())
     expect(result.bookings).toHaveLength(1)
     expect(result.bookings[0]?.source).toBe('whatsapp')
+  })
+})
+
+describe('duplicate cases shown on the performance report', () => {
+  const twoPeople = () => [copy({ registeredBy: 'Marim Mohamed', source: 'callCenter' }), copy({})]
+
+  it('says in words how each case was counted, without the page ids', () => {
+    const copies = twoPeople()
+    const key = duplicateKey(copies)
+    const picked = resolveDuplicates(copies, members, new Map<string, CaseDecision>([[key, { choice: 'member', member: 2 }]]))
+    const [row] = summarizeDuplicates('2026-12', picked.duplicates, members)
+    expect(row?.counting).toBe('اتحسبت لـ Ayat')
+    expect(row?.month).toBe('2026-12')
+    expect(row?.copies[0]).not.toHaveProperty('id')
+  })
+
+  it('reads shared, excluded and single-moderator cases', () => {
+    const shared = resolveDuplicates(twoPeople(), members, new Map())
+    expect(summarizeDuplicates('2026-12', shared.duplicates, members)[0]?.counting).toBe('شير بين الفريق')
+    const copies = twoPeople()
+    const excluded = resolveDuplicates(copies, members, new Map<string, CaseDecision>([[duplicateKey(copies), { choice: 'exclude', member: null }]]))
+    expect(summarizeDuplicates('2026-12', excluded.duplicates, members)[0]?.counting).toBe('متتحسبش في الكوميشن')
+    const same = resolveDuplicates([copy({}), copy({})], members, new Map())
+    expect(summarizeDuplicates('2026-12', same.duplicates, members)[0]?.counting).toBe('نفس المودريتور، اتحسبت مرة')
   })
 })

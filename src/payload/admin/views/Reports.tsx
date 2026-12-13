@@ -6,6 +6,8 @@ import { can } from '../../access/permissions'
 import { PerformanceBoard } from '../components/PerformanceBoard'
 import { mergeCases } from '../data/cases'
 import { dataOf, loadMonthsBookings } from '../data/notion'
+import { loadPayrollSetup } from '../data/payroll'
+import { loadCaseDecisions, resolveDuplicates, summarizeDuplicates } from '../data/payroll-cases'
 import { monthStats } from '../data/performance'
 import { monthsEnding, parsePeriod, WINDOW_MONTHS } from '../data/report-range'
 import { Intro } from '../ui/Intro'
@@ -21,7 +23,12 @@ export async function ReportsView(props: AdminViewServerProps) {
   const today = toCairoDate(new Date())
   const current = today.slice(0, 7)
   const window = monthsEnding(current, WINDOW_MONTHS)
-  const [loaded, targets] = await Promise.all([loadMonthsBookings(req, window), loadTargets(req)])
+  const [loaded, targets, setup, decisions] = await Promise.all([
+    loadMonthsBookings(req, window),
+    loadTargets(req),
+    loadPayrollSetup(req.payload),
+    loadCaseDecisions(req.payload, window),
+  ])
   const booked = dataOf(loaded)
   const sheets = booked && mergeCases(booked)
 
@@ -53,6 +60,9 @@ export async function ReportsView(props: AdminViewServerProps) {
       {intro}
       <PerformanceBoard
         stats={sheets.map((sheet) => monthStats(sheet.month, sheet.bookings, today))}
+        duplicates={(booked ?? []).flatMap((sheet) =>
+          summarizeDuplicates(sheet.month, resolveDuplicates(sheet.bookings, setup.members, decisions).duplicates, setup.members),
+        )}
         window={window}
         current={current}
         initial={parsePeriod(props.searchParams ?? {}, window)}

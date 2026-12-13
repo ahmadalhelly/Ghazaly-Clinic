@@ -4,6 +4,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 
 import { TrendChart, type TrendMetric } from '../charts/TrendChart'
 import { sourceSharesFrom } from '../data/metrics'
+import type { DuplicateSummary } from '../data/payroll-cases'
 import { addSources, addTallies, byModerator, rates, UNASSIGNED, type MonthStats, type ReportCase, type Tally } from '../data/performance'
 import {
   againstTarget,
@@ -22,12 +23,14 @@ import { Kpi } from '../ui/Kpi'
 import { formatDay } from '../labels'
 import { Icon } from '../shell/Icon'
 import { Empty, Pill } from '../ui/Status'
+import { DuplicateCasesSummary } from './DuplicateCasesSummary'
 import { PeriodBar } from './PeriodBar'
 
 type Targets = { monthlyBookings: number | null; attendanceRate: number | null; monthlyOperations: number | null }
 
 type Props = {
   stats: MonthStats[]
+  duplicates: DuplicateSummary[]
   window: string[]
   current: string
   initial: Period
@@ -53,7 +56,7 @@ function ModeratorCases({ cases }: { cases: ReportCase[] }) {
 const percentText = (value: number | null) => (value === null ? null : `${value}%`)
 const count = (value: number) => value.toLocaleString('en-US')
 
-export function PerformanceBoard({ stats, window, current, initial, targets, aside }: Props) {
+export function PerformanceBoard({ stats, duplicates, window, current, initial, targets, aside }: Props) {
   const [period, setPeriod] = useState(initial)
   const [opened, setOpened] = useState<string | null>(null)
   const byMonth = new Map(stats.map((row) => [row.month, row]))
@@ -89,6 +92,8 @@ export function PerformanceBoard({ stats, window, current, initial, targets, asi
   const highlight = period.kind === 'compare' ? [period.month, period.against] : period.kind === 'month' ? [period.month] : []
   const moderators = byModerator(chosen)
   const label = periodLabel(period, current)
+  const shownMonths = new Set(period.kind === 'compare' ? [period.month, period.against] : selectedMonths(period, current))
+  const shownDuplicates = duplicates.filter((row) => shownMonths.has(row.month))
 
   return (
     <>
@@ -178,6 +183,7 @@ export function PerformanceBoard({ stats, window, current, initial, targets, asi
           <Card title="مصادر الحجوزات" meta={`${count(totals.bookings)} حجز`}>
             <Bars rows={sourceSharesFrom(addSources(chosen.map((row) => row.sources)))} suffix="%" />
           </Card>
+          <DuplicateCasesSummary duplicates={shownDuplicates} showMonth={shownMonths.size > 1} />
           {aside}
         </div>
       </div>
