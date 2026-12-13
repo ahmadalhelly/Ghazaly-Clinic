@@ -23,11 +23,22 @@ import { Intro } from '../ui/Intro'
 import { Avatar, Empty, Pill } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 
-function scopeOf(role: Role | null, owner: boolean, revoked: readonly Permission[] = []): string {
-  if (owner) return 'كل الصلاحيات، وتحديث الموقع، وإدارة الملاك'
+function scopeOf(role: Role | null, owner: boolean, revoked: readonly Permission[] = []): string[] {
+  if (owner) return ['كل الصلاحيات', 'تحديث الموقع', 'إدارة الملاك']
   const granted = effectivePermissions({ role, revokedPermissions: [...revoked] }).filter((permission) => PERMISSIONS.includes(permission))
-  if (granted.length === 0) return 'لا توجد صلاحيات'
-  return granted.map((permission) => PERMISSION_LABELS[permission]).join('، ')
+  if (granted.length === 0) return ['لا توجد صلاحيات']
+  return granted.map((permission) => PERMISSION_LABELS[permission])
+}
+
+// Each permission sits in its own small box, so a long list reads one item at a time and wraps on a phone.
+function PermissionChips({ labels, tone }: { labels: string[]; tone?: 'revoked' }) {
+  return (
+    <ul className="gz-perm-chips" data-tone={tone}>
+      {labels.map((label) => (
+        <li key={label}>{label}</li>
+      ))}
+    </ul>
+  )
 }
 
 const SECURITY = [
@@ -65,7 +76,10 @@ export async function TeamView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="الفريق والصلاحيات" help="لكل دور صلاحيات محددة لا يرى خارجها. فريق التسويق مثلًا يطّلع على نتائج الحملات دون أرقام هواتف المرضى." />
+      <Intro
+        title="الفريق والصلاحيات"
+        help="لكل دور صلاحيات محددة لا يرى خارجها. فريق التسويق مثلًا يطّلع على نتائج الحملات دون أرقام هواتف المرضى."
+      />
       <Card
         title="المستخدمين"
         action={
@@ -101,12 +115,21 @@ export async function TeamView(props: AdminViewServerProps) {
                       </div>
                     </td>
                     <td>
-                      <Pill tone="gold">{member.isOwner ? 'المالك' : (role?.name ?? 'من غير دور')}</Pill>
+                      <div className="gz-row-actions">
+                        <Pill tone="gold">{member.isOwner ? 'المالك' : (role?.name ?? 'من غير دور')}</Pill>
+                        {member.suspended && <Pill tone="warn">موقوف</Pill>}
+                      </div>
                     </td>
                     <td>
-                      {scopeOf(role, Boolean(member.isOwner), member.revokedPermissions ?? [])}
+                      <PermissionChips labels={scopeOf(role, Boolean(member.isOwner), member.revokedPermissions ?? [])} />
                       {!member.isOwner && (member.revokedPermissions?.length ?? 0) > 0 && (
-                        <small className="gz-table-note">مسحوب منه: {member.revokedPermissions?.map((permission) => PERMISSION_LABELS[permission]).join('، ')}</small>
+                        <>
+                          <small className="gz-table-note">مسحوب منه:</small>
+                          <PermissionChips
+                            tone="revoked"
+                            labels={(member.revokedPermissions ?? []).map((permission) => PERMISSION_LABELS[permission])}
+                          />
+                        </>
                       )}
                     </td>
                     <td>
@@ -141,7 +164,11 @@ export async function TeamView(props: AdminViewServerProps) {
           </table>
         </div>
       </Card>
-      <InvitesCard invites={invites} roles={grantable} notice={typeof props.searchParams?.invite === 'string' ? props.searchParams.invite : undefined} />
+      <InvitesCard
+        invites={invites}
+        roles={grantable}
+        notice={typeof props.searchParams?.invite === 'string' ? props.searchParams.invite : undefined}
+      />
       <div className="gz-grid">
         <Card
           title="الأدوار"

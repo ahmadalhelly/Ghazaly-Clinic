@@ -21,7 +21,15 @@ export const Roles: CollectionConfig = {
       type: 'select',
       hasMany: true,
       options: PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] })),
-      admin: { description: 'يملك المالك جميع الصلاحيات دائمًا، وهذه الأدوار لبقية الفريق.' },
+      admin: {
+        description: 'يملك المالك جميع الصلاحيات دائمًا، وهذه الأدوار لبقية الفريق.',
+        components: {
+          Field: {
+            path: '@/payload/admin/components/PermissionPicker#PermissionPicker',
+            clientProps: { pickedTitle: 'الممنوحة', restTitle: 'المتاحة' },
+          },
+        },
+      },
     },
     {
       name: 'alertEvents',

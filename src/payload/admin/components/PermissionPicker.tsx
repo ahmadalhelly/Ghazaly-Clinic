@@ -1,0 +1,132 @@
+'use client'
+
+import { FieldDescription, FieldError, FieldLabel, useField } from '@payloadcms/ui'
+import type { SelectFieldClientProps } from 'payload'
+import { useState, type DragEvent } from 'react'
+
+type Props = SelectFieldClientProps & { pickedTitle?: string; restTitle?: string }
+type Item = { value: string; label: string }
+type Side = 'rest' | 'picked'
+
+const DRAG_TYPE = 'application/x-gz-permission'
+
+function labelOf(label: unknown, value: string): string {
+  if (typeof label === 'string') return label
+  if (label && typeof label === 'object') {
+    const text = Object.values(label as Record<string, unknown>).find((entry) => typeof entry === 'string')
+    if (typeof text === 'string') return text
+  }
+  return value
+}
+
+// A many-choice field shown as two boxes: what's left on one side, what's given on the other. On a computer a permission
+// can be dragged from one box to the other; anywhere, a tap or Enter on it moves it across, which is how a phone uses it.
+export function PermissionPicker({ field, path, pickedTitle = 'الممنوحة', restTitle = 'المتاحة' }: Props) {
+  const { value, setValue, showError, disabled } = useField<string[]>({ potentiallyStalePath: path })
+  const readOnly = disabled || Boolean(field.admin?.readOnly)
+  const [over, setOver] = useState<Side | null>(null)
+  const items: Item[] = (field.options ?? []).map((option) =>
+    typeof option === 'string'
+      ? { value: option, label: option }
+      : { value: String(option.value), label: labelOf(option.label, String(option.value)) },
+  )
+  const picked = new Set(Array.isArray(value) ? value : [])
+  const description = field.admin?.description
+
+  // The saved list keeps the options' own order, so the same choices always read the same way.
+  const save = (next: Set<string>) => setValue(items.filter((item) => next.has(item.value)).map((item) => item.value))
+
+  const move = (item: string, to: Side) => {
+    if (readOnly) return
+    const next = new Set(picked)
+    if (to === 'picked') next.add(item)
+    else next.delete(item)
+    save(next)
+  }
+
+  const moveAll = (to: Side) => {
+    if (readOnly) return
+    save(new Set(to === 'picked' ? items.map((item) => item.value) : []))
+  }
+
+  const onDrop = (side: Side) => (event: DragEvent) => {
+    event.preventDefault()
+    setOver(null)
+    const item = event.dataTransfer.getData(DRAG_TYPE)
+    if (item) move(item, side)
+  }
+
+  const box = (side: Side) => {
+    const list = items.filter((item) => picked.has(item.value) === (side === 'picked'))
+    const other: Side = side === 'picked' ? 'rest' : 'picked'
+    return (
+      <section
+        className="gz-pick-box"
+        data-side={side}
+        data-over={over === side || undefined}
+        aria-label={side === 'picked' ? pickedTitle : restTitle}
+        onDragOver={(event) => {
+          if (readOnly || !event.dataTransfer.types.includes(DRAG_TYPE)) return
+          event.preventDefault()
+          event.dataTransfer.dropEffect = 'move'
+          if (over !== side) setOver(side)
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(null)
+        }}
+        onDrop={onDrop(side)}
+      >
+        <header className="gz-pick-box__head">
+          <b>
+            {side === 'picked' ? pickedTitle : restTitle} <span className="gz-num">({list.length})</span>
+          </b>
+          {!readOnly && list.length > 0 && (
+            <button type="button" className="gz-pick-box__all" onClick={() => moveAll(other)}>
+              {side === 'picked' ? 'شيل الكل' : 'نقل الكل'}
+            </button>
+          )}
+        </header>
+        {list.length === 0 ? (
+          <p className="gz-pick-box__empty">{readOnly ? 'مفيش' : side === 'picked' ? 'اسحب صلاحية لهنا أو اضغط عليها' : 'كله اتنقل'}</p>
+        ) : (
+          <ul className="gz-pick-box__list">
+            {list.map((item) => (
+              <li key={item.value}>
+                <button
+                  type="button"
+                  className="gz-pick-chip"
+                  disabled={readOnly}
+                  draggable={!readOnly}
+                  title={side === 'picked' ? 'اضغط عشان تشيلها' : 'اضغط عشان تضيفها'}
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData(DRAG_TYPE, item.value)
+                    event.dataTransfer.effectAllowed = 'move'
+                  }}
+                  onDragEnd={() => setOver(null)}
+                  onClick={() => move(item.value, other)}
+                >
+                  <span>{item.label}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={side === 'picked' ? 'M6 6l12 12M18 6 6 18' : 'M12 5v14M5 12h14'} />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  return (
+    <div className="field-type gz-pick">
+      <FieldLabel label={field.label} path={path} required={field.required} />
+      <div className="gz-pick__boxes">
+        {box('picked')}
+        {box('rest')}
+      </div>
+      {typeof description === 'string' && <FieldDescription description={description} path={path} />}
+      {showError && <FieldError path={path} />}
+    </div>
+  )
+}

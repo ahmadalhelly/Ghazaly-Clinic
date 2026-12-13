@@ -75,3 +75,27 @@ export async function createPasswordResetLink(memberId: number): Promise<ResetLi
     return { error: error instanceof Refused ? error.message : 'معرفناش نعمل الرابط، جرّب تاني' }
   }
 }
+
+export type SuspendResult = { ok: true } | { error: string }
+
+const suspendInput = z.object({ id: z.coerce.number().int().positive(), suspended: z.boolean() })
+
+// Pausing keeps the account and its history; only the owner and team managers do it, and never to themselves or an owner they don't manage.
+export async function setMemberSuspended(raw: unknown): Promise<SuspendResult> {
+  const parsed = suspendInput.safeParse(raw)
+  if (!parsed.success) return { error: 'البيانات اللي اتبعتت مش مظبوطة' }
+  try {
+    const { payload, user, target } = await manageableMember(parsed.data.id)
+    if (target.id === user.id) return { error: 'مينفعش توقف حسابك انت' }
+    await payload.update({ collection: 'users', id: target.id, data: { suspended: parsed.data.suspended }, overrideAccess: false, user })
+    await notifyTeam(payload, 'credentialsChanged', {
+      title: `${parsed.data.suspended ? 'اتوقف' : 'اتشغّل تاني'} حساب ${target.name} من حساب ${user.name}`,
+      link: '/admin/team',
+      except: user.id,
+    })
+    revalidatePath(`${payload.config.routes.admin}/team`)
+    return { ok: true }
+  } catch (error) {
+    return { error: error instanceof Refused ? error.message : 'ما اتحفظش، جرّب تاني' }
+  }
+}

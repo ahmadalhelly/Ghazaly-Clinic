@@ -6,10 +6,14 @@ type StaffUser = {
   isOwner?: boolean | null
   role?: { permissions?: Permission[] | null } | number | string | null
   revokedPermissions?: Permission[] | null
+  suspended?: boolean | null
 }
 
+// A paused member holds nothing, even on a session that was still open when they were paused.
 function asStaff(user: PayloadRequest['user']): StaffUser | null {
-  return user && user.collection === 'users' ? (user as StaffUser) : null
+  if (!user || user.collection !== 'users') return null
+  const staff = user as StaffUser
+  return staff.suspended ? null : staff
 }
 
 // A member gets their role's permissions minus the ones taken from them personally.
