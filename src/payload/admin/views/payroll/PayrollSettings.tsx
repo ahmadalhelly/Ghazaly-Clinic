@@ -35,7 +35,7 @@ export function PayrollSettings({ settings, people }: { settings: Payroll; peopl
 
         <Card
           title="حالات الشير والريفيرال"
-          help="حالات الشير هي اللي جاية من الكول سنتر، ودي بتاعة الفريق كله. «حالة لكل واحدة» يعني كل واحدة تاخد الحالة كاملة فوق حالاتها، وباقي الاختيارات بتقسم قيمتها بالتساوي. الريفيرال بيتعرف من خانة «نوع الحالة» في نوشن وليه سعر ثابت."
+          help="حالات الشير هي اللي جاية من الكول سنتر، ودي بتاعة الفريق كله. «حالة لكل واحدة» يعني كل واحدة تاخد الحالة كاملة فوق حالاتها، وباقي الاختيارات بتقسم قيمتها بالتساوي. ده الاختيار العام لكل الشهور، وكل شهر تقدر تغيّره لوحده من كارت «حساب حالات الشير» فوق. الريفيرال بيتعرف من خانة «نوع الحالة» في نوشن وليه سعر ثابت."
           span={6}
         >
           <div className="gz-fields gz-fields--stack">
@@ -43,7 +43,7 @@ export function PayrollSettings({ settings, people }: { settings: Payroll; peopl
             <EditSegment
               slug={slug}
               path="callCenterSplit"
-              label="حساب حالات الشير"
+              label="حساب حالات الشير (الاختيار العام)"
               value={settings.callCenterSplit}
               grid
               options={[

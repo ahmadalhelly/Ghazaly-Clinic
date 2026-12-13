@@ -8,7 +8,13 @@ import { Icon } from './Icon'
 const REFRESH_MS = 15_000
 const TOAST_MS = 6_000
 
-const timeFormat = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' })
+const timeFormat = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+  day: 'numeric',
+  month: 'long',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Africa/Cairo',
+})
 
 export function Bell() {
   const [state, setState] = useState<BellState>({ unread: 0, alerts: [] })
@@ -19,13 +25,16 @@ export function Bell() {
   const newestSeen = useRef<number | null>(null)
 
   const refresh = useCallback(() => {
-    loadBell().then((next) => {
-      const top = next.alerts[0]
-      if (top && newestSeen.current !== null && top.id > newestSeen.current && !top.read) setFresh(top)
-      if (top) newestSeen.current = Math.max(newestSeen.current ?? 0, top.id)
-      else newestSeen.current ??= 0
-      setState(next)
-    }, () => undefined)
+    loadBell().then(
+      (next) => {
+        const top = next.alerts[0]
+        if (top && newestSeen.current !== null && top.id > newestSeen.current && !top.read) setFresh(top)
+        if (top) newestSeen.current = Math.max(newestSeen.current ?? 0, top.id)
+        else newestSeen.current ??= 0
+        setState(next)
+      },
+      () => undefined,
+    )
   }, [])
 
   useEffect(() => {

@@ -1727,6 +1727,43 @@ a.gz-alert:hover {
   border-radius: 16px;
 }
 
+/* Marks the option that matches the general setting inside a segment. */
+.gz-seg__badge {
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: var(--gz-pill);
+  background: var(--gz-accent-soft);
+  color: var(--gz-accent);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.gz-seg button[aria-pressed='true'] .gz-seg__badge {
+  background: color-mix(in srgb, var(--gz-btn-ink) 18%, transparent);
+  color: inherit;
+}
+
+.gz-seg button[aria-busy='true'] {
+  cursor: progress;
+}
+
+.gz-month-split {
+  display: grid;
+  gap: 10px;
+}
+
+.gz-month-split .gz-seg--grid button {
+  block-size: 38px;
+}
+
+.gz-month-split__hint {
+  margin: 0;
+  color: var(--gz-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
 .gz-row-actions {
   display: flex;
   flex-wrap: wrap;

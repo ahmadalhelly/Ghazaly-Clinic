@@ -25,7 +25,6 @@ const SWATCHES = [
   { key: 'accent', label: 'لون الحجز' },
 ] as const
 
-
 function ContrastPill({ palette, mode }: { palette: Palette | null | undefined; mode: string }) {
   if (!isHexColor(palette?.text) || !isHexColor(palette?.background)) return null
   const ratio = contrastRatio(palette.text, palette.background)
@@ -62,7 +61,10 @@ export async function AppearanceView(props: AdminViewServerProps) {
 
   return (
     <AdminPage {...props}>
-      <Intro title="المظهر والهوية" help="الألوان والخطوط وشدة الزجاج. يُفحص تباين كل لون في الوضعين قبل الحفظ. ترتيب أقسام الرئيسية موجود في «المحتوى ← أقسام وصفحات»." />
+      <Intro
+        title="المظهر والهوية"
+        help="الألوان والخطوط وشدة الزجاج. يُفحص تباين كل لون في الوضعين قبل الحفظ. ترتيب أقسام الرئيسية موجود في «المحتوى ← أقسام وصفحات»."
+      />
       <EditScope>
         <div className="gz-grid">
           <Card title="الألوان" help="لكل لون قيمة للوضع الفاتح وأخرى للوضع الداكن، بصيغة HEX مثل #D4B88C." span={7}>

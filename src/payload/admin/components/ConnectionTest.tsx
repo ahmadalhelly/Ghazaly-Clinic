@@ -19,12 +19,7 @@ export function ConnectionTest({ service }: { service: TestableService }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="gz-btn gz-btn--ghost gz-btn--sm"
-        disabled={pending}
-        onClick={run}
-      >
+      <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" disabled={pending} onClick={run}>
         {pending ? 'بيختبر…' : 'اختبر'}
       </button>
       {result && (

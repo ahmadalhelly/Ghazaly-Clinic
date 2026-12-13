@@ -33,7 +33,15 @@ export async function loadInvites(req: PayloadRequest): Promise<InviteRow[]> {
   if (invites.docs.length === 0) return []
 
   const ids = invites.docs.map((invite) => invite.id)
-  const members = await payload.find({ collection: 'users', where: { invite: { in: ids } }, limit: 200, depth: 0, overrideAccess: true, req, select: { name: true, invite: true } })
+  const members = await payload.find({
+    collection: 'users',
+    where: { invite: { in: ids } },
+    limit: 200,
+    depth: 0,
+    overrideAccess: true,
+    req,
+    select: { name: true, invite: true },
+  })
   const membersOf = new Map<number, string[]>()
   for (const member of members.docs) {
     const inviteId = typeof member.invite === 'object' ? member.invite?.id : member.invite

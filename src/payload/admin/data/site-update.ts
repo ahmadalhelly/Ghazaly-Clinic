@@ -33,7 +33,14 @@ export async function loadSiteUpdate(payload: Payload): Promise<SiteUpdateState>
   const at = sha ? builds.findIndex((build) => build.sha === sha) : -1
   const newest = newerReadyBuild(builds, sha)
   const ahead = newest ? builds.slice(builds.indexOf(newest), at === -1 ? builds.indexOf(newest) + 1 : at) : []
-  const changes = [...new Set(ahead.filter((build) => build.state === 'ready').reverse().flatMap((build) => build.notes))]
+  const changes = [
+    ...new Set(
+      ahead
+        .filter((build) => build.state === 'ready')
+        .reverse()
+        .flatMap((build) => build.notes),
+    ),
+  ]
   const firstFinished = builds.find((build) => build.state !== 'building') ?? null
 
   return {

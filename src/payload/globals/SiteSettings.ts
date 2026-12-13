@@ -39,7 +39,10 @@ export const SiteSettings: GlobalConfig = {
       async ({ doc, previousDoc, req }) => {
         const enabled = Boolean(doc.maintenance?.enabled)
         if (enabled !== Boolean(previousDoc?.maintenance?.enabled)) {
-          await notifyTeam(req.payload, 'maintenanceChanged', { title: enabled ? 'وضع الصيانة اتشغّل' : 'وضع الصيانة اتقفل', link: '/admin/settings' })
+          await notifyTeam(req.payload, 'maintenanceChanged', {
+            title: enabled ? 'وضع الصيانة اتشغّل' : 'وضع الصيانة اتقفل',
+            link: '/admin/settings',
+          })
         }
         return doc
       },
@@ -109,7 +112,10 @@ export const SiteSettings: GlobalConfig = {
                   label: 'شغّل وضع الصيانة',
                   type: 'checkbox',
                   defaultValue: false,
-                  admin: { description: 'يرى الزوار صفحة الصيانة، بينما تعمل لوحة التحكم وروابط موافقة المرضى بشكل طبيعي، ويرى أعضاء الفريق المسجلون الموقع كما هو.' },
+                  admin: {
+                    description:
+                      'يرى الزوار صفحة الصيانة، بينما تعمل لوحة التحكم وروابط موافقة المرضى بشكل طبيعي، ويرى أعضاء الفريق المسجلون الموقع كما هو.',
+                  },
                 },
                 {
                   name: 'message',

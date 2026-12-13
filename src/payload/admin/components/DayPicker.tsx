@@ -57,11 +57,23 @@ export function DayPicker({ name, open, closed, first, last }: Props) {
       {expanded && (
         <div className="gz-daypick" role="group" aria-label="اختيار اليوم">
           <div className="gz-daypick__nav">
-            <button type="button" className="gz-icon-btn" aria-label="الشهر السابق" disabled={month <= first.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, -1))}>
+            <button
+              type="button"
+              className="gz-icon-btn"
+              aria-label="الشهر السابق"
+              disabled={month <= first.slice(0, 7)}
+              onClick={() => setMonth(shiftMonth(month, -1))}
+            >
               <Icon name="back" />
             </button>
             <b>{monthName.format(atNoon(`${month}-01`))}</b>
-            <button type="button" className="gz-icon-btn" aria-label="الشهر التالي" disabled={month >= last.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}>
+            <button
+              type="button"
+              className="gz-icon-btn"
+              aria-label="الشهر التالي"
+              disabled={month >= last.slice(0, 7)}
+              onClick={() => setMonth(shiftMonth(month, 1))}
+            >
               <Icon name="arrow" />
             </button>
           </div>

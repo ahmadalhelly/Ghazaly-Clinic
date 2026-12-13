@@ -25,8 +25,7 @@ export async function WritingView(props: AdminViewServerProps) {
           <WritingAssistant />
         ) : (
           <p className="gz-muted">
-            محتاج مفتاح Claude الأول.{' '}
-            {can(req.user, 'integrations') && <a href={`${admin}/integrations`}>حطه من التكاملات</a>}
+            محتاج مفتاح Claude الأول. {can(req.user, 'integrations') && <a href={`${admin}/integrations`}>حطه من التكاملات</a>}
           </p>
         )}
       </Card>

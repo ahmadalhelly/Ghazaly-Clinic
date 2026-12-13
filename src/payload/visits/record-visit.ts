@@ -33,7 +33,9 @@ async function insert(rows: Visit[]): Promise<void> {
   const values = rows.map(
     (row) => sql`(${row.kind}, ${row.path}, ${row.specialty}, ${row.visitor}, ${row.channel}, ${row.source}, ${row.campaign}, ${row.device})`,
   )
-  await drizzle.execute(sql`insert into visits (kind, path, specialty_id, visitor, channel, source, campaign, device) values ${sql.join(values, sql`, `)}`)
+  await drizzle.execute(
+    sql`insert into visits (kind, path, specialty_id, visitor, channel, source, campaign, device) values ${sql.join(values, sql`, `)}`,
+  )
 }
 
 export async function flushVisits(): Promise<void> {

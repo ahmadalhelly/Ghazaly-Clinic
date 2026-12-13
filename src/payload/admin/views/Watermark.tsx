@@ -63,7 +63,13 @@ export async function WatermarkView(props: AdminViewServerProps) {
             <div className="gz-watermark-form">
               <div className="gz-field">
                 <span>لون اللوجو</span>
-                <EditSegment slug="watermark" path="tone" label="لون اللوجو" value={doc.tone} options={WATERMARK_TONES.map((value) => ({ value, label: WATERMARK_TONE_LABEL[value] }))} />
+                <EditSegment
+                  slug="watermark"
+                  path="tone"
+                  label="لون اللوجو"
+                  value={doc.tone}
+                  options={WATERMARK_TONES.map((value) => ({ value, label: WATERMARK_TONE_LABEL[value] }))}
+                />
               </div>
               <div className="gz-field">
                 <span>المكان</span>
@@ -94,9 +100,17 @@ export async function WatermarkView(props: AdminViewServerProps) {
           </EditScope>
         </Card>
         <Card title="شكلها على صورة" meta="بالإعدادات المحفوظة" span={6}>
-          {image ? <img className="gz-watermark-preview" src={image} alt="معاينة العلامة المائية على صورة من العيادة" /> : <p className="gz-muted">المعاينة مش متاحة دلوقتي.</p>}
+          {image ? (
+            <img className="gz-watermark-preview" src={image} alt="معاينة العلامة المائية على صورة من العيادة" />
+          ) : (
+            <p className="gz-muted">المعاينة مش متاحة دلوقتي.</p>
+          )}
         </Card>
-        <Card id="apply" title="الصور اللي اترفعت قبل كده" help="بيطبق الإعدادات الحالية على كل صور الموقع، ولو العلامة مقفولة بيرجّع الصور نضيفة من غير لوجو.">
+        <Card
+          id="apply"
+          title="الصور اللي اترفعت قبل كده"
+          help="بيطبق الإعدادات الحالية على كل صور الموقع، ولو العلامة مقفولة بيرجّع الصور نضيفة من غير لوجو."
+        >
           {notice && (
             <p className="gz-notice" role="status">
               {notice}

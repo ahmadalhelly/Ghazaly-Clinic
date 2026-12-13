@@ -31,7 +31,14 @@ export async function requestDeployment(formData: FormData): Promise<void> {
 
   await payload.create({
     collection: 'deployments',
-    data: { kind: parsed.data.kind, status: 'pending', tag: build.sha, fromTag: APP_VERSION, title: build.title.slice(0, 200), requestedBy: user?.id },
+    data: {
+      kind: parsed.data.kind,
+      status: 'pending',
+      tag: build.sha,
+      fromTag: APP_VERSION,
+      title: build.title.slice(0, 200),
+      requestedBy: user?.id,
+    },
     overrideAccess: true,
   })
   redirect(`${page}?notice=queued`)

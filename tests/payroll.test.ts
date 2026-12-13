@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Booking } from '@/domain/booking'
-import { callCenterShares, countCases, nextTier, statements, tierCommission, type Member, type PayrollRules } from '@/features/payroll/commission'
+import {
+  callCenterShares,
+  countCases,
+  monthRules,
+  nextTier,
+  statements,
+  tierCommission,
+  type Member,
+  type PayrollRules,
+} from '@/features/payroll/commission'
 import { stripText, visibleLines } from '@/features/payroll/wording'
 
 const tiers = [
@@ -116,5 +125,22 @@ describe('payroll wording', () => {
     expect(stripText([statement, second], 1, tiers)).toContain('عاااش يا مريم')
     expect(stripText([statement, second], 2, tiers)).toContain('وراها بـ 3')
     expect(stripText([statement, second], 2, tiers)).toContain('فاضلك 2 حالات')
+  })
+
+  it('lets a month keep its own shared-case split over the general one', () => {
+    expect(monthRules(rules, undefined)).toBe(rules)
+    expect(monthRules(rules, 'each').split).toBe('each')
+    expect(rules.split).toBe('higher')
+    const cases = {
+      byMember: new Map([
+        [1, { own: 5, referral: 0 }],
+        [2, { own: 2, referral: 0 }],
+      ]),
+      callCenter: 2,
+    }
+    const general = statements(cases, members, rules, new Map())
+    const own = statements(cases, members, monthRules(rules, 'each'), new Map())
+    expect(general.map((row) => row.callCenter)).toEqual([650, 650])
+    expect(own.map((row) => row.callCenter)).toEqual([1300, 900])
   })
 })

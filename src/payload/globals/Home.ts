@@ -14,8 +14,7 @@ export const HOME_SECTIONS = [
   { value: 'faq', label: 'الأسئلة' },
 ] as const
 
-const text = (name: string, label: string, extra: Partial<Field> = {}): Field =>
-  ({ name, label, type: 'text', localized: true, ...extra }) as Field
+const text = (name: string, label: string, extra: Partial<Field> = {}): Field => ({ name, label, type: 'text', localized: true, ...extra }) as Field
 
 const area = (name: string, label: string): Field => ({ name, label, type: 'textarea', localized: true })
 

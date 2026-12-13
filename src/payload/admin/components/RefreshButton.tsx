@@ -8,7 +8,13 @@ export function RefreshButton({ label, pendingLabel }: { label: string; pendingL
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   return (
-    <button type="button" className="gz-btn gz-btn--ghost gz-btn--sm" disabled={pending} aria-busy={pending} onClick={() => startTransition(() => router.refresh())}>
+    <button
+      type="button"
+      className="gz-btn gz-btn--ghost gz-btn--sm"
+      disabled={pending}
+      aria-busy={pending}
+      onClick={() => startTransition(() => router.refresh())}
+    >
       {pending ? pendingLabel : label}
     </button>
   )
