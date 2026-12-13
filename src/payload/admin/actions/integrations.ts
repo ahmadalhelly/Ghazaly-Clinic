@@ -9,13 +9,15 @@ import { checkNotion } from '@/lib/notion/health'
 import { forgetBookingMonths, listBookingMonths } from '@/lib/notion/months'
 import { forgetNotionToken } from '@/lib/notion/token'
 import { metaAccount, MetaRejectedError } from '@/lib/social/meta'
+import { checkAdAccount } from '@/lib/social/meta-billing'
+import { parseLinkedAccounts } from '@/domain/ad-billing'
 
 import { formatMonth } from '../labels'
 import { requirePermission } from '../session'
 
 export type ConnectionTest = { ok: boolean; detail: string }
 
-const SERVICES = ['notion', 'n8n', 'cloudflare', 'paymob', 'meta', 'social', 'claude'] as const
+const SERVICES = ['notion', 'n8n', 'cloudflare', 'paymob', 'meta', 'social', 'metaAds', 'claude'] as const
 export type TestableService = (typeof SERVICES)[number]
 
 const NOTION_PROBLEM = {
@@ -25,7 +27,7 @@ const NOTION_PROBLEM = {
   unreachable: 'نوشن مش بيرد دلوقتي. جرّب كمان دقيقة.',
 } as const
 
-const NAME: Record<Exclude<TestableService, 'notion' | 'social'>, string> = {
+const NAME: Record<Exclude<TestableService, 'notion' | 'social' | 'metaAds'>, string> = {
   n8n: 'n8n',
   cloudflare: 'Cloudflare',
   paymob: 'Paymob',
@@ -66,6 +68,19 @@ async function testSocial(token: string | null | undefined): Promise<ConnectionT
   }
 }
 
+async function testMetaAds(token: string | null | undefined, lines: string | null | undefined): Promise<ConnectionTest> {
+  const accounts = parseLinkedAccounts(lines ?? '')
+  if (!token) return { ok: false, detail: 'لسه مفيش توكن. الصقه واحفظ الأول.' }
+  if (accounts.length === 0) return { ok: false, detail: 'ضيف الحسابات الإعلانية، سطر لكل حساب: الرقم = اسمه في نوشن.' }
+  const checks = await Promise.all(accounts.map((account) => checkAdAccount(token, account.accountId)))
+  const refused = checks.filter((check) => check.problem === 'rejected').map((check) => check.accountId)
+  if (checks.some((check) => check.problem === 'unreachable')) return { ok: false, detail: 'ميتا مش بترد دلوقتي. جرّب كمان دقيقة.' }
+  if (refused.length > 0) {
+    return { ok: false, detail: `ميتا رفضت ${refused.join('، ')}. اتأكد إن الحساب متضاف للـ System User وإن التوكن بصلاحية ads_read.` }
+  }
+  return { ok: true, detail: `شايف ${checks.length} حساب: ${checks.map((check) => check.name ?? check.accountId).join('، ')}` }
+}
+
 export async function testConnection(service: TestableService): Promise<ConnectionTest> {
   const parsed = z.enum(SERVICES).safeParse(service)
   if (!parsed.success) return { ok: false, detail: 'خدمة مش معروفة' }
@@ -79,6 +94,10 @@ export async function testConnection(service: TestableService): Promise<Connecti
     case 'social': {
       const { metaPageToken } = await payload.findGlobal({ slug: 'integrations', ...reveal })
       return testSocial(metaPageToken)
+    }
+    case 'metaAds': {
+      const { metaAdsToken, metaAdAccounts } = await payload.findGlobal({ slug: 'integrations', ...reveal })
+      return testMetaAds(metaAdsToken, metaAdAccounts)
     }
     case 'n8n':
       return fromOutcome('n8n', await pingWebhook(payload))
