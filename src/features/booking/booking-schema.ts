@@ -22,6 +22,11 @@ export const bookingSchema = z
     website: z.string().max(200).optional(),
     utmSource: z.string().max(80).optional(),
     utmCampaign: z.string().max(120).optional(),
+    adClick: z
+      .string()
+      .regex(/^fb\.1\.\d{13}\.[\w-]{1,250}$/)
+      .optional()
+      .catch(undefined),
   })
   .strict()
 

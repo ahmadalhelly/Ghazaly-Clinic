@@ -1,4 +1,4 @@
-const GRAPH = 'https://graph.facebook.com/v24.0'
+export const GRAPH = 'https://graph.facebook.com/v24.0'
 const TIMEOUT_MS = 10_000
 const PAGE_SIZE = 50
 const MAX_PAGES = 6

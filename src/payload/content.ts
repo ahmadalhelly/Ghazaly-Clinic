@@ -13,4 +13,6 @@ export const getSiteSettings = cache(async () =>
 
 export const getAppearance = cache(async () => (await getPayload({ config })).findGlobal({ slug: 'appearance', depth: 1, overrideAccess: false }))
 
+export const getMarketing = cache(async () => (await getPayload({ config })).findGlobal({ slug: 'marketing', depth: 0, overrideAccess: false }))
+
 export const getNoor = cache(async () => (await getPayload({ config })).findGlobal({ slug: 'noor', depth: 0, overrideAccess: false }))

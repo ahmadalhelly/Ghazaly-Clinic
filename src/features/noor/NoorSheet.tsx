@@ -127,12 +127,13 @@ export function NoorSheet({ greeting, consent, questions, knowledge, whatsapp }:
                     small
                     label={message.action.label}
                     className={styles.action}
+                    data-ad-lead=""
                     data-book=""
                     data-book-procedure={message.action.procedure}
                   />
                 )}
                 {message.action?.kind === 'whatsapp' && (
-                  <Button variant="glass" small label={message.action.label} className={styles.action} href={whatsappLink} />
+                  <Button variant="glass" small label={message.action.label} className={styles.action} href={whatsappLink} data-ad-lead="" />
                 )}
               </div>
             ))}

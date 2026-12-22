@@ -35,9 +35,10 @@ export async function loadIntegrationStatus(req: PayloadRequest): Promise<Integr
     notion: notion ? 'ok' : 'off',
     n8n: webhook ? 'ok' : 'off',
     google: filled(integrations.googleClientId) && filled(integrations.googleClientSecret) ? 'ok' : 'off',
-    ga4: filled(marketing.ga4Id) || filled(marketing.gtmId) ? 'ok' : 'off',
+    // Google's and TikTok's code is not on the site yet, so a saved id is not a working connection.
+    ga4: filled(marketing.ga4Id) || filled(marketing.gtmId) ? 'warn' : 'off',
     meta: pixel && capi ? 'ok' : pixel || capi ? 'warn' : 'off',
-    tiktok: filled(marketing.tiktokPixelId) ? (filled(integrations.tiktokEventsToken) ? 'ok' : 'warn') : 'off',
+    tiktok: filled(marketing.tiktokPixelId) || filled(integrations.tiktokEventsToken) ? 'warn' : 'off',
     googleBusiness: filled(integrations.googleBusinessToken) ? 'ok' : 'off',
     paymob: filled(integrations.paymobApiKey) ? 'ok' : 'off',
     cloudflare: filled(integrations.cloudflareApiToken) ? 'ok' : 'off',

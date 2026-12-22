@@ -1,7 +1,8 @@
 'use server'
 
 import config from '@payload-config'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+import { after } from 'next/server'
 import { getPayload, type Payload } from 'payload'
 
 import type { Device } from '@/domain/visit'
@@ -15,6 +16,7 @@ import { declinesTracking, deviceOf, visitorKey } from '@/payload/visits/visitor
 import { bookingSchema, type BookingInput, type BookingResult } from './booking-schema'
 import { loadBranches } from './load-branches'
 import { sendSiteEvent } from './n8n-client'
+import { reportConversion } from './report-conversion'
 
 const perIp = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 })
 const perPhone = createRateLimiter({ limit: 3, windowMs: 60 * 60_000 })
@@ -60,6 +62,9 @@ export async function submitBooking(input: BookingInput): Promise<BookingResult>
     booking.requestId,
   )
   if (!sent) return { ok: false, reason: 'send' }
+
+  const isStaff = (await cookies()).has('payload-token')
+  if (tracked && !isStaff) after(() => reportConversion(payload, { eventId: booking.requestId, ip, userAgent, click: booking.adClick }))
 
   await Promise.all([closeDraft(payload, booking.requestId), tracked && recordBooking(visitor, deviceOf(userAgent), attribution)])
   await notifyTeam(payload, 'bookingRequested', { title: `حجز جديد من الموقع · ${branch.name}`, link: '/admin/bookings' })

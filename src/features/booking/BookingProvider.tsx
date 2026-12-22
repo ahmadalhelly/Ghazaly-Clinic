@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import type { Branch, BranchId } from '@/domain/branch'
+import { sendAdEvent } from '@/lib/ad-pixel'
 import { sendVisit } from '@/lib/visit-beacon'
 
 import { BookingSheet } from './BookingSheet'
@@ -63,6 +64,7 @@ export function BookingProvider({ branches, procedures, whatsapp, children }: Pr
       }
       setOpen(true)
       sendVisit({ kind: 'bookingOpen' })
+      sendAdEvent('InitiateCheckout')
     },
     [prefill],
   )

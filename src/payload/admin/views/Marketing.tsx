@@ -9,24 +9,30 @@ import { EditScope } from '../edit/EditScope'
 import { formatDay } from '../labels'
 import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
-import { Empty, Pill } from '../ui/Status'
+import { Empty, Pill, type Tone } from '../ui/Status'
 import { AdminPage, Denied } from './AdminPage'
 import { Titled } from '../ui/Help'
 
 const PIXELS = [
-  { path: 'metaPixelId', label: 'Meta Pixel', example: '1234567890123456' },
-  { path: 'gtmId', label: 'Google Tag Manager', example: 'GTM-ABC1234' },
-  { path: 'ga4Id', label: 'Google Analytics 4', example: 'G-ABC123DEF4' },
-  { path: 'tiktokPixelId', label: 'TikTok Pixel', example: 'C1ABCDEF2GHIJKL3MNOP' },
-  { path: 'snapPixelId', label: 'Snapchat Pixel', example: 'uuid' },
+  { path: 'metaPixelId', label: 'Meta Pixel', example: '1234567890123456', live: true },
+  { path: 'gtmId', label: 'Google Tag Manager', example: 'GTM-ABC1234', live: false },
+  { path: 'ga4Id', label: 'Google Analytics 4', example: 'G-ABC123DEF4', live: false },
+  { path: 'tiktokPixelId', label: 'TikTok Pixel', example: 'C1ABCDEF2GHIJKL3MNOP', live: false },
+  { path: 'snapPixelId', label: 'Snapchat Pixel', example: 'uuid', live: false },
 ] as const
+
+// Only Meta's code is on the site so far; the other ids are kept for when theirs is added.
+function pixelState(id: string | null | undefined, live: boolean): { tone: Tone; label: string } {
+  if (!id) return { tone: 'neutral', label: 'مش متحط' }
+  return live ? { tone: 'ok', label: 'شغال' } : { tone: 'warn', label: 'محفوظ بس' }
+}
 
 const EVENTS = [
   { value: 'ViewContent', label: 'زيارة صفحة عملية', hint: 'ViewContent' },
   { value: 'InitiateCheckout', label: 'فتح شيت الحجز', hint: 'InitiateCheckout' },
   { value: 'Schedule', label: 'حجز تم', hint: 'Schedule' },
   { value: 'Contact', label: 'ضغط واتساب', hint: 'Contact' },
-  { value: 'Lead', label: 'محادثة نور اتحولت لعميل', hint: 'Lead' },
+  { value: 'Lead', label: 'ضغط حجز أو واتساب من محادثة نور', hint: 'Lead' },
 ]
 
 type Toggleable = { id?: string | null; title: string; enabled?: boolean | null; detail: string }
@@ -67,28 +73,39 @@ export async function MarketingView(props: AdminViewServerProps) {
       <Intro title="التسويق والحملات" help="أكواد التتبع وروابط الحملات والعروض. يُسجَّل مع كل حجز اسم الحملة التي جاء منها." />
       <EditScope>
         <div className="gz-grid">
-          <Card title="أكواد التتبع" help="أدخل رقم التعريف (ID) فقط، ويُضاف الكود إلى الموقع تلقائيًا." span={6}>
+          <Card
+            title="أكواد التتبع"
+            help="أدخل رقم التعريف (ID) فقط. بكسل ميتا يعمل على الموقع فور الحفظ، وباقي الأكواد تُحفظ ولم تُركَّب بعد."
+            span={6}
+          >
             <div className="gz-item-list">
-              {PIXELS.map((pixel) => (
-                <div key={pixel.path} className="gz-item">
-                  <div className="gz-grow">
-                    <EditField
-                      slug="marketing"
-                      path={pixel.path}
-                      label={pixel.label}
-                      value={marketing[pixel.path]}
-                      dir="ltr"
-                      placeholder={pixel.example}
-                      maxLength={60}
-                    />
+              {PIXELS.map((pixel) => {
+                const state = pixelState(marketing[pixel.path], pixel.live)
+                return (
+                  <div key={pixel.path} className="gz-item">
+                    <div className="gz-grow">
+                      <EditField
+                        slug="marketing"
+                        path={pixel.path}
+                        label={pixel.label}
+                        value={marketing[pixel.path]}
+                        dir="ltr"
+                        placeholder={pixel.example}
+                        maxLength={60}
+                      />
+                    </div>
+                    <Pill tone={state.tone}>{state.label}</Pill>
                   </div>
-                  <Pill tone={marketing[pixel.path] ? 'ok' : 'neutral'}>{marketing[pixel.path] ? 'شغال' : 'مش متحط'}</Pill>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </Card>
 
-          <Card title="الأحداث اللي بتتبعت" help="الأحداث التي تُرسل إلى البكسل من المتصفح ومن الخادم (CAPI)." span={6}>
+          <Card
+            title="الأحداث اللي بتتبعت"
+            help="الأحداث التي تُرسل إلى بكسل ميتا. الحجز يُرسل من الخادم أيضًا عند حفظ توكن CAPI. لا يُرسل اسم العملية ولا أي بيانات للمريض."
+            span={6}
+          >
             <EditMultiToggle slug="marketing" path="events" value={marketing.events} options={EVENTS} />
           </Card>
 

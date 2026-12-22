@@ -1,3 +1,5 @@
+import { GRAPH } from '../social/meta'
+
 export type CheckOutcome = 'ok' | 'rejected' | 'unreachable'
 
 const TIMEOUT_MS = 8_000
@@ -29,7 +31,7 @@ export function checkPaymobKey(apiKey: string): Promise<CheckOutcome> {
 
 export function checkMetaPixel(pixelId: string, accessToken: string): Promise<CheckOutcome> {
   if (!/^\d{6,20}$/.test(pixelId)) return Promise.resolve('rejected')
-  const url = new URL(`https://graph.facebook.com/v21.0/${pixelId}`)
+  const url = new URL(`${GRAPH}/${pixelId}`)
   url.searchParams.set('fields', 'id')
   return probe(url.toString(), { headers: { authorization: `Bearer ${accessToken}` } }, async (response) => response.ok)
 }
