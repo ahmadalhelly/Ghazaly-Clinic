@@ -14,7 +14,22 @@ export type SectionAnchor = (typeof SECTION_ANCHORS)[number]['value']
 export const PAGE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 // Paths the site or the dashboard already own; a page with one of these slugs would never be reachable.
-export const RESERVED_SLUGS = new Set(['admin', 'api', 'consent', 'maintenance', 'privacy', 'terms', 'procedures', 'results', 'articles', 'doctor', 'media', '_next'])
+export const RESERVED_SLUGS = new Set([
+  'admin',
+  'api',
+  'consent',
+  'maintenance',
+  'privacy',
+  'terms',
+  'procedures',
+  'results',
+  'articles',
+  'doctor',
+  'branches',
+  'booking',
+  'media',
+  '_next',
+])
 
 export const ACTION_KINDS = [
   { value: 'none', label: 'من غير زرار' },
