@@ -41,7 +41,7 @@ export const BookingSettings: GlobalConfig = {
       type: 'group',
       fields: [
         { name: 'enabled', label: 'شغال', type: 'checkbox', defaultValue: true },
-        { name: 'delayMinutes', label: 'نور تكلمه بعد كام دقيقة', type: 'number', min: 15, max: 1440, defaultValue: 60 },
+        { name: 'delayMinutes', label: 'نور تكلمه بعد كام دقيقة', type: 'number', min: 1, max: 1440, defaultValue: 60 },
       ],
     },
     {

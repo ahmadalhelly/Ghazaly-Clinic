@@ -61,9 +61,9 @@
 
 .gz-board {
   display: grid;
-  grid-auto-columns: minmax(240px, 1fr);
+  grid-auto-columns: minmax(178px, 1fr);
   grid-auto-flow: column;
-  gap: 14px;
+  gap: 10px;
   padding-block-end: 6px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -73,10 +73,22 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-block-size: 320px;
-  padding: 14px;
+  min-inline-size: 0;
+  block-size: clamp(320px, 62vh, 620px);
+  padding: 12px 10px;
   border-radius: var(--gz-r-card);
   scroll-snap-align: start;
+}
+
+.gz-lane-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-block-size: 0;
+  overflow-y: auto;
+  border-radius: 14px;
+  scrollbar-width: thin;
 }
 
 .gz-lane[data-drop-target] {
@@ -86,8 +98,11 @@
 
 .gz-lane-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 4px 8px;
+  padding-inline: 4px;
   font-size: 13px;
 }
 
@@ -95,8 +110,16 @@
   font-weight: 400;
 }
 
+.gz-lane-head small {
+  flex-basis: 100%;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--gz-muted);
+}
+
 .gz-lead {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   gap: 8px;
   padding: 12px;
@@ -112,6 +135,13 @@
 
 .gz-lead b {
   font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.gz-lead__reason {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .gz-lead__meta {
@@ -120,11 +150,20 @@
   gap: 6px;
 }
 
+.gz-lead__meta .gz-tag {
+  block-size: auto;
+  min-block-size: 22px;
+  max-inline-size: 100%;
+  line-height: 1.6;
+  white-space: normal;
+}
+
 .gz-lead__foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 2px;
   font-size: 11px;
+  line-height: 1.6;
   color: var(--gz-muted);
 }
 

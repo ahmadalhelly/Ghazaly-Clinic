@@ -5,12 +5,13 @@ import { toCairoDate } from '@/lib/dates'
 import type { BookingDraft } from '@/payload-types'
 
 import { can } from '../../access/permissions'
-import { LeadBoard, type BoardLead, type BoardStage } from '../components/LeadBoard'
-import { LEAD_STAGES, stageOf } from '../data/lead-stages'
-import { dataOf, loadMonthBookings } from '../data/notion'
+import { LeadBoard, type BoardStage } from '../components/LeadBoard'
+import type { BoardLead } from '../components/LeadCard'
+import { byAppointment, followUpReason, LEAD_STAGES, stageOf, type BookingStage } from '../data/lead-stages'
+import { dataOf, loadMonthSheet } from '../data/notion'
 import { EditField, EditToggle } from '../edit/fields'
 import { EditScope } from '../edit/EditScope'
-import { BRANCH_LABEL, formatDay, SOURCE_LABEL, STATUS_LABEL } from '../labels'
+import { BRANCH_LABEL, formatDay, formatMonth, SOURCE_LABEL } from '../labels'
 import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
 import { Avatar, Empty } from '../ui/Status'
@@ -37,11 +38,12 @@ export async function LeadsView(props: AdminViewServerProps) {
       user: req.user,
       req,
     }),
-    can(req.user, 'bookings') ? loadMonthBookings(req) : null,
+    can(req.user, 'bookings') ? loadMonthSheet(req) : null,
     req.payload.findGlobal({ slug: 'booking-settings', depth: 0, req }),
   ])
 
-  const bookings = (loaded ? dataOf(loaded) : null) ?? []
+  const sheet = loaded ? dataOf(loaded) : null
+  const bookings = sheet?.bookings ?? []
   const bookingMatches = (booking: Booking) => !filter || filter.sources.includes(booking.source)
   const draftMatches = (draft: BookingDraft) => {
     if (!filter) return true
@@ -57,28 +59,33 @@ export async function LeadsView(props: AdminViewServerProps) {
     interest: draft.procedure || (draft.branch ? BRANCH_LABEL[draft.branch] : 'كشف'),
     source: draftSource(draft),
     note: DRAFT_STATUS[draft.status ?? 'open'].label,
-    when: ago(draft.createdAt, now),
+    when: `بدأ ${ago(draft.createdAt, now)}`,
     profileHref: profileHref(`draft-${draft.id}`, filter),
     draft: { id: draft.id, status: draft.status ?? 'open' },
   })
 
-  const bookingLead = (booking: Booking): BoardLead => ({
+  const bookingLead = (booking: Booking, stage: BookingStage): BoardLead => ({
     key: booking.notionPageId,
     name: booking.name || 'بدون اسم',
     phone: booking.phone,
     interest: booking.caseType ?? (booking.branch ? BRANCH_LABEL[booking.branch] : 'كشف'),
     source: SOURCE_LABEL[booking.source],
-    note: booking.date ? formatDay(booking.date) : STATUS_LABEL[booking.status],
-    when: ago(booking.createdAt, now),
+    reason: stage === 'followup' ? followUpReason(booking) : undefined,
+    note: booking.date ? `الكشف ${formatDay(booking.date)}` : 'لسه من غير ميعاد',
+    when: `اتسجل ${ago(booking.createdAt, now)}`,
     profileHref: profileHref(booking.notionPageId, filter),
     bookingId: booking.notionPageId,
   })
 
-  const staged = bookings.filter(bookingMatches).map((booking) => ({ booking, stage: stageOf(booking, today) }))
+  const matching = bookings.filter(bookingMatches)
+  const bookingLeads = (stage: BookingStage) =>
+    matching
+      .filter((booking) => stageOf(booking, today) === stage)
+      .sort(byAppointment(stage))
+      .map((booking) => bookingLead(booking, stage))
   const stages: BoardStage[] = LEAD_STAGES.map((stage) => ({
-    id: stage.id,
-    label: stage.label,
-    leads: stage.id === 'inquiry' ? drafts.map(draftLead) : staged.filter((item) => item.stage === stage.id).map((item) => bookingLead(item.booking)),
+    ...stage,
+    leads: stage.id === 'inquiry' ? drafts.map(draftLead) : bookingLeads(stage.id),
   }))
 
   const selectedKey = typeof props.searchParams?.lead === 'string' ? props.searchParams.lead : null
@@ -94,6 +101,11 @@ export async function LeadsView(props: AdminViewServerProps) {
       <Intro
         title="العملاء"
         help="رحلة كل عميل من أول تواصل حتى المتابعة بعد العملية. اسحب البطاقة بين المراحل، أو استخدم الأسهم على الهاتف."
+        lead={
+          sheet
+            ? `كل اللي حجزوا كشف في شيت ${formatMonth(sheet.month.key)} على نوشن، ومعاهم اللي بدأوا حجز على الموقع وماكملوش. كل عمود بيقول العميل واقف فين.`
+            : 'اللي بدأوا حجز على الموقع وماكملوش. كل عمود بيقول العميل واقف فين.'
+        }
         source={loaded?.state === 'ok' ? 'من الموقع ونوشن' : 'من الموقع بس لحد ما نوشن يتربط'}
       />
 
@@ -164,8 +176,9 @@ export async function LeadsView(props: AdminViewServerProps) {
                 kind="number"
                 label="بعد كام دقيقة"
                 value={bookingSettings.recovery?.delayMinutes}
-                min={15}
+                min={1}
                 max={1440}
+                hint="من دقيقة إلى 1440 دقيقة (يوم). المدة الأقل من 15 قد تصل إلى زائر ما زال يكتب بياناته."
               />
             </div>
           </Card>
