@@ -30,6 +30,12 @@
   color: var(--color-on-btn);
 }
 
+.aside {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
 .body {
   position: relative;
 }

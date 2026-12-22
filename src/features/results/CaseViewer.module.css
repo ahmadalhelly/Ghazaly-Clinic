@@ -1,0 +1,83 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-photo-bg);
+  color: var(--color-on-photo);
+  font-family: var(--font-body);
+  font-weight: 300;
+}
+
+.viewer[open] {
+  animation: appear 0.3s var(--ease);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  block-size: 100%;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.top > div {
+  min-inline-size: 0;
+}
+
+.top h2 {
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.top span {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* The frame keeps the photos' 4:5 shape and takes whichever side runs out first. */
+.frame {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.frame > * {
+  inline-size: min(100cqw, 80cqh);
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.button {
+  border-color: var(--color-photo-orb-line);
+  background: var(--color-photo-chip);
+  color: var(--color-on-photo);
+}

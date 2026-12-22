@@ -26,5 +26,6 @@ describe('page slugs', () => {
   it('keeps the site and dashboard paths reserved', () => {
     expect(RESERVED_SLUGS.has('admin')).toBe(true)
     expect(RESERVED_SLUGS.has('api')).toBe(true)
+    expect(RESERVED_SLUGS.has('results')).toBe(true)
   })
 })

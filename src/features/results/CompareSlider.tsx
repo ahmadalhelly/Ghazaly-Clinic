@@ -8,11 +8,11 @@ import { Photo } from '@/components/ui/Photo/Photo'
 import type { CaseStudy } from './load-cases'
 import styles from './Results.module.css'
 
-type Props = { study: CaseStudy; interactive: boolean }
+type Props = { study: CaseStudy; interactive: boolean; sizes?: string }
 
 // Drag the knob, click anywhere with a mouse, or use the arrow keys on the hidden range input.
 // The frame is laid out left-to-right on purpose: "before" stays on the right in both directions.
-export function CompareSlider({ study, interactive }: Props) {
+export function CompareSlider({ study, interactive, sizes = '(min-width: 721px) 340px, 76vw' }: Props) {
   const frame = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState(50)
   const [dragging, setDragging] = useState(false)
@@ -35,11 +35,11 @@ export function CompareSlider({ study, interactive }: Props) {
       }}
     >
       <div className={`${styles.side} ${styles.before}`} data-muted={study.standIn ? '' : undefined}>
-        <Photo picture={study.before} sizes="(min-width: 721px) 340px, 76vw" className={styles.media} />
+        <Photo picture={study.before} sizes={sizes} className={styles.media} />
         <span className={styles.sideLabel}>قبل</span>
       </div>
       <div className={`${styles.side} ${styles.after}`}>
-        <Photo picture={study.after} sizes="(min-width: 721px) 340px, 76vw" className={styles.media} />
+        <Photo picture={study.after} sizes={sizes} className={styles.media} />
         <span className={styles.sideLabel}>بعد</span>
       </div>
       <span className={styles.bar} />
