@@ -931,6 +931,17 @@
   cursor: pointer;
 }
 
+.gz-bulk-bar:has(.gz-daypick) {
+  align-items: flex-start;
+}
+
+.gz-bulk-bar__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .gz-bulk-bar__place input {
   position: absolute;
   opacity: 0;

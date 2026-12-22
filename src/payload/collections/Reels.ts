@@ -1,16 +1,24 @@
-import type { CollectionConfig } from 'payload'
+import type { Access, CollectionConfig } from 'payload'
 
 import { REEL_PLACEMENT_LABEL, REEL_PLACEMENTS } from '@/domain/reel'
 
 import { contentAccess } from '../access/content'
+import { publishedOrStaff } from '../access/permissions'
 import { requirePublishPermission } from '../hooks/require-publish-permission'
+
+// A scheduled reel is already published; visitors only get it once its time comes.
+const outOrStaff: Access = async (args) => {
+  const access = await publishedOrStaff(args)
+  if (typeof access === 'boolean') return access
+  return { and: [access, { or: [{ publishAt: { exists: false } }, { publishAt: { less_than_equal: new Date().toISOString() } }] }] }
+}
 
 export const Reels: CollectionConfig = {
   slug: 'reels',
   labels: { singular: 'ريل', plural: 'الريلز' },
   orderable: true,
   admin: { useAsTitle: 'title', group: 'المحتوى', defaultColumns: ['title', 'source', 'procedure', '_status'] },
-  access: contentAccess,
+  access: { ...contentAccess, read: outOrStaff },
   versions: { drafts: true, maxPerDoc: 20 },
   hooks: { beforeChange: [requirePublishPermission] },
   fields: [
@@ -72,6 +80,16 @@ export const Reels: CollectionConfig = {
       defaultValue: ['videos'],
       options: REEL_PLACEMENTS.map((value) => ({ value, label: REEL_PLACEMENT_LABEL[value] })),
       admin: { description: 'يعرض «قسم العمليات» الريل داخل تفاصيل تخصصه، لذا يجب ربطه بعملية' },
+    },
+    {
+      name: 'publishAt',
+      label: 'ينزل على الموقع في',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'لو سبته فاضي بينزل أول ما يتنشر. ميعاد جاي بيأخر ظهوره لحد وقته.',
+      },
     },
     {
       name: 'procedure',

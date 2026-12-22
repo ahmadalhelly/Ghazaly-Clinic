@@ -11,6 +11,18 @@ export function toCairoDate(instant: Date): string {
   return isoFormatter.format(instant)
 }
 
+const clockFormatter = new Intl.DateTimeFormat('en-US', { timeZone: CLINIC_TIME_ZONE, timeZoneName: 'longOffset' })
+
+function cairoOffset(instant: Date): string {
+  return clockFormatter.format(instant).match(/GMT([+-]\d{2}:\d{2})/)?.[1] ?? '+02:00'
+}
+
+// The offset is read at the resulting instant, so summer time is right even when it starts or ends before that day.
+export function cairoInstant(isoDate: string, time: string): Date {
+  const guess = new Date(`${isoDate}T${time}:00+02:00`)
+  return new Date(`${isoDate}T${time}:00${cairoOffset(guess)}`)
+}
+
 // Dates are plain YYYY-MM-DD strings in clinic time; arithmetic happens at UTC noon so DST never shifts the day.
 function atNoon(isoDate: string): Date {
   return new Date(`${isoDate}T12:00:00Z`)

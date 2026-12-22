@@ -586,6 +586,10 @@ export interface Reel {
    */
   placements?: ('videos' | 'specialty' | 'results' | 'doctor')[] | null;
   /**
+   * لو سبته فاضي بينزل أول ما يتنشر. ميعاد جاي بيأخر ظهوره لحد وقته.
+   */
+  publishAt?: string | null;
+  /**
    * يختار زر «احجز» أسفل الريل هذه العملية تلقائيًا
    */
   procedure?: (number | null) | Procedure;
@@ -1397,6 +1401,7 @@ export interface ReelsSelect<T extends boolean = true> {
   platformId?: T;
   cover?: T;
   placements?: T;
+  publishAt?: T;
   procedure?: T;
   updatedAt?: T;
   createdAt?: T;

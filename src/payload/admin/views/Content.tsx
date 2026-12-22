@@ -2,6 +2,7 @@ import type { AdminViewServerProps, PayloadRequest } from 'payload'
 import type { ReactNode } from 'react'
 
 import { titleFromCaption } from '@/features/reels/import-reels'
+import { isWaiting } from '@/domain/publish-time'
 import { toCairoDate } from '@/lib/dates'
 import type { Reel } from '@/payload-types'
 
@@ -38,6 +39,7 @@ function toPreviewReel(reel: Reel): PreviewReel {
     tag: category?.name || 'الكشف',
     cover: typeof reel.cover === 'object' && reel.cover ? (reel.cover.sizes?.card?.url ?? reel.cover.url ?? null) : null,
     draft: reel._status !== 'published',
+    waiting: isWaiting(reel.publishAt),
   }
 }
 

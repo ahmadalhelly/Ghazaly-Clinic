@@ -4,8 +4,10 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
 import { createReelDraft, draftFromLink, draftOf, importedLinks, loadPageReels, refreshReelMedia } from '@/features/reels/import-reels'
+import { DAY_TIMES, isWaiting } from '@/domain/publish-time'
 import { REEL_PLACEMENTS } from '@/domain/reel'
 import { type ReelViewCounts, viewsOfReels } from '@/features/reels/reel-views'
+import { cairoInstant } from '@/lib/dates'
 import { platformOf } from '@/lib/social/platforms'
 
 import { requirePermission } from '../session'
@@ -64,6 +66,20 @@ const statusInput = z.object({
   placements: z.array(z.enum(REEL_PLACEMENTS)).max(REEL_PLACEMENTS.length),
 })
 
+const whenInput = z.discriminatedUnion('timing', [
+  z.object({ timing: z.literal('now') }),
+  z.object({ timing: z.literal('later'), day: z.iso.date(), time: z.enum(DAY_TIMES.map((slot) => slot.value)) }),
+])
+
+// Null publishes at once; undefined means the chosen time is missing or already gone.
+function publishTime(formData: FormData): string | null | undefined {
+  const parsed = whenInput.safeParse({ timing: formData.get('timing') ?? 'now', day: formData.get('day'), time: formData.get('time') })
+  if (!parsed.success) return undefined
+  if (parsed.data.timing === 'now') return null
+  const instant = cairoInstant(parsed.data.day, parsed.data.time).toISOString()
+  return isWaiting(instant) ? instant : undefined
+}
+
 export async function setReelsStatus(formData: FormData): Promise<void> {
   const parsed = statusInput.safeParse({
     ids: formData.getAll('id'),
@@ -76,18 +92,21 @@ export async function setReelsStatus(formData: FormData): Promise<void> {
 
   const { ids, intent, placements } = parsed.data
   if (intent === 'publish' && placements.length === 0) redirect(`${admin}/reels?tab=reels&error=place`)
+  const publishAt = intent === 'publish' ? publishTime(formData) : null
+  if (publishAt === undefined) redirect(`${admin}/reels?tab=reels&error=when`)
   const status = intent === 'publish' ? 'published' : 'draft'
   for (const id of new Set(ids)) {
     await payload.update({
       collection: 'reels',
       id,
-      data: intent === 'publish' ? { _status: status, placements: [...new Set(placements)] } : { _status: status },
+      data: intent === 'publish' ? { _status: status, publishAt, placements: [...new Set(placements)] } : { _status: status, publishAt },
       locale: 'ar',
       overrideAccess: false,
       user,
     })
   }
-  redirect(`${admin}/reels?tab=reels&${intent === 'publish' ? 'published' : 'unpublished'}=${ids.length}`)
+  const done = intent === 'draft' ? 'unpublished' : publishAt ? 'scheduled' : 'published'
+  redirect(`${admin}/reels?tab=reels&${done}=${ids.length}`)
 }
 
 export async function deleteReels(formData: FormData): Promise<void> {

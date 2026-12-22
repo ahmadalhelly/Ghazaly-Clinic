@@ -1,8 +1,10 @@
 import type { PayloadRequest } from 'payload'
 
+import { isWaiting } from '@/domain/publish-time'
 import { PLATFORM_NAME } from '@/lib/social/platforms'
 import type { Home, Media, SiteSetting } from '@/payload-types'
 
+import { formatDateTime } from '../../labels'
 import { Icon, type IconName } from '../../shell/Icon'
 import { Pill } from '../../ui/Status'
 
@@ -12,6 +14,7 @@ export const PARAM_KEYS = [
   'imported',
   'published',
   'unpublished',
+  'scheduled',
   'refreshed',
   'deleted',
   'reel',
@@ -65,6 +68,7 @@ export function NewButton({ href, label }: { href: string; label: string }) {
   )
 }
 
-export function PublishState({ status }: { status?: 'draft' | 'published' | null }) {
+export function PublishState({ status, publishAt }: { status?: 'draft' | 'published' | null; publishAt?: string | null }) {
+  if (status === 'published' && publishAt && isWaiting(publishAt)) return <Pill tone="info">ينزل {formatDateTime(publishAt)}</Pill>
   return status === 'published' ? <Pill tone="ok">منشور</Pill> : <Pill>مسودة</Pill>
 }
