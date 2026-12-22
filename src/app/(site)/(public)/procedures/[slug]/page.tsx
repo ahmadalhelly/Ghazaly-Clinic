@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { ArticleRail } from '@/features/articles/ArticleRail'
+import { loadArticles } from '@/features/articles/load-articles'
 import { BranchesSection } from '@/features/branches/BranchesSection'
 import { loadProcedure } from '@/features/procedures/load-procedure'
 import { ProcedureHero } from '@/features/procedures/ProcedureHero'
@@ -40,7 +42,7 @@ export default async function ProcedurePage({ params }: Props) {
   const page = await pageOf((await params).slug)
   if (!page) notFound()
   const { procedure, specialty, chrome } = page
-  const [results, reels] = await Promise.all([loadProcedureCases(procedure.id), loadReels()])
+  const [results, reels, articles] = await Promise.all([loadProcedureCases(procedure.id), loadReels(), loadArticles()])
   const videos = reels.filter((reel) => reel.procedureId === procedure.id && reel.video !== null)
 
   return (
@@ -69,6 +71,7 @@ export default async function ProcedurePage({ params }: Props) {
           skipTo="#branches"
         />
       )}
+      <ArticleRail title={`مقالات عن ${procedure.title}`} articles={articles.filter((entry) => entry.procedureId === procedure.id)} />
       <BranchesSection heading={{ eyebrow: 'الكشف', title: 'احجز كشفك في أقرب فرع.' }} branches={chrome.branches} vip={null} />
       <RelatedProcedures specialty={specialty.name} procedures={specialty.procedures.filter((entry) => entry.slug !== procedure.slug)} />
     </>

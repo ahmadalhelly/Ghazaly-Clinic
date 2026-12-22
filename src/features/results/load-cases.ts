@@ -2,10 +2,9 @@ import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
+import type { Filter } from '@/components/ui/FilterChips/FilterChips'
 import type { Picture } from '@/domain/media'
 import { standIn, toPicture } from '@/lib/media'
-
-export type CaseFilter = { key: string; label: string }
 
 export type CaseStudy = {
   id: string
@@ -19,12 +18,12 @@ export type CaseStudy = {
   standIn: boolean
 }
 
-export type Results = { filters: CaseFilter[]; cases: CaseStudy[] }
+export type Results = { filters: Filter[]; cases: CaseStudy[] }
 
 const RAIL_LIMIT = 48
 const PAGE_LIMIT = 200
 
-const STAND_IN_FILTERS: CaseFilter[] = [
+const STAND_IN_FILTERS: Filter[] = [
   { key: 'body', label: 'الجسم' },
   { key: 'face', label: 'الوجه والجفون' },
   { key: 'nose', label: 'الأنف' },

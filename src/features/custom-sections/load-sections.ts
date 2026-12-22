@@ -3,18 +3,10 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { isSafeHref, type CustomSection, type SectionAction, type SectionBlock } from '@/domain/custom-section'
-import type { Picture } from '@/domain/media'
-import { toPicture } from '@/lib/media'
-import type { Media, Page, SiteSection } from '@/payload-types'
+import { pictureOf } from '@/lib/media'
+import type { Page, SiteSection } from '@/payload-types'
 
 type ActionFields = { kind?: string | null; label?: string | null; href?: string | null } | null | undefined
-
-const NO_PICTURE: Picture = { src: '', alt: '', width: 1, height: 1 }
-
-function pictureOf(media: number | Media | null | undefined): Picture | null {
-  const picture = toPicture(media, NO_PICTURE)
-  return picture.src ? picture : null
-}
 
 function actionOf(fields: ActionFields, whatsapp: string, procedure: string): SectionAction | null {
   const label = fields?.label?.trim()

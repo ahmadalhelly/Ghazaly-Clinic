@@ -1,0 +1,55 @@
+.prose {
+  max-inline-size: 42em;
+  color: var(--color-ink-soft);
+  font-size: 17px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.prose > :first-child {
+  margin-block-start: 0;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin-block: 40px 12px;
+  color: var(--color-ink);
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.4;
+}
+
+.prose h3,
+.prose h4 {
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin-block: 0 16px;
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.4em;
+}
+
+.prose a {
+  color: var(--color-ink);
+}
+
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  inline-size: 100%;
+  max-inline-size: calc(78svh * var(--ratio));
+  margin-block: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--color-photo-bg);
+  cursor: zoom-in;
+}

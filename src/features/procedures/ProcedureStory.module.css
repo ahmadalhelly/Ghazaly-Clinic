@@ -5,61 +5,6 @@
   padding-block: clamp(40px, 6vw, 88px);
 }
 
-.body {
-  max-inline-size: 42em;
-  color: var(--color-ink-soft);
-  font-size: 17px;
-  line-height: 2;
-  overflow-wrap: anywhere;
-}
-
-.body > :first-child {
-  margin-block-start: 0;
-}
-
-.body h2,
-.body h3,
-.body h4 {
-  margin-block: 40px 12px;
-  color: var(--color-ink);
-  font-size: clamp(24px, 2.4vw, 32px);
-  line-height: 1.4;
-}
-
-.body h3,
-.body h4 {
-  font-size: 20px;
-  font-weight: 400;
-}
-
-.body p,
-.body ul,
-.body ol {
-  margin-block: 0 16px;
-}
-
-.body ul,
-.body ol {
-  padding-inline-start: 1.4em;
-}
-
-.body a {
-  color: var(--color-ink);
-}
-
-.photo {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  inline-size: 100%;
-  margin-block: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 20px;
-  background: var(--color-photo-bg);
-  cursor: zoom-in;
-}
-
 .side {
   display: grid;
   align-content: start;

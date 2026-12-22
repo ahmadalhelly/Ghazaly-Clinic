@@ -7,6 +7,7 @@ import { SiteHeader, type NavLink } from '@/components/layout/SiteHeader/SiteHea
 import { StaffDoor } from '@/components/layout/StaffDoor/StaffDoor'
 import { ToastHost } from '@/components/layout/Toast/ToastHost'
 import { DialFeedback } from '@/components/ui/Dial/DialFeedback'
+import { loadArticles } from '@/features/articles/load-articles'
 import { BookingProvider } from '@/features/booking/BookingProvider'
 import { loadFooterPages } from '@/features/custom-sections/load-sections'
 import { NoorSheet } from '@/features/noor/NoorSheet'
@@ -40,9 +41,10 @@ const lines = (text: string | null | undefined) =>
     .filter(Boolean)
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [{ settings, appearance, home, noor, branches, specialties, logos, socials }, footerPages, staff] = await Promise.all([
+  const [{ settings, appearance, home, noor, branches, specialties, logos, socials }, footerPages, articles, staff] = await Promise.all([
     loadChrome(),
     loadFooterPages(),
+    loadArticles(),
     isStaffVisitor(),
   ])
   const showNoor = noor.enabledOnSite !== false
@@ -64,7 +66,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
           phone={settings.phone ?? null}
           whatsapp={settings.whatsapp}
           socials={socials}
-          pages={footerPages}
+          pages={articles.length > 0 ? [{ href: '/articles', label: 'المقالات' }, ...footerPages] : footerPages}
         />
         <BottomNav start={TABS_START} end={TABS_END} />
         <BackToTop />

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { hasText, isListed, toProcedureDetails } from '@/features/procedures/procedure-details'
+import { isListed, toProcedureDetails } from '@/features/procedures/procedure-details'
+import { hasText } from '@/lib/rich-text'
 import type { Media, Procedure } from '@/payload-types'
 
 const paragraph = (text: string) => ({ type: 'paragraph', version: 1, children: text ? [{ type: 'text', version: 1, text }] : [] })
