@@ -842,6 +842,12 @@ fieldset.gz-field > legend {
   white-space: nowrap;
 }
 
+/* A name in <bdi> is already isolated; plaintext then finds no letters of its own and falls back to the left edge. */
+.gz-list-row b:has(> bdi),
+.gz-item b:has(> bdi) {
+  unicode-bidi: normal;
+}
+
 .gz-list-row small {
   font-size: 12px;
   color: var(--gz-muted);
