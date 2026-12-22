@@ -1,0 +1,214 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding-block: clamp(28px, 6vw, 72px) clamp(40px, 6vw, 88px);
+}
+
+.glow {
+  position: absolute;
+  inset-block-start: -10%;
+  inset-inline-end: -12%;
+  z-index: -1;
+  inline-size: 760px;
+  block-size: 760px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-glow), transparent 68%);
+  pointer-events: none;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-inline-size: 0;
+}
+
+.name {
+  display: grid;
+  gap: 8px;
+}
+
+.name h1 {
+  font-size: clamp(38px, 5.4vw, 76px);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.role {
+  color: var(--color-muted);
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.6;
+}
+
+.text {
+  max-inline-size: 32em;
+  color: var(--color-ink-soft);
+  font-size: 17px;
+  line-height: 1.95;
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--color-line);
+}
+
+.facts dt {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  padding-block: clamp(32px, 6vw, 88px);
+}
+
+.words {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  min-inline-size: 0;
+}
+
+.words > p {
+  max-inline-size: 40em;
+  color: var(--color-ink-soft);
+  font-size: 17px;
+  line-height: 2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.words blockquote {
+  max-inline-size: 26em;
+  margin: 12px 0;
+  padding-inline-start: 22px;
+  border-inline-start: 1px solid var(--color-ink);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+.career h2 {
+  margin-block-end: 24px;
+  font-size: clamp(26px, 2.6vw, 36px);
+}
+
+.career ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.career li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding-block-end: 28px;
+  padding-inline-start: 28px;
+  border-inline-start: 1px solid var(--color-line);
+}
+
+.career li:last-child {
+  padding-block-end: 0;
+}
+
+.career li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: -5px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.period {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.career b {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.place {
+  color: var(--color-ink-soft);
+  font-size: 15px;
+}
+
+/* On phones the doctor's face comes before the words. */
+@media (max-width: 900px) {
+  .hero {
+    padding-block-start: 16px;
+  }
+
+  .photo {
+    order: -1;
+  }
+
+  .photo > * {
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .actions > * {
+    flex: 1;
+    padding-inline: 16px;
+  }
+}
+
+@media (min-width: 901px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+}
+
+@media (min-width: 1001px) {
+  .story[data-split] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(48px, 6vw, 96px);
+  }
+}

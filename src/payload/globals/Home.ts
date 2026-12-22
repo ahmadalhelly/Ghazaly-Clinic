@@ -96,6 +96,40 @@ export const Home: GlobalConfig = {
             area('text', 'النبذة'),
             area('quote', 'كلمة الدكتور'),
             {
+              name: 'story',
+              label: 'السيرة الكاملة',
+              type: 'textarea',
+              localized: true,
+              admin: { description: 'تظهر في صفحة الدكتور. سطر فاضي بين كل فقرة والتانية.' },
+            },
+            {
+              name: 'career',
+              label: 'المسيرة والمؤهلات',
+              type: 'array',
+              maxRows: 20,
+              admin: { description: 'الأحدث فوق. اكتب المؤهلات الموثقة بس.' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'period', label: 'السنة', type: 'text' },
+                    text('title', 'المؤهل أو المنصب', { required: true }),
+                    text('place', 'المكان'),
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'gallery',
+              label: 'صور صفحة الدكتور',
+              type: 'upload',
+              relationTo: 'media',
+              hasMany: true,
+              maxRows: 12,
+              filterOptions: { purpose: { equals: 'site' }, mimeType: { contains: 'image/' } },
+              admin: { description: 'تظهر بعد الصورة الرئيسية. اسحب لتغيير الترتيب.' },
+            },
+            {
               name: 'facts',
               label: 'معلومات سريعة',
               type: 'array',

@@ -32,6 +32,7 @@ import * as migration_20261213_200751_member_suspend from './20261213_200751_mem
 import * as migration_20261213_204352_member_extra_permissions from './20261213_204352_member_extra_permissions';
 import * as migration_20261213_212620_monthly_share_split from './20261213_212620_monthly_share_split';
 import * as migration_20261222_071651_procedure_gallery from './20261222_071651_procedure_gallery';
+import * as migration_20261222_125412_doctor_profile from './20261222_125412_doctor_profile';
 
 export const migrations = [
   {
@@ -202,6 +203,11 @@ export const migrations = [
   {
     up: migration_20261222_071651_procedure_gallery.up,
     down: migration_20261222_071651_procedure_gallery.down,
-    name: '20261222_071651_procedure_gallery'
+    name: '20261222_071651_procedure_gallery',
+  },
+  {
+    up: migration_20261222_125412_doctor_profile.up,
+    down: migration_20261222_125412_doctor_profile.down,
+    name: '20261222_125412_doctor_profile'
   },
 ];

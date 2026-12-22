@@ -106,7 +106,7 @@ export async function Specialties({ req, admin, home }: Context) {
   )
 }
 
-export async function Doctor({ home, site }: Context) {
+export async function Doctor({ home, site, admin }: Context) {
   return (
     <Card title="عن الدكتور">
       <div className="gz-fields">
@@ -119,7 +119,7 @@ export async function Doctor({ home, site }: Context) {
       <div className="gz-fields">
         <EditField slug="home" path="doctor.quote" kind="area" label="كلمة الدكتور" value={home.doctor?.quote} />
       </div>
-      <p className="gz-muted">المؤهلات والمعلومات السريعة</p>
+      <p className="gz-muted">معلومات سريعة</p>
       <EditList
         slug="home"
         path="doctor.facts"
@@ -131,6 +131,42 @@ export async function Doctor({ home, site }: Context) {
         blank={{ label: '', value: '' }}
         addLabel="سطر جديد"
       />
+      <p className="gz-muted">صفحة الدكتور: لينك «السيرة الكاملة» بيظهر في الرئيسية أول ما تكتب السيرة أو المؤهلات.</p>
+      <div className="gz-fields">
+        <EditField
+          slug="home"
+          path="doctor.story"
+          kind="area"
+          label="السيرة الكاملة"
+          value={home.doctor?.story}
+          maxLength={5000}
+          hint="سطر فاضي بين كل فقرة والتانية."
+        />
+      </div>
+      <p className="gz-muted">المسيرة والمؤهلات، الأحدث فوق</p>
+      <EditList
+        slug="home"
+        path="doctor.career"
+        wrap
+        rows={(home.doctor?.career ?? []).map(({ id, period, title, place }) => ({ id, period: period ?? '', title, place: place ?? '' }))}
+        columns={[
+          { name: 'period', kind: 'text', label: 'السنة', width: 96 },
+          { name: 'title', kind: 'text', label: 'المؤهل أو المنصب' },
+          { name: 'place', kind: 'text', label: 'المكان' },
+        ]}
+        blank={{ period: '', title: '', place: '' }}
+        addLabel="مؤهل جديد"
+      />
+      <div className="gz-list-row">
+        <Thumb media={home.doctor?.photo} icon="image" />
+        <span className="gz-grow">
+          <b>صور الدكتور</b>
+          <small>الصورة الرئيسية ومعرض صفحة الدكتور</small>
+        </span>
+        <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/globals/home`}>
+          غيّر الصور
+        </a>
+      </div>
     </Card>
   )
 }

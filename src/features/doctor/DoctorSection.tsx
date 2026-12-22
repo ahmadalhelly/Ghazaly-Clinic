@@ -17,10 +17,11 @@ type Props = {
   quote: string
   facts: { label: string; value: string }[]
   slogan: string
+  hasPage: boolean
   videos?: ReactNode
 }
 
-export function DoctorSection({ photo, name, role, eyebrow, title, text, quote, facts, slogan, videos }: Props) {
+export function DoctorSection({ photo, name, role, eyebrow, title, text, quote, facts, slogan, hasPage, videos }: Props) {
   return (
     <Section id="doctor" className={styles.section}>
       <div className={styles.grid}>
@@ -50,7 +51,7 @@ export function DoctorSection({ photo, name, role, eyebrow, title, text, quote, 
             </dl>
           )}
           {videos}
-          <LinkLine href="#doctor" data-toast="soon" label="السيرة الكاملة" className={styles.more} />
+          {hasPage && <LinkLine href="/doctor" label="السيرة الكاملة" className={styles.more} />}
         </div>
       </div>
     </Section>
