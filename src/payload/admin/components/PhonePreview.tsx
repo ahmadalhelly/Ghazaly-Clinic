@@ -4,7 +4,7 @@ import { useStagedValue } from '../edit/EditScope'
 
 type Counter = { id?: string | null; value?: unknown; suffix?: unknown; label?: unknown; visible?: unknown }
 
-export type PreviewReel = { id: string; title: string; tag: string; cover: string | null; draft: boolean }
+export type PreviewReel = { id: string; title: string; tag: string; cover: string | null; draft: boolean; waiting?: boolean }
 
 type Props = {
   hero: { eyebrow?: string | null; title?: string | null; text?: string | null; primaryCta?: string | null }
@@ -31,6 +31,7 @@ function FocusedReel({ reel }: { reel: PreviewReel }) {
         </div>
       </div>
       {reel.draft && <small>مسودة · غير ظاهرة على الموقع</small>}
+      {!reel.draft && reel.waiting && <small>مجدول · لسه ما ظهرش على الموقع</small>}
     </div>
   )
 }

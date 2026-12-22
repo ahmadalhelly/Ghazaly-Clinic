@@ -3,6 +3,7 @@ import type { Reel } from '@/payload-types'
 
 import { addReelFromLink, deleteReels, pullReelMedia, setReelsStatus } from '../../actions/content'
 import { ConfirmButton } from '../../components/ConfirmButton'
+import { ReelPublish } from '../../components/ReelPublish'
 import { ReelViews, ReelViewsScope } from '../../components/ReelViews'
 import { SelectAll } from '../../components/SelectAll'
 import { Icon } from '../../shell/Icon'
@@ -16,6 +17,7 @@ const REEL_ERROR: Record<string, string> = {
   link: 'الرابط لازم يكون من فيسبوك أو إنستجرام أو تيك توك أو يوتيوب',
   pick: 'اختار ريل واحد على الأقل (لحد 20 مرة واحدة)',
   place: 'اختار قسم واحد على الأقل تنشر فيه',
+  when: 'اختار يوم وساعة لسه ما جوش',
   meta: 'فيسبوك ما ردش. جرّب تاني أو راجع توكن الصفحة في التكاملات.',
 }
 
@@ -31,6 +33,8 @@ function reelNotice(params: Params): string | null {
   const unpublished = count(params.unpublished)
   if (imported !== null) return imported > 0 ? `اتضاف ${imported} ريل كمسودة. علّم عليهم وانشرهم مرة واحدة.` : 'الريلز دي كانت موجودة قبل كده.'
   if (published !== null) return `اتنشر ${published} ريل على الموقع.`
+  const scheduled = count(params.scheduled)
+  if (scheduled !== null) return `تمام، ${scheduled} ريل مستني ميعاده وهيظهر على الموقع لوحده.`
   const refreshed = count(params.refreshed)
   if (refreshed !== null) return refreshed > 0 ? `${refreshed} ريل بقوا بيشتغلوا على الموقع من فيسبوك.` : 'مالقيتش الريلز دي على الصفحة.'
   if (unpublished !== null) return `${unpublished} ريل رجعوا مسودة ومش ظاهرين على الموقع.`
@@ -78,10 +82,7 @@ export async function Reels({ req, admin, params }: Context) {
                   </label>
                 ))}
               </fieldset>
-              <button type="submit" name="intent" value="publish" className="gz-btn gz-btn--book gz-btn--sm">
-                <Icon name="check" />
-                انشر المختار
-              </button>
+              <ReelPublish />
               <button type="submit" name="intent" value="draft" className="gz-btn gz-btn--ghost gz-btn--sm">
                 رجّعه مسودة
               </button>
@@ -114,7 +115,7 @@ export async function Reels({ req, admin, params }: Context) {
                         <Icon name="eye" />
                         معاينة
                       </a>
-                      <PublishState status={doc._status} />
+                      <PublishState status={doc._status} publishAt={doc.publishAt} />
                     </div>
                   </div>
                 ))}
