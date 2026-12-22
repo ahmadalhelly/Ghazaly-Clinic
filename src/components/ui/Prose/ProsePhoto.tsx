@@ -1,21 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 
 import { Photo } from '@/components/ui/Photo/Photo'
 import { PhotoViewer } from '@/components/ui/PhotoViewer/PhotoViewer'
 import type { Picture } from '@/domain/media'
 
-import styles from './ProcedureStory.module.css'
+import styles from './Prose.module.css'
 
-export function StoryPhoto({ picture }: { picture: Picture }) {
+export function ProsePhoto({ picture }: { picture: Picture }) {
   const [viewing, setViewing] = useState<number | null>(null)
   return (
     <>
       <button
         type="button"
         className={styles.photo}
-        style={{ aspectRatio: `${picture.width} / ${picture.height}` }}
+        style={{ aspectRatio: 'var(--ratio)', '--ratio': picture.width / picture.height } as CSSProperties}
         aria-label={`كبّر الصورة: ${picture.alt}`}
         onClick={() => setViewing(0)}
       >

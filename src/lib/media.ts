@@ -16,6 +16,18 @@ export function toPicture(media: Media | number | null | undefined, fallback: Pi
   }
 }
 
+const NO_PICTURE: Picture = { src: '', alt: '', width: 1, height: 1 }
+
+export function pictureOf(media: number | Media | null | undefined): Picture | null {
+  const picture = toPicture(media, NO_PICTURE)
+  return picture.src ? picture : null
+}
+
+// Before/after photos are left out: only the results sections ask the visitor first and check the patient's consent.
+export function sitePhoto(media: number | Media | null | undefined): Picture | null {
+  return typeof media === 'object' && media?.purpose === 'site' ? pictureOf(media) : null
+}
+
 // Payload prefixes uploads with the public site URL; next/image only optimizes same-origin paths without remotePatterns.
 export function sitePath(url: string): string {
   if (url.startsWith('/')) return url

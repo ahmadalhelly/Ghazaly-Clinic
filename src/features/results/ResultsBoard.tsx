@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { useRef, useState, type ReactNode } from 'react'
 
 import { RailDial } from '@/components/ui/Dial/RailDial'
+import { ALL, FilterChips } from '@/components/ui/FilterChips/FilterChips'
 import { IconButton } from '@/components/ui/IconButton/IconButton'
 import { railClass } from '@/components/ui/Rail/Rail'
 
-import { ALL_CASES, CaseFilters } from './CaseFilters'
 import { CaseViewer } from './CaseViewer'
 import { CompareSlider } from './CompareSlider'
 import type { Results } from './load-cases'
@@ -20,9 +20,9 @@ type Props = { results: Results; gateText: string; showSound: boolean; videos?: 
 export function ResultsBoard({ results, gateText, showSound, videos }: Props) {
   const rail = useRef<HTMLDivElement>(null)
   const [agreed, setAgreed] = useState(false)
-  const [filter, setFilter] = useState(ALL_CASES)
+  const [filter, setFilter] = useState(ALL)
   const [openId, setOpenId] = useState<string | null>(null)
-  const isShown = (key: string) => filter === ALL_CASES || key === filter
+  const isShown = (key: string) => filter === ALL || key === filter
 
   const pick = (key: string) => {
     setFilter(key)
@@ -31,7 +31,7 @@ export function ResultsBoard({ results, gateText, showSound, videos }: Props) {
 
   return (
     <>
-      <CaseFilters filters={results.filters} active={filter} onPick={pick} />
+      <FilterChips label="تصفية النتائج" filters={results.filters} active={filter} onPick={pick} />
       <div className={styles.body} data-agreed={agreed ? '' : undefined}>
         <div className={`${railClass({ centeredOnPhone: true })} ${styles.board}`} ref={rail} aria-hidden={!agreed} inert={!agreed}>
           {results.cases.map((study) => (

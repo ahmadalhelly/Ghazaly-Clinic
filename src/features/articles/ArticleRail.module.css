@@ -1,0 +1,20 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-block: clamp(40px, 6vw, 88px);
+}
+
+.section h2 {
+  font-size: clamp(28px, 3vw, 42px);
+}
+
+.rail {
+  grid-auto-columns: 72vw;
+}
+
+@media (min-width: 721px) {
+  .rail {
+    grid-auto-columns: calc((100% - 40px) / 3);
+  }
+}

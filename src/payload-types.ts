@@ -720,6 +720,9 @@ export interface Article {
     [k: string]: unknown;
   };
   procedure?: (number | null) | Procedure;
+  /**
+   * لو سبته فاضي بيتسجل يوم النشر. تاريخ جاي بيأخر ظهور المقال لحد يومه.
+   */
   publishedAt?: string | null;
   /**
    * حروف إنجليزية وشرطات فقط، مثل: vaser-liposuction
