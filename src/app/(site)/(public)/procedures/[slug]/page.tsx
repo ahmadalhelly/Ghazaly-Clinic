@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${procedure.title} · ${specialty.name}`,
     exactTitle: procedure.seo.title,
     description: procedure.seo.description || procedure.summary || specialty.summary,
-    image: procedure.seo.image ?? procedure.photo ?? specialty.photo,
+    image: procedure.seo.image ?? procedure.photos[0] ?? specialty.photo,
     noIndex: !procedure.isListed,
   })
 }
@@ -50,7 +50,7 @@ export default async function ProcedurePage({ params }: Props) {
         term={procedure.term}
         specialty={specialty.name}
         summary={procedure.summary || specialty.summary}
-        photo={procedure.photo ?? specialty.photo}
+        photos={procedure.photos.length > 0 ? procedure.photos : [specialty.photo]}
         facts={procedure.facts}
         whatsapp={chrome.settings.whatsapp}
       />

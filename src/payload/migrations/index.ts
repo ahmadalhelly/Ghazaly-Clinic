@@ -1,36 +1,37 @@
-import * as migration_20261123_231830_initial from './20261123_231830_initial'
-import * as migration_20261124_085133_maintenance_schedule from './20261124_085133_maintenance_schedule'
-import * as migration_20261124_220354_google_backups from './20261124_220354_google_backups'
-import * as migration_20261125_010000_admin_integrations from './20261125_010000_admin_integrations'
-import * as migration_20261126_033347_site_front from './20261126_033347_site_front'
-import * as migration_20261126_101312_booking_sheet_link from './20261126_101312_booking_sheet_link'
-import * as migration_20261126_152616_reel_import from './20261126_152616_reel_import'
-import * as migration_20261126_154819_reel_placements from './20261126_154819_reel_placements'
-import * as migration_20261126_155916_reel_platform_id from './20261126_155916_reel_platform_id'
-import * as migration_20261126_160650_reel_more_placements from './20261126_160650_reel_more_placements'
-import * as migration_20261126_165840_custom_sections_pages from './20261126_165840_custom_sections_pages'
-import * as migration_20261210_201249_team_invites_updates from './20261210_201249_team_invites_updates'
-import * as migration_20261210_213507_security_activity_alerts from './20261210_213507_security_activity_alerts'
-import * as migration_20261210_215945_watermark_writing_visits from './20261210_215945_watermark_writing_visits'
-import * as migration_20261211_111317_permission_overrides from './20261211_111317_permission_overrides'
-import * as migration_20261211_112735_finance_permission from './20261211_112735_finance_permission'
-import * as migration_20261211_155619_report_sections from './20261211_155619_report_sections'
-import * as migration_20261211_191520_alert_events from './20261211_191520_alert_events'
-import * as migration_20261211_221313_security_hardening from './20261211_221313_security_hardening'
-import * as migration_20261211_224107_payroll from './20261211_224107_payroll'
-import * as migration_20261212_015539_shared_cases from './20261212_015539_shared_cases'
-import * as migration_20261212_092726_security_alerts from './20261212_092726_security_alerts'
-import * as migration_20261212_093914_staff_presence from './20261212_093914_staff_presence'
-import * as migration_20261212_094000_presence_for_presets from './20261212_094000_presence_for_presets'
-import * as migration_20261212_100542_staff_photo from './20261212_100542_staff_photo'
-import * as migration_20261213_133322_case_review_alert from './20261213_133322_case_review_alert'
-import * as migration_20261213_145355_case_decisions from './20261213_145355_case_decisions'
-import * as migration_20261213_164717_meta_billing from './20261213_164717_meta_billing'
-import * as migration_20261213_173405_meta_compare from './20261213_173405_meta_compare'
-import * as migration_20261213_192938_report_default_period from './20261213_192938_report_default_period'
-import * as migration_20261213_200751_member_suspend from './20261213_200751_member_suspend'
-import * as migration_20261213_204352_member_extra_permissions from './20261213_204352_member_extra_permissions'
-import * as migration_20261213_212620_monthly_share_split from './20261213_212620_monthly_share_split'
+import * as migration_20261123_231830_initial from './20261123_231830_initial';
+import * as migration_20261124_085133_maintenance_schedule from './20261124_085133_maintenance_schedule';
+import * as migration_20261124_220354_google_backups from './20261124_220354_google_backups';
+import * as migration_20261125_010000_admin_integrations from './20261125_010000_admin_integrations';
+import * as migration_20261126_033347_site_front from './20261126_033347_site_front';
+import * as migration_20261126_101312_booking_sheet_link from './20261126_101312_booking_sheet_link';
+import * as migration_20261126_152616_reel_import from './20261126_152616_reel_import';
+import * as migration_20261126_154819_reel_placements from './20261126_154819_reel_placements';
+import * as migration_20261126_155916_reel_platform_id from './20261126_155916_reel_platform_id';
+import * as migration_20261126_160650_reel_more_placements from './20261126_160650_reel_more_placements';
+import * as migration_20261126_165840_custom_sections_pages from './20261126_165840_custom_sections_pages';
+import * as migration_20261210_201249_team_invites_updates from './20261210_201249_team_invites_updates';
+import * as migration_20261210_213507_security_activity_alerts from './20261210_213507_security_activity_alerts';
+import * as migration_20261210_215945_watermark_writing_visits from './20261210_215945_watermark_writing_visits';
+import * as migration_20261211_111317_permission_overrides from './20261211_111317_permission_overrides';
+import * as migration_20261211_112735_finance_permission from './20261211_112735_finance_permission';
+import * as migration_20261211_155619_report_sections from './20261211_155619_report_sections';
+import * as migration_20261211_191520_alert_events from './20261211_191520_alert_events';
+import * as migration_20261211_221313_security_hardening from './20261211_221313_security_hardening';
+import * as migration_20261211_224107_payroll from './20261211_224107_payroll';
+import * as migration_20261212_015539_shared_cases from './20261212_015539_shared_cases';
+import * as migration_20261212_092726_security_alerts from './20261212_092726_security_alerts';
+import * as migration_20261212_093914_staff_presence from './20261212_093914_staff_presence';
+import * as migration_20261212_094000_presence_for_presets from './20261212_094000_presence_for_presets';
+import * as migration_20261212_100542_staff_photo from './20261212_100542_staff_photo';
+import * as migration_20261213_133322_case_review_alert from './20261213_133322_case_review_alert';
+import * as migration_20261213_145355_case_decisions from './20261213_145355_case_decisions';
+import * as migration_20261213_164717_meta_billing from './20261213_164717_meta_billing';
+import * as migration_20261213_173405_meta_compare from './20261213_173405_meta_compare';
+import * as migration_20261213_192938_report_default_period from './20261213_192938_report_default_period';
+import * as migration_20261213_200751_member_suspend from './20261213_200751_member_suspend';
+import * as migration_20261213_204352_member_extra_permissions from './20261213_204352_member_extra_permissions';
+import * as migration_20261213_212620_monthly_share_split from './20261213_212620_monthly_share_split';
+import * as migration_20261222_071651_procedure_gallery from './20261222_071651_procedure_gallery';
 
 export const migrations = [
   {
@@ -198,4 +199,9 @@ export const migrations = [
     down: migration_20261213_212620_monthly_share_split.down,
     name: '20261213_212620_monthly_share_split',
   },
-]
+  {
+    up: migration_20261222_071651_procedure_gallery.up,
+    down: migration_20261222_071651_procedure_gallery.down,
+    name: '20261222_071651_procedure_gallery'
+  },
+];

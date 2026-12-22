@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { hasText, isListed, toProcedureDetails } from '@/features/procedures/procedure-details'
-import type { Procedure } from '@/payload-types'
+import type { Media, Procedure } from '@/payload-types'
 
 const paragraph = (text: string) => ({ type: 'paragraph', version: 1, children: text ? [{ type: 'text', version: 1, text }] : [] })
 const bodyOf = (text: string): Procedure['body'] => ({
@@ -20,7 +20,7 @@ const procedure: Procedure = {
 describe('procedure page', () => {
   it('leaves out everything the clinic has not written yet', () => {
     const details = toProcedureDetails({ ...procedure, body: bodyOf(''), duration: ' ' })
-    expect(details).toMatchObject({ specialtyId: 3, summary: '', photo: null, facts: [], body: null, questions: [] })
+    expect(details).toMatchObject({ specialtyId: 3, summary: '', photos: [], facts: [], body: null, questions: [] })
   })
 
   it('keeps the facts that are filled in', () => {
@@ -33,6 +33,13 @@ describe('procedure page', () => {
     expect(isListed({ body: bodyOf('') })).toBe(false)
     expect(isListed({ body: bodyOf('الشرح') })).toBe(true)
     expect(isListed({ body: bodyOf('الشرح'), seo: { noIndex: true } })).toBe(false)
+  })
+
+  it('shows the main photo then the gallery, without repeats or before/after photos', () => {
+    const media = (id: number, purpose: Media['purpose'] = 'site') =>
+      ({ id, alt: 'صورة', purpose, url: `/api/media/file/${id}.webp`, width: 800, height: 1000, mimeType: 'image/webp' }) as Media
+    const details = toProcedureDetails({ ...procedure, image: media(1), gallery: [media(1), media(2), media(3, 'caseStudy'), 4] })
+    expect(details.photos.map((photo) => photo.src)).toEqual(['/api/media/file/1.webp', '/api/media/file/2.webp'])
   })
 
   it('counts nested text and pictures as content', () => {

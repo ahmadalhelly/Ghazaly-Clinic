@@ -16,7 +16,7 @@ export type ProcedureDetails = {
   term: string
   specialtyId: number
   summary: string
-  photo: Picture | null
+  photos: Picture[]
   facts: ProcedureFact[]
   body: SerializedEditorState | null
   questions: ProcedureQuestion[]
@@ -24,7 +24,7 @@ export type ProcedureDetails = {
   isListed: boolean
 }
 
-function pictureOf(media: number | Media | null | undefined): Picture | null {
+export function pictureOf(media: number | Media | null | undefined): Picture | null {
   const picture = toPicture(media, NO_PICTURE)
   return picture.src ? picture : null
 }
@@ -42,6 +42,13 @@ export function isListed(doc: Pick<Procedure, 'body' | 'seo'>): boolean {
   return doc.seo?.noIndex !== true && hasText(doc.body?.root)
 }
 
+// Before/after photos never come in through the gallery: only their own section checks the patient's consent.
+function photosOf(doc: Procedure): Picture[] {
+  const gallery = (doc.gallery ?? []).filter((media) => typeof media === 'object' && media.purpose === 'site')
+  const photos = [doc.image, ...gallery].flatMap((media) => pictureOf(media) ?? [])
+  return photos.filter((photo, k) => photos.findIndex((other) => other.src === photo.src) === k)
+}
+
 export function toProcedureDetails(doc: Procedure): ProcedureDetails {
   const facts = [
     { label: 'مدة العملية', value: doc.duration?.trim() ?? '' },
@@ -54,7 +61,7 @@ export function toProcedureDetails(doc: Procedure): ProcedureDetails {
     term: doc.term ?? '',
     specialtyId: typeof doc.category === 'object' ? doc.category.id : doc.category,
     summary: doc.summary?.trim() ?? '',
-    photo: pictureOf(doc.image),
+    photos: photosOf(doc),
     facts: facts.filter((fact) => fact.value),
     // Payload's generated type and the renderer's type describe the same stored JSON.
     body: hasText(doc.body?.root) ? (doc.body as SerializedEditorState) : null,

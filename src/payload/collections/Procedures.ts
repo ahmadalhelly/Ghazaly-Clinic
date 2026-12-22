@@ -24,7 +24,18 @@ export const Procedures: CollectionConfig = {
       admin: { description: 'يربط العملية بسعر الكشف وبمعرفة نور، ويجب أن يطابق «Operation Name» في Notion تمامًا.' },
     },
     { name: 'summary', label: 'وصف قصير', type: 'textarea', localized: true },
-    { name: 'image', label: 'الصورة', type: 'upload', relationTo: 'media' },
+    { name: 'image', label: 'الصورة الرئيسية', type: 'upload', relationTo: 'media' },
+    {
+      name: 'gallery',
+      label: 'معرض الصور',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      maxRows: 12,
+      // Before/after photos stay in their own section, where the patient's consent decides if they show.
+      filterOptions: { purpose: { equals: 'site' }, mimeType: { contains: 'image/' } },
+      admin: { description: 'تظهر بعد الصورة الرئيسية ويقلّب الزائر بينها. اسحب لتغيير الترتيب. صور قبل وبعد مكانها قسم «قبل وبعد».' },
+    },
     { name: 'body', label: 'الشرح', type: 'richText', localized: true },
     {
       type: 'row',

@@ -1,15 +1,15 @@
 import Link from 'next/link'
 
 import { Button } from '@/components/ui/Button/Button'
-import { Photo } from '@/components/ui/Photo/Photo'
 import type { Picture } from '@/domain/media'
 
 import type { ProcedureFact } from './procedure-details'
+import { ProcedureGallery } from './ProcedureGallery'
 import styles from './ProcedureHero.module.css'
 
-type Props = { title: string; term: string; specialty: string; summary: string; photo: Picture; facts: ProcedureFact[]; whatsapp: string }
+type Props = { title: string; term: string; specialty: string; summary: string; photos: Picture[]; facts: ProcedureFact[]; whatsapp: string }
 
-export function ProcedureHero({ title, term, specialty, summary, photo, facts, whatsapp }: Props) {
+export function ProcedureHero({ title, term, specialty, summary, photos, facts, whatsapp }: Props) {
   // Some titles only make sense beside their specialty, like «الوجه» under «حقن الدهون الذاتية».
   const fullName = `${title} (${specialty})`
   const question = `السلام عليكم، حابب أستفسر عن ${fullName}`
@@ -43,8 +43,7 @@ export function ProcedureHero({ title, term, specialty, summary, photo, facts, w
             />
           </div>
         </div>
-        <div className={styles.photo}>
-          <Photo picture={photo} sizes="(min-width: 901px) 560px, 100vw" className={styles.media} priority decorative />
+        <ProcedureGallery photos={photos} title={title}>
           {facts.length > 0 && (
             <dl className={`glass-strong ${styles.facts}`}>
               {facts.map((fact) => (
@@ -55,7 +54,7 @@ export function ProcedureHero({ title, term, specialty, summary, photo, facts, w
               ))}
             </dl>
           )}
-        </div>
+        </ProcedureGallery>
       </div>
     </header>
   )

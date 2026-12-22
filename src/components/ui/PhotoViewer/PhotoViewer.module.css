@@ -1,0 +1,180 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-photo-bg);
+  color: var(--color-on-photo);
+  font-family: var(--font-body);
+}
+
+.viewer[open] {
+  animation: appear 0.3s var(--ease);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage[data-zoomed] {
+  cursor: grab;
+}
+
+.stage[data-zoomed][data-moving] {
+  cursor: grabbing;
+}
+
+.track {
+  display: flex;
+  block-size: 100%;
+  transition: transform 0.42s var(--ease);
+}
+
+.slide {
+  flex: 0 0 100%;
+  overflow: hidden;
+}
+
+.photo {
+  position: relative;
+  block-size: 100%;
+  transition: transform 0.3s var(--ease);
+}
+
+.stage[data-moving] .track,
+.stage[data-moving] .photo {
+  transition: none;
+}
+
+.image {
+  object-fit: contain;
+}
+
+.top {
+  position: absolute;
+  inset-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px));
+  inset-block-start: calc(14px + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.top > * {
+  pointer-events: auto;
+}
+
+.button {
+  border-color: var(--color-photo-orb-line);
+  background: var(--color-photo-chip);
+  color: var(--color-on-photo);
+}
+
+.count {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-photo-chip);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.previous,
+.next {
+  position: absolute;
+  inset-block-start: 50%;
+  display: none;
+  transform: translateY(-50%);
+}
+
+.previous {
+  inset-inline-start: 24px;
+}
+
+.next {
+  inset-inline-end: 24px;
+}
+
+.previous:disabled,
+.next:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.thumbs {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 16px;
+  scrollbar-width: none;
+}
+
+.thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.thumb {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  inline-size: 48px;
+  block-size: 60px;
+  padding: 0;
+  border: 1px solid var(--color-photo-orb-line);
+  border-radius: 12px;
+  background: var(--color-photo-chip);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.3s var(--ease);
+}
+
+.thumb:first-child {
+  margin-inline-start: auto;
+}
+
+.thumb:last-child {
+  margin-inline-end: auto;
+}
+
+.thumb[aria-current='true'] {
+  border-color: var(--color-on-photo);
+  opacity: 1;
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
+/* Zoomed in, the photo has the whole screen. */
+.stage[data-zoomed] ~ .thumbs {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 901px) {
+  .previous,
+  .next {
+    display: flex;
+  }
+}

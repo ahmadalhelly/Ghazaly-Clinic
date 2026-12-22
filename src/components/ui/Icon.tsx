@@ -25,6 +25,7 @@ const PATHS = {
       <path d="M16 9.5l5 5M21 9.5l-5 5" />
     </>
   ),
+  expand: <path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6" />,
   swap: <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" />,
   eyeOff: (
     <>

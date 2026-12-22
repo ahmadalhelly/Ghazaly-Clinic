@@ -418,6 +418,10 @@ export interface Procedure {
   notionPriceName?: string | null;
   summary?: string | null;
   image?: (number | null) | Media;
+  /**
+   * تظهر بعد الصورة الرئيسية ويقلّب الزائر بينها. اسحب لتغيير الترتيب. صور قبل وبعد مكانها قسم «قبل وبعد».
+   */
+  gallery?: (number | Media)[] | null;
   body?: {
     root: {
       type: string;
@@ -1313,6 +1317,7 @@ export interface ProceduresSelect<T extends boolean = true> {
   notionPriceName?: T;
   summary?: T;
   image?: T;
+  gallery?: T;
   body?: T;
   duration?: T;
   recovery?: T;
