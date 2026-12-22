@@ -29,6 +29,7 @@ export default async function TwoFactorPage({ searchParams }: Props) {
   if (!user || user.collection !== 'users') redirect('/admin/login')
 
   const gate = await gateFor(payload, user)
+  if (gate === 'ended') redirect('/admin')
   const choosing = gate === 'open' && query.setup === '1' && !(await isTwoFactorOn(payload, user.id))
   if (gate === 'open' && !choosing) redirect(next)
 

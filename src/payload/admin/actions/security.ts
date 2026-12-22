@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
+import { outlives } from '@/domain/temporary-access'
 import { forgetTwoFactorPolicy, resetTwoFactor } from '@/features/two-factor/two-factor-service'
 import { getEnv } from '@/lib/env'
 import type { User } from '@/payload-types'
@@ -63,6 +64,7 @@ export async function createPasswordResetLink(memberId: number): Promise<ResetLi
   try {
     const { payload, user, target } = await manageableMember(parsed.data.id)
     if (target.id === user.id) return { error: 'غيّر كلمة السر بتاعتك من صفحة حسابك' }
+    if (outlives(target, user)) return { error: 'حسابك مؤقت، فالمالك أو مدير دايم بس اللي يقدر يعمل الرابط ده' }
     const token = await payload.forgotPassword({ collection: 'users', data: { email: target.email }, disableEmail: true, expiration: RESET_LINK_MS })
     if (!token) return { error: 'معرفناش نعمل الرابط، جرّب تاني' }
     await notifyTeam(payload, 'credentialsChanged', {

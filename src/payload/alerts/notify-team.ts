@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import { ALERT_EVENT_ACCESS, type AlertEvent } from '@/domain/alert'
 import type { Permission } from '@/domain/permission'
+import { accessEnded } from '@/domain/temporary-access'
 import { logger } from '@/lib/logger'
 
 import { effectivePermissions } from '../access/permissions'
@@ -12,10 +13,12 @@ type Member = {
   role?: { permissions?: Permission[] | null; alertEvents?: AlertEvent[] | null } | number | null
   revokedPermissions?: Permission[] | null
   extraPermissions?: Permission[] | null
+  accessUntil?: string | null
 }
 
 export function wantsAlert(member: Member, event: AlertEvent): boolean {
   if (member.isOwner) return true
+  if (accessEnded(member)) return false
   const access = ALERT_EVENT_ACCESS[event]
   const role = typeof member.role === 'object' ? member.role : null
   if (!role || access === 'owner' || !effectivePermissions(member).includes(access)) return false
@@ -31,7 +34,7 @@ export async function notifyTeam(payload: Payload, event: AlertEvent, alert: { t
       limit: 200,
       depth: 1,
       overrideAccess: true,
-      select: { isOwner: true, role: true, revokedPermissions: true, extraPermissions: true },
+      select: { isOwner: true, role: true, revokedPermissions: true, extraPermissions: true, accessUntil: true },
     })
     const recipients = (docs as Member[]).filter((member) => member.id !== alert.except && wantsAlert(member, event))
     await Promise.all(

@@ -1,14 +1,15 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionConfig, type FieldAccess } from 'payload'
 
 import { hashInviteToken, newInviteToken } from '@/features/invites/invite-token'
+import { cappedAccess } from '@/domain/temporary-access'
 import { encrypt } from '@/lib/secrets'
-import type { Invite } from '@/payload-types'
+import type { Invite, User } from '@/payload-types'
 
 import { allow, canGrant } from '../access/permissions'
 
 const nobody: FieldAccess = () => false
 
-const issueToken: CollectionBeforeChangeHook<Invite> = async ({ data, operation, req }) => {
+const issueToken: CollectionBeforeChangeHook<Invite> = async ({ data, originalDoc, operation, req }) => {
   if (req.user && (operation === 'create' || data.role !== undefined)) {
     const roleId = typeof data.role === 'object' && data.role !== null ? data.role.id : data.role
     const role = roleId
@@ -19,6 +20,10 @@ const issueToken: CollectionBeforeChangeHook<Invite> = async ({ data, operation,
       throw new APIError('الدور ده فيه صلاحيات إنت معندكش، فالمالك بس اللي يقدر يعمل دعوة بيه.', 403, undefined, true)
     }
   }
+  const giver = req.user?.collection === 'users' ? (req.user as User) : null
+  const accessUntil = data.accessUntil === undefined ? originalDoc?.accessUntil : data.accessUntil
+  const expiresAt = data.expiresAt === undefined ? originalDoc?.expiresAt : data.expiresAt
+  data = { ...data, accessUntil: cappedAccess(accessUntil, giver), expiresAt: cappedAccess(expiresAt, giver) }
   if (operation !== 'create') return data
   const token = newInviteToken()
   return { ...data, uses: 0, tokenHash: hashInviteToken(token), sealedToken: encrypt(token, req.payload.secret), createdBy: req.user?.id }
@@ -41,6 +46,12 @@ export const Invites: CollectionConfig = {
       label: 'تنتهي يوم',
       type: 'date',
       admin: { date: { pickerAppearance: 'dayAndTime' }, description: 'فاضي = مالهاش تاريخ انتهاء.' },
+    },
+    {
+      name: 'accessUntil',
+      label: 'الحساب مؤقت لحد',
+      type: 'date',
+      admin: { date: { pickerAppearance: 'dayAndTime' }, description: 'فاضي = اللي يدخل من الدعوة حسابه دائم.' },
     },
     { name: 'active', label: 'شغالة', type: 'checkbox', defaultValue: true, index: true },
     { name: 'uses', label: 'اتستخدمت', type: 'number', defaultValue: 0, access: { create: nobody, update: nobody }, admin: { readOnly: true } },

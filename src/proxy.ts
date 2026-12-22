@@ -4,7 +4,7 @@ import { getPayload, type PayloadRequest } from 'payload'
 
 import { getMaintenanceState } from '@/features/maintenance/load-maintenance-state'
 import { isMaintenanceActive } from '@/features/maintenance/maintenance-state'
-import { gateFor } from '@/features/two-factor/two-factor-service'
+import { endSessions, gateFor } from '@/features/two-factor/two-factor-service'
 import { contentSecurityPolicy, createNonce } from '@/lib/csp'
 import { isProduction } from '@/lib/env'
 import { renewedSessionCookie } from '@/payload/auth/renew-session'
@@ -17,7 +17,8 @@ const STAFF_AREA = /^\/(admin|api)(\/|$)/
 const STATIC_FILE = /\.[a-z0-9]+$/i
 
 // Reachable before the second step: signing in and out, and everything the public site needs.
-const BEFORE_SECOND_STEP = /^\/(admin\/(login|logout|forgot|reset)|api\/(users\/(login|logout|me|refresh-token)|public|internal|google|media\/file))(\/|$)/
+const BEFORE_SECOND_STEP =
+  /^\/(admin\/(login|logout|forgot|reset)|api\/(users\/(login|logout|me|refresh-token)|public|internal|google|media\/file))(\/|$)/
 
 async function signedInStaff(request: NextRequest): Promise<PayloadRequest['user']> {
   if (!request.cookies.has('payload-token') && !request.headers.has('authorization')) return null
@@ -56,8 +57,16 @@ async function guardStaffArea(request: NextRequest): Promise<NextResponse> {
   const payload = await getPayload({ config: payloadConfig })
   const gate = await gateFor(payload, user as Parameters<typeof gateFor>[1])
   if (gate === 'open') return pass(request, await renewedSessionCookie(payload, user, request.cookies.get('payload-token')?.value))
+  // A background request is only refused: signing out there would leave the next page with nobody to explain it to.
+  if (gate === 'ended' && !pathname.startsWith('/api')) {
+    await endSessions(payload, user.id)
+    return NextResponse.redirect(new URL('/admin/login?ended=1', request.url), { headers: { 'cache-control': 'no-store' } })
+  }
   if (pathname.startsWith('/api')) {
-    return NextResponse.json({ errors: [{ message: 'كمّل التحقق بخطوتين الأول' }] }, { status: 401, headers: { 'cache-control': 'no-store' } })
+    return NextResponse.json(
+      { errors: [{ message: gate === 'ended' ? 'مدة الحساب خلصت' : 'كمّل التحقق بخطوتين الأول' }] },
+      { status: 401, headers: { 'cache-control': 'no-store' } },
+    )
   }
   const target = new URL('/two-factor', request.url)
   target.searchParams.set('next', `${pathname}${search}`)

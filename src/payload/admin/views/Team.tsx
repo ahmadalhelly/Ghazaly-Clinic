@@ -4,6 +4,7 @@ import { PERMISSION_LABELS, PERMISSIONS, type Permission } from '@/domain/permis
 import { ROLE_PRESETS } from '@/domain/role-presets'
 import type { Role } from '@/payload-types'
 
+import { accessEnded } from '@/domain/temporary-access'
 import { staffPhotoUrl } from '@/features/staff-photo/photo-url'
 import { isTwoFactorOn, isTwoFactorRequired } from '@/features/two-factor/two-factor-service'
 
@@ -16,7 +17,7 @@ import { InvitesCard } from '../components/InvitesCard'
 import { ResetLinkButton } from '../components/ResetLinkButton'
 import { loadInvites } from '../data/invites'
 import { loadRecentVersions } from '../data/versions'
-import { formatDateTime } from '../labels'
+import { formatAccessEnd, formatDateTime } from '../labels'
 import { Icon } from '../shell/Icon'
 import { Card } from '../ui/Card'
 import { Intro } from '../ui/Intro'
@@ -117,10 +118,14 @@ export async function TeamView(props: AdminViewServerProps) {
                       </div>
                     </td>
                     <td>
-                      <div className="gz-row-actions">
+                      <div className="gz-pills">
                         <Pill tone="gold">{member.isOwner ? 'المالك' : (role?.name ?? 'من غير دور')}</Pill>
                         {member.suspended && <Pill tone="warn">موقوف</Pill>}
+                        {!member.isOwner && member.accessUntil && (
+                          <Pill tone={accessEnded(member) ? 'danger' : 'info'}>{accessEnded(member) ? 'مدته خلصت' : 'مؤقت'}</Pill>
+                        )}
                       </div>
+                      {!member.isOwner && member.accessUntil && <small className="gz-table-note">{formatAccessEnd(member.accessUntil)}</small>}
                     </td>
                     <td>
                       <PermissionChips

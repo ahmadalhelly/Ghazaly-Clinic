@@ -34,6 +34,7 @@ import * as migration_20261213_212620_monthly_share_split from './20261213_21262
 import * as migration_20261222_071651_procedure_gallery from './20261222_071651_procedure_gallery';
 import * as migration_20261222_125412_doctor_profile from './20261222_125412_doctor_profile';
 import * as migration_20261222_153833_reel_publish_at from './20261222_153833_reel_publish_at';
+import * as migration_20261222_160917_temporary_access from './20261222_160917_temporary_access';
 
 export const migrations = [
   {
@@ -214,6 +215,11 @@ export const migrations = [
   {
     up: migration_20261222_153833_reel_publish_at.up,
     down: migration_20261222_153833_reel_publish_at.down,
-    name: '20261222_153833_reel_publish_at'
+    name: '20261222_153833_reel_publish_at',
+  },
+  {
+    up: migration_20261222_160917_temporary_access.up,
+    down: migration_20261222_160917_temporary_access.down,
+    name: '20261222_160917_temporary_access'
   },
 ];

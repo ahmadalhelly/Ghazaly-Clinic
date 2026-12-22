@@ -3,11 +3,12 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import { getPayload, type Payload } from 'payload'
 import { z } from 'zod'
 
+import { accessEnded } from '@/domain/temporary-access'
 import { notifyTeam } from '@/payload/alerts/notify-team'
 
 import { hashInviteToken, inviteToken } from './invite-token'
 
-export type OpenInvite = { id: number; label: string; roleName: string }
+export type OpenInvite = { id: number; label: string; roleName: string; accessUntil: string | null }
 
 export const newAccount = z
   .object({
@@ -23,8 +24,14 @@ export type NewAccount = z.infer<typeof newAccount>
 
 export type AcceptResult = { ok: true } | { ok: false; reason: 'closed' | 'taken' }
 
-function isOpen(invite: { active?: boolean | null; expiresAt?: string | null; maxUses?: number | null; uses?: number | null }): boolean {
-  if (!invite.active) return false
+function isOpen(invite: {
+  active?: boolean | null
+  expiresAt?: string | null
+  accessUntil?: string | null
+  maxUses?: number | null
+  uses?: number | null
+}): boolean {
+  if (!invite.active || accessEnded(invite)) return false
   if (invite.expiresAt && new Date(invite.expiresAt) <= new Date()) return false
   return !invite.maxUses || (invite.uses ?? 0) < invite.maxUses
 }
@@ -45,7 +52,7 @@ export async function findOpenInvite(token: string): Promise<OpenInvite | null> 
   const payload = await getPayload({ config })
   const invite = await findByToken(payload, token)
   if (!invite || !isOpen(invite) || typeof invite.role !== 'object' || !invite.role) return null
-  return { id: invite.id, label: invite.label, roleName: invite.role.name }
+  return { id: invite.id, label: invite.label, roleName: invite.role.name, accessUntil: invite.accessUntil ?? null }
 }
 
 // One conditional UPDATE, so two people opening the same single-use link can't both get in.
@@ -55,6 +62,7 @@ async function claimSeat(payload: Payload, id: number): Promise<boolean> {
     update invites set uses = uses + 1
     where id = ${id} and active
       and (expires_at is null or expires_at > now())
+      and (access_until is null or access_until > now())
       and (max_uses is null or uses < max_uses)
     returning id`)
   return rows.length === 1
@@ -78,7 +86,15 @@ export async function acceptInvite(token: string, account: NewAccount): Promise<
   try {
     await payload.create({
       collection: 'users',
-      data: { name: account.name, email: account.email, password: account.password, role, isOwner: false, invite: invite.id },
+      data: {
+        name: account.name,
+        email: account.email,
+        password: account.password,
+        role,
+        isOwner: false,
+        accessUntil: invite.accessUntil,
+        invite: invite.id,
+      },
       overrideAccess: true,
     })
   } catch (error) {

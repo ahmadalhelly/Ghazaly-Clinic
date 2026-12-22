@@ -1,6 +1,7 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeDeleteHook, type PayloadRequest } from 'payload'
 
 import type { Permission } from '@/domain/permission'
+import { cappedAccess, outlives } from '@/domain/temporary-access'
 import type { User } from '@/payload-types'
 
 import { canGrant, managesMember } from '../access/permissions'
@@ -29,6 +30,9 @@ async function withRole(req: PayloadRequest, member: User) {
   return { ...member, role: { permissions: await permissionsOf(req, member.role) } }
 }
 
+const changesCredentials = (data: Partial<User>, member: User) =>
+  Boolean(data.password) || (data.email !== undefined && data.email.trim().toLowerCase() !== member.email.toLowerCase())
+
 const actsAsOwner = (req: PayloadRequest) => Boolean((req.user as User | null)?.isOwner)
 
 // Field access already stops non-owners from touching the owner flag; this covers what a
@@ -44,6 +48,19 @@ export const guardTeamChanges: CollectionBeforeChangeHook<User> = async ({ data,
   const editingOther = operation === 'update' && originalDoc && originalDoc.id !== actor.id
   if (editingOther && !managesMember(actor, await withRole(req, originalDoc))) {
     throw refuse(MANAGER_LIMIT)
+  }
+
+  // Someone here for a while can't leave behind an account that stays after them.
+  const giver = actor as User
+  if (operation === 'create') data = { ...data, accessUntil: cappedAccess(data.accessUntil, giver) }
+  const before = originalDoc?.accessUntil ?? null
+  const after = data.accessUntil === undefined ? before : data.accessUntil
+  if (operation === 'update' && after !== before && outlives({ accessUntil: after }, giver)) {
+    throw refuse('حسابك مؤقت، فمينفعش تدي حد مدة أطول من مدتك.')
+  }
+  // Knowing the password of a longer account is the same as keeping one.
+  if (editingOther && changesCredentials(data, originalDoc) && outlives(originalDoc, giver)) {
+    throw refuse('حسابك مؤقت، فمينفعش تغيّر إيميل أو كلمة سر حساب مدته أطول منك.')
   }
 
   const roleChanged = data.role !== undefined && roleId(data.role) !== roleId(originalDoc?.role)
