@@ -14,6 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: siteUrl('/') },
     { url: siteUrl('/procedures') },
+    { url: siteUrl('/branches') },
+    { url: siteUrl('/booking') },
     ...(hasProfile(home) ? [{ url: siteUrl('/doctor') }] : []),
     ...(results.cases.length > 0 ? [{ url: siteUrl('/results') }] : []),
     ...(articles.length > 0 ? [{ url: siteUrl('/articles') }] : []),

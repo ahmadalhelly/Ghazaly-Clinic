@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import type { OpenDate } from '@/domain/branch'
 
@@ -10,6 +10,7 @@ type Props = { dates: OpenDate[]; hours: string; value: string | undefined; onCh
 
 // The soonest slot is preselected; other days stay folded away unless the visitor asks for them.
 export function DatePicker({ dates, hours, value, onChange }: Props) {
+  const id = useId()
   const [showOthers, setShowOthers] = useState(false)
   const [soonest, ...others] = dates
 
@@ -29,7 +30,7 @@ export function DatePicker({ dates, hours, value, onChange }: Props) {
 
   return (
     <div className={styles.field}>
-      <span className={styles.label} id="bkDateLbl">
+      <span className={styles.label} id={`${id}-label`}>
         الموعد
       </span>
       <button
@@ -49,11 +50,11 @@ export function DatePicker({ dates, hours, value, onChange }: Props) {
         <span className={styles.soonestTag}>الأقرب</span>
       </button>
       {others.length > 0 && (
-        <button type="button" className={styles.otherLink} aria-expanded={showOthers} aria-controls="bkDates" onClick={toggleOthers}>
+        <button type="button" className={styles.otherLink} aria-expanded={showOthers} aria-controls={`${id}-dates`} onClick={toggleOthers}>
           {showOthers ? 'خليني على أقرب موعد' : 'اختار موعد تاني'}
         </button>
       )}
-      <div className={styles.dates} id="bkDates" role="group" aria-labelledby="bkDateLbl" hidden={!showOthers}>
+      <div className={styles.dates} id={`${id}-dates`} role="group" aria-labelledby={`${id}-label`} hidden={!showOthers}>
         {others.map((date) => (
           <button
             key={date.iso}

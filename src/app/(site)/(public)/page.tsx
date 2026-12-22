@@ -1,6 +1,7 @@
 import type { ReelPlacement } from '@/domain/reel'
 import { BookingCard } from '@/features/booking/BookingCard'
 import { BranchesSection } from '@/features/branches/BranchesSection'
+import { toVipOffer } from '@/features/branches/vip-offer'
 import { CustomSectionView } from '@/features/custom-sections/CustomSectionView'
 import { loadHomeSections } from '@/features/custom-sections/load-sections'
 import { hasProfile } from '@/features/doctor/doctor-profile'
@@ -38,7 +39,6 @@ export default async function HomePage() {
   const shown = visibleSections(home)
   const sound = home.dial?.sound !== false
   const headings = home.headings
-  const whatsappDigits = settings.whatsapp.replace(/\D/g, '')
   const placedIn = (placement: ReelPlacement) => reels.filter((reel) => reel.placements.includes(placement))
   const videoReels = placedIn('videos')
   const specialtyReels = Object.fromEntries(
@@ -90,23 +90,7 @@ export default async function HomePage() {
         videos={<ReelStrip title="فيديوهات مع الدكتور" reels={placedIn('doctor')} />}
       />
     ),
-    branches: () => (
-      <BranchesSection
-        key="branches"
-        heading={headings?.branches}
-        branches={branches}
-        vip={
-          home.vip?.enabled && home.vip.title
-            ? {
-                title: home.vip.title,
-                text: home.vip.text ?? '',
-                ctaLabel: home.vip.ctaLabel ?? 'كلمنا على واتساب',
-                href: `https://wa.me/${whatsappDigits}${home.vip.whatsappMessage ? `?text=${encodeURIComponent(home.vip.whatsappMessage)}` : ''}`,
-              }
-            : null
-        }
-      />
-    ),
+    branches: () => <BranchesSection key="branches" heading={headings?.branches} branches={branches} vip={toVipOffer(home, settings.whatsapp)} />,
   }
 
   const customAfter = (key: SectionKey) =>

@@ -1,19 +1,20 @@
 import { Section, SectionHead } from '@/components/layout/Section/Section'
 import { Button } from '@/components/ui/Button/Button'
+import { LinkLine } from '@/components/ui/LinkLine/LinkLine'
 import { Photo } from '@/components/ui/Photo/Photo'
 import { railClass } from '@/components/ui/Rail/Rail'
 import type { Branch } from '@/domain/branch'
 
 import styles from './Branches.module.css'
+import type { Vip } from './vip-offer'
+import { VipOffer } from './VipOffer'
 
-type Vip = { title: string; text: string; ctaLabel: string; href: string } | null
-
-type Props = { heading: { eyebrow?: string | null; title?: string | null } | undefined; branches: Branch[]; vip: Vip }
+type Props = { heading: { eyebrow?: string | null; title?: string | null } | undefined; branches: Branch[]; vip: Vip | null }
 
 export function BranchesSection({ heading, branches, vip }: Props) {
   return (
     <Section id="branches">
-      <SectionHead eyebrow={heading?.eyebrow} title={heading?.title} />
+      <SectionHead eyebrow={heading?.eyebrow} title={heading?.title} aside={<LinkLine href="/branches" label="كل تفاصيل الفروع" />} />
       <div>
         <div className={`${railClass()} ${styles.rail}`}>
           {branches.map((branch) => (
@@ -39,15 +40,7 @@ export function BranchesSection({ heading, branches, vip }: Props) {
             </article>
           ))}
         </div>
-        {vip && (
-          <div className={`glass ${styles.vip}`}>
-            <div className={styles.vipCopy}>
-              <b>{vip.title}</b>
-              <p>{vip.text}</p>
-            </div>
-            <Button variant="glass" href={vip.href} label={vip.ctaLabel} />
-          </div>
-        )}
+        {vip && <VipOffer vip={vip} />}
       </div>
     </Section>
   )

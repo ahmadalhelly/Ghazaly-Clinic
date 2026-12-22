@@ -7,12 +7,22 @@ import { sendVisit } from '@/lib/visit-beacon'
 
 import { BookingSheet } from './BookingSheet'
 
+// The booking page marks its form with this id; booking buttons there lead to it instead of opening the sheet.
+export const PAGE_FORM_ID = 'booking-form'
+
 type OpenOptions = { branch?: BranchId; procedure?: string }
 
 type BookingState = {
   branches: Branch[]
   branch: Branch | undefined
   selectBranch: (id: BranchId) => void
+  procedures: string[]
+  procedure: string
+  setProcedure: (value: string) => void
+  whatsapp: string
+  /** Grows with every opening, so a form left on its last screen starts over. */
+  session: number
+  prefill: (options: OpenOptions) => void
   open: (options?: OpenOptions) => void
 }
 
@@ -36,13 +46,26 @@ export function BookingProvider({ branches, procedures, whatsapp, children }: Pr
   const [procedure, setProcedure] = useState('')
   const [session, setSession] = useState(0)
 
-  const open = useCallback((options: OpenOptions = {}) => {
+  const prefill = useCallback((options: OpenOptions) => {
     if (options.branch) setBranchId(options.branch)
     if (options.procedure !== undefined) setProcedure(options.procedure)
-    setSession((value) => value + 1)
-    setOpen(true)
-    sendVisit({ kind: 'bookingOpen' })
   }, [])
+
+  const open = useCallback(
+    (options: OpenOptions = {}) => {
+      prefill(options)
+      setSession((value) => value + 1)
+      const pageForm = document.getElementById(PAGE_FORM_ID)
+      if (pageForm) {
+        document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((dialog) => dialog.close())
+        pageForm.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        return
+      }
+      setOpen(true)
+      sendVisit({ kind: 'bookingOpen' })
+    },
+    [prefill],
+  )
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -57,22 +80,25 @@ export function BookingProvider({ branches, procedures, whatsapp, children }: Pr
   }, [branches, open])
 
   const value = useMemo<BookingState>(
-    () => ({ branches, branch: branches.find((entry) => entry.id === branchId), selectBranch: setBranchId, open }),
-    [branches, branchId, open],
+    () => ({
+      branches,
+      branch: branches.find((entry) => entry.id === branchId),
+      selectBranch: setBranchId,
+      procedures,
+      procedure,
+      setProcedure,
+      whatsapp,
+      session,
+      prefill,
+      open,
+    }),
+    [branches, branchId, procedures, procedure, whatsapp, session, prefill, open],
   )
 
   return (
     <BookingContext.Provider value={value}>
       {children}
-      <BookingSheet
-        open={isOpen}
-        session={session}
-        onClose={() => setOpen(false)}
-        procedures={procedures}
-        procedure={procedure}
-        onProcedureChange={setProcedure}
-        whatsapp={whatsapp}
-      />
+      <BookingSheet open={isOpen} onClose={() => setOpen(false)} />
     </BookingContext.Provider>
   )
 }
