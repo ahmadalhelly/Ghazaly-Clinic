@@ -1,0 +1,62 @@
+.related {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-block: clamp(40px, 6vw, 88px);
+}
+
+.related h2 {
+  font-size: clamp(28px, 3vw, 42px);
+}
+
+.rail {
+  grid-auto-columns: 68vw;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  min-block-size: 150px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  text-decoration: none;
+  transition: background-color var(--slow) var(--ease);
+}
+
+.card:hover {
+  background: var(--color-glass-hover);
+}
+
+.term {
+  align-self: flex-start;
+  min-block-size: 1.4em;
+  color: var(--color-muted);
+  font-size: 18px;
+}
+
+.title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.title svg {
+  flex-shrink: 0;
+  margin-block-end: 5px;
+  transition: transform var(--slow) var(--ease);
+}
+
+.card:hover svg {
+  transform: translateX(-4px);
+}
+
+@media (min-width: 721px) {
+  .rail {
+    grid-auto-columns: minmax(240px, 1fr);
+  }
+}

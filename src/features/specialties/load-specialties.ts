@@ -28,6 +28,6 @@ export async function loadSpecialties(): Promise<Specialty[]> {
     photo: toPicture(category.image, standIn(STAND_INS[category.term ?? ''] ?? 'spec-body', category.name)),
     procedures: procedures.docs
       .filter((procedure) => procedure.category === category.id)
-      .map((procedure) => ({ title: procedure.title, term: procedure.term ?? '' })),
+      .map((procedure) => ({ slug: procedure.slug, title: procedure.title, term: procedure.term ?? '' })),
   }))
 }

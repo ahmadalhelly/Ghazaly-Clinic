@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 
 import type { Picture } from '@/domain/media'
 import { standIn, toPicture } from '@/lib/media'
@@ -46,7 +46,7 @@ function standInResults(): Results {
 }
 
 // Only cases with a published page and a granted, unexpired patient consent reach the site.
-export async function loadCases(now = new Date()): Promise<Results> {
+async function publishedCases(only?: Where): Promise<Results> {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'case-studies',
@@ -56,8 +56,9 @@ export async function loadCases(now = new Date()): Promise<Results> {
     pagination: false,
     overrideAccess: false,
     where: {
+      ...only,
       'consent.status': { equals: 'granted' },
-      or: [{ 'consent.expiresAt': { exists: false } }, { 'consent.expiresAt': { greater_than: now.toISOString() } }],
+      or: [{ 'consent.expiresAt': { exists: false } }, { 'consent.expiresAt': { greater_than: new Date().toISOString() } }],
     },
   })
 
@@ -74,6 +75,13 @@ export async function loadCases(now = new Date()): Promise<Results> {
     return [{ id: String(doc.id), procedure: procedure.title, label: category.name, filter: String(category.id), before, after, standIn: false }]
   })
 
-  if (cases.length === 0) return standInResults()
   return { filters: [...filters].map(([key, label]) => ({ key, label })), cases }
 }
+
+export async function loadCases(): Promise<Results> {
+  const results = await publishedCases()
+  return results.cases.length > 0 ? results : standInResults()
+}
+
+// A procedure's own page shows real cases or nothing: a stand-in there would read as its result.
+export const loadProcedureCases = (procedureId: number): Promise<Results> => publishedCases({ procedure: { equals: procedureId } })

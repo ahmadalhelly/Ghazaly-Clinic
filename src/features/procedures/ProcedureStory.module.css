@@ -1,0 +1,126 @@
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  padding-block: clamp(40px, 6vw, 88px);
+}
+
+.body {
+  max-inline-size: 42em;
+  color: var(--color-ink-soft);
+  font-size: 17px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.body > :first-child {
+  margin-block-start: 0;
+}
+
+.body h2,
+.body h3,
+.body h4 {
+  margin-block: 40px 12px;
+  color: var(--color-ink);
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.4;
+}
+
+.body h3,
+.body h4 {
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.body p,
+.body ul,
+.body ol {
+  margin-block: 0 16px;
+}
+
+.body ul,
+.body ol {
+  padding-inline-start: 1.4em;
+}
+
+.body a {
+  color: var(--color-ink);
+}
+
+.body img {
+  block-size: auto;
+  border-radius: 20px;
+}
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: 48px;
+  min-inline-size: 0;
+}
+
+.questions {
+  display: grid;
+  gap: 24px;
+}
+
+.questions h2 {
+  font-size: clamp(26px, 2.6vw, 36px);
+}
+
+.list {
+  border-block-start: 1px solid var(--color-line);
+}
+
+.list details {
+  border-block-end: 1px solid var(--color-line);
+}
+
+.list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 60px;
+  padding-block: 14px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  list-style: none;
+  cursor: pointer;
+}
+
+.list summary::-webkit-details-marker {
+  display: none;
+}
+
+.list summary svg {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  transition: transform 0.3s var(--ease);
+}
+
+.list details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.list p {
+  padding-block-end: 20px;
+  color: var(--color-ink-soft);
+  font-size: 15px;
+  line-height: 1.95;
+  white-space: pre-line;
+}
+
+@media (min-width: 1001px) {
+  .story[data-split] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(48px, 6vw, 96px);
+  }
+
+  .story[data-split] .side {
+    position: sticky;
+    inset-block-start: 110px;
+    align-self: start;
+  }
+}
