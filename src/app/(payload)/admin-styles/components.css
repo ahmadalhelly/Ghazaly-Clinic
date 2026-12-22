@@ -976,6 +976,12 @@ a.gz-alert:hover {
   gap: 10px;
 }
 
+.gz-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .gz-who b {
   display: block;
   font-weight: 400;

@@ -272,6 +272,10 @@ export interface User {
    */
   suspended?: boolean | null;
   /**
+   * فاضي = حساب دائم. لما الميعاد ييجي بيخرج من اللوحة لوحده ومش بيقدر يدخل، ولو مدّيت الميعاد بيرجع يشتغل.
+   */
+  accessUntil?: string | null;
+  /**
    * المالك بس اللي يقدر يدي الصلاحية دي أو يشيلها، وآخر مالك محمي.
    */
   isOwner?: boolean | null;
@@ -391,6 +395,10 @@ export interface Invite {
    * فاضي = مالهاش تاريخ انتهاء.
    */
   expiresAt?: string | null;
+  /**
+   * فاضي = اللي يدخل من الدعوة حسابه دائم.
+   */
+  accessUntil?: string | null;
   active?: boolean | null;
   uses?: number | null;
   createdBy?: (number | null) | User;
@@ -1253,6 +1261,7 @@ export interface UsersSelect<T extends boolean = true> {
   revokedPermissions?: T;
   extraPermissions?: T;
   suspended?: T;
+  accessUntil?: T;
   isOwner?: T;
   twoFactor?:
     | T
@@ -1304,6 +1313,7 @@ export interface InvitesSelect<T extends boolean = true> {
   role?: T;
   maxUses?: T;
   expiresAt?: T;
+  accessUntil?: T;
   active?: T;
   uses?: T;
   createdBy?: T;

@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
 
 import { findOpenInvite } from '@/features/invites/accept-invite'
+import { CLINIC_TIME_ZONE } from '@/lib/dates'
 
 import { joinTeam } from './actions'
 import styles from './join.module.css'
 
 export const metadata: Metadata = { title: 'انضم لفريق اللوحة', robots: { index: false, follow: false }, referrer: 'no-referrer' }
+
+const lastDay = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: CLINIC_TIME_ZONE })
 
 const PROBLEM: Record<string, string> = {
   form: 'راجع البيانات: الاسم حرفين على الأقل، وإيميل صحيح، وكلمة سر 10 حروف على الأقل ومتطابقة في الخانتين.',
@@ -35,6 +38,7 @@ export default async function JoinPage({ params, searchParams }: Props) {
       <h1>أهلًا بيك في فريق الغزالي</h1>
       <p className={styles.lead}>
         الدعوة دي لـ «{invite.label}» بدور «{invite.roleName}». اعمل حسابك وبعدها سجّل دخول على اللوحة.
+        {invite.accessUntil && ` الحساب مؤقت، وآخر يوم ليه ${lastDay.format(new Date(Date.parse(invite.accessUntil) - 1))}.`}
       </p>
       {message && (
         <p className={styles.problem} role="alert">

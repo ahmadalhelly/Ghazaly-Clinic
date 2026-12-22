@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
+import { addDays, cairoInstant, toCairoDate } from '@/lib/dates'
+
 import { requirePermission } from '../session'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -17,6 +19,7 @@ const newInvite = z
     role: z.coerce.number().int().positive(),
     maxUses: optionalNumber(100),
     days: optionalNumber(90),
+    until: z.preprocess((value) => value || undefined, z.iso.date().optional()),
   })
   .strict()
 
@@ -28,14 +31,23 @@ export async function createInvite(formData: FormData): Promise<void> {
     role: formData.get('role'),
     maxUses: formData.get('maxUses'),
     days: formData.get('days'),
+    until: formData.get('until'),
   })
-  if (!form.success) redirect(`${admin}/team?invite=invalid#invites`)
+  if (!form.success || (form.data.until && form.data.until < toCairoDate(new Date()))) redirect(`${admin}/team?invite=invalid#invites`)
 
-  const { label, role, maxUses, days } = form.data
+  const { label, role, maxUses, days, until } = form.data
   try {
     await payload.create({
       collection: 'invites',
-      data: { label, role, maxUses, expiresAt: days ? new Date(Date.now() + days * DAY).toISOString() : undefined, active: true },
+      data: {
+        label,
+        role,
+        maxUses,
+        expiresAt: days ? new Date(Date.now() + days * DAY).toISOString() : undefined,
+        // The picked day is the member's last one, so access ends at its midnight.
+        accessUntil: until ? cairoInstant(addDays(until, 1), '00:00').toISOString() : undefined,
+        active: true,
+      },
       overrideAccess: false,
       user,
     })

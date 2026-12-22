@@ -1,6 +1,7 @@
 import type { BranchId, Weekday } from '@/domain/branch'
 import type { Attendance, BookingSource, BookingStatus, FollowUp, OperationOutcome, PaymentMethod } from '@/domain/booking'
 import type { ExpenseCategory } from '@/domain/finance'
+import { toCairoDate } from '@/lib/dates'
 
 import type { Tone } from './ui/Status'
 
@@ -88,6 +89,12 @@ const dateTimeFormatter = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
 
 export function formatDateTime(instant: string): string {
   return dateTimeFormatter.format(new Date(instant))
+}
+
+// Access that ends at midnight reads as the last working day, not as the first minute of the day after.
+export function formatAccessEnd(instant: string): string {
+  const day = toCairoDate(new Date(Date.parse(instant) - 1))
+  return toCairoDate(new Date(instant)) === day ? `لحد ${formatDateTime(instant)}` : `آخر يوم ${formatDay(day)}`
 }
 
 export function formatDay(isoDate: string): string {

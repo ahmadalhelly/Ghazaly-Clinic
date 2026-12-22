@@ -121,6 +121,37 @@
   border-color: var(--gz-accent);
 }
 
+.gz-form--stack {
+  margin-block-end: 12px;
+}
+
+.gz-form--stack:has(.gz-daypick) {
+  align-items: flex-start;
+}
+
+/* An open month is taller than the row, so the button lines up with the boxes instead of the labels. */
+.gz-form--stack:has(.gz-daypick) > button {
+  margin-block-start: 26px;
+}
+
+@media (max-width: 640px) {
+  .gz-form--stack > * {
+    flex: 1 1 100%;
+  }
+
+  .gz-form--stack:has(.gz-daypick) > button {
+    margin-block-start: 0;
+  }
+
+  .gz-list--stack > .gz-list-row {
+    flex-wrap: wrap;
+  }
+
+  .gz-list--stack > .gz-list-row > .gz-grow {
+    flex-basis: 100%;
+  }
+}
+
 .gz-form + .gz-muted {
   margin-block-start: 16px;
 }

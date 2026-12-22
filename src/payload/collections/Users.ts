@@ -175,6 +175,18 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: 'accessUntil',
+      label: 'حساب مؤقت لحد',
+      type: 'date',
+      access: { create: assignRole, update: assignRole },
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime' },
+        condition: (data) => data?.isOwner !== true,
+        description: 'فاضي = حساب دائم. لما الميعاد ييجي بيخرج من اللوحة لوحده ومش بيقدر يدخل، ولو مدّيت الميعاد بيرجع يشتغل.',
+      },
+    },
+    {
       name: 'isOwner',
       label: 'مالك (كل الصلاحيات)',
       type: 'checkbox',

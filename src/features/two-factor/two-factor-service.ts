@@ -3,6 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { Payload, PayloadRequest } from 'payload'
 import QRCode from 'qrcode'
 
+import { accessEnded } from '@/domain/temporary-access'
 import { decrypt, encrypt } from '@/lib/secrets'
 import { alertAccountLocked } from '@/payload/alerts/credential-alerts'
 import { newTotpSecret, otpauthUri, verifyTotp } from '@/lib/totp'
@@ -14,7 +15,7 @@ const POLICY_TTL_MS = 60_000
 const WRONG_CODES_BEFORE_LOCK = 10
 const LOCK_MS = 15 * 60 * 1000
 
-export type SessionGate = 'open' | 'challenge' | 'enroll'
+export type SessionGate = 'open' | 'challenge' | 'enroll' | 'ended'
 
 type TwoFactor = NonNullable<User['twoFactor']>
 
@@ -48,11 +49,18 @@ async function writeTwoFactor(payload: Payload, userId: number, next: TwoFactor)
 
 // Checked on every admin request: a valid password session is not enough until this session passed the second step.
 export async function gateFor(payload: Payload, user: Staff): Promise<SessionGate> {
-  const state = await readTwoFactor(payload, user.id)
+  const member = await payload.findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true, showHiddenFields: true })
+  if (accessEnded(member)) return 'ended'
+  const state = member.twoFactor ?? {}
   if (state.enabledAt && state.secret) {
     return user._sid && asStrings(state.verifiedSessions).includes(user._sid) ? 'open' : 'challenge'
   }
   return (await isTwoFactorRequired(payload)) ? 'enroll' : 'open'
+}
+
+// A temporary account whose time is up is signed out on the next page it opens.
+export async function endSessions(payload: Payload, userId: number | string): Promise<void> {
+  await payload.db.updateOne({ collection: 'users', id: userId, data: { sessions: [] }, returning: false })
 }
 
 // For routes outside Payload's access rules: a session counts as staff only once it passed the second step.
@@ -93,7 +101,11 @@ export async function confirmEnrollment(payload: Payload, user: Staff, code: str
   const step = verifyTotp(secret, code)
   if (step === null) return null
 
-  const codes = Array.from({ length: RECOVERY_CODES }, () => randomBytes(5).toString('hex').replace(/(.{5})/, '$1-'))
+  const codes = Array.from({ length: RECOVERY_CODES }, () =>
+    randomBytes(5)
+      .toString('hex')
+      .replace(/(.{5})/, '$1-'),
+  )
   await writeTwoFactor(payload, user.id, {
     secret: encrypt(secret, payload.secret),
     pendingSecret: null,

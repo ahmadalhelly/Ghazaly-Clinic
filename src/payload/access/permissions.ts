@@ -1,6 +1,7 @@
 import type { Access, FieldAccess, PayloadRequest } from 'payload'
 
 import type { Permission } from '@/domain/permission'
+import { accessEnded } from '@/domain/temporary-access'
 
 type StaffUser = {
   isOwner?: boolean | null
@@ -8,13 +9,14 @@ type StaffUser = {
   revokedPermissions?: Permission[] | null
   extraPermissions?: Permission[] | null
   suspended?: boolean | null
+  accessUntil?: string | null
 }
 
-// A paused member holds nothing, even on a session that was still open when they were paused.
+// A paused member, or a temporary one whose time is up, holds nothing even on a session that is still open.
 function asStaff(user: PayloadRequest['user']): StaffUser | null {
   if (!user || user.collection !== 'users') return null
   const staff = user as StaffUser
-  return staff.suspended ? null : staff
+  return staff.suspended || accessEnded(staff) ? null : staff
 }
 
 // A member gets their role's permissions minus the ones taken from them personally, plus the ones added for them alone.

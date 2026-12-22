@@ -1,7 +1,9 @@
 import type { PayloadRequest } from 'payload'
 
 import { invitePath } from '@/features/invites/invite-token'
+import { accessEnded, outlives } from '@/domain/temporary-access'
 import { decrypt } from '@/lib/secrets'
+import type { User } from '@/payload-types'
 
 import { canGrant } from '../../access/permissions'
 
@@ -15,13 +17,21 @@ export type InviteRow = {
   uses: number
   maxUses: number | null
   expiresAt: string | null
+  accessUntil: string | null
   state: InviteState
   members: string[]
 }
 
-function stateOf(invite: { active?: boolean | null; expiresAt?: string | null; maxUses?: number | null; uses?: number | null }): InviteState {
+function stateOf(invite: {
+  active?: boolean | null
+  expiresAt?: string | null
+  accessUntil?: string | null
+  maxUses?: number | null
+  uses?: number | null
+}): InviteState {
   if (!invite.active) return 'stopped'
   if (invite.expiresAt && new Date(invite.expiresAt) <= new Date()) return 'expired'
+  if (accessEnded(invite)) return 'expired'
   if (invite.maxUses && (invite.uses ?? 0) >= invite.maxUses) return 'full'
   return 'open'
 }
@@ -51,8 +61,8 @@ export async function loadInvites(req: PayloadRequest): Promise<InviteRow[]> {
   return invites.docs.map((invite) => {
     const role = typeof invite.role === 'object' ? invite.role : null
     const token = invite.sealedToken ? decrypt(invite.sealedToken, payload.secret) : null
-    // A link for a role wider than the viewer's own would let them hand that role out anyway.
-    const shareable = token && role && canGrant(req.user, role.permissions ?? [])
+    // A link for a role wider than the viewer's own, or for longer than their own stay, would let them hand that out anyway.
+    const shareable = token && role && canGrant(req.user, role.permissions ?? []) && !outlives(invite, req.user as User | null)
     return {
       id: invite.id,
       label: invite.label,
@@ -61,6 +71,7 @@ export async function loadInvites(req: PayloadRequest): Promise<InviteRow[]> {
       uses: invite.uses ?? 0,
       maxUses: invite.maxUses ?? null,
       expiresAt: invite.expiresAt ?? null,
+      accessUntil: invite.accessUntil ?? null,
       state: stateOf(invite),
       members: membersOf.get(invite.id) ?? [],
     }
