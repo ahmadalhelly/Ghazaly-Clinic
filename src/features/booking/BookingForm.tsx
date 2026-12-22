@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition, type ReactNode } fro
 
 import { Button } from '@/components/ui/Button/Button'
 import { Icon } from '@/components/ui/Icon'
+import { adClick, sendAdEvent } from '@/lib/ad-pixel'
 
 import styles from './Booking.module.css'
 import { EGYPTIAN_MOBILE, toLocalMobile, type BookingResult } from './booking-schema'
@@ -85,6 +86,7 @@ export function BookingForm({ doneAction }: { doneAction: ReactNode }) {
         phone,
         procedure: procedure || undefined,
         website: website || undefined,
+        adClick: adClick(),
         ...draft.utm,
       })
       if (!result.ok) {
@@ -92,6 +94,7 @@ export function BookingForm({ doneAction }: { doneAction: ReactNode }) {
         return
       }
       setDone(`تمام يا ${name.trim().split(/\s+/)[0]}، طلب الكشف وصل: ${branch.name}، ${picked.label}، ${branch.hours}.`)
+      sendAdEvent('Schedule', draft.key)
       draft.reset()
     })
   }

@@ -14,7 +14,7 @@ export type VisitBeacon = {
 
 const CLICK_PARAMS: Record<string, AdClick> = { gclid: 'google', gbraid: 'google', wbraid: 'google', fbclid: 'meta', ttclid: 'tiktok' }
 
-function optedOut(): boolean {
+export function optedOut(): boolean {
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean }
   return nav.doNotTrack === '1' || nav.globalPrivacyControl === true
 }

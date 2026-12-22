@@ -1,5 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
+import { AD_EVENTS } from '@/domain/ad-event'
+
 import { allow } from '../access/permissions'
 
 const trackingId = (name: string, label: string, pattern: RegExp, example: string) => ({
@@ -32,13 +34,13 @@ export const Marketing: GlobalConfig = {
               label: 'الأحداث اللي بتتبعت',
               type: 'select',
               hasMany: true,
-              defaultValue: ['ViewContent', 'InitiateCheckout', 'Schedule', 'Contact', 'Lead'],
+              defaultValue: [...AD_EVENTS],
               options: [
                 { value: 'ViewContent', label: 'زيارة صفحة عملية' },
                 { value: 'InitiateCheckout', label: 'فتح شيت الحجز' },
                 { value: 'Schedule', label: 'حجز تم' },
                 { value: 'Contact', label: 'ضغط واتساب' },
-                { value: 'Lead', label: 'محادثة نور اتحولت لعميل' },
+                { value: 'Lead', label: 'ضغط حجز أو واتساب من محادثة نور' },
               ],
             },
           ],

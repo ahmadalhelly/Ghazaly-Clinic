@@ -11,7 +11,7 @@ export function contentSecurityPolicy(nonce: string, production: boolean): strin
     "font-src 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",
-    `connect-src 'self'${production ? '' : ' ws:'}`,
+    `connect-src 'self' https://www.facebook.com/tr/${production ? '' : ' ws:'}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

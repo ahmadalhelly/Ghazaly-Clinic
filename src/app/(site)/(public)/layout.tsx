@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { AdPixel } from '@/components/layout/AdPixel/AdPixel'
 import { BackToTop } from '@/components/layout/BackToTop/BackToTop'
 import { BottomNav, type Tab } from '@/components/layout/BottomNav/BottomNav'
 import { SiteFooter } from '@/components/layout/SiteFooter/SiteFooter'
@@ -13,6 +14,7 @@ import { loadFooterPages } from '@/features/custom-sections/load-sections'
 import { NoorSheet } from '@/features/noor/NoorSheet'
 import { isStaffVisitor } from '@/features/staff/is-staff-visitor'
 import { VisitTracker } from '@/features/visits/VisitTracker'
+import { getMarketing } from '@/payload/content'
 
 import { loadChrome } from './load-chrome'
 
@@ -41,13 +43,15 @@ const lines = (text: string | null | undefined) =>
     .filter(Boolean)
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [{ settings, appearance, home, noor, branches, specialties, logos, socials }, footerPages, articles, staff] = await Promise.all([
+  const [{ settings, appearance, home, noor, branches, specialties, logos, socials }, footerPages, articles, staff, marketing] = await Promise.all([
     loadChrome(),
     loadFooterPages(),
     loadArticles(),
     isStaffVisitor(),
+    getMarketing(),
   ])
   const showNoor = noor.enabledOnSite !== false
+  const pixelId = marketing.metaPixelId?.trim()
   const brand = 'د. محمد الغزالي'
 
   return (
@@ -98,6 +102,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       )}
       <ToastHost />
       <VisitTracker />
+      {pixelId && !staff && <AdPixel pixelId={pixelId} events={marketing.events ?? []} />}
       <DialFeedback sound={home.dial?.sound !== false} haptics={home.dial?.haptics !== false} />
     </BookingProvider>
   )

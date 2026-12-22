@@ -22,10 +22,10 @@ export function GrowthCards({ status, integrations, marketing, admin }: Props) {
         group="التحليلات"
         state={status.ga4}
         text="الزيارات والأحداث، وتظهر أرقامها في الرئيسية والتقارير."
-        detail={marketing.ga4Id || marketing.gtmId || 'يُضاف الـ ID من صفحة التسويق والحملات'}
+        detail={status.ga4 === 'off' ? 'يُضاف الـ ID من صفحة التسويق والحملات' : 'الـ ID محفوظ، والكود لم يُركَّب على الموقع بعد'}
         action={
           <a className="gz-btn gz-btn--ghost gz-btn--sm" href={`${admin}/marketing`}>
-            {status.ga4 === 'ok' ? 'عدّل' : 'اربط'}
+            {status.ga4 === 'off' ? 'اربط' : 'عدّل'}
           </a>
         }
       />
@@ -35,7 +35,7 @@ export function GrowthCards({ status, integrations, marketing, admin }: Props) {
         name="Meta Pixel + CAPI"
         group="الإعلانات"
         state={status.meta}
-        text="تتبع الحجوزات من المتصفح ومن الخادم، لتحسين أداء الحملات بناءً على الحجوزات الفعلية."
+        text="تتبع الزيارات والحجوزات من المتصفح، والحجز من الخادم أيضًا. لا يُرسل اسم العملية ولا أي بيانات للمريض."
         detail={
           status.meta === 'warn'
             ? marketing.metaPixelId
@@ -61,7 +61,7 @@ export function GrowthCards({ status, integrations, marketing, admin }: Props) {
         group="الإعلانات"
         state={status.tiktok}
         text="تتبع حملات تيك توك بأحداث الموقع نفسها."
-        detail="رقم البكسل من صفحة التسويق، والتوكن هنا"
+        detail={status.tiktok === 'off' ? 'رقم البكسل من صفحة التسويق، والتوكن هنا' : 'البيانات محفوظة، والكود لم يُركَّب على الموقع بعد'}
       >
         <EditField
           slug="integrations"
