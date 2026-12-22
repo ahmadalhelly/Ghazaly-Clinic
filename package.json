@@ -57,6 +57,8 @@
     "overrides": {
       "dompurify": ">=3.5.0",
       "happy-dom": ">=21.0.4",
+      "cross-spawn@7": "^7.1.1",
+      "minimatch@11": "^11.0.10",
       "@esbuild-kit/core-utils>esbuild": ">=0.25.0"
     }
   }

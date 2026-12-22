@@ -275,7 +275,7 @@ app  →  features  →  components/ui , lib , domain
 
 ### 9.8 المكتبات
 - ملف `pnpm-lock.yaml` بيترفع على Git، وفي الـ CI بنستخدم `pnpm install --frozen-lockfile`.
-- `pnpm audit --prod --audit-level=high` بيتشغل في الـ CI. أي ثغرة high أو critical بتوقف الـ merge؛ اللي جاية من جوه Payload بتتقفل بـ `pnpm.overrides` في `package.json` لحد ما Payload يحدّثها.
+- `pnpm audit --audit-level=high` بيتشغل في الـ CI على كل المكتبات، حتى أدوات التطوير. أي ثغرة high أو critical بتوقف الـ merge؛ اللي جاية من جوه Payload بتتقفل بـ `pnpm.overrides` في `package.json` لحد ما Payload يحدّثها.
 - قبل ما نضيف أي مكتبة جديدة بنشوف هي متصانة ولا لأ، وعدد تحميلاتها، وهل بتحتاج صلاحيات غريبة وقت التثبيت (`postinstall`).
 
 ### 9.9 السيرفر
@@ -369,5 +369,5 @@ app  →  features  →  components/ui , lib , domain
 - [ ] الـ comments اللي فاضلة بتشرح "ليه" بس.
 - [ ] أي input جديد بيعدي على Zod في السيرفر، وأي endpoint جديد عليه rate limit أو secret.
 - [ ] مفيش أسرار ولا بيانات مرضى في الكود أو الـ logs أو الـ commits.
-- [ ] `pnpm audit --prod` نضيف، وأي مكتبة جديدة متراجعة.
+- [ ] `pnpm audit` نضيف، وأي مكتبة جديدة متراجعة.
 - [ ] أي PR بيلمس الحجز أو الرفع أو الأدمن أو الهيدرز، اتعمله security review قبل الـ merge.
