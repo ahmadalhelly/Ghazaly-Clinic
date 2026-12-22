@@ -1,5 +1,6 @@
 import type { TaskConfig } from 'payload'
 
+import { nearestOpenDay, recoveryWindow } from '@/features/booking/draft-recovery'
 import { fillTemplate } from '@/features/booking/message-template'
 import { sendSiteEvent } from '@/features/booking/n8n-client'
 
@@ -17,26 +18,42 @@ export const recoverBookingDrafts: TaskConfig<{ input: object; output: Output }>
     const settings = await payload.findGlobal({ slug: 'booking-settings', req, overrideAccess: true })
     if (!settings.recovery?.enabled) return { output: { contacted: 0 } }
 
-    const cutoff = new Date(Date.now() - (settings.recovery.delayMinutes ?? 60) * 60_000).toISOString()
+    const { from, to } = recoveryWindow(Date.now(), settings.recovery.delayMinutes ?? 60)
     const notifications = await payload.findGlobal({ slug: 'notifications', req, overrideAccess: true })
     const drafts = await payload.find({
       collection: 'booking-drafts',
-      where: { status: { equals: 'open' }, createdAt: { less_than: cutoff } },
+      where: { status: { equals: 'open' }, createdAt: { greater_than: from, less_than: to } },
       limit: 50,
       depth: 0,
       overrideAccess: true,
       req,
     })
 
+    if (drafts.docs.length === 0) return { output: { contacted: 0 } }
+
+    // Loaded here because this file is part of the Payload config that load-branches imports.
+    const { loadBranches } = await import('@/features/booking/load-branches')
+    const { branches } = await loadBranches()
+
     let contacted = 0
     for (const draft of drafts.docs) {
+      const day = nearestOpenDay(branches, draft.branch ?? null)
+      if (!day) continue
       const message = fillTemplate(notifications.whatsapp?.draftRecovery ?? '', {
         الاسم: draft.patientName ?? '',
         الفرع: draft.branch ? BRANCH_NAMES[draft.branch] : '',
+        اليوم: day,
       })
       const sent = await sendSiteEvent(
         payload,
-        { name: 'bookingDraft.recover', draftId: String(draft.id), phone: draft.phone, patientName: draft.patientName ?? '', message },
+        {
+          name: 'bookingDraft.recover',
+          draftId: String(draft.id),
+          phone: draft.phone,
+          patientName: draft.patientName ?? '',
+          startedAt: draft.createdAt,
+          message,
+        },
         `draft-${draft.draftKey}`,
       )
       if (!sent) continue
