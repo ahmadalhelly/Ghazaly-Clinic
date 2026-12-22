@@ -1,5 +1,6 @@
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
+import { cache } from 'react'
 
 import type { Picture } from '@/domain/media'
 import { standIn, toPicture } from '@/lib/media'
@@ -9,6 +10,7 @@ export type CaseFilter = { key: string; label: string }
 export type CaseStudy = {
   id: string
   procedure: string
+  procedureSlug: string | null
   label: string
   filter: string
   before: Picture
@@ -18,6 +20,9 @@ export type CaseStudy = {
 }
 
 export type Results = { filters: CaseFilter[]; cases: CaseStudy[] }
+
+const RAIL_LIMIT = 48
+const PAGE_LIMIT = 200
 
 const STAND_IN_FILTERS: CaseFilter[] = [
   { key: 'body', label: 'الجسم' },
@@ -40,19 +45,19 @@ function standInResults(): Results {
     filters: STAND_IN_FILTERS,
     cases: STAND_IN_CASES.map(([procedure, label, filter], k) => {
       const photo = standIn(`case-${k + 1}`, procedure, 560, 700)
-      return { id: `stand-in-${k}`, procedure, label, filter, before: photo, after: photo, standIn: true }
+      return { id: `stand-in-${k}`, procedure, procedureSlug: null, label, filter, before: photo, after: photo, standIn: true }
     }),
   }
 }
 
 // Only cases with a published page and a granted, unexpired patient consent reach the site.
-async function publishedCases(only?: Where): Promise<Results> {
+async function publishedCases({ only, limit = RAIL_LIMIT }: { only?: Where; limit?: number } = {}): Promise<Results> {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'case-studies',
     sort: '_order',
     depth: 2,
-    limit: 48,
+    limit,
     pagination: false,
     overrideAccess: false,
     where: {
@@ -72,7 +77,18 @@ async function publishedCases(only?: Where): Promise<Results> {
     const after = toPicture(doc.after, fallback)
     if (before === fallback || after === fallback) return []
     filters.set(String(category.id), category.name)
-    return [{ id: String(doc.id), procedure: procedure.title, label: category.name, filter: String(category.id), before, after, standIn: false }]
+    return [
+      {
+        id: String(doc.id),
+        procedure: procedure.title,
+        procedureSlug: procedure.slug,
+        label: category.name,
+        filter: String(category.id),
+        before,
+        after,
+        standIn: false,
+      },
+    ]
   })
 
   return { filters: [...filters].map(([key, label]) => ({ key, label })), cases }
@@ -83,5 +99,7 @@ export async function loadCases(): Promise<Results> {
   return results.cases.length > 0 ? results : standInResults()
 }
 
-// A procedure's own page shows real cases or nothing: a stand-in there would read as its result.
-export const loadProcedureCases = (procedureId: number): Promise<Results> => publishedCases({ procedure: { equals: procedureId } })
+// Inner pages show real cases or nothing: a stand-in there would read as the clinic's own result.
+export const loadProcedureCases = (procedureId: number): Promise<Results> => publishedCases({ only: { procedure: { equals: procedureId } } })
+
+export const loadAllCases = cache((): Promise<Results> => publishedCases({ limit: PAGE_LIMIT }))

@@ -15,7 +15,7 @@ export function BottomNav({ start, end }: { start: Tab[]; end: Tab[] }) {
   const pathname = usePathname()
   const isHome = pathname === '/'
   const [inView, setInView] = useState(start[0]?.id)
-  const active = isHome ? inView : pathname.startsWith('/procedures') ? 'procedures' : undefined
+  const active = isHome ? inView : pathname.split('/')[1]
 
   useEffect(() => {
     if (!isHome) return
