@@ -22,6 +22,7 @@ export type Reel = {
   zoom?: number
   video: ReelVideo
   specialtyId: number | null
+  procedureId: number | null
   placements: ReelPlacement[]
 }
 
@@ -74,6 +75,7 @@ export async function loadReels(): Promise<Reel[]> {
       zoom: hasCover ? undefined : fallback.zoom,
       video: video(reel),
       specialtyId: category(reel.procedure)?.id ?? null,
+      procedureId: typeof reel.procedure === 'object' ? (reel.procedure?.id ?? null) : null,
       placements: reel.placements?.length ? reel.placements : ['videos'],
     }
   })

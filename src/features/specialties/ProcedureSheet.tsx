@@ -1,8 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/Button/Button'
+import { Icon } from '@/components/ui/Icon'
 import { Sheet } from '@/components/ui/Sheet/Sheet'
 import type { Specialty } from '@/domain/procedure'
 
@@ -26,9 +28,12 @@ export function ProcedureSheet({ specialty, whatsapp, extra, onClose }: Props) {
     >
       <ul className={styles.procList}>
         {specialty?.procedures.map((procedure) => (
-          <li key={procedure.title}>
-            <span>{procedure.title}</span>
-            <span className="ltr">{procedure.term}</span>
+          <li key={procedure.slug}>
+            <Link href={`/procedures/${procedure.slug}`}>
+              <span>{procedure.title}</span>
+              <span className="ltr">{procedure.term}</span>
+              <Icon name="arrow" size={16} />
+            </Link>
           </li>
         ))}
       </ul>

@@ -47,6 +47,8 @@ export function BookingSheet({ open, session, onClose, procedures, procedure, on
   const form = useRef<HTMLFormElement>(null)
   const draft = useBookingDraft()
 
+  // A procedure's own page asks for that procedure, which the list of specialties does not have.
+  const options = !procedure || procedures.includes(procedure) ? procedures : [procedure, ...procedures]
   const soonest = branch?.openDates[0]?.iso
   const picked = branch?.openDates.find((entry) => entry.iso === date) ?? branch?.openDates[0]
 
@@ -172,7 +174,7 @@ export function BookingSheet({ open, session, onClose, procedures, procedure, on
             <label htmlFor="bkProc">مهتم بإيه؟</label>
             <select id="bkProc" name="procedure" value={procedure} onChange={(e) => onProcedureChange(e.target.value)}>
               <option value="">لسه مش متأكد، محتاج استشارة</option>
-              {procedures.map((title) => (
+              {options.map((title) => (
                 <option key={title} value={title}>
                   {title}
                 </option>

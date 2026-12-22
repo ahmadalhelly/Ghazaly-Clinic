@@ -25,7 +25,7 @@ export function SpecialtiesSection({ heading, specialties, whatsapp, showSound, 
       <SectionHead
         eyebrow={heading?.eyebrow}
         title={heading?.title}
-        aside={heading?.linkLabel && <LinkLine href="#procedures" data-toast="soon" label={heading.linkLabel} />}
+        aside={heading?.linkLabel && <LinkLine href="/procedures" label={heading.linkLabel} />}
       />
       <SpecialtyWheel specialties={specialties} whatsapp={whatsapp} showSound={showSound} extras={extras} />
     </Section>

@@ -19,12 +19,14 @@ type Props = {
   results: Results
   showSound: boolean
   videos?: ReactNode
+  /** Where «تخطي» takes someone who would rather not see the photos. */
+  skipTo?: string
 }
 
 const ALL = 'all'
 
 // Before/after photos and result videos stay hidden until the visitor agrees to see them.
-export function ResultsSection({ heading, gateText, results, showSound, videos }: Props) {
+export function ResultsSection({ heading, gateText, results, showSound, videos, skipTo = '#doctor' }: Props) {
   const rail = useRef<HTMLDivElement>(null)
   const [agreed, setAgreed] = useState(false)
   const [filter, setFilter] = useState(ALL)
@@ -51,13 +53,15 @@ export function ResultsSection({ heading, gateText, results, showSound, videos }
         title={heading?.title}
         aside={<RailArrows rail={rail} previousLabel="الحالة السابقة" nextLabel="الحالة التالية" />}
       />
-      <div className={styles.chips} role="group" aria-label="تصفية النتائج">
-        {chips.map((chip) => (
-          <button key={chip.key} type="button" className={styles.chip} aria-pressed={filter === chip.key} onClick={() => pick(chip.key)}>
-            {chip.label}
-          </button>
-        ))}
-      </div>
+      {results.filters.length > 1 && (
+        <div className={styles.chips} role="group" aria-label="تصفية النتائج">
+          {chips.map((chip) => (
+            <button key={chip.key} type="button" className={styles.chip} aria-pressed={filter === chip.key} onClick={() => pick(chip.key)}>
+              {chip.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className={styles.body} data-agreed={agreed ? '' : undefined}>
         <div className={`${railClass({ centeredOnPhone: true })} ${styles.rail}`} ref={rail} aria-hidden={!agreed} inert={!agreed}>
           {results.cases.map((study) => (
@@ -88,7 +92,7 @@ export function ResultsSection({ heading, gateText, results, showSound, videos }
               <p>{gateText}</p>
               <div className={styles.gateActions}>
                 <Button variant="ink" label="أوافق، اعرض النتائج" onClick={agree} />
-                <Button variant="glass" href="#doctor" label="تخطي" />
+                <Button variant="glass" href={skipTo} label="تخطي" />
               </div>
             </div>
           </div>
