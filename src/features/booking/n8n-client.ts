@@ -22,7 +22,7 @@ export type SiteEvent =
       landingPage: string
     }
   | { name: 'booking.statusChanged'; bookingId: string; status: string; phone: string; patientName: string; template: string }
-  | { name: 'bookingDraft.recover'; draftId: string; phone: string; patientName: string; message: string }
+  | { name: 'bookingDraft.recover'; draftId: string; phone: string; patientName: string; startedAt: string; message: string }
   | { name: 'caseStudy.consentRequested'; caseStudyId: string; phone: string; link: string }
   | { name: 'team.alert'; text: string }
   | { name: 'staff.achievement'; phone: string; text: string }
