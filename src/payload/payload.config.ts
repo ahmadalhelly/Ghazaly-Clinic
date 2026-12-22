@@ -118,7 +118,11 @@ export default buildConfig({
   upload: { limits: { fileSize: 50 * 1024 * 1024 } },
   typescript: { outputFile: path.resolve(dirname, '../payload-types.ts') },
 
-  i18n: { supportedLanguages: { ar }, fallbackLanguage: 'ar' },
+  i18n: {
+    supportedLanguages: { ar },
+    fallbackLanguage: 'ar',
+    translations: { ar: { validation: { lessThanMin: 'أقل رقم مسموح {{min}}', greaterThanMax: 'أكبر رقم مسموح {{max}}' } } },
+  },
   localization: {
     locales: [
       { code: 'ar', label: 'العربية', rtl: true },
@@ -180,7 +184,7 @@ export default buildConfig({
   jobs: {
     tasks: [recoverBookingDrafts, expireConsents, pruneLogs, syncMetaBillingTask],
     autoRun: [
-      { cron: '*/10 * * * *', queue: 'frequent' },
+      { cron: '* * * * *', queue: 'frequent' },
       { cron: '15 3 * * *', queue: 'daily' },
     ],
   },

@@ -11,7 +11,7 @@ const BRANCH_NAMES = { tanta: 'طنطا', tagamoa: 'التجمع الخامس', 
 export const recoverBookingDrafts: TaskConfig<{ input: object; output: Output }> = {
   slug: 'recoverBookingDrafts',
   label: 'متابعة الحجوزات اللي ماكملتش',
-  schedule: [{ cron: '*/10 * * * *', queue: 'frequent' }],
+  schedule: [{ cron: '* * * * *', queue: 'frequent' }],
   outputSchema: [{ name: 'contacted', type: 'number', required: true }],
   handler: async ({ req }) => {
     const { payload } = req
@@ -22,7 +22,8 @@ export const recoverBookingDrafts: TaskConfig<{ input: object; output: Output }>
     const notifications = await payload.findGlobal({ slug: 'notifications', req, overrideAccess: true })
     const drafts = await payload.find({
       collection: 'booking-drafts',
-      where: { status: { equals: 'open' }, createdAt: { greater_than: from, less_than: to } },
+      // Counted from the last thing the visitor typed, so nobody is messaged halfway through the form.
+      where: { status: { equals: 'open' }, createdAt: { greater_than: from }, updatedAt: { less_than: to } },
       limit: 50,
       depth: 0,
       overrideAccess: true,

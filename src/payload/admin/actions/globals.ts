@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { ValidationError, type GlobalSlug } from 'payload'
+import type { GlobalSlug, ValidationError } from 'payload'
 import { z } from 'zod'
 
 import type { Permission } from '@/domain/permission'
@@ -60,8 +60,11 @@ function nest(changes: GlobalChange[]): Record<string, unknown> {
   return data
 }
 
+// By name: the build can hold two copies of Payload, and an error from the other copy fails instanceof.
+const isValidationError = (error: unknown): error is ValidationError => error instanceof Error && error.name === 'ValidationError'
+
 function describe(error: unknown): string {
-  if (error instanceof ValidationError) {
+  if (isValidationError(error)) {
     return error.data.errors.map((issue) => issue.message).join(' · ') || 'فيه خانة مش مظبوطة'
   }
   return 'ما اتحفظش. جرّب تاني بعد شوية.'

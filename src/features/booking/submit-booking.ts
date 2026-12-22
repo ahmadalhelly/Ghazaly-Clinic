@@ -75,7 +75,7 @@ async function closeDraft(payload: Payload, draftKey: string): Promise<void> {
   try {
     await payload.update({
       collection: 'booking-drafts',
-      where: { draftKey: { equals: draftKey }, status: { equals: 'open' } },
+      where: { draftKey: { equals: draftKey }, status: { in: ['open', 'contacted'] } },
       data: { status: 'booked' },
       overrideAccess: true,
     })

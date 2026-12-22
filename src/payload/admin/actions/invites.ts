@@ -2,7 +2,6 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { APIError } from 'payload'
 import { z } from 'zod'
 
 import { requirePermission } from '../session'
@@ -41,7 +40,7 @@ export async function createInvite(formData: FormData): Promise<void> {
       user,
     })
   } catch (error) {
-    if (error instanceof APIError && error.status === 403) redirect(`${admin}/team?invite=role#invites`)
+    if (error instanceof Error && 'status' in error && error.status === 403) redirect(`${admin}/team?invite=role#invites`)
     throw error
   }
   redirect(`${admin}/team?invite=created#invites`)
