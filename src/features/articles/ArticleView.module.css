@@ -10,31 +10,6 @@
   gap: 16px;
 }
 
-.trail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 0;
-  margin: 0;
-  padding: 0;
-  color: var(--color-muted);
-  font-size: 13px;
-  list-style: none;
-}
-
-.trail li + li::before {
-  content: '/';
-  margin-inline: 10px;
-  opacity: 0.5;
-}
-
-.trail a {
-  text-decoration: none;
-}
-
-.trail a:hover {
-  color: var(--color-ink);
-}
-
 .head h1 {
   max-inline-size: 18em;
   font-size: clamp(32px, 4.4vw, 60px);

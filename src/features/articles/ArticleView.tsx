@@ -1,9 +1,8 @@
-import Link from 'next/link'
-
 import { Button } from '@/components/ui/Button/Button'
 import { LinkLine } from '@/components/ui/LinkLine/LinkLine'
 import { Photo } from '@/components/ui/Photo/Photo'
 import { Prose } from '@/components/ui/Prose/Prose'
+import { Trail } from '@/components/ui/Trail/Trail'
 
 import type { ArticleDetails } from './article-details'
 import { ArticleDate } from './ArticleDate'
@@ -24,17 +23,7 @@ export function ArticleView({ article, specialty }: Props) {
   return (
     <article className={`wrap ${styles.page}`}>
       <header className={styles.head}>
-        <nav aria-label="مكانك في الموقع">
-          <ol className={styles.trail}>
-            <li>
-              <Link href="/">الرئيسية</Link>
-            </li>
-            <li>
-              <Link href="/articles">المقالات</Link>
-            </li>
-            {specialty && <li>{specialty}</li>}
-          </ol>
-        </nav>
+        <Trail steps={[{ label: 'المقالات', href: '/articles' }, ...(specialty ? [{ label: specialty }] : [])]} />
         <h1>{article.title}</h1>
         {article.excerpt && <p>{article.excerpt}</p>}
         <div className={styles.meta}>

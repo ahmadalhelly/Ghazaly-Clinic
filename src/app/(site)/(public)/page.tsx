@@ -3,6 +3,7 @@ import { BookingCard } from '@/features/booking/BookingCard'
 import { BranchesSection } from '@/features/branches/BranchesSection'
 import { CustomSectionView } from '@/features/custom-sections/CustomSectionView'
 import { loadHomeSections } from '@/features/custom-sections/load-sections'
+import { hasProfile } from '@/features/doctor/doctor-profile'
 import { DoctorSection } from '@/features/doctor/DoctorSection'
 import { HeroSection } from '@/features/hero/HeroSection'
 import { loadReels } from '@/features/reels/load-reels'
@@ -85,6 +86,7 @@ export default async function HomePage() {
         quote={home.doctor?.quote ?? ''}
         facts={(home.doctor?.facts ?? []).map((fact) => ({ label: fact.label, value: fact.value }))}
         slogan={(settings.slogan ?? '').split(',').at(-1)?.trim() ?? ''}
+        hasPage={hasProfile(home)}
         videos={<ReelStrip title="فيديوهات مع الدكتور" reels={placedIn('doctor')} />}
       />
     ),

@@ -1,10 +1,9 @@
-import Link from 'next/link'
-
 import { Button } from '@/components/ui/Button/Button'
+import { PhotoGallery } from '@/components/ui/PhotoGallery/PhotoGallery'
+import { Trail } from '@/components/ui/Trail/Trail'
 import type { Picture } from '@/domain/media'
 
 import type { ProcedureFact } from './procedure-details'
-import { ProcedureGallery } from './ProcedureGallery'
 import styles from './ProcedureHero.module.css'
 
 type Props = { title: string; term: string; specialty: string; summary: string; photos: Picture[]; facts: ProcedureFact[]; whatsapp: string }
@@ -18,17 +17,7 @@ export function ProcedureHero({ title, term, specialty, summary, photos, facts, 
       <span className={styles.glow} aria-hidden="true" />
       <div className={`wrap ${styles.grid}`}>
         <div className={styles.copy}>
-          <nav aria-label="مكانك في الموقع">
-            <ol className={styles.trail}>
-              <li>
-                <Link href="/">الرئيسية</Link>
-              </li>
-              <li>
-                <Link href="/procedures">العمليات</Link>
-              </li>
-              <li>{specialty}</li>
-            </ol>
-          </nav>
+          <Trail steps={[{ label: 'العمليات', href: '/procedures' }, { label: specialty }]} />
           <div className={styles.name}>
             {term && <span className={`serif ltr ${styles.term}`}>{term}</span>}
             <h1>{title}</h1>
@@ -43,7 +32,7 @@ export function ProcedureHero({ title, term, specialty, summary, photos, facts, 
             />
           </div>
         </div>
-        <ProcedureGallery photos={photos} title={title}>
+        <PhotoGallery photos={photos} title={title}>
           {facts.length > 0 && (
             <dl className={`glass-strong ${styles.facts}`}>
               {facts.map((fact) => (
@@ -54,7 +43,7 @@ export function ProcedureHero({ title, term, specialty, summary, photos, facts, 
               ))}
             </dl>
           )}
-        </ProcedureGallery>
+        </PhotoGallery>
       </div>
     </header>
   )

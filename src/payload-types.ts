@@ -1875,6 +1875,25 @@ export interface Home {
     title?: string | null;
     text?: string | null;
     quote?: string | null;
+    /**
+     * تظهر في صفحة الدكتور. سطر فاضي بين كل فقرة والتانية.
+     */
+    story?: string | null;
+    /**
+     * الأحدث فوق. اكتب المؤهلات الموثقة بس.
+     */
+    career?:
+      | {
+          period?: string | null;
+          title: string;
+          place?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * تظهر بعد الصورة الرئيسية. اسحب لتغيير الترتيب.
+     */
+    gallery?: (number | Media)[] | null;
     facts?:
       | {
           label: string;
@@ -2441,6 +2460,16 @@ export interface HomeSelect<T extends boolean = true> {
         title?: T;
         text?: T;
         quote?: T;
+        story?: T;
+        career?:
+          | T
+          | {
+              period?: T;
+              title?: T;
+              place?: T;
+              id?: T;
+            };
+        gallery?: T;
         facts?:
           | T
           | {

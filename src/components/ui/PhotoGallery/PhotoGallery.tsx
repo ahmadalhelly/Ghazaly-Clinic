@@ -8,11 +8,11 @@ import { Photo } from '@/components/ui/Photo/Photo'
 import { PhotoViewer } from '@/components/ui/PhotoViewer/PhotoViewer'
 import type { Picture } from '@/domain/media'
 
-import styles from './ProcedureGallery.module.css'
+import styles from './PhotoGallery.module.css'
 
 type Props = { photos: Picture[]; title: string; children?: ReactNode }
 
-export function ProcedureGallery({ photos, title, children }: Props) {
+export function PhotoGallery({ photos, title, children }: Props) {
   const rail = useRef<HTMLDivElement>(null)
   const [current, setCurrent] = useState(0)
   const [viewing, setViewing] = useState<number | null>(null)
